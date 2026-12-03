@@ -1,8 +1,10 @@
 name: Check Firefox Candidate Release
 
 on:
-  schedule:
-    - cron: "59 4 * * 2"
+  # Schedule disabled: inherited from Zen Browser and targets Zen's release
+  # infrastructure. Re-enable once AkiBrowser has its own.
+  # schedule:
+  #   - cron: "59 4 * * 2"
   workflow_dispatch:
 
 permissions:
