@@ -4,7 +4,7 @@
    - file, You can obtain one at http://mozilla.org/MPL/2.0/.
    -->
 
-# Contributing to Zen
+# Contributing to AkiBrowser
 
 Thanks for wanting to help. This page covers how work gets filed, built and
 reviewed here. Please read our [Code of Conduct](./CODE_OF_CONDUCT.md) before
@@ -12,18 +12,18 @@ contributing.
 
 ## Reporting something
 
-- **A bug** goes in [Issues](https://github.com/zen-browser/desktop/issues/new/choose).
+- **A bug** goes in [Issues](https://github.com/MithunSidhaarth/akibrowser/issues/new/choose).
   The form asks which component it affects, that answer puts the issue in the
   matching milestone automatically, which is how the project tracks work per
   area. Pick `Other` if nothing fits.
 - **An idea or feature request** goes in
-  [Discussions](https://github.com/zen-browser/desktop/discussions), not Issues.
+  [Discussions](https://github.com/MithunSidhaarth/akibrowser/discussions), not Issues.
 
 Either one can be the thing a pull request references.
 
 ## Local development setup
 
-Before you set up your local development environment, **read our [Building Guidelines](https://docs.zen-browser.app/guides/building)**. Skipping them can lead to avoidable build errors.
+Before you set up your local development environment, **read the [Building section of the README](README.md#building)**, which links to the upstream Zen Browser building guide. Skipping them can lead to avoidable build errors.
 
 ## Branch structure
 
