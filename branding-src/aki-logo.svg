@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AkiBrowser "Dawn arc" mark. This Source Code Form is subject to the terms of the
+     Mozilla Public License, v. 2.0 (http://mozilla.org/MPL/2.0/). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#ff9e7a"/><stop offset=".5" stop-color="#ff7eb0"/><stop offset="1" stop-color="#8d7bff"/></linearGradient></defs><circle cx="54" cy="66" r="30" stroke="url(#g)" stroke-width="12" fill="none"/><path d="M84 36 L84 96" stroke="url(#g)" stroke-width="12" stroke-linecap="round" fill="none"/></svg>

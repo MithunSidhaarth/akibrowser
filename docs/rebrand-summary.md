@@ -11,7 +11,7 @@ Done on `main`, one commit per step, each revertable.
 | 3 | `docs: point contributor docs …` | CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, prefs/README, issue templates → AkiBrowser. Removed Zen's monthly issue-metrics docs and funding manifest. |
 | 4 | `ci: rename workflows …` | Workflow names → AkiBrowser; Zen's Twilight/candidate/issue-metrics **cron schedules paused** (still runnable by hand); robot commit identity; CODEOWNERS → repo owner. |
 | 5 | `updates: point every update … away from Zen` | `MOZ_APPUPDATE_HOST` default → `updates.akibrowser.invalid`; new `postimport` step rewrites the zen-browser.app welcome/what's-new/release-notes/download URLs Surfer bakes into branding prefs. |
-| 6 | `branding: replace Zen logos …` | All branding icons replaced with marked "AKI" placeholders (same names, formats, pixel sizes). Zen logos in `docs/assets` removed. `docs/branding-placeholders.md` lists every file needing real art. |
+| 6 | `branding: replace Zen logos …` | All branding icons replaced with marked "AKI" placeholders (same names, formats, pixel sizes). Zen logos in `docs/assets` removed. `docs/brand.md` lists every file needing real art. |
 | 7 | `rebrand: rename build identity …` | **Binary `aki`**, **app id `aki`**, **profile `~/.aki` / `%APPDATA%\aki`**, app basename `Aki`, vendor `AkiBrowser`, distribution id `app.akibrowser`, Flatpak id `app.akibrowser.aki`. Desktop entry renamed `aki.desktop`. CI packaging globs that match app-named output follow the rename. |
 
 ## Kept on purpose
@@ -46,7 +46,7 @@ original formats and sizes (multi-size ICO/ICNS included).
 ## What you must do locally
 
 1. **Replace the placeholder icons** with real Aki art — see
-   `docs/branding-placeholders.md` (list of every file, format, size).
+   `docs/brand.md` (list of every file, format, size).
 2. **Run a build** on Linux (and/or Windows): `npm install`, `npm run init`,
    `npm run build`, `npm start`. Confirm the About dialog, window title,
    taskbar/dock icon and profile path (`~/.aki`) are all Aki.
