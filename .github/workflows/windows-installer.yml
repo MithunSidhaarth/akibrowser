@@ -16,7 +16,7 @@ on:
 jobs:
   windows-installer:
     name: Build Windows x86_64 installer
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:
       CARGO_TERM_COLOR: always
