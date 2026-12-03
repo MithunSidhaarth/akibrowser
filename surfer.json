@@ -1,6 +1,6 @@
 {
-  "name": "Zen Browser",
-  "vendor": "Zen OSS Team",
+  "name": "AkiBrowser",
+  "vendor": "AkiBrowser",
   "appId": "zen",
   "binaryName": "zen",
   "version": {
@@ -16,13 +16,13 @@
   "brands": {
     "release": {
       "backgroundColor": "#282A33",
-      "brandShorterName": "Zen",
-      "brandShortName": "Zen",
-      "brandFullName": "Zen Browser",
+      "brandShorterName": "Aki",
+      "brandShortName": "Aki",
+      "brandFullName": "AkiBrowser",
       "release": {
         "displayVersion": "1.25.1b",
         "github": {
-          "repo": "zen-browser/desktop"
+          "repo": "MithunSidhaarth/akibrowser"
         },
         "archives": {
           "windows": "windows.mar",
@@ -36,13 +36,13 @@
     },
     "twilight": {
       "backgroundColor": "#282A33",
-      "brandShorterName": "Zen",
-      "brandShortName": "Twilight",
-      "brandFullName": "Zen Twilight",
+      "brandShorterName": "Aki",
+      "brandShortName": "Aki Twilight",
+      "brandFullName": "AkiBrowser Twilight",
       "release": {
         "displayVersion": "1.26t",
         "github": {
-          "repo": "zen-browser/desktop"
+          "repo": "MithunSidhaarth/akibrowser"
         }
       }
     }
@@ -53,5 +53,5 @@
     ],
     "licenseType": "MPL-2.0"
   },
-  "updateHostname": "updates.zen-browser.app"
+  "updateHostname": "updates.akibrowser.invalid"
 }
