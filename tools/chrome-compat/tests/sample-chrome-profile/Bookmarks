@@ -1,0 +1,20 @@
+{
+  "roots": {
+    "bookmark_bar": {
+      "type": "folder", "name": "Bookmarks bar",
+      "children": [
+        {"type": "url", "name": "Example", "url": "https://example.com/"},
+        {"type": "folder", "name": "Work", "children": [
+          {"type": "url", "name": "Docs", "url": "https://docs.example.com/"}
+        ]}
+      ]
+    },
+    "other": {
+      "type": "folder", "name": "Other bookmarks",
+      "children": [
+        {"type": "url", "name": "News", "url": "https://news.example.org/"}
+      ]
+    }
+  },
+  "version": 1
+}

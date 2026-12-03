@@ -250,3 +250,9 @@ zen-split-view-shortcut-unsplit = Close Split View
 zen-new-empty-split-view-shortcut = New Empty Split View
 zen-close-all-unpinned-tabs-shortcut = Close All Unpinned Tabs
 zen-duplicate-tab-shortcut = Duplicate Tab
+
+## Chrome compatibility (AkiBrowser)
+
+aki-chrome-ua-fallback =
+    .label = Send a Chrome identity to sites that block Gecko
+aki-chrome-ua-fallback-description = When on, AkiBrowser tells the sites in its Chrome-compatibility list that it is Chrome. This can fix sites that wrongly block Firefox-based browsers. It does not change the engine.

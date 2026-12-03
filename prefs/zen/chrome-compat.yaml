@@ -1,0 +1,14 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Per-site Chrome user-agent fallback. When enabled, AkiBrowser sends a Chrome
+# user-agent string to the sites listed in chrome-ua-overrides.json (plus any
+# the user adds). Off by default: spoofing the UA can change how sites behave
+# and is only a workaround for sites that wrongly block Gecko.
+- name: aki.chrome-compat.ua-fallback.enabled
+  value: false
+
+# Let the toggle sync across the user's devices.
+- name: services.sync.prefs.sync.aki.chrome-compat.ua-fallback.enabled
+  value: true
