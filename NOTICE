@@ -1,0 +1,11 @@
+AkiBrowser
+
+This project contains code from Zen Browser (https://github.com/zen-browser/desktop)
+and its contributors, licensed under the Mozilla Public License 2.0 (see LICENSE).
+Zen Browser is built on Mozilla Firefox and the Gecko engine.
+
+Original copyright and license notices in source files are kept as they are and must
+stay in place. Files that came from upstream remain under MPL 2.0.
+
+AkiBrowser is not affiliated with or endorsed by the Zen Browser team or Mozilla.
+"Firefox" and "Mozilla" are trademarks of the Mozilla Foundation.
