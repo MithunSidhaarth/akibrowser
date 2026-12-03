@@ -1,12 +1,12 @@
-app-id: app.zen_browser.zen
+app-id: app.akibrowser.aki
 runtime: org.freedesktop.Platform
 runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
 base: org.mozilla.firefox.BaseApp
 base-version: '25.08'
 add-extensions:
-  app.zen_browser.zen.systemconfig:
-    directory: etc/zen
+  app.akibrowser.aki.systemconfig:
+    directory: etc/aki
     no-autodownload: true
 command: launch-script.sh
 finish-args:
@@ -18,7 +18,7 @@ finish-args:
   - --socket=fallback-x11
   - --socket=pcsc
   - --socket=cups
-  - --persist=.zen
+  - --persist=.aki
   - --env=DICPATH=/usr/share/hunspell
   - --filesystem=xdg-download:rw
   - --filesystem=/run/.heim_org.h5l.kcm-socket
@@ -30,7 +30,7 @@ finish-args:
   - --talk-name=org.a11y.Bus
   - --talk-name=org.gtk.vfs.*
   - --own-name=org.mpris.MediaPlayer2.firefox.*
-  - --own-name=org.mozilla.zen.*
+  - --own-name=org.mozilla.aki.*
 cleanup:
   - /include
   - /lib/pkgconfig
@@ -44,11 +44,11 @@ cleanup:
   - '*.la'
   - '*.a'
 modules:
-  - name: zen_browser
+  - name: aki_browser
     buildsystem: simple
     build-commands:
-      - mv zen /app/
-      - mkdir -p /app/etc/zen
+      - mv aki /app/
+      - mkdir -p /app/etc/aki
 
       - install -Dm0755 metadata/launch-script.sh ${{FLATPAK_DEST}}/bin/launch-script.sh
       - install -Dm0644 metadata/policies.json ${{FLATPAK_DEST}}/bin/distribution/policies.json
@@ -58,21 +58,21 @@ modules:
 
     sources:
       - type: archive
-        url: https://github.com/zen-browser/desktop/releases/download/{version}/zen.linux-x86_64.tar.xz
+        url: https://github.com/MithunSidhaarth/akibrowser/releases/download/{version}/aki.linux-x86_64.tar.xz
         sha256: {linux_sha256}
         strip-components: 0
         only-arches:
           - x86_64
 
       - type: archive
-        url: https://github.com/zen-browser/desktop/releases/download/{version}/zen.linux-aarch64.tar.xz
+        url: https://github.com/MithunSidhaarth/akibrowser/releases/download/{version}/aki.linux-aarch64.tar.xz
         sha256: {linux_aarch64_sha256}
         strip-components: 0
         only-arches:
           - aarch64
 
       - type: archive
-        url: https://github.com/zen-browser/flatpak/releases/download/{version}/archive.tar
+        url: https://github.com/MithunSidhaarth/akibrowser-flatpak/releases/download/{version}/archive.tar
         sha256: {flatpak_sha256}
         strip-components: 0
         dest: metadata
