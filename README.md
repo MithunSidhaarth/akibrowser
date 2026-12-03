@@ -30,9 +30,9 @@ A productivity-focused desktop browser for Windows and Linux, built on Gecko (Fi
 
 Most browsers treat memory use, ads and automation as add-ons. AkiBrowser aims to build three things in from the start:
 
-1. **Less clutter:** ad blocking that works out of the box.
-2. **Less bloat:** a RAM limiter so a heavy tab load cannot slow the whole machine.
-3. **An assistant you control:** a voice assistant that can act on pages, with you approving what it does.
+1. **Less clutter:** strong built-in tracker/ad blocking on by default (cosmetic ad-hiding is Planned).
+2. **Less bloat:** automatic tab unloading today; a user-set RAM/CPU limiter is Planned.
+3. **An assistant you control (Planned):** an optional AI agent that can act on pages, with you approving what it does.
 
 The project starts from Zen Browser because Zen already provides a polished Firefox-based browser and a working build system, so the work can go into the features above instead of the basics.
 
@@ -53,9 +53,13 @@ Status is stated honestly. "Done" means it is in this repository today.
 | Real Aki icons and logo ("Dawn arc" mark) | Done |
 | Rename internal code names (`src/zen`, `zen.*` prefs, `Zen*` classes) | Not planned (kept for upstream merges) |
 | Verified Windows and Linux builds under the Aki name | Planned |
-| Built-in ad blocking | Planned |
-| RAM limiter | Planned |
-| Aki voice assistant | Planned |
+| Vertical tabs + workspaces (from Zen base) | Working |
+| Split-screen browsing (from Zen base) | Working |
+| Privacy: strict built-in tracker/ad blocking (ETP, defaults on) | Partial |
+| Privacy: cosmetic ad element-hiding (uBlock/Brave style) | Planned |
+| Performance: auto-unload background tabs (defaults on) | Partial |
+| Performance: user-set hard RAM/CPU cap + dashboard | Planned |
+| Optional AI research/automation agent | Planned |
 
 Nothing is marked "In progress" yet.
 
@@ -128,7 +132,11 @@ Issues and pull requests: <https://github.com/MithunSidhaarth/akibrowser>
 Not as its own product yet. It is a rebrand of Zen Browser, and the build has not been verified under the Aki name.
 
 **Does it block ads or limit RAM now?**
-No. Both are planned.
+Partly. AkiBrowser turns on Gecko's strict built-in tracking protection by
+default, which blocks trackers, tracking ads, cryptominers and fingerprinters,
+and it auto-unloads background tabs under memory pressure. Full cosmetic ad
+blocking (hiding ad elements, like uBlock) and a user-set hard RAM/CPU cap are
+still Planned — see [docs/product-roadmap.md](docs/product-roadmap.md).
 
 **Which platforms?**
 Windows and Linux are the targets. macOS is not a goal at the moment.
