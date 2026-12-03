@@ -145,19 +145,19 @@ zen-sidebar-notification-restart-safe-mode-label = 有東西壞掉了嗎？
 zen-sidebar-notification-restart-safe-mode-tooltip = 
     .title = 在安全模式下重新啟動
 zen-window-sync-migration-dialog-title = 讓您的視窗處於同步狀態
-zen-window-sync-migration-dialog-message = Zen現在能同步同裝置上的各個視窗，在某一視窗上的變動將會立即在其它視窗上反映出來。
+zen-window-sync-migration-dialog-message = Aki現在能同步同裝置上的各個視窗，在某一視窗上的變動將會立即在其它視窗上反映出來。
 zen-window-sync-migration-dialog-learn-more = 了解更多
 zen-window-sync-migration-dialog-accept = 明白了
 zen-appmenu-new-blank-window = 
     .label = 開新簡白視窗
 zen-appmenu-new-little-window = 
-    .label = 開新Little Zen視窗
+    .label = 開新Little Aki視窗
 zen-little-window-open-in-space = 開啟至 <b data-l10n-name="space">{ $space }</b> 工作區
 zen-little-window-open-in-new-window = 開啟至 { -brand-short-name } 
 zen-little-window-choose-space = 
     .tooltiptext = 選擇工作區
-zen-little-window-title = Little Zen
-zen-little-window-intro-title = 開啟至 <i data-l10n-name="name">Little Zen</i>
+zen-little-window-title = Little Aki
+zen-little-window-intro-title = 開啟至 <i data-l10n-name="name">Little Aki</i>
 zen-little-window-intro-description = 點擊"開啟至"來將此頁面移到完整視窗，或使用 { $shortcut } 關閉它
 zen-little-window-download-source = 
     .value = 來自 { $host }

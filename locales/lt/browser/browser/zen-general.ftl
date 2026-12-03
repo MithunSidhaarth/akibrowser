@@ -153,7 +153,7 @@ zen-sidebar-notification-restart-safe-mode-label = Kažkas neveikia?
 zen-sidebar-notification-restart-safe-mode-tooltip = 
     .title = Paleisti iš naujo saugioje režime
 zen-window-sync-migration-dialog-title = Išlaikykite savo langus sinchronizuotus
-zen-window-sync-migration-dialog-message = „Zen“ dabar sinchronizuoja langus tame pačiame įrenginyje, todėl viename lange atlikti pakeitimai iš karto atsispindi ir kituose.
+zen-window-sync-migration-dialog-message = „Aki“ dabar sinchronizuoja langus tame pačiame įrenginyje, todėl viename lange atlikti pakeitimai iš karto atsispindi ir kituose.
 zen-window-sync-migration-dialog-learn-more = Sužinoti daugiau
 zen-window-sync-migration-dialog-accept = Supratau
 zen-appmenu-new-blank-window = 
@@ -164,8 +164,8 @@ zen-little-window-open-in-space = Open in <b data-l10n-name="space">{ $space }</
 zen-little-window-open-in-new-window = Atverti mažame „{ -brand-short-name }“
 zen-little-window-choose-space = 
     .tooltiptext = Pasirinkite sritį
-zen-little-window-title = Little Zen
-zen-little-window-intro-title = Opened in <i data-l10n-name="name">Little Zen</i>
+zen-little-window-title = Little Aki
+zen-little-window-intro-title = Opened in <i data-l10n-name="name">Little Aki</i>
 zen-little-window-intro-description = Click “Open in” to move this page to a full window, or { $shortcut } to close
 zen-little-window-download-source = 
     .value = From { $host }

@@ -10,11 +10,11 @@ zen-about-dialog-title =
 zen-about-app-name = { -brand-full-name }
 
 # Variables:
-#   $version (String): Zen version, e.g. 1.24b
+#   $version (String): Aki version, e.g. 1.24b
 #   $arch (String): CPU architecture, e.g. 64-bit or aarch64
 zen-about-version = Version { $version } ({ $arch })
 # Variables:
-#   $version (String): Zen version, e.g. 1.25t
+#   $version (String): Aki version, e.g. 1.25t
 #   $isodate (String): build date in ISO format, e.g. 2026-10-29
 #   $arch (String): CPU architecture, e.g. 64-bit or aarch64
 zen-about-version-twilight = Version { $version } ({ $isodate }) ({ $arch })
@@ -59,6 +59,8 @@ zen-about-donate = Donate
 zen-about-report-issue = Report an issue
 
 zen-about-community = { -brand-short-name } is free and open source, built on { -zen-engine-name } by a <a data-l10n-name="github-link">community of contributors</a>.
+# "Zen Browser" is the upstream project's name and is not translated.
+aki-about-based-on = Based on <a data-l10n-name="zen-link">Zen Browser</a>
 zen-about-license = License
 zen-about-rights = Your rights
 zen-about-privacy = Privacy

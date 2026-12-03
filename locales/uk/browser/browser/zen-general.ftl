@@ -149,7 +149,7 @@ zen-sidebar-notification-restart-safe-mode-label = Щось зламалося?
 zen-sidebar-notification-restart-safe-mode-tooltip = 
     .title = Перезапустити в безпечному режимі
 zen-window-sync-migration-dialog-title = Тримати ваші вікна синхронізованими
-zen-window-sync-migration-dialog-message = Zen тепер синхронізує вікна на одному пристрої, тому зміни в одному вікні миттєво показуватимуться в інших.
+zen-window-sync-migration-dialog-message = Aki тепер синхронізує вікна на одному пристрої, тому зміни в одному вікні миттєво показуватимуться в інших.
 zen-window-sync-migration-dialog-learn-more = Дізнатися більше
 zen-window-sync-migration-dialog-accept = Зрозуміло
 zen-appmenu-new-blank-window = 
@@ -160,8 +160,8 @@ zen-little-window-open-in-space = Відкрити в <b data-l10n-name="space">
 zen-little-window-open-in-new-window = Відкрити в { -brand-short-name }
 zen-little-window-choose-space = 
     .tooltiptext = Обрати простір
-zen-little-window-title = Малий Zen
-zen-little-window-intro-title = Відкрито в <i data-l10n-name="name">Малому Zen</i>
+zen-little-window-title = Малий Aki
+zen-little-window-intro-title = Відкрито в <i data-l10n-name="name">Малому Aki</i>
 zen-little-window-intro-description = Натисніть «Відкрити в», щоб перемістити цю сторінку в окреме вікно, або натисніть { $shortcut }, щоб закрити її
 zen-little-window-download-source = 
     .value = З { $host }

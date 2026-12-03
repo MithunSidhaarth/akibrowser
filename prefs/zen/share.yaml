@@ -3,7 +3,8 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 - name: zen.share.base-url
-  value: "https://share.zen-browser.app"
+  # Placeholder: AkiBrowser has no share server yet (Planned).
+  value: "https://share.akibrowser.invalid"
 
 - name: zen.share.secret-key
   value: ""

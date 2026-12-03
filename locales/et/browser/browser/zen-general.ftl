@@ -147,7 +147,7 @@ zen-sidebar-notification-restart-safe-mode-label = Midagi läks katki?
 zen-sidebar-notification-restart-safe-mode-tooltip = 
     .title = Taaskäivita turvarežiimis
 zen-window-sync-migration-dialog-title = Hoia oma aknad sünkroonis
-zen-window-sync-migration-dialog-message = Zen now syncs windows on the same device, so changes in one window are reflected across the others instantly.
+zen-window-sync-migration-dialog-message = Aki now syncs windows on the same device, so changes in one window are reflected across the others instantly.
 zen-window-sync-migration-dialog-learn-more = Loe lisaks
 zen-window-sync-migration-dialog-accept = Selge
 zen-appmenu-new-blank-window = 
@@ -158,8 +158,8 @@ zen-little-window-open-in-space = Ava tööruumis <b data-l10n-name="space">{ $s
 zen-little-window-open-in-new-window = Ava rakendusega { -brand-short-name }
 zen-little-window-choose-space = 
     .tooltiptext = Vali tööruum
-zen-little-window-title = Pisike Zen
-zen-little-window-intro-title = Avatus <i data-l10n-name="name">Pisikeses Zenis</i>
+zen-little-window-title = Pisike Aki
+zen-little-window-intro-title = Avatus <i data-l10n-name="name">Pisikeses Akiis</i>
 zen-little-window-intro-description = Click “Open in” to move this page to a full window, or { $shortcut } to close
 zen-little-window-download-source = 
     .value = Saidist { $host }

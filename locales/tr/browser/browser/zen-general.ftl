@@ -147,7 +147,7 @@ zen-sidebar-notification-restart-safe-mode-label = Bir sorun mu oluştu?
 zen-sidebar-notification-restart-safe-mode-tooltip = 
     .title = Güvenli Modda Yeniden Başlat
 zen-window-sync-migration-dialog-title = Pencerelerinizi Senkronize Tutun
-zen-window-sync-migration-dialog-message = Zen artık aynı cihazdaki pencereleri senkronize ediyor; böylece bir pencerede yapılan değişiklikler anında diğer pencerelere yansıyor.
+zen-window-sync-migration-dialog-message = Aki artık aynı cihazdaki pencereleri senkronize ediyor; böylece bir pencerede yapılan değişiklikler anında diğer pencerelere yansıyor.
 zen-window-sync-migration-dialog-learn-more = Daha fazla bilgi
 zen-window-sync-migration-dialog-accept = Anladım
 zen-appmenu-new-blank-window = 
@@ -158,8 +158,8 @@ zen-little-window-open-in-space = <b data-l10n-name="space">{ $space }</b> alan�
 zen-little-window-open-in-new-window = { -brand-short-name } içinde aç
 zen-little-window-choose-space = 
     .tooltiptext = Bir alan seçin
-zen-little-window-title = Küçük Zen
-zen-little-window-intro-title = <i data-l10n-name="name">Küçük Zen</i> içinde açıldı
+zen-little-window-title = Küçük Aki
+zen-little-window-intro-title = <i data-l10n-name="name">Küçük Aki</i> içinde açıldı
 zen-little-window-intro-description = Bu sayfayı tam pencereye taşımak için “Şurada aç” düğmesine tıklayın veya kapatmak için { $shortcut } tuşlarına basın
 zen-little-window-download-source = 
     .value = { $host } kaynağından

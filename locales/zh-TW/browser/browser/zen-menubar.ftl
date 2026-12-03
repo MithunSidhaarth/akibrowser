@@ -21,4 +21,4 @@ zen-menubar-appearance-dark =
 zen-menubar-new-blank-window = 
     .label = 開新簡白視窗
 zen-menubar-new-little-window = 
-    .label = 開新Little Zen視窗
+    .label = 開新Little Aki視窗
