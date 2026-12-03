@@ -1,0 +1,39 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# AkiBrowser differentiator defaults. These turn on Gecko capabilities that
+# ship in the engine but are not all on by default in a stock Firefox build.
+# Deeper features (cosmetic ad element-hiding, a hard RAM cap) need engine work
+# and are tracked as Planned in docs/product-roadmap.md.
+
+## Privacy — Brave-style built-in blocking (strict Enhanced Tracking Protection)
+## This blocks tracking ads, trackers, cryptominers and fingerprinters using
+## Gecko's built-in Disconnect lists. It is real blocking, on by default.
+- name: browser.contentblocking.category
+  value: "strict"
+- name: privacy.trackingprotection.enabled
+  value: true
+- name: privacy.trackingprotection.socialtracking.enabled
+  value: true
+- name: privacy.trackingprotection.cryptomining.enabled
+  value: true
+- name: privacy.trackingprotection.fingerprinting.enabled
+  value: true
+- name: privacy.trackingprotection.emailtracking.enabled
+  value: true
+# Annotate against the strict tracker list (needed for strict-mode blocking).
+- name: privacy.annotate_channels.strict_list.enabled
+  value: true
+# Total Cookie Protection: isolate cookies per site and reject known trackers.
+- name: network.cookie.cookieBehavior
+  value: 5
+
+## Performance — Opera GX-style resource management (first, real step)
+## Automatically unload background tabs under memory pressure, and allow
+## unloading tabs that have been inactive for a while. A user-set hard RAM cap
+## is Planned (needs engine work).
+- name: browser.tabs.unloadOnLowMemory
+  value: true
+- name: browser.tabs.min_inactive_duration_before_unload
+  value: 600000
