@@ -6,36 +6,133 @@
 
 # AkiBrowser
 
-AkiBrowser is a desktop web browser for **Windows and Linux**, built on the Gecko engine (Firefox) and based on [Zen Browser](https://github.com/zen-browser/desktop). It is an early-stage, independent project.
+A productivity-focused desktop browser for Windows and Linux, built on Gecko (Firefox) and based on [Zen Browser](https://github.com/zen-browser/desktop).
 
-> **Status: work in progress.** This repository is a rebrand of Zen Browser. Everything Zen ships today is inherited from upstream. The Aki-specific features listed below are **planned and not built yet**.
+> **Early stage.** Today AkiBrowser is a rebrand of Zen Browser. Everything the browser does comes from upstream. The Aki-specific features below are plans, not shipped work.
 
-## Planned features
+## Contents
 
-| Feature | Status |
+- [Vision](#vision)
+- [Roadmap](#roadmap)
+- [The Aki assistant (concept)](#the-aki-assistant-concept)
+- [Architecture](#architecture)
+- [Build and run](#build-and-run)
+- [Project structure](#project-structure)
+- [Contributing](#contributing)
+- [FAQ](#faq)
+- [Credits and license](#credits-and-license)
+
+## Vision
+
+Most browsers treat memory use, ads and automation as add-ons. AkiBrowser aims to build three things in from the start:
+
+1. **Less clutter:** ad blocking that works out of the box.
+2. **Less bloat:** a RAM limiter so a heavy tab load cannot slow the whole machine.
+3. **An assistant you control:** a voice assistant that can act on pages, with you approving what it does.
+
+The project starts from Zen Browser because Zen already provides a polished Firefox-based browser and a working build system, so the work can go into the features above instead of the basics.
+
+## Roadmap
+
+Status is stated honestly. "Done" means it is in this repository today.
+
+| Item | Status |
 | --- | --- |
+| Standalone repository, single clean history, MPL 2.0 license kept | Done |
+| README and brand names in `surfer.json` changed to AkiBrowser | Done |
+| Rename internals (binary name, app ID, strings, locales) | Planned |
+| Aki icons and logo | Planned |
+| Verified Windows and Linux builds under the Aki name | Planned |
 | Built-in ad blocking | Planned |
-| RAM limiter (cap per-tab / per-browser memory use) | Planned |
+| RAM limiter | Planned |
 | Aki voice assistant | Planned |
 
-Nothing in this table is available in any build yet.
+Nothing is marked "In progress" yet.
 
-## Based on Zen Browser
+## The Aki assistant (concept)
 
-AkiBrowser is based on [Zen Browser](https://github.com/zen-browser/desktop) (MPL 2.0) and its contributors, which is in turn built on [Mozilla Firefox](https://www.mozilla.org/firefox/) and the Gecko engine. AkiBrowser is not affiliated with or endorsed by the Zen Browser team or Mozilla. "Firefox" and "Mozilla" are trademarks of the Mozilla Foundation and are not used as the name of this product.
+This is a design idea, not a feature. None of it is implemented.
 
-## Building
+- **Voice:** you speak a request and Aki acts on it.
+- **Page actions:** Aki could read the current page and perform steps such as filling a form or navigating, using the browser's own APIs.
+- **Approvals:** Aki would ask before anything with side effects (sending, buying, submitting, deleting). You stay in control, and read-only help would not need approval.
+- **Privacy:** details such as what runs locally and what leaves the device are undecided and will be written down before any build ships.
 
-The build system is inherited from Zen and uses [Surfer](https://github.com/zen-browser/surfer) with the settings in `surfer.json`. For the general flow (download the Firefox source, apply the patches, build), follow the upstream guide and replace the Zen names with Aki:
+## Architecture
 
-- Zen documentation: <https://docs.zen-browser.app>
+- **Engine:** Gecko, the Firefox engine, downloaded and built by [Surfer](https://github.com/zen-browser/surfer), the tool Zen uses to manage a Firefox fork.
+- **This repository does not contain Firefox itself.** It holds the patches, branding, preferences, locale files and scripts that Surfer applies on top of a downloaded Firefox source tree.
+- **Changes versus upstream Zen, so far:** the README and the brand and repository names in `surfer.json`. The update hostname is set to a placeholder so Aki builds cannot pull updates from Zen. Everything else is still upstream Zen.
 
-Expect rough edges: parts of the tree still use Zen naming internally (binary name, app ID, internal strings, icons) and have not been renamed yet.
+## Build and run
+
+These steps are inherited from Zen and have not yet been verified under the Aki name. Check the [Zen docs](https://docs.zen-browser.app) if something differs.
+
+**Requirements:** Git, Node.js and npm (see `.nvmrc`), Python 3 (see `.python-version`), and a Rust toolchain (see `rust-toolchain.toml`). A Firefox build needs a lot of disk space (tens of GB) and time.
+
+**Linux**
+
+```sh
+git clone https://github.com/MithunSidhaarth/akibrowser.git
+cd akibrowser
+npm install
+npm run init     # download Firefox source, import patches, bootstrap build deps
+npm run build
+npm start        # run the built browser
+```
+
+**Windows**
+
+Use [MozillaBuild](https://firefox-source-docs.mozilla.org/setup/windows_build.html) and run the same commands from the MozillaBuild shell. Follow Mozilla's Windows build requirements first (Visual Studio build tools).
+
+Other useful scripts: `npm run package` (create a distributable) and `npm run lint`. See `package.json` for the full list.
+
+## Project structure
+
+Directory names follow the upstream Zen layout:
+
+| Path | What it is |
+| --- | --- |
+| `src/` | Source changes and patches applied to Firefox |
+| `configs/` | Per-platform build configuration and branding |
+| `prefs/` | Default browser preferences |
+| `locales/` | Translation files |
+| `scripts/`, `tools/` | Build and maintenance helpers |
+| `docs/` | Developer docs inherited from Zen |
+| `surfer.json` | Brand names, Firefox version and build options |
+| `LICENSE` | Mozilla Public License 2.0 |
 
 ## Contributing
 
-Open an issue or pull request on [GitHub](https://github.com/MithunSidhaarth/akibrowser/issues). Keep changes focused, and keep the license headers on every source file you touch.
+1. Open an issue first for anything large, so the direction can be agreed.
+2. Fork the repository, make a branch, and keep each pull request focused.
+3. Keep the license header on every source file you touch, and add it to new files.
+4. Run `npm run lint` before opening a pull request.
+5. Say how you tested the change, including the OS you tested on.
 
-## License
+Issues and pull requests: <https://github.com/MithunSidhaarth/akibrowser>
 
-AkiBrowser is licensed under the [Mozilla Public License 2.0](./LICENSE). Code from Zen Browser, Firefox and other upstream projects stays under its original license and copyright notices, which must be kept in the source files.
+## FAQ
+
+**Is AkiBrowser usable today?**
+Not as its own product yet. It is a rebrand of Zen Browser, and the build has not been verified under the Aki name.
+
+**Does it block ads or limit RAM now?**
+No. Both are planned.
+
+**Which platforms?**
+Windows and Linux are the targets. macOS is not a goal at the moment.
+
+**Why base it on Zen instead of starting from scratch?**
+Building a browser engine is not realistic for a small project. Zen already solves the Firefox integration and build pipeline.
+
+**Is it affiliated with Zen or Mozilla?**
+No. See below.
+
+## Credits and license
+
+AkiBrowser is based on [Zen Browser](https://github.com/zen-browser/desktop) and its contributors, which is built on [Mozilla Firefox](https://www.mozilla.org/firefox/) and the Gecko engine.
+
+Licensed under the [Mozilla Public License 2.0](./LICENSE). Upstream code keeps its original copyright and license notices.
+
+AkiBrowser is not affiliated with or endorsed by the Zen Browser team or Mozilla. "Firefox" and "Mozilla" are trademarks of the Mozilla Foundation and are not used as the name of this product.
