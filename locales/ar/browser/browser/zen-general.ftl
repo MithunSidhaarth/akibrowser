@@ -147,7 +147,7 @@ zen-sidebar-notification-restart-safe-mode-label = شيء معطل؟
 zen-sidebar-notification-restart-safe-mode-tooltip = 
     .title = إعادة التشغيل في الوضع الآمن
 zen-window-sync-migration-dialog-title = حافظ على تزامن نوافذك
-zen-window-sync-migration-dialog-message = يقوم Zen الآن بمزامنة النوافذ على نفس الجهاز، لذا فإن التغييرات في نافذة واحدة تنعكس في النوافذ الأخرى على الفور.
+zen-window-sync-migration-dialog-message = يقوم Aki الآن بمزامنة النوافذ على نفس الجهاز، لذا فإن التغييرات في نافذة واحدة تنعكس في النوافذ الأخرى على الفور.
 zen-window-sync-migration-dialog-learn-more = تعرف على المزيد
 zen-window-sync-migration-dialog-accept = فهمت
 zen-appmenu-new-blank-window = 
@@ -158,8 +158,8 @@ zen-little-window-open-in-space = Open in <b data-l10n-name="space">{ $space }</
 zen-little-window-open-in-new-window = Open in { -brand-short-name }
 zen-little-window-choose-space = 
     .tooltiptext = Choose a Space
-zen-little-window-title = Little Zen
-zen-little-window-intro-title = Opened in <i data-l10n-name="name">Little Zen</i>
+zen-little-window-title = Little Aki
+zen-little-window-intro-title = Opened in <i data-l10n-name="name">Little Aki</i>
 zen-little-window-intro-description = Click “Open in” to move this page to a full window, or { $shortcut } to close
 zen-little-window-download-source = 
     .value = From { $host }

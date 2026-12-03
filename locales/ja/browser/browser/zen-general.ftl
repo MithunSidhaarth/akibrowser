@@ -147,7 +147,7 @@ zen-sidebar-notification-restart-safe-mode-label = 何か壊れましたか？
 zen-sidebar-notification-restart-safe-mode-tooltip = 
     .title = セーフモードで再起動する
 zen-window-sync-migration-dialog-title = Windowsとの同期を維持
-zen-window-sync-migration-dialog-message = Zenは同一デバイス内のウィンドウを同期するようになり、１つのウィンドウでの操作が、他のウィンドウに、即座に反映されます。
+zen-window-sync-migration-dialog-message = Akiは同一デバイス内のウィンドウを同期するようになり、１つのウィンドウでの操作が、他のウィンドウに、即座に反映されます。
 zen-window-sync-migration-dialog-learn-more = もっと詳しく
 zen-window-sync-migration-dialog-accept = わかりました
 zen-appmenu-new-blank-window = 
@@ -158,8 +158,8 @@ zen-little-window-open-in-space = <b data-l10n-name="space">{ $space }</b> で�
 zen-little-window-open-in-new-window = { -brand-short-name } で開く
 zen-little-window-choose-space = 
     .tooltiptext = スペースを選択
-zen-little-window-title = Little Zen
-zen-little-window-intro-title = <i data-l10n-name="name">小さな Zen</i> で開きました
+zen-little-window-title = Little Aki
+zen-little-window-intro-title = <i data-l10n-name="name">小さな Aki</i> で開きました
 zen-little-window-intro-description = 開くボタンからこのページをフルウィンドウへ移動するか、{ $shortcut } で閉じることができます
 zen-little-window-download-source = 
     .value = From { $host }

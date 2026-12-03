@@ -147,7 +147,7 @@ zen-sidebar-notification-restart-safe-mode-label = Ada yang rusak?
 zen-sidebar-notification-restart-safe-mode-tooltip = 
     .title = Mulai Ulang dalam Mode Aman
 zen-window-sync-migration-dialog-title = Jaga Jendela Anda Tetap Sinkron
-zen-window-sync-migration-dialog-message = Zen kini menyinkronkan jendela pada perangkat yang sama, sehingga perubahan di satu jendela akan langsung terlihat di jendela lainnya.
+zen-window-sync-migration-dialog-message = Aki kini menyinkronkan jendela pada perangkat yang sama, sehingga perubahan di satu jendela akan langsung terlihat di jendela lainnya.
 zen-window-sync-migration-dialog-learn-more = Pelajari Lebih Lanjut
 zen-window-sync-migration-dialog-accept = Oke!
 zen-appmenu-new-blank-window = 
@@ -158,8 +158,8 @@ zen-little-window-open-in-space = Open in <b data-l10n-name="space">{ $space }</
 zen-little-window-open-in-new-window = Open in { -brand-short-name }
 zen-little-window-choose-space = 
     .tooltiptext = Choose a Space
-zen-little-window-title = Little Zen
-zen-little-window-intro-title = Opened in <i data-l10n-name="name">Little Zen</i>
+zen-little-window-title = Little Aki
+zen-little-window-intro-title = Opened in <i data-l10n-name="name">Little Aki</i>
 zen-little-window-intro-description = Click “Open in” to move this page to a full window, or { $shortcut } to close
 zen-little-window-download-source = 
     .value = From { $host }

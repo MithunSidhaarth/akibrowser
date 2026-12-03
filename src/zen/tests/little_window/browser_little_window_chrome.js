@@ -213,7 +213,7 @@ add_task(async function test_little_window_is_named_in_its_title() {
   const win = await openLittleWindowWithPage();
   const contentTitle = win.gBrowser.selectedBrowser.contentTitle;
   await TestUtils.waitForCondition(
-    () => win.document.title.endsWith("Little Zen"),
+    () => win.document.title.endsWith("Little Aki"),
     "The title of the window says what it is"
   );
   ok(
@@ -225,11 +225,11 @@ add_task(async function test_little_window_is_named_in_its_title() {
   if (contentTitle) {
     is(
       win.document.title,
-      `${contentTitle} — Little Zen`,
+      `${contentTitle} — Little Aki`,
       "After the title of its page"
     );
   }
-  ok(!document.title.includes("Little Zen"), "A regular window is not");
+  ok(!document.title.includes("Little Aki"), "A regular window is not");
 
   await BrowserTestUtils.closeWindow(win);
 });

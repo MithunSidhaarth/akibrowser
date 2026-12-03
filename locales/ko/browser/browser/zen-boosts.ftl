@@ -55,7 +55,7 @@ zen-boost-receive-by = by
 zen-boost-receive-info = 
     .tooltiptext = 이 부스트에 대하여
 zen-boost-receive-info-text = 부스트 작성자는 인증되지 않습니다. 부스트는 CSS나 시각 필터만을 이용해 페이지가 어떻게 보일지를 변경합니다. 코드를 실행하거나 당신의 데이터를 다른 곳으로 보내는 것은 불가능합니다. 이 부스트는 { $domain } 에서만 적용됩니다.
-zen-boost-receive-title = 이 부스트를 Zen에 추가할까요?
+zen-boost-receive-title = 이 부스트를 Aki에 추가할까요?
 # The span carries the Library icon in front of the word.
 zen-boost-receive-description = 시도해보세요! 언제든지 <span data-l10n-name="library">라이브러리</span>에서 끌 수 있습니다.
 zen-boost-received-toast = 부스트가 추가되었습니다!

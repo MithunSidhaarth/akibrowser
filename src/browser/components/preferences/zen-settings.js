@@ -276,7 +276,7 @@ var gZenMarketplaceManager = {
 
       fp.init(
         window.browsingContext,
-        "Export Zen Mods",
+        "Export Aki Mods",
         nsIFilePicker.modeSave
       );
       fp.defaultString = "zen-mods-export";

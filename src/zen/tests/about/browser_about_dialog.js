@@ -80,15 +80,19 @@ add_task(async function test_about_links() {
   const win = await openZenAboutDialog();
   const doc = win.document;
 
-  is(
-    doc.getElementById("zen-about-donate").href,
-    "https://www.zen-browser.app/donate",
-    "Donate link points at the donation page"
+  ok(
+    !doc.getElementById("zen-about-donate"),
+    "AkiBrowser has no donation page yet"
   );
   is(
     doc.getElementById("zen-about-issues").href,
-    "https://github.com/zen-browser/desktop/issues",
+    "https://github.com/MithunSidhaarth/akibrowser/issues",
     "Issues link points at the tracker"
+  );
+  is(
+    doc.querySelector('#aki-about-based-on a[data-l10n-name="zen-link"]').href,
+    "https://github.com/zen-browser/desktop",
+    "The Zen Browser credit links to the upstream project"
   );
   const releaseNotes = doc.getElementById("zen-about-release-notes");
   ok(
