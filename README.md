@@ -3,45 +3,39 @@
    - License, v. 2.0. If a copy of the MPL was not distributed with this
    - file, You can obtain one at http://mozilla.org/MPL/2.0/.
    -->
-<!-- TODO: Get a job -->
-<img src="./docs/assets/zen-dark.svg" width="100px" align="left">
 
-### `Zen Browser`
+# AkiBrowser
 
-[![Downloads](https://img.shields.io/github/downloads/zen-browser/desktop/total.svg)](https://github.com/zen-browser/desktop/releases)
-[![Crowdin](https://badges.crowdin.net/zen-browser/localized.svg)](https://crowdin.com/project/zen-browser)
-[![Zen Release builds](https://github.com/zen-browser/desktop/actions/workflows/build.yml/badge.svg?branch=stable)](https://github.com/zen-browser/desktop/actions/workflows/build.yml)
+AkiBrowser is a desktop web browser for **Windows and Linux**, built on the Gecko engine (Firefox) and based on [Zen Browser](https://github.com/zen-browser/desktop). It is an early-stage, independent project.
 
-Zen is a firefox-based browser with the aim of pushing your productivity to a new level!
+> **Status: work in progress.** This repository is a rebrand of Zen Browser. Everything Zen ships today is inherited from upstream. The Aki-specific features listed below are **planned and not built yet**.
 
-<div flex="true">
-  <a href="https://zen-browser.app/download">
-    Download
-  </a>
-  •
-  <a href="https://zen-browser.app">
-    Website
-  </a>
-  •
-  <a href="https://docs.zen-browser.app">
-    Documentation
-  </a>
-  •
-  <a href="https://zen-browser.app/release-notes/latest">
-    Release Notes
-  </a>
-</div>
+## Planned features
 
-### Contributing
+| Feature | Status |
+| --- | --- |
+| Built-in ad blocking | Planned |
+| RAM limiter (cap per-tab / per-browser memory use) | Planned |
+| Aki voice assistant | Planned |
 
-If you'd like to report a bug, please do so on our [GitHub Issues page](https://github.com/zen-browser/desktop/issues/) and for feature requests, you can use [GitHub Discussions](https://github.com/zen-browser/desktop/discussions).
+Nothing in this table is available in any build yet.
 
-Zen is an open-source project, and we welcome contributions from the community! Please take a look at the [contribution guidelines](./CONTRIBUTING.md) before getting started!
+## Based on Zen Browser
 
-#### Partners
+AkiBrowser is based on [Zen Browser](https://github.com/zen-browser/desktop) (MPL 2.0) and its contributors, which is in turn built on [Mozilla Firefox](https://www.mozilla.org/firefox/) and the Gecko engine. AkiBrowser is not affiliated with or endorsed by the Zen Browser team or Mozilla. "Firefox" and "Mozilla" are trademarks of the Mozilla Foundation and are not used as the name of this product.
 
-Thanks to all the [sponsors](https://zen-browser.app/#sponsors) of Zen for their support and contributions, including:
+## Building
 
-<a href="https://blacksmith.sh">
-  <img src="./docs/assets/blacksmith-yellow.png" width="350px"/>
-</a>
+The build system is inherited from Zen and uses [Surfer](https://github.com/zen-browser/surfer) with the settings in `surfer.json`. For the general flow (download the Firefox source, apply the patches, build), follow the upstream guide and replace the Zen names with Aki:
+
+- Zen documentation: <https://docs.zen-browser.app>
+
+Expect rough edges: parts of the tree still use Zen naming internally (binary name, app ID, internal strings, icons) and have not been renamed yet.
+
+## Contributing
+
+Open an issue or pull request on [GitHub](https://github.com/MithunSidhaarth/akibrowser/issues). Keep changes focused, and keep the license headers on every source file you touch.
+
+## License
+
+AkiBrowser is licensed under the [Mozilla Public License 2.0](./LICENSE). Code from Zen Browser, Firefox and other upstream projects stays under its original license and copyright notices, which must be kept in the source files.
