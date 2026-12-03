@@ -1,3 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- PLACEHOLDER wordmark for AkiBrowser. Replace with the real art (same viewBox). -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 56"><text x="40.0" y="38.080000000000005" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="31" fill="context-fill #20123a" textLength="76" lengthAdjust="spacingAndGlyphs">AkiBrowser</text></svg>
+<!-- AkiBrowser "Dawn arc" mark. MPL 2.0 (http://mozilla.org/MPL/2.0/). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="56" viewBox="0 0 240 56"><g transform="scale(0.4667)"><circle cx="54" cy="66" r="30" stroke="context-fill #20123a" stroke-width="12" fill="none"/><path d="M84 36 L84 96" stroke="context-fill #20123a" stroke-width="12" stroke-linecap="round" fill="none"/></g><text x="59" y="37" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="26" font-weight="700" fill="context-fill #20123a">AkiBrowser</text></svg>

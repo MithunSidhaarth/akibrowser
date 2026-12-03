@@ -4,6 +4,10 @@
    - file, You can obtain one at http://mozilla.org/MPL/2.0/.
    -->
 
+<p align="center">
+  <img src="docs/assets/akibrowser-wordmark.svg" alt="AkiBrowser" height="88">
+</p>
+
 # AkiBrowser
 
 A productivity-focused desktop browser for Windows and Linux, built on Gecko (Firefox) and based on [Zen Browser](https://github.com/zen-browser/desktop).
@@ -32,6 +36,10 @@ Most browsers treat memory use, ads and automation as add-ons. AkiBrowser aims t
 
 The project starts from Zen Browser because Zen already provides a polished Firefox-based browser and a working build system, so the work can go into the features above instead of the basics.
 
+The name comes from *aki* (暁), "dawn". The mark is a single-story lowercase "a"
+in a sunrise gradient; see [docs/brand.md](docs/brand.md). The browser ships
+with this identity, though it is still early software.
+
 ## Roadmap
 
 Status is stated honestly. "Done" means it is in this repository today.
@@ -42,8 +50,7 @@ Status is stated honestly. "Done" means it is in this repository today.
 | Rebrand user-visible text, docs and CI to AkiBrowser | Done |
 | Rename build identity: binary `aki`, app id `aki`, profile `~/.aki`, vendor, Flatpak id | Done |
 | Update URLs point away from Zen (`.invalid` host + release links) | Done |
-| Placeholder Aki icons in place (real art still needed) | Done |
-| Real Aki icons and logo (replace placeholders) | Planned |
+| Real Aki icons and logo ("Dawn arc" mark) | Done |
 | Rename internal code names (`src/zen`, `zen.*` prefs, `Zen*` classes) | Not planned (kept for upstream merges) |
 | Verified Windows and Linux builds under the Aki name | Planned |
 | Built-in ad blocking | Planned |
