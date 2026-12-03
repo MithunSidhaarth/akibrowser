@@ -39,9 +39,12 @@ Status is stated honestly. "Done" means it is in this repository today.
 | Item | Status |
 | --- | --- |
 | Standalone repository, single clean history, MPL 2.0 license kept | Done |
-| README and brand names in `surfer.json` changed to AkiBrowser | Done |
-| Rename internals (binary name, app ID, strings, locales) | Planned |
-| Aki icons and logo | Planned |
+| Rebrand user-visible text, docs and CI to AkiBrowser | Done |
+| Rename build identity: binary `aki`, app id `aki`, profile `~/.aki`, vendor, Flatpak id | Done |
+| Update URLs point away from Zen (`.invalid` host + release links) | Done |
+| Placeholder Aki icons in place (real art still needed) | Done |
+| Real Aki icons and logo (replace placeholders) | Planned |
+| Rename internal code names (`src/zen`, `zen.*` prefs, `Zen*` classes) | Not planned (kept for upstream merges) |
 | Verified Windows and Linux builds under the Aki name | Planned |
 | Built-in ad blocking | Planned |
 | RAM limiter | Planned |
@@ -62,7 +65,7 @@ This is a design idea, not a feature. None of it is implemented.
 
 - **Engine:** Gecko, the Firefox engine, downloaded and built by [Surfer](https://github.com/zen-browser/surfer), the tool Zen uses to manage a Firefox fork.
 - **This repository does not contain Firefox itself.** It holds the patches, branding, preferences, locale files and scripts that Surfer applies on top of a downloaded Firefox source tree.
-- **Changes versus upstream Zen, so far:** the README and the brand and repository names in `surfer.json`. The update hostname is set to a placeholder so Aki builds cannot pull updates from Zen. Everything else is still upstream Zen.
+- **Changes versus upstream Zen, so far:** all user-visible branding (window and About names, locale strings, installer and desktop entry), the build identity (binary name, app id, profile folder, vendor, distribution id, Flatpak id), update and release-notes URLs (pointed at a non-resolving `.invalid` host and this repo), placeholder icons, and CI (renamed, with Zen's scheduled jobs paused). Internal code names (`src/zen`, `zen.*` preferences, `Zen*` JavaScript classes) are deliberately kept so fixes from upstream Zen still merge cleanly. The browser's behaviour is otherwise upstream Zen.
 
 ## Build and run
 
