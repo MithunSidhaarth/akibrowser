@@ -1,4 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- AkiBrowser "Dawn arc" mark. This Source Code Form is subject to the terms of the
-     Mozilla Public License, v. 2.0 (http://mozilla.org/MPL/2.0/). -->
-<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="54" cy="66" r="30" stroke="#0c0b10" stroke-width="12" fill="none"/><path d="M84 36 L84 96" stroke="#0c0b10" stroke-width="12" stroke-linecap="round" fill="none"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><g fill="none" stroke="#17131F" stroke-width="13.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 53.11 20.34 A 45.0 45.0 0 1 1 21.99 80.13"/><path d="M 52.10 48.10 A 16.5 16.5 0 1 0 66.39 72.85"/><path d="M 68.6 57.4 L 68.6 88.0"/></g></svg>
