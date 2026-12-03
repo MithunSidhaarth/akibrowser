@@ -10,9 +10,9 @@
 
 # AkiBrowser
 
-A productivity-focused desktop browser for Windows and Linux, built on Gecko (Firefox) and based on [Zen Browser](https://github.com/zen-browser/desktop).
+A productivity-focused desktop browser for Windows and Linux, built on Gecko (Firefox).
 
-> **Early stage.** Today AkiBrowser is a rebrand of Zen Browser. Everything the browser does comes from upstream. The Aki-specific features below are plans, not shipped work.
+> **Early stage.** Today the browser's behaviour comes from its upstream base. The Aki-specific features below are plans, not shipped work.
 
 ## Contents
 
@@ -145,7 +145,7 @@ Windows and Linux are the targets. macOS is not a goal at the moment.
 Building a browser engine is not realistic for a small project. Zen already solves the Firefox integration and build pipeline.
 
 **Is it affiliated with Zen or Mozilla?**
-No. See below.
+No. See [NOTICE](./NOTICE) and the credits below.
 
 ## Credits and license
 
