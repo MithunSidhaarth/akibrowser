@@ -1,0 +1,12 @@
+{
+  "_comment": "AkiBrowser per-site Chrome user-agent fallback. Each entry maps a base domain to a UA token: 'chrome' sends a desktop Chrome UA, or give a full UA string. Matching is by eTLD+1 and applies to subdomains. Starter list: sites that have historically gated features on a Chrome UA. Edit freely.",
+  "version": 1,
+  "chromeVersion": "131.0.0.0",
+  "sites": {
+    "meet.google.com": "chrome",
+    "chatgpt.com": "chrome",
+    "web.whatsapp.com": "chrome",
+    "teams.microsoft.com": "chrome",
+    "music.youtube.com": "chrome"
+  }
+}
