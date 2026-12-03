@@ -8,6 +8,13 @@
   <img src="docs/assets/akibrowser-wordmark.svg" alt="AkiBrowser" height="88">
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding-src/aki-wordmark-white.svg">
+    <img alt="AkiBrowser" src="branding-src/aki-wordmark.svg" width="520">
+  </picture>
+</p>
+
 # AkiBrowser
 
 A productivity-focused desktop browser for Windows and Linux, built on Gecko (Firefox).
