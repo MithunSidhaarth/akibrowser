@@ -1,8 +1,8 @@
 {
   "name": "AkiBrowser",
   "vendor": "AkiBrowser",
-  "appId": "zen",
-  "binaryName": "zen",
+  "appId": "aki",
+  "binaryName": "aki",
   "version": {
     "product": "firefox",
     "version": "161.0.1",
