@@ -1,8 +1,10 @@
-name: Zen Twilight Scheduled Releases
+name: AkiBrowser Twilight Scheduled Releases
 
 on:
-  schedule:
-    - cron: "0 22 */2 * *"
+  # Schedule disabled: inherited from Zen Browser and targets Zen's release
+  # infrastructure. Re-enable once AkiBrowser has its own.
+  # schedule:
+  #   - cron: "0 22 */2 * *"
   workflow_dispatch:
     inputs:
       create_release:

@@ -19,7 +19,7 @@ else
 fi
 
 {
-  echo "# Zen ${RELEASE_TYPE} Release"
+  echo "# AkiBrowser ${RELEASE_TYPE} Release"
 
   if [ "$RELEASE_TYPE" = "Twilight" ]; then
     echo
