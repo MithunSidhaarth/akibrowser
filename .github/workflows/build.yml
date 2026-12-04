@@ -824,7 +824,9 @@ jobs:
             --repo zen-browser/windows-binaries --cleanup-tag --yes || true
 
   prepare-flatpak:
-    if: ${{ inputs.create_release && inputs.update_branch == 'release' }}
+    # Aki: publishes to Zen's release infrastructure (zen-browser/* repos,
+    # Flathub). Skipped in this repo until Aki has its own; see CLAUDE.md.
+    if: ${{ github.repository == 'zen-browser/desktop' && inputs.create_release && inputs.update_branch == 'release' }}
     permissions: write-all
     name: Prepare Flatpak
     needs: [release, linux, build-data]
@@ -883,7 +885,9 @@ jobs:
         run: sleep 120
 
   release-flatpak:
-    if: ${{ inputs.create_release && inputs.update_branch == 'release' }}
+    # Aki: publishes to Zen's release infrastructure (zen-browser/* repos,
+    # Flathub). Skipped in this repo until Aki has its own; see CLAUDE.md.
+    if: ${{ github.repository == 'zen-browser/desktop' && inputs.create_release && inputs.update_branch == 'release' }}
     permissions: write-all
     name: Release Flatpak
     needs: [prepare-flatpak, build-data]
