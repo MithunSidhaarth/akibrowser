@@ -37,6 +37,66 @@
               </html:div>
             </html:div>
           </html:div>
+          <html:div id="aki-settings-startpage-group" class="zen-settings-group">
+            <html:h2 data-l10n-id="aki-settings-startpage-header"/>
+            <html:div class="zen-settings-card">
+              <html:div class="zen-settings-row aki-startpage-row">
+                <html:div class="zen-settings-row-text">
+                  <html:span id="aki-settings-startpage-label" data-l10n-id="aki-settings-startpage"/>
+                  <html:span class="zen-settings-row-description" data-l10n-id="aki-settings-startpage-description"/>
+                </html:div>
+              </html:div>
+              <html:div class="zen-settings-row aki-startpage-picker-row">
+                <html:div id="aki-settings-startpage" role="radiogroup" aria-labelledby="aki-settings-startpage-label">
+                  <html:button class="aki-startpage-option" role="radio" data-theme="future-spatial">
+                    <html:img src="chrome://browser/content/aki-newtab/thumbs/future-spatial.webp" alt=""/>
+                    <html:span data-l10n-id="aki-settings-startpage-future-spatial"/>
+                  </html:button>
+                  <html:button class="aki-startpage-option" role="radio" data-theme="future-orb">
+                    <html:img src="chrome://browser/content/aki-newtab/thumbs/future-orb.webp" alt=""/>
+                    <html:span data-l10n-id="aki-settings-startpage-future-orb"/>
+                  </html:button>
+                  <html:button class="aki-startpage-option" role="radio" data-theme="spatial-carousel">
+                    <html:img src="chrome://browser/content/aki-newtab/thumbs/spatial-carousel.webp" alt=""/>
+                    <html:span data-l10n-id="aki-settings-startpage-spatial-carousel"/>
+                  </html:button>
+                  <html:button class="aki-startpage-option" role="radio" data-theme="spatial-sheets">
+                    <html:img src="chrome://browser/content/aki-newtab/thumbs/spatial-sheets.webp" alt=""/>
+                    <html:span data-l10n-id="aki-settings-startpage-spatial-sheets"/>
+                  </html:button>
+                  <html:button class="aki-startpage-option" role="radio" data-theme="spatial-night">
+                    <html:img src="chrome://browser/content/aki-newtab/thumbs/spatial-night.webp" alt=""/>
+                    <html:span data-l10n-id="aki-settings-startpage-spatial-night"/>
+                  </html:button>
+                  <html:button class="aki-startpage-option" role="radio" data-theme="spatial-exploded">
+                    <html:img src="chrome://browser/content/aki-newtab/thumbs/spatial-exploded.webp" alt=""/>
+                    <html:span data-l10n-id="aki-settings-startpage-spatial-exploded"/>
+                  </html:button>
+                  <html:button class="aki-startpage-option" role="radio" data-theme="spatial-orb">
+                    <html:img src="chrome://browser/content/aki-newtab/thumbs/spatial-orb.webp" alt=""/>
+                    <html:span data-l10n-id="aki-settings-startpage-spatial-orb"/>
+                  </html:button>
+                  <html:button class="aki-startpage-option" role="radio" data-theme="dev-prompt">
+                    <html:img src="chrome://browser/content/aki-newtab/thumbs/dev-prompt.webp" alt=""/>
+                    <html:span data-l10n-id="aki-settings-startpage-dev-prompt"/>
+                  </html:button>
+                  <html:button class="aki-startpage-option" role="radio" data-theme="dev-index">
+                    <html:img src="chrome://browser/content/aki-newtab/thumbs/dev-index.webp" alt=""/>
+                    <html:span data-l10n-id="aki-settings-startpage-dev-index"/>
+                  </html:button>
+                </html:div>
+              </html:div>
+              <html:div class="zen-settings-row aki-startpage-preview-row">
+                <html:div id="aki-startpage-preview" aria-hidden="true">
+                  <html:iframe id="aki-startpage-preview-frame" tabindex="-1"/>
+                </html:div>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-startpage-newtab"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.newtab.enabled"/>
+              </html:div>
+            </html:div>
+          </html:div>
 #ifdef XP_WIN
           <html:div id="zen-settings-backdrop-group" class="zen-settings-group">
             <html:h2 data-l10n-id="zen-settings-window-backdrop-header"/>

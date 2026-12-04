@@ -261,3 +261,19 @@ zen-settings-window-drag-from-content = Drag the window from the top of the page
 zen-settings-window-compact-flash-popup = Briefly show the toolbar when switching tabs in compact mode
 zen-settings-window-performance-header = Performance
 zen-settings-window-more-settings = More Settings…
+
+## Aki: Appearance → Start page
+
+aki-settings-startpage-header = Start page
+aki-settings-startpage = Start page theme
+aki-settings-startpage-description = Shown on new tabs and the home page. Hover a theme to preview it.
+aki-settings-startpage-newtab = Use the Aki start page for new tabs
+aki-settings-startpage-future-spatial = Spatial panes
+aki-settings-startpage-future-orb = Liquid orb
+aki-settings-startpage-spatial-carousel = Carousel room
+aki-settings-startpage-spatial-sheets = Glass sheets
+aki-settings-startpage-spatial-night = Night glass
+aki-settings-startpage-spatial-exploded = Exploded browser
+aki-settings-startpage-spatial-orb = Orb in glass
+aki-settings-startpage-dev-prompt = Prompt
+aki-settings-startpage-dev-index = Index

@@ -5,12 +5,85 @@
 const kSingleToolbarPref = "zen.view.use-single-toolbar";
 const kExpandedSidebarPref = "zen.view.sidebar-expanded";
 const kBackdropPref = "widget.windows.mica.toplevel-backdrop";
+const kAkiStartPagePref = "aki.newtab.theme";
+const kAkiStartPageURL = "chrome://browser/content/aki-newtab/aki-newtab.html";
 
 export class ZenSettingsAppearance {
   constructor(settings) {
     this.settings = settings;
     this.#initLayout();
     this.#initBackdrop();
+    this.#initAkiStartPage();
+  }
+
+  // Aki: start-page theme picker. Thumbnails choose the theme (writes
+  // aki.newtab.theme, which open start pages pick up live); the preview below
+  // renders the real page for the hovered/focused or selected theme.
+  #initAkiStartPage() {
+    const group = document.getElementById("aki-settings-startpage");
+    if (!group) {
+      return;
+    }
+    const options = [...group.querySelectorAll(".aki-startpage-option")];
+    const box = document.getElementById("aki-startpage-preview");
+    const frame = document.getElementById("aki-startpage-preview-frame");
+    const current = () =>
+      Services.prefs.getStringPref(kAkiStartPagePref, "future-spatial");
+    const preview = theme => {
+      const src = kAkiStartPageURL + "?theme=" + encodeURIComponent(theme);
+      if (frame.getAttribute("src") !== src) {
+        frame.setAttribute("src", src);
+      }
+    };
+    const fit = () => {
+      const width = box.getBoundingClientRect().width;
+      if (width) {
+        frame.style.transform = `scale(${width / 1040})`;
+      }
+    };
+    new ResizeObserver(fit).observe(box);
+
+    this.settings.watchPrefs([kAkiStartPagePref], () => {
+      const theme = current();
+      group.dataset.value = theme;
+      for (const option of options) {
+        const isSelected = option.dataset.theme == theme;
+        option.setAttribute("aria-checked", isSelected);
+        option.tabIndex = isSelected ? 0 : -1;
+      }
+      preview(theme);
+    });
+
+    group.addEventListener("click", event => {
+      const option = event.target.closest(".aki-startpage-option");
+      if (option) {
+        Services.prefs.setStringPref(kAkiStartPagePref, option.dataset.theme);
+      }
+    });
+    // Live preview on hover/focus, back to the chosen theme when leaving.
+    group.addEventListener("mouseover", event => {
+      const option = event.target.closest(".aki-startpage-option");
+      if (option) {
+        preview(option.dataset.theme);
+      }
+    });
+    group.addEventListener("mouseleave", () => preview(current()));
+    group.addEventListener("keydown", event => {
+      const columns = 3;
+      const offset = {
+        ArrowRight: 1,
+        ArrowLeft: -1,
+        ArrowDown: columns,
+        ArrowUp: -columns,
+      }[event.key];
+      const index = options.indexOf(document.activeElement);
+      const next = options[index + offset];
+      if (offset && next) {
+        event.preventDefault();
+        next.focus();
+        Services.prefs.setStringPref(kAkiStartPagePref, next.dataset.theme);
+      }
+    });
   }
 
   #initBackdrop() {
