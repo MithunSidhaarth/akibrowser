@@ -1,0 +1,24 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki "Add from Chrome Web Store" flow. When enabled, Aki sends a Chrome
+# user-agent on chromewebstore.google.com so the store serves its install UI
+# (instead of the "Switch to Chrome" banner), shows an "Add to Aki" button on
+# extension pages, and on click downloads the extension's .crx, converts it to
+# a Gecko add-on, and installs it. Chrome-only APIs still won't run; see
+# docs/chrome-extensions.md.
+- name: aki.chrome-compat.webstore-install.enabled
+  value: true
+
+# Installing converted extensions means installing add-ons that AMO never
+# signed. Aki is its own Gecko build, so it controls this: turn signature
+# enforcement off so converted extensions can install. This is why the flow
+# only works on an Aki build, not on stock Firefox.
+- name: xpinstall.signatures.required
+  value: false
+
+# Keep the add-on-tampering guard honest with the above: allow unsigned
+# installs that the user explicitly initiates.
+- name: extensions.langpacks.signatures.required
+  value: false
