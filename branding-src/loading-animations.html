@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0 (http://mozilla.org/MPL/2.0/).
+     AkiBrowser candidate loading animations, Dawn-arc visual language.
+     Open in any browser to preview. Pick one; we wire it into the startup
+     screen. Each is pure CSS/SVG, no assets, ~1.4s loop. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AkiBrowser — loading animation candidates</title>
+<style>
+  :root { --bg:#0c0b10; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:#e7e6ee;
+    font:14px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
+  header { padding:28px 32px 8px; }
+  h1 { font-size:20px; font-weight:700; margin:0 0 4px; }
+  p.sub { color:#9a98a8; margin:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:20px; padding:24px 32px 48px; }
+  .card { background:#151320; border:1px solid #241f33; border-radius:16px;
+    padding:28px 20px 18px; display:flex; flex-direction:column; align-items:center;
+    gap:16px; }
+  .stage { width:140px; height:140px; display:grid; place-items:center; }
+  .name { font-weight:600; }
+  .desc { color:#8e8ca0; font-size:12.5px; text-align:center; min-height:34px; }
+  svg { overflow:visible; }
+  .grad-stops stop:nth-child(1){ stop-color:#ff9e7a; }
+  .grad-stops stop:nth-child(2){ stop-color:#ff7eb0; }
+  .grad-stops stop:nth-child(3){ stop-color:#8d7bff; }
+
+  /* shared mark geometry: circle cx54 cy66 r30, stem x84 36->96 */
+  .ring, .stem { fill:none; stroke-width:12; stroke-linecap:round; }
+
+  /* 1. Sunrise sweep: ring draws, stem rises */
+  #a1 .ring { stroke-dasharray:189; stroke-dashoffset:189;
+    animation:draw1 1.6s ease-in-out infinite; }
+  #a1 .stem { stroke-dasharray:60; stroke-dashoffset:60;
+    animation:draw1b 1.6s ease-in-out infinite; }
+  @keyframes draw1 { 0%{stroke-dashoffset:189} 55%,100%{stroke-dashoffset:0} }
+  @keyframes draw1b { 0%,30%{stroke-dashoffset:60} 70%,100%{stroke-dashoffset:0} }
+
+  /* 2. Gradient pulse / breathe */
+  #a2 g { animation:pulse 1.5s ease-in-out infinite; transform-origin:60px 66px; }
+  @keyframes pulse { 0%,100%{transform:scale(.9);opacity:.55}
+    50%{transform:scale(1.06);opacity:1} }
+
+  /* 3. Orbit ring form-in: a dot orbits, ring fades up */
+  #a3 .ring { opacity:0; animation:fadeup 1.6s ease-in-out infinite; }
+  #a3 .stem { opacity:0; animation:fadeup 1.6s ease-in-out .15s infinite; }
+  #a3 .dot { fill:#ff9e7a; animation:orbit 1.6s linear infinite; transform-origin:54px 66px; }
+  @keyframes fadeup { 0%{opacity:0} 50%,100%{opacity:1} }
+  @keyframes orbit { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+  /* 4. Dawn rise: mark rises from a horizon with a glow sweep */
+  #a4 .stage { position:relative; overflow:hidden; border-radius:12px; }
+  #a4 .mark { animation:rise 1.8s cubic-bezier(.2,.8,.2,1) infinite; }
+  #a4 .horizon { position:absolute; left:0; right:0; bottom:38px; height:1px;
+    background:linear-gradient(90deg,transparent,#ff7eb0,transparent); opacity:.5; }
+  @keyframes rise { 0%{transform:translateY(34px);opacity:0}
+    45%,80%{transform:translateY(0);opacity:1} 100%{transform:translateY(-6px);opacity:0} }
+
+  /* 5. Spin-draw with spring stem */
+  #a5 .wrap { animation:spin 1.6s cubic-bezier(.5,0,.3,1) infinite; transform-origin:60px 66px; }
+  #a5 .ring { stroke-dasharray:189; stroke-dashoffset:189; animation:draw1 1.6s ease-out infinite; }
+  #a5 .stem { transform-origin:84px 96px; animation:spring 1.6s cubic-bezier(.3,1.6,.4,1) infinite; }
+  @keyframes spin { 0%{transform:rotate(-12deg)} 60%,100%{transform:rotate(0)} }
+  @keyframes spring { 0%,40%{transform:scaleY(0)} 70%{transform:scaleY(1.12)} 85%,100%{transform:scaleY(1)} }
+</style>
+</head>
+<body>
+<header>
+  <h1>AkiBrowser — loading animation candidates</h1>
+  <p class="sub">Dawn-arc language. Pick one (by number); we wire it into the startup screen. All pure CSS/SVG, loop ~1.6s.</p>
+</header>
+<div class="grid">
+
+  <div class="card" id="a1">
+    <div class="stage"><svg width="120" height="120" viewBox="0 0 120 120">
+      <defs><linearGradient id="g1" x1="20" y1="20" x2="100" y2="100" class="grad-stops"><stop/><stop offset=".5"/><stop offset="1"/></linearGradient></defs>
+      <circle class="ring" cx="54" cy="66" r="30" stroke="url(#g1)"/>
+      <path class="stem" d="M84 36 L84 96" stroke="url(#g1)"/>
+    </svg></div>
+    <div class="name">1 · Sunrise sweep</div>
+    <div class="desc">The arc draws itself like a rising sun, then the stem rises after it.</div>
+  </div>
+
+  <div class="card" id="a2">
+    <div class="stage"><svg width="120" height="120" viewBox="0 0 120 120">
+      <defs><linearGradient id="g2" x1="20" y1="20" x2="100" y2="100" class="grad-stops"><stop/><stop offset=".5"/><stop offset="1"/></linearGradient></defs>
+      <g><circle class="ring" cx="54" cy="66" r="30" stroke="url(#g2)"/>
+      <path class="stem" d="M84 36 L84 96" stroke="url(#g2)"/></g>
+    </svg></div>
+    <div class="name">2 · Gradient breathe</div>
+    <div class="desc">The whole mark gently pulses and glows — calm, minimal.</div>
+  </div>
+
+  <div class="card" id="a3">
+    <div class="stage"><svg width="120" height="120" viewBox="0 0 120 120">
+      <defs><linearGradient id="g3" x1="20" y1="20" x2="100" y2="100" class="grad-stops"><stop/><stop offset=".5"/><stop offset="1"/></linearGradient></defs>
+      <circle class="ring" cx="54" cy="66" r="30" stroke="url(#g3)"/>
+      <path class="stem" d="M84 36 L84 96" stroke="url(#g3)"/>
+      <circle class="dot" cx="84" cy="66" r="6"/>
+    </svg></div>
+    <div class="name">3 · Orbit form-in</div>
+    <div class="desc">A warm dot orbits while the mark fades up into place.</div>
+  </div>
+
+  <div class="card" id="a4">
+    <div class="stage"><div class="horizon"></div><svg class="mark" width="120" height="120" viewBox="0 0 120 120">
+      <defs><linearGradient id="g4" x1="20" y1="20" x2="100" y2="100" class="grad-stops"><stop/><stop offset=".5"/><stop offset="1"/></linearGradient></defs>
+      <circle class="ring" cx="54" cy="66" r="30" stroke="url(#g4)"/>
+      <path class="stem" d="M84 36 L84 96" stroke="url(#g4)"/>
+    </svg></div>
+    <div class="name">4 · Dawn rise</div>
+    <div class="desc">The mark rises over a horizon line and sets again — literal "dawn".</div>
+  </div>
+
+  <div class="card" id="a5">
+    <div class="stage"><svg width="120" height="120" viewBox="0 0 120 120">
+      <defs><linearGradient id="g5" x1="20" y1="20" x2="100" y2="100" class="grad-stops"><stop/><stop offset=".5"/><stop offset="1"/></linearGradient></defs>
+      <g class="wrap"><circle class="ring" cx="54" cy="66" r="30" stroke="url(#g5)"/>
+      <path class="stem" d="M84 36 L84 96" stroke="url(#g5)"/></g>
+    </svg></div>
+    <div class="name">5 · Spin-draw + spring</div>
+    <div class="desc">The ring spins as it draws; the stem springs up with a bounce — playful.</div>
+  </div>
+
+</div>
+</body>
+</html>
