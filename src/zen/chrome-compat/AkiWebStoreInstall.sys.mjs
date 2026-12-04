@@ -10,8 +10,10 @@
  * The CRX parsing and URL building it relies on are implemented and unit-tested
  * in tools/chrome-compat/crx-format.mjs (the functions below mirror them), and
  * the manifest conversion is tested in tools/chrome-compat/convert-crx.mjs.
- * Wire-up (registering in ZenComponents / loading at startup, and the content
- * actor that surfaces the "Add to Aki" button) is still to do.
+ * Registered as resource:///modules/aki/AkiWebStoreInstall.sys.mjs and
+ * initialised at startup (ZenPreloadedScripts.js); the XPI repack is written
+ * (nsIZipReader/nsIZipWriter). Still to do: the content actor that surfaces
+ * the "Add to Aki" button on store pages.
  *
  * Flow, when aki.chrome-compat.webstore-install.enabled is true:
  *   1. Send a Chrome UA on chromewebstore.google.com so the store serves its
@@ -26,6 +28,10 @@
  * run; check-manifest.mjs lists them.
  */
 
+const lazy = {};
+ChromeUtils.defineESModuleGetters(lazy, {
+  FileUtils: "resource://gre/modules/FileUtils.sys.mjs",
+});
 const PREF_ENABLED = "aki.chrome-compat.webstore-install.enabled";
 const UA_PREF = "general.useragent.override.chromewebstore.google.com";
 const CHROME_VERSION = "131.0.0.0";
@@ -66,10 +72,46 @@ function buildCrxDownloadUrl(id, chromeVersion = CHROME_VERSION) {
   );
 }
 
+function readEntry(reader, name) {
+  const sis = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(Ci.nsIScriptableInputStream);
+  sis.init(reader.getInputStream(name));
+  const bytes = sis.readBytes(sis.available());
+  sis.close();
+  return new TextDecoder().decode(Uint8Array.from(bytes, (c) => c.charCodeAt(0)));
+}
+
+// Mirror of tools/chrome-compat/convert-crx.mjs convertManifest() (tested
+// there), with a fixed id derived from the Web Store id.
+function convertManifestForGecko(input, geckoId) {
+  const m = structuredClone(input);
+  const existing = m.browser_specific_settings?.gecko?.id || m.applications?.gecko?.id;
+  if (!existing) {
+    m.browser_specific_settings = m.browser_specific_settings || {};
+    m.browser_specific_settings.gecko = { ...(m.browser_specific_settings.gecko || {}), id: geckoId };
+  }
+  if (m.background?.service_worker) {
+    const sw = m.background.service_worker;
+    const type = m.background.type;
+    if (!m.background.scripts) {
+      m.background = { scripts: [sw], ...(type ? { type } : {}) };
+    } else {
+      delete m.background.service_worker;
+    }
+  }
+  delete m.key;
+  delete m.update_url; // points at Google's updater
+  return m;
+}
+
 // --- Engine ----------------------------------------------------------------
 
 export const AkiWebStoreInstall = {
+  _initialized: false,
+
+  // App-wide; called from every window's startup, so only the first call acts.
   init() {
+    if (this._initialized) return;
+    this._initialized = true;
     Services.prefs.addObserver(PREF_ENABLED, this);
     this._sync();
   },
@@ -130,12 +172,52 @@ export const AkiWebStoreInstall = {
     return install;
   },
 
-  async _repackAsXpi(_zipBytes, _id) {
-    // SCAFFOLD: unzip -> convertManifest -> rezip to a temp .xpi. Needs
-    // nsIZipReader/nsIZipWriter, available only in a build. See
-    // docs/chrome-extensions.md for the exact steps.
-    throw new Error(
-      "Web Store install repackaging is not wired up yet (needs an Aki build)."
-    );
+  /**
+   * Repackage the extension ZIP as a Gecko XPI in the temp dir: copy every
+   * entry, and replace manifest.json with the Gecko-converted manifest (same
+   * rules as tools/chrome-compat/convert-crx.mjs convertManifest(), which is
+   * unit-tested; mirrored in convertManifestForGecko below).
+   */
+  async _repackAsXpi(zipBytes, id) {
+    const tmpDir = PathUtils.tempDir;
+    const zipPath = PathUtils.join(tmpDir, `aki-webstore-${id}.zip`);
+    const xpiPath = PathUtils.join(tmpDir, `aki-webstore-${id}.xpi`);
+    await IOUtils.write(zipPath, zipBytes);
+
+    const reader = Cc["@mozilla.org/libjar/zip-reader;1"].createInstance(Ci.nsIZipReader);
+    const writer = Cc["@mozilla.org/zipwriter;1"].createInstance(Ci.nsIZipWriter);
+    const PR_RDWR = 0x04, PR_CREATE_FILE = 0x08, PR_TRUNCATE = 0x20;
+    try {
+      reader.open(new lazy.FileUtils.File(zipPath));
+      if (!reader.hasEntry("manifest.json")) {
+        throw new Error("The download has no manifest.json.");
+      }
+      const manifest = JSON.parse(readEntry(reader, "manifest.json"));
+      const converted = convertManifestForGecko(manifest, `${id}@chrome.akibrowser`);
+
+      writer.open(new lazy.FileUtils.File(xpiPath), PR_RDWR | PR_CREATE_FILE | PR_TRUNCATE);
+      const now = Date.now() * 1000;
+      for (const name of reader.findEntries("*")) {
+        if (name === "manifest.json" || name.startsWith("_metadata/")) {
+          continue; // replaced below / Chrome-only verification data
+        }
+        if (name.endsWith("/")) {
+          if (!writer.hasEntry(name)) writer.addEntryDirectory(name, now, false);
+          continue;
+        }
+        writer.addEntryStream(name, now, Ci.nsIZipWriter.COMPRESSION_DEFAULT,
+          reader.getInputStream(name), false);
+      }
+      const body = new TextEncoder().encode(JSON.stringify(converted, null, 2));
+      const stream = Cc["@mozilla.org/io/arraybuffer-input-stream;1"]
+        .createInstance(Ci.nsIArrayBufferInputStream);
+      stream.setData(body.buffer, 0, body.byteLength);
+      writer.addEntryStream("manifest.json", now, Ci.nsIZipWriter.COMPRESSION_DEFAULT, stream, false);
+    } finally {
+      try { writer.close(); } catch (_) {}
+      try { reader.close(); } catch (_) {}
+      IOUtils.remove(zipPath, { ignoreAbsent: true }).catch(() => {});
+    }
+    return new lazy.FileUtils.File(xpiPath);
   },
 };

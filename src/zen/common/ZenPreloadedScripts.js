@@ -104,6 +104,19 @@
     }
   }
 
+  // Aki: Chrome-compatibility services (per-site Chrome UA fallback, Chrome Web
+  // Store install). App-wide singletons; init() is a no-op after the first.
+  for (const [url, name] of [
+    ["resource:///modules/aki/AkiChromeUA.sys.mjs", "AkiChromeUA"],
+    ["resource:///modules/aki/AkiWebStoreInstall.sys.mjs", "AkiWebStoreInstall"],
+  ]) {
+    try {
+      ChromeUtils.importESModule(url)[name].init();
+    } catch (e) {
+      console.error("Aki: failed to start " + name, e);
+    }
+  }
+
   // Aki: design features (dawn palette, floating canvas, spring motion) and
   // the Sleep Saver. Both are per-window controllers that need gBrowser and
   // gZenWorkspaces, so they load once the window has finished starting up.
