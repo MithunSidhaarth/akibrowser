@@ -106,3 +106,27 @@ in the macOS "traffic light" style, on by default.
 
 CSS and the pref wiring are in place but not yet verified against a real build;
 the exact glyph weight may need a nudge once seen on-device.
+
+## 4. Clean sidebar and spaces — *Written (unverified in build)*
+
+The sidebar design chosen on 2026-12-04 (clickable prototype:
+https://claude.ai/artifact/JigvGQMXnDgQGrE3qQdqwQ).
+
+- **Job, Work and Home spaces.** A brand-new profile starts with three spaces
+  instead of Zen's single "Space", each with its own icon (rocket, briefcase,
+  heart) and one stop of the dawn gradient as its colour. Pref
+  `aki.spaces.first-run` (comma-separated names, default `Job,Work,Home`;
+  empty = Zen's behaviour). Existing profiles are not changed. Code:
+  `#createFirstRunWorkspaces()` in `src/zen/spaces/ZenSpaceManager.mjs`.
+- **Clean look** (`src/aki/sidebar/aki-sidebar.css`, pref `aki.sidebar.clean`,
+  default on): the selected tab has a 3px edge in the active space's colour;
+  sleeping tabs (`[pending]` and Sleep Saver's `[aki-resting]`) are dimmed with
+  a desaturated icon; the space switcher shows each space in its colour and
+  the active one as a tinted pill. `ZenSpaceIcons.mjs` publishes
+  `--aki-space-color` per button and `--aki-active-space-color` on `:root`.
+- **Collapse.** Zen's own toggle (`cmd_zenToggleSidebar`, the sidebar's
+  expand/collapse button and its shortcut) folds the sidebar to an icon strip.
+
+To verify in a build: a fresh profile shows the three spaces with the right
+icons and tints; switching spaces changes the selected-tab edge colour;
+unloaded tabs look dimmed; collapsing still shows the coloured space switcher.
