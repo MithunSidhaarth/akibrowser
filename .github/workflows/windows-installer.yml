@@ -177,6 +177,19 @@ jobs:
         # multi-locale builds).
         run: python3 scripts/copy_language_pack.py en-US
 
+      - name: Put the Aki icon on the installer wrapper
+        # The final installer .exe is Mozilla's prebuilt 7-Zip SFX stub plus
+        # the 7z payload, and that stub carries Firefox's icon. Swap the
+        # stub's icon resource for Aki's before packaging. rcedit is pinned.
+        run: |
+          set -euxo pipefail
+          curl -fsSL -o /tmp/rcedit.exe \
+            https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe
+          SFX="$PWD/engine/other-licenses/7zstub/firefox/7zSD.Win32.sfx"
+          ICO="$PWD/configs/branding/release/firefox.ico"
+          WINEDEBUG=-all ~/win-cross/wine/bin/wine /tmp/rcedit.exe "Z:$SFX" --set-icon "Z:$ICO"
+          ls -l "$SFX"
+
       - name: Build
         run: |
           set -x

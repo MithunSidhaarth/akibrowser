@@ -185,15 +185,11 @@ features 1–5) is written and pushed — see §4. None of it has run in a build
      `general.useragent.override.<domain>` — if not, switch to a
      webRequest/`nsIHttpChannel` UA rewrite;
    - Web Store repack + install; Mac window-control look; branding icons.
-3. **Installer .exe wrapper icon** (still wrong): the final installer is
-   Mozilla's prebuilt 7-Zip SFX stub
-   (`engine/other-licenses/7zstub/firefox/7zSD.Win32.sfx`, chosen in
-   `browser/moz.configure` `nsis_sfx_module`) + the 7z payload, and that stub
-   carries **Firefox's** icon. Fix: before `npm run package`, replace the
-   stub's icon resource with `configs/branding/release/firefox.ico` (e.g. a
-   resource editor such as rcedit run under the CI's wine), or ship an
-   Aki-branded stub. An automated CI step that downloads a third-party binary
-   for this was **not** added — the user should decide on that tool first.
+3. **Installer .exe wrapper icon**: the final installer is Mozilla's prebuilt
+   7-Zip SFX stub (`engine/other-licenses/7zstub/firefox/7zSD.Win32.sfx`) +
+   the 7z payload, and that stub carried Firefox's icon. `windows-installer.yml`
+   now swaps it for `configs/branding/release/firefox.ico` with rcedit v2.0.0
+   under the CI's wine (user approved 2026-12-04). Verify on the next CI run.
 4. **"Add to Aki" button** on Chrome Web Store pages: needs a content actor
    (JSWindowActor) that injects the button and calls
    `AkiWebStoreInstall.installFromId`.
