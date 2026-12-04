@@ -113,7 +113,10 @@ in the macOS "traffic light" style, on by default.
 
 - `src/aki/window-controls/aki-window-controls.css` — restyles Gecko's native
   `.titlebar-min` / `.titlebar-max` / `.titlebar-restore` / `.titlebar-close`,
-  gated on `:root[aki-window-controls="mac"]`
+  gated on `:root[aki-window-controls="mac"]`. Windows/Linux only (macOS keeps
+  its real traffic lights). Gecko draws Windows caption buttons as Segoe glyphs
+  on `::before`, so the CSS hides the glyph and paints the dot on `::before`;
+  it never sets `display` on the buttons, so max/restore still swap by state
 - `src/zen/common/ZenPreloadedScripts.js` — reflects the pref onto the root
   attribute and observes changes
 - `prefs/zen/aki-window-controls.yaml` — `aki.window-controls.mac = true`

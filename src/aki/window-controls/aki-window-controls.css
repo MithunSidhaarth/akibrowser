@@ -5,151 +5,117 @@
  */
 
 /*
- * Aki mac-style window controls (traffic lights).
+ * Aki mac-style window controls (traffic lights) for Windows and Linux.
  *
- * Restyles Gecko's native titlebar buttons (.titlebar-min / .titlebar-max /
- * .titlebar-restore / .titlebar-close) into three coloured dots with glyphs
- * that appear on hover. Design-thread spec:
- *   - 12px dots, 8px gap, 14px from the window's top-left, 28px hit area
- *   - close #FF5F57, minimize #FEBC2E, maximize #28C840, 0.5px darker ring
- *   - glyphs (x, -, two arrows) shown only when the pointer is over the group
- *   - pressed ~15% darker; unfocused -> all three #DDD6D3
- *   - RTL mirrors to the right
+ * Gecko on Windows draws each caption button as a Segoe Fluent Icons glyph
+ * through `.titlebar-button::before { content: inherit }` and hides
+ * `.toolbarbutton-icon`. So we:
+ *   - hide the glyph (font-size 0, transparent text, no icon element),
+ *   - paint the dot ourselves on ::before (content: ""),
+ *   - never touch `display` on the buttons, so Gecko keeps hiding
+ *     .titlebar-max / .titlebar-restore depending on window state,
+ *   - put close first (macOS order: close, minimise, maximise).
  *
- * Gate on a single root attribute so the whole look can be toggled and so it
- * never fights the platform controls when the user doesn't want it.
+ * Spec: 12px dots, 8px gap, 28px hit area; close #FF5F57, minimise #FEBC2E,
+ * maximise #28C840; glyphs on group hover; pressed ~15% darker; unfocused
+ * window -> grey. macOS keeps its real traffic lights, so this is skipped
+ * there. Gated on :root[aki-window-controls="mac"] (pref
+ * aki.window-controls.mac).
  */
 
-:root[aki-window-controls="mac"] .titlebar-buttonbox-container {
-  /* 14px inset from the top-left corner of the window. */
-  margin-inline-start: 14px;
-  margin-block: 14px;
-  align-items: center;
-}
+@media not (-moz-platform: macos) {
+  :root[aki-window-controls="mac"] .titlebar-buttonbox-container {
+    /* No vertical margin: the container is height:100% of the toolbar, so a
+       block margin pushed the buttons out of it and they were clipped. */
+    margin-block: 0 !important;
+    padding-inline: 10px;
+    align-items: center;
+  }
 
-:root[aki-window-controls="mac"] .titlebar-buttonbox {
-  gap: 8px;
-  align-items: center;
-}
+  :root[aki-window-controls="mac"] .titlebar-buttonbox {
+    gap: 0;
+    align-items: center;
+  }
 
-:root[aki-window-controls="mac"] .titlebar-button {
-  appearance: none;
-  -moz-appearance: none;
-  /* 28px hit area, 12px visible dot centred inside it. */
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  background-color: transparent !important;
-  background-image: none !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
+  :root[aki-window-controls="mac"] .titlebar-button {
+    appearance: none !important;
+    width: 20px;
+    min-width: 20px;
+    height: 28px;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    /* Hide the Segoe glyph Gecko draws as text. */
+    font-size: 0 !important;
+    color: transparent !important;
+    list-style-image: none !important;
+    align-items: center;
+    justify-content: center;
 
-:root[aki-window-controls="mac"] .titlebar-button > .toolbarbutton-icon,
-:root[aki-window-controls="mac"] .titlebar-button > image {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  box-sizing: border-box;
-  /* 0.5px darker ring. */
-  border: 0.5px solid rgba(0, 0, 0, 0.12);
-  background-image: none !important;
-  list-style-image: none !important;
-  -moz-context-properties: unset;
-  fill: transparent;
-  /* Centre the glyph that we paint via the background below. */
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 8px 8px;
-  transition: background-color 60ms ease;
-}
+    & > .toolbarbutton-icon,
+    & > image {
+      display: none !important;
+    }
 
-/* --- Dot colours ------------------------------------------------------ */
-:root[aki-window-controls="mac"] .titlebar-close > .toolbarbutton-icon,
-:root[aki-window-controls="mac"] .titlebar-close > image {
-  background-color: #ff5f57;
-}
-:root[aki-window-controls="mac"] .titlebar-min > .toolbarbutton-icon,
-:root[aki-window-controls="mac"] .titlebar-min > image {
-  background-color: #febc2e;
-}
-:root[aki-window-controls="mac"] .titlebar-max > .toolbarbutton-icon,
-:root[aki-window-controls="mac"] .titlebar-max > image,
-:root[aki-window-controls="mac"] .titlebar-restore > .toolbarbutton-icon,
-:root[aki-window-controls="mac"] .titlebar-restore > image {
-  background-color: #28c840;
-}
+    &::after {
+      content: none !important;
+    }
 
-/* --- Glyphs: shown only when the pointer is over the button group ----- */
-:root[aki-window-controls="mac"]
-  .titlebar-buttonbox:hover
-  .titlebar-close
-  > .toolbarbutton-icon,
-:root[aki-window-controls="mac"]
-  .titlebar-buttonbox:hover
-  .titlebar-close
-  > image {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.3 1.3l5.4 5.4M6.7 1.3L1.3 6.7' stroke='%234d0000' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") !important;
-}
-:root[aki-window-controls="mac"]
-  .titlebar-buttonbox:hover
-  .titlebar-min
-  > .toolbarbutton-icon,
-:root[aki-window-controls="mac"]
-  .titlebar-buttonbox:hover
-  .titlebar-min
-  > image {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.2 4h5.6' stroke='%23603800' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") !important;
-}
-:root[aki-window-controls="mac"]
-  .titlebar-buttonbox:hover
-  .titlebar-max
-  > .toolbarbutton-icon,
-:root[aki-window-controls="mac"]
-  .titlebar-buttonbox:hover
-  .titlebar-max
-  > image,
-:root[aki-window-controls="mac"]
-  .titlebar-buttonbox:hover
-  .titlebar-restore
-  > .toolbarbutton-icon,
-:root[aki-window-controls="mac"]
-  .titlebar-buttonbox:hover
-  .titlebar-restore
-  > image {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.4 3.1V1.4h1.7M6.6 4.9v1.7H4.9' stroke='%23003d12' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") !important;
-}
+    &::before {
+      content: "" !important;
+      display: block;
+      width: 12px;
+      height: 12px;
+      margin: auto;
+      border-radius: 50%;
+      box-sizing: border-box;
+      border: 0.5px solid rgba(0, 0, 0, 0.18);
+      background-color: var(--aki-wc-dot);
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 8px 8px;
+      transition: background-color 60ms ease;
+    }
 
-/* --- Pressed: ~15% darker -------------------------------------------- */
-:root[aki-window-controls="mac"] .titlebar-close:hover:active > .toolbarbutton-icon,
-:root[aki-window-controls="mac"] .titlebar-close:hover:active > image {
-  background-color: #d9504a;
-}
-:root[aki-window-controls="mac"] .titlebar-min:hover:active > .toolbarbutton-icon,
-:root[aki-window-controls="mac"] .titlebar-min:hover:active > image {
-  background-color: #d8a028;
-}
-:root[aki-window-controls="mac"] .titlebar-max:hover:active > .toolbarbutton-icon,
-:root[aki-window-controls="mac"] .titlebar-max:hover:active > image,
-:root[aki-window-controls="mac"] .titlebar-restore:hover:active > .toolbarbutton-icon,
-:root[aki-window-controls="mac"] .titlebar-restore:hover:active > image {
-  background-color: #22aa36;
-}
+    &:hover:active::before {
+      background-color: var(--aki-wc-dot-pressed);
+    }
+  }
 
-/* --- Unfocused window: all three go grey ----------------------------- */
-:root[aki-window-controls="mac"]:-moz-window-inactive .titlebar-button > .toolbarbutton-icon,
-:root[aki-window-controls="mac"]:-moz-window-inactive .titlebar-button > image {
-  background-color: #ddd6d3 !important;
-  background-image: none !important;
-}
+  /* macOS order: close, minimise, maximise. */
+  :root[aki-window-controls="mac"] .titlebar-close {
+    order: -1;
+    --aki-wc-dot: #ff5f57;
+    --aki-wc-dot-pressed: #d9504a;
+    --aki-wc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.3 1.3l5.4 5.4M6.7 1.3L1.3 6.7' stroke='%234d0000' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  :root[aki-window-controls="mac"] .titlebar-min {
+    --aki-wc-dot: #febc2e;
+    --aki-wc-dot-pressed: #d8a028;
+    --aki-wc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.2 4h5.6' stroke='%23603800' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  :root[aki-window-controls="mac"] :is(.titlebar-max, .titlebar-restore) {
+    --aki-wc-dot: #28c840;
+    --aki-wc-dot-pressed: #22aa36;
+    --aki-wc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.4 3.1V1.4h1.7M6.6 4.9v1.7H4.9' stroke='%23003d12' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  }
 
-/* --- RTL: mirror the group to the right ------------------------------ */
-:root[aki-window-controls="mac"]:-moz-locale-dir(rtl) .titlebar-buttonbox-container {
-  margin-inline-start: 0;
-  margin-inline-end: 14px;
+  /* Glyphs appear only while the pointer is over the group. */
+  :root[aki-window-controls="mac"] .titlebar-buttonbox:hover .titlebar-button::before {
+    background-image: var(--aki-wc-glyph);
+  }
+
+  /* Gecko hides max or restore by window state; keep exactly one visible
+     even if another rule forces display on the buttons. */
+  :root[aki-window-controls="mac"]:is([sizemode="maximized"], [sizemode="fullscreen"]) .titlebar-max,
+  :root[aki-window-controls="mac"]:not([sizemode="maximized"], [sizemode="fullscreen"]) .titlebar-restore {
+    display: none !important;
+  }
+
+  /* Unfocused window: all three go grey, no glyphs. */
+  :root[aki-window-controls="mac"]:-moz-window-inactive .titlebar-button::before {
+    background-color: #ddd6d3 !important;
+    background-image: none !important;
+  }
 }
