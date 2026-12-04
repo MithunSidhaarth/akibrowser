@@ -1,0 +1,28 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { estimateSavedMB, accumulate, formatSaved } from "../aki-sleep-stats.mjs";
+
+test("estimateSavedMB converts bytes to MB and guards bad input", () => {
+  assert.equal(estimateSavedMB(120 * 1024 * 1024), 120);
+  assert.equal(estimateSavedMB(0), 0);
+  assert.equal(estimateSavedMB(-5), 0);
+  assert.equal(estimateSavedMB(NaN), 0);
+});
+
+test("accumulate adds within a day and resets on a new day", () => {
+  let s = accumulate(null, 120, "2026-12-04");
+  s = accumulate(s, 80, "2026-12-04");
+  assert.equal(s.mb, 200); assert.equal(s.count, 2);
+  s = accumulate(s, 50, "2026-12-05"); // new day resets
+  assert.equal(s.mb, 50); assert.equal(s.count, 1); assert.equal(s.dayKey, "2026-12-05");
+});
+
+test("formatSaved uses MB then GB", () => {
+  assert.equal(formatSaved(320), "320 MB");
+  assert.equal(formatSaved(2048), "2.0 GB");
+  assert.equal(formatSaved(-1), "0 MB");
+});
