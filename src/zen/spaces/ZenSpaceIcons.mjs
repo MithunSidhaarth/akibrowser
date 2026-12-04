@@ -122,6 +122,21 @@ class nsZenWorkspaceIcons extends MozXULElement {
    */
   #updateWorkspaceIcon(button, workspace) {
     button.setAttribute("tooltiptext", workspace.name);
+    // Aki: expose the space's primary colour so aki-sidebar.css can tint the
+    // switcher pill. Gradient colours are stored as [r, g, b] or a CSS string.
+    const primary =
+      workspace.theme?.gradientColors?.find(color => color.isPrimary) ??
+      workspace.theme?.gradientColors?.[0];
+    if (Array.isArray(primary?.c)) {
+      button.style.setProperty(
+        "--aki-space-color",
+        `rgb(${primary.c.join(", ")})`
+      );
+    } else if (typeof primary?.c === "string") {
+      button.style.setProperty("--aki-space-color", primary.c);
+    } else {
+      button.style.removeProperty("--aki-space-color");
+    }
 
     const isSvgIcon = !!workspace.icon?.endsWith(".svg");
     const hasIcon = gZenWorkspaces.workspaceHasIcon(workspace);
@@ -229,6 +244,19 @@ class nsZenWorkspaceIcons extends MozXULElement {
       return;
     }
     buttons[selected].setAttribute("active", true);
+    // Aki: the active space's colour, for the selected-tab edge in
+    // aki-sidebar.css (kept apart from --zen-primary-color, which the dawn
+    // time-of-day accent overrides).
+    const spaceColor =
+      buttons[selected].style.getPropertyValue("--aki-space-color");
+    if (spaceColor) {
+      document.documentElement.style.setProperty(
+        "--aki-active-space-color",
+        spaceColor
+      );
+    } else {
+      document.documentElement.style.removeProperty("--aki-active-space-color");
+    }
     window.promiseDocumentFlushed(() => {
       buttons[selected].scrollIntoView({
         behavior: "smooth",
