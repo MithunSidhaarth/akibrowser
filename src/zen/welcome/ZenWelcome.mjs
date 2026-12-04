@@ -81,14 +81,18 @@
   function initializeZenWelcome() {
     document.documentElement.setAttribute("zen-welcome-stage", "true");
     const XUL = `
-      <html:video id="zen-welcome-video" autoplay="" loop="" muted=""
-                    disablepictureinpicture="" tabindex="-1"
-                    src="chrome://browser/content/zen-videos/welcome-background.mp4"></html:video>
+      <html:canvas id="aki-welcome-splash"></html:canvas>
       <html:div id="zen-welcome">
         <html:div id="zen-welcome-start">
-          <html:h1 id="zen-welcome-title"></html:h1>
-          <button class="footer-button primary" id="zen-welcome-start-button">
-          </button>
+          <html:div id="aki-welcome-glass">
+            <html:div id="aki-welcome-logo"></html:div>
+            <html:p id="aki-welcome-kicker" data-l10n-id="aki-welcome-kicker"></html:p>
+            <html:h1 id="zen-welcome-title"></html:h1>
+            <html:p id="aki-welcome-sub" data-l10n-id="aki-welcome-sub"></html:p>
+            <button class="footer-button primary" id="zen-welcome-start-button"
+                    data-l10n-id="aki-welcome-get-started">
+            </button>
+          </html:div>
         </html:div>
         <html:div id="zen-welcome-pages">
           <html:div id="zen-welcome-page-sidebar">
@@ -101,8 +105,32 @@
       </html:div>
     `;
     document.getElementById("browser").appendChild(parseXUL(XUL));
-    const video = document.getElementById("zen-welcome-video");
-    video.play().catch(() => {});
+    // Aki: a dawn "splash cursor" behind a liquid-glass card replaces Zen's
+    // background video. See src/aki/welcome/.
+    try {
+      Services.scriptloader.loadSubScript(
+        "chrome://browser/content/aki/aki-splash.js",
+        window
+      );
+      const glass = document.getElementById("aki-welcome-glass");
+      glass.addEventListener("pointermove", event => {
+        const rect = glass.getBoundingClientRect();
+        glass.style.setProperty(
+          "--aki-mx",
+          `${((event.clientX - rect.left) / rect.width) * 100}%`
+        );
+        glass.style.setProperty(
+          "--aki-my",
+          `${((event.clientY - rect.top) / rect.height) * 100}%`
+        );
+      });
+      window.gAkiStopWelcomeSplash = window.AkiSplash.start(
+        document.getElementById("aki-welcome-splash"),
+        { target: document.getElementById("browser") }
+      );
+    } catch (e) {
+      console.error("Aki: welcome splash failed to start", e);
+    }
     window.MozXULElement.insertFTLIfNeeded("browser/zen-welcome.ftl");
     window.MozXULElement.insertFTLIfNeeded("browser/migrationWizard.ftl");
     window.MozXULElement.insertFTLIfNeeded("browser/zen-migration.ftl");
@@ -214,14 +242,15 @@
   }
 
   function removeVideoBackground() {
-    const video = document.getElementById("zen-welcome-video");
-    if (!video) {
+    // Aki: the background is the splash canvas, not a video.
+    const splash = document.getElementById("aki-welcome-splash");
+    if (!splash) {
       return;
     }
-    animate(video, { opacity: 0 }, { duration: 0.6, ease: "easeOut" }).then(
+    animate(splash, { opacity: 0 }, { duration: 0.6, ease: "easeOut" }).then(
       () => {
-        video.pause();
-        video.remove();
+        window.gAkiStopWelcomeSplash?.();
+        splash.remove();
       }
     );
   }
@@ -945,6 +974,11 @@
       titleElement.appendChild(lineElement);
     }
     const chars = titleElement.querySelectorAll(".zen-welcome-char");
+    animate(
+      "#aki-welcome-glass",
+      { opacity: [0, 1], y: [24, 0], scale: [0.97, 1] },
+      { type: "spring", bounce: 0.2, visualDuration: 0.7, delay: 0.3 }
+    );
     await animate(
       chars,
       { opacity: [0, 1], y: [50, 0] },
@@ -960,13 +994,18 @@
       "click",
       async () => {
         await animate(
-          "#zen-welcome-title .zen-welcome-char, #zen-welcome-start-button",
+          "#zen-welcome-title .zen-welcome-char, #zen-welcome-start-button, #aki-welcome-kicker, #aki-welcome-sub, #aki-welcome-logo",
           { opacity: [1, 0], y: [0, -14] },
           {
             duration: 0.3,
             ease: "easeIn",
             delay: getMotion().stagger(0.012),
           }
+        );
+        await animate(
+          "#aki-welcome-glass",
+          { opacity: [1, 0], scale: [1, 0.97] },
+          { duration: 0.25, ease: "easeIn" }
         );
         new nsZenWelcomePages(getWelcomePages());
       },
