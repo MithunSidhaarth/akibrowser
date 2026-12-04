@@ -14,7 +14,10 @@
  *   - paint the dot ourselves on ::before (content: ""),
  *   - never touch `display` on the buttons, so Gecko keeps hiding
  *     .titlebar-max / .titlebar-restore depending on window state,
- *   - put close first (macOS order: close, minimise, maximise).
+ *   - pin the group to the window's top-right corner as a small notch, and
+ *     collapse Zen's full-width top strip, so there is no empty top bar
+ *     (user request 2026-12-04: "top bar in the right side only top").
+ *     Order stays minimise, maximise, close so close is outermost.
  *
  * Spec: 12px dots, 8px gap, 28px hit area; close #FF5F57, minimise #FEBC2E,
  * maximise #28C840; glyphs on group hover; pressed ~15% darker; unfocused
@@ -24,12 +27,32 @@
  */
 
 @media not (-moz-platform: macos) {
+  /* No full-width top bar: Zen's top strip shrinks to the canvas gap and its
+     other contents are hidden; only the button group stays visible. */
+  :root[aki-window-controls="mac"]:not([inDOMFullscreen="true"]) #zen-appcontent-navbar-wrapper {
+    height: var(--zen-element-separation) !important;
+    min-height: 0 !important;
+    opacity: 1 !important;
+    visibility: hidden;
+  }
+
+  /* The buttons: a small notch pinned to the top-right corner. */
   :root[aki-window-controls="mac"] .titlebar-buttonbox-container {
-    /* No vertical margin: the container is height:100% of the toolbar, so a
-       block margin pushed the buttons out of it and they were clipped. */
-    margin-block: 0 !important;
-    padding-inline: 10px;
+    visibility: visible;
+    pointer-events: auto !important;
+    position: fixed !important;
+    top: 0;
+    inset-inline-end: 0;
+    inset-inline-start: auto !important;
+    z-index: 10000;
+    height: 28px !important;
+    max-height: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding-inline: 10px 8px;
     align-items: center;
+    background: var(--zen-main-browser-background, #1d1724);
+    border-end-start-radius: 12px;
   }
 
   :root[aki-window-controls="mac"] .titlebar-buttonbox {
@@ -83,9 +106,7 @@
     }
   }
 
-  /* macOS order: close, minimise, maximise. */
   :root[aki-window-controls="mac"] .titlebar-close {
-    order: -1;
     --aki-wc-dot: #ff5f57;
     --aki-wc-dot-pressed: #d9504a;
     --aki-wc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.3 1.3l5.4 5.4M6.7 1.3L1.3 6.7' stroke='%234d0000' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
