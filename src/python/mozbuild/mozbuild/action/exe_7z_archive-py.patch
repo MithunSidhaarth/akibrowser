@@ -1,0 +1,12 @@
+diff --git a/python/mozbuild/mozbuild/action/exe_7z_archive.py b/python/mozbuild/mozbuild/action/exe_7z_archive.py
+--- a/python/mozbuild/mozbuild/action/exe_7z_archive.py
++++ b/python/mozbuild/mozbuild/action/exe_7z_archive.py
+@@ -56,7 +56,7 @@ def archive_exe(pkg_dir, tagfile, sfx_package, package, use_upx):
+                 mozpath.join(tmpdir, "app.7z"),
+                 "-mx",
+                 "-m0=BCJ2",
+-                "-m1=LZMA:d25",
++                "-m1=LZMA:d27:fb273",
+                 "-m2=LZMA:d19",
+                 "-m3=LZMA:d19",
+                 "-mb0:1",

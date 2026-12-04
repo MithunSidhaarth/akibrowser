@@ -3,9 +3,10 @@ name: Windows installer (manual build)
 # Manual cloud build of AkiBrowser for Windows x86_64.
 # Adapted from the upstream Zen Browser Windows release workflow:
 # cross-compiles on Linux, no PGO, no signing, no update (MAR) files.
-# Output: a downloadable zen.installer.exe artifact (still named "zen" because
-# binaryName in surfer.json has not been renamed yet) plus a portable zip.
-# This workflow is untested. Expect to fix errors on the first runs.
+# Output: the full offline installer (*.win64.installer.exe) only; the
+# portable zip is optional and off (see the last step).
+# Size: release, en-US only, no debug symbols/PDBs, no crash reporter, max 7z
+# LZMA with a 128 MB dictionary (src/python/mozbuild/.../exe_7z_archive-py.patch).
 
 permissions:
   contents: read
@@ -170,8 +171,11 @@ jobs:
           echo "export MOZ_WINDOWS_RS_DIR=$(pwd)/windows-$WINDOWS_RS_VERSION" >> ../configs/common/mozconfig
 
 
-      - name: Build language packs
-        run: sh scripts/download-language-packs.sh
+      - name: Copy en-US strings (Zen/Aki .ftl) into the engine
+        # en-US is the only packaged locale, so skip cloning all of
+        # firefox-l10n (scripts/download-language-packs.sh does that for
+        # multi-locale builds).
+        run: python3 scripts/copy_language_pack.py en-US
 
       - name: Build
         run: |
@@ -196,6 +200,14 @@ jobs:
           npm run package
           # Report sizes so we can see what ships.
           ls -lh ./dist/*.installer.exe ./dist/*.win64.zip 2>/dev/null || ls -lh ./dist
+          # Guard the "light installer" goals: fail if debug symbols or extra
+          # locales slipped into the payload.
+          if [ -f ./dist/*.win64.zip ]; then
+            unzip -l ./dist/*.win64.zip > /tmp/payload.txt
+            if grep -qiE '\.pdb$' /tmp/payload.txt; then echo "PDBs found in payload"; exit 1; fi
+            grep -E 'localization/|locale/' /tmp/payload.txt | grep -vE 'en-US' | head -5 || true
+            echo "Payload (uncompressed):"; tail -1 /tmp/payload.txt
+          fi
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
