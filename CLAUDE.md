@@ -103,14 +103,14 @@ Branch for this environment if direct `main` push is blocked:
   Protection (`cookieBehavior=5`), trackingprotection prefs on; **tab
   auto-unload** (`unloadOnLowMemory=true`, `min_inactive_duration_before_unload`).
 - **Chrome compatibility tooling** (`tools/chrome-compat/`, all unit-tested,
-  17 tests passing): `check-manifest.mjs` (flags Gecko blockers),
+  22 tests passing): `check-manifest.mjs` (flags Gecko blockers),
   `convert-crx.mjs` (Gecko id, MV3 service_worker→background.scripts, drop key),
   `ua-overrides.mjs`, `parse-chrome-bookmarks.mjs`.
 - **Chrome Web Store install flow** (written, needs a build):
   `tools/chrome-compat/crx-format.mjs` (+tests) — CRX2/3 strip, id parse,
   download URL; `src/zen/chrome-compat/AkiWebStoreInstall.sys.mjs` — UA spoof on
   the store + download→convert→**repack (nsIZipReader/Writer, written)**→
-  sideload; "Add to Aki" button still a scaffold; `prefs/zen/chrome-webstore.yaml` —
+  sideload; `prefs/zen/chrome-webstore.yaml` —
   `aki.chrome-compat.webstore-install.enabled=true`,
   `xpinstall.signatures.required=false` (the reason installs work on an Aki build
   but not stock Firefox).
@@ -143,6 +143,15 @@ Branch for this environment if direct `main` push is blocked:
   hooks `TabBrowserDiscarded` → setting/resting states + batch note
   "N tabs resting · ~X freed · Undo"; `window.AkiStats.summary()` for the start
   page. Memory per tab is an estimate (~100 MB). `docs/aki-features.md` §2.
+- **"Add to Aki" button** (written, needs a build): `AkiWebStore` JSWindowActor,
+  `src/zen/chrome-compat/actors/AkiWebStore{Child,Parent}.sys.mjs`, shipped via
+  `FINAL_TARGET_FILES.actors`, registered in `ZenActorsManager.sys.mjs` for
+  `chromewebstore.google.com`, gated on `aki.chrome-compat.webstore-install.enabled`.
+  Relabels the store's "Add to Chrome" button (or adds a floating one).
+- **Chrome API shim** (tested): `src/zen/chrome-compat/AkiChromeConvert.sys.mjs`
+  maps `side_panel`→`sidebar_action` and adds `aki-chrome-shim.js` (chrome.sidePanel
+  over sidebarAction, chrome.offscreen as a hidden background-page iframe). Used by
+  both the Web Store installer and `convert-crx.mjs`; `tests/shim.test.mjs`.
 - **Window-level Aki modules** are served from `chrome://browser/content/aki/`
   (`src/aki/jar.inc.mn`) and loaded per window on `load` from
   `ZenPreloadedScripts.js`.
@@ -190,9 +199,10 @@ features 1–5) is written and pushed — see §4. None of it has run in a build
    the 7z payload, and that stub carried Firefox's icon. `windows-installer.yml`
    now swaps it for `configs/branding/release/firefox.ico` with rcedit v2.0.0
    under the CI's wine (user approved 2026-12-04). Verify on the next CI run.
-4. **"Add to Aki" button** on Chrome Web Store pages: needs a content actor
-   (JSWindowActor) that injects the button and calls
-   `AkiWebStoreInstall.installFromId`.
+4. **Verify "Add to Aki"** in a build: the store's button text/markup may
+   change; the child falls back to a floating button. Chrome APIs still not
+   covered (gcm, debugger, identity.getAuthToken, declarativeContent,
+   enterprise/Chrome-OS) have no Gecko base to shim on.
 5. **Live dev data for the Dev themes** (localhost ports, PRs): needs a probe
    (e.g. a parent-side port scanner and an opt-in GitHub token). Until then
    the Dev themes say "shown on a build" instead of faking data.
@@ -222,7 +232,7 @@ User wants it **"very very light."** Current state:
 ## 8. How to verify what CAN be verified here
 
 - JS unit tests: `node --test "tools/chrome-compat/tests/*.test.mjs"` and
-  `node --test "tools/aki/tests/*.test.mjs"` (23 tests, all green as of 2026-12-04).
+  `node --test "tools/aki/tests/*.test.mjs"` (28 tests, all green as of 2026-12-04).
 - Pref YAML sanity: `python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f
   in glob.glob('prefs/**/*.yaml',recursive=True)]"`.
 - Static look of a start-page theme: open `src/aki/newtab/themes/<id>.html` in

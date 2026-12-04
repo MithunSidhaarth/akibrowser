@@ -20,9 +20,13 @@ extension, and what will not work.
 - A Chrome extension usually needs two mechanical fixes to load on Gecko:
   a Gecko add-on id, and (for MV3) its background **service worker** rewritten
   to a background **script**. Our converter does both.
-- Extensions that rely on **Chrome-only APIs** (`offscreen`, `gcm`,
-  `debugger`, `declarativeContent`, `sidePanel`, enterprise/Chrome-OS APIs)
-  will not fully work until the author replaces those calls.
+- Aki also **shims two Chrome-only APIs** that many popular extensions use:
+  `chrome.sidePanel` (the panel opens in Aki's sidebar) and `chrome.offscreen`
+  (run as a hidden frame in the background page). See "Aki's shim" below.
+- Extensions that rely on other **Chrome-only APIs** (`gcm`, `debugger`,
+  `declarativeContent`, `identity.getAuthToken`, enterprise/Chrome-OS APIs)
+  will not fully work until the author replaces those calls. No browser
+  outside Chrome can make every Chrome extension work.
 
 ## Installing a Chrome extension today
 
@@ -63,21 +67,44 @@ extension, and what will not work.
    drop an unsigned add-on on a user. The temporary-load path above needs no
    signing and is the right way to test.
 
+## Aki's shim: `chrome.sidePanel` and `chrome.offscreen`
+
+`src/zen/chrome-compat/AkiChromeConvert.sys.mjs` (shared by the Web Store
+installer and `convert-crx.mjs`; tested in
+`tools/chrome-compat/tests/shim.test.mjs`) does this at convert time:
+
+- `side_panel.default_path` → `sidebar_action.default_panel`, so the panel
+  opens in Aki's sidebar.
+- Adds `aki-chrome-shim.js` as the **first background script**. It provides:
+  - `chrome.sidePanel.setOptions / getOptions / open / setPanelBehavior /
+    getPanelBehavior`, on top of `sidebarAction`;
+  - `chrome.offscreen.createDocument / closeDocument / hasDocument` (plus
+    `runtime.getContexts` for the offscreen check), as one hidden iframe in
+    the background page. The offscreen page talks to the extension with
+    `runtime.sendMessage` as on Chrome;
+  - no-op `skipWaiting()` / `clients.claim()` so service-worker lifecycle code
+    does not throw in an event page.
+- Drops the `offscreen` and `sidePanel` permissions Gecko does not know.
+
+Limits: `sidePanel.open()` must come from a user action (same as Chrome); the
+sidebar is per window, not per tab, so a per-tab `enabled:false` closes it.
+Background **pages** (MV2 `background.page`) need the shim's `<script>` added
+by hand; the converter says so.
+
 ## What will not work on Gecko
 
-These Chrome APIs have **no Gecko equivalent**. An extension that depends on one
+`chrome.offscreen` and `chrome.sidePanel` used to be in this table; Aki now
+shims them (next section). These Chrome APIs have **no Gecko equivalent**. An extension that depends on one
 will fail that feature (the checker flags them):
 
 | Chrome API | Why / what to do |
 | --- | --- |
-| `chrome.offscreen` | No equivalent. Use a background script, hidden tab, or extension page. |
-| `chrome.sidePanel` + `side_panel` | Use Firefox's `sidebar_action` + `sidebarAction` instead. |
 | `chrome.gcm` | Google Cloud Messaging is Chrome-only. |
 | `chrome.debugger` | Not implemented (Gecko bug 1316741). |
 | `chrome.declarativeContent` | Use content scripts with your own matching. |
 | `chrome.tabGroups` | Not implemented. |
 | `chrome.enterprise.*`, `chrome.platformKeys` | Managed-policy APIs, not implemented. |
-| `chrome.offscreen`, `chrome.printing`, `chrome.readingList`, `chrome.documentScan`, `chrome.fileSystemProvider`, `chrome.wallpaper`, `chrome.vpnProvider` | Chrome / Chrome OS only. |
+| `chrome.printing`, `chrome.readingList`, `chrome.documentScan`, `chrome.fileSystemProvider`, `chrome.wallpaper`, `chrome.vpnProvider` | Chrome / Chrome OS only. |
 
 Behaviour that **differs** (loads, but test it):
 
@@ -145,8 +172,20 @@ The repackaging step (unzip → convert → rezip with `nsIZipReader`/`nsIZipWri
 is written in `src/zen/chrome-compat/AkiWebStoreInstall.sys.mjs`, and the module
 is registered (`resource:///modules/aki/`, `src/zen/chrome-compat/moz.build`) and
 started from `ZenPreloadedScripts.js`. It can only run inside a build, so it is
-not yet verified. The "Add to Aki" content button on store pages is still a
-**scaffold** (needs a content actor).
+not yet verified.
+
+The **"Add to Aki" button** is the `AkiWebStore` JSWindowActor
+(`src/zen/chrome-compat/actors/AkiWebStoreChild.sys.mjs` + `…Parent.sys.mjs`,
+shipped to `resource:///actors/`, registered in
+`src/zen/common/sys/ZenActorsManager.sys.mjs` on
+`https://chromewebstore.google.com/*`, enabled by
+`aki.chrome-compat.webstore-install.enabled`). On a `/detail/…/<id>` page the
+child finds the store's own "Add to Chrome" button by its text, relabels it
+"Add to Aki" and takes over its click; if there is none it adds a floating
+dawn-gradient button. It re-checks as the store navigates (it is a single-page
+app). The click sends the id to the parent, which checks the id and that the
+page is the store, then runs `installFromId`. Errors show on the button.
+Written, not yet run in a build.
 
 ### What still won't work
 
@@ -154,9 +193,9 @@ Installing succeeds, but Chrome-only behaviour inside an extension still fails o
 Gecko — exactly what `check-manifest.mjs` flags. Run it on anything important
 before relying on it. The common blockers:
 
-- **Chrome-only APIs** — `chrome.offscreen`, `chrome.gcm`, `chrome.debugger`,
-  `chrome.declarativeNetRequest` beyond Gecko's rule limits, some
-  `chrome.sidePanel`, `chrome.identity` getAuthToken (Google-account tied), and
+- **Chrome-only APIs** — `chrome.gcm`, `chrome.debugger`,
+  `chrome.declarativeNetRequest` beyond Gecko's rule limits,
+  `chrome.identity` getAuthToken (Google-account tied), and
   others. Features using them silently break.
 - **MV3 service workers** that depend on Chrome-specific lifecycle details may
   not survive the rewrite to an event page.
