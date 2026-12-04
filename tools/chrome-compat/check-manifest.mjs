@@ -39,12 +39,19 @@ export const UNSUPPORTED_APIS = {
   vpnProvider: "Chrome OS only.",
 };
 
+// APIs Gecko lacks but convert-crx.mjs shims (AkiChromeConvert.sys.mjs). The
+// install flow on an Aki build applies the same shim.
+const SHIMMED_APIS = {
+  offscreen: "Gecko has no offscreen API. convert adds Aki's shim, which runs the offscreen page as a hidden frame in the background page.",
+  sidePanel: "Gecko has no sidePanel API. convert maps side_panel to sidebar_action and adds Aki's chrome.sidePanel shim.",
+};
+
 // Manifest keys that Gecko ignores or handles differently.
 const MANIFEST_KEY_NOTES = {
   key: { level: "autofix", msg: "The 'key' id-pinning field is ignored by Gecko. Use browser_specific_settings.gecko.id instead (convert adds one)." },
-  side_panel: { level: "warning", msg: "side_panel has no Gecko equivalent; convert to sidebar_action if you need a panel." },
+  side_panel: { level: "autofix", msg: "side_panel has no Gecko equivalent; convert maps it to sidebar_action (Aki's sidebar)." },
   minimum_chrome_version: { level: "warning", msg: "Ignored by Gecko. Set browser_specific_settings.gecko.strict_min_version if you need a floor." },
-  update_url: { level: "warning", msg: "Chrome Web Store update URL is ignored; Gecko uses its own update mechanism." },
+  update_url: { level: "autofix", msg: "Points at Google's updater, which Gecko cannot use; convert removes it." },
 };
 
 function findingsForManifest(m) {
@@ -87,8 +94,10 @@ function findingsForManifest(m) {
   const perms = [...(m.permissions || []), ...(m.optional_permissions || [])];
   for (const p of perms) {
     const api = String(p).split(".")[0];
-    if (UNSUPPORTED_APIS[api]) {
-      const level = api === "sidePanel" || api === "tabGroups" ? "warning" : "blocker";
+    if (SHIMMED_APIS[api]) {
+      add("autofix", `permissions:${p}`, SHIMMED_APIS[api]);
+    } else if (UNSUPPORTED_APIS[api]) {
+      const level = api === "tabGroups" ? "warning" : "blocker";
       add(level, `permissions:${p}`, UNSUPPORTED_APIS[api]);
     }
   }

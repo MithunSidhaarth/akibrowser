@@ -12,8 +12,8 @@
  * the manifest conversion is tested in tools/chrome-compat/convert-crx.mjs.
  * Registered as resource:///modules/aki/AkiWebStoreInstall.sys.mjs and
  * initialised at startup (ZenPreloadedScripts.js); the XPI repack is written
- * (nsIZipReader/nsIZipWriter). Still to do: the content actor that surfaces
- * the "Add to Aki" button on store pages.
+ * (nsIZipReader/nsIZipWriter). The "Add to Aki" button on store pages is the
+ * AkiWebStore JSWindowActor (actors/AkiWebStoreChild/Parent.sys.mjs).
  *
  * Flow, when aki.chrome-compat.webstore-install.enabled is true:
  *   1. Send a Chrome UA on chromewebstore.google.com so the store serves its
@@ -24,13 +24,15 @@
  *      and hand it to AddonManager, which prompts the user to confirm.
  *
  * Installing works only because Aki's build sets xpinstall.signatures.required
- * = false (converted add-ons are not AMO-signed). Chrome-only APIs still do not
- * run; check-manifest.mjs lists them.
+ * = false (converted add-ons are not AMO-signed). chrome.sidePanel and chrome.offscreen
+ * are shimmed (AkiChromeConvert.sys.mjs); APIs with no Gecko counterpart still
+ * do not run, and check-manifest.mjs lists them.
  */
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   FileUtils: "resource://gre/modules/FileUtils.sys.mjs",
+  AkiChromeConvert: "resource:///modules/aki/AkiChromeConvert.sys.mjs",
 });
 const PREF_ENABLED = "aki.chrome-compat.webstore-install.enabled";
 const UA_PREF = "general.useragent.override.chromewebstore.google.com";
@@ -100,7 +102,9 @@ function convertManifestForGecko(input, geckoId) {
   }
   delete m.key;
   delete m.update_url; // points at Google's updater
-  return m;
+  // Side panel → sidebar, plus the chrome.sidePanel / chrome.offscreen shim.
+  const { needsShim } = lazy.AkiChromeConvert.applyChromeApiShims(m);
+  return { manifest: m, needsShim };
 }
 
 // --- Engine ----------------------------------------------------------------
@@ -193,7 +197,8 @@ export const AkiWebStoreInstall = {
         throw new Error("The download has no manifest.json.");
       }
       const manifest = JSON.parse(readEntry(reader, "manifest.json"));
-      const converted = convertManifestForGecko(manifest, `${id}@chrome.akibrowser`);
+      const { manifest: converted, needsShim } =
+        convertManifestForGecko(manifest, `${id}@chrome.akibrowser`);
 
       writer.open(new lazy.FileUtils.File(xpiPath), PR_RDWR | PR_CREATE_FILE | PR_TRUNCATE);
       const now = Date.now() * 1000;
@@ -213,6 +218,14 @@ export const AkiWebStoreInstall = {
         .createInstance(Ci.nsIArrayBufferInputStream);
       stream.setData(body.buffer, 0, body.byteLength);
       writer.addEntryStream("manifest.json", now, Ci.nsIZipWriter.COMPRESSION_DEFAULT, stream, false);
+      if (needsShim) {
+        const shim = new TextEncoder().encode(lazy.AkiChromeConvert.SHIM_SOURCE);
+        const shimStream = Cc["@mozilla.org/io/arraybuffer-input-stream;1"]
+          .createInstance(Ci.nsIArrayBufferInputStream);
+        shimStream.setData(shim.buffer, 0, shim.byteLength);
+        writer.addEntryStream(lazy.AkiChromeConvert.SHIM_FILE, now,
+          Ci.nsIZipWriter.COMPRESSION_DEFAULT, shimStream, false);
+      }
     } finally {
       try { writer.close(); } catch (_) {}
       try { reader.close(); } catch (_) {}
