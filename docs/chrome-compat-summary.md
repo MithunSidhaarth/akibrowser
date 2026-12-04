@@ -9,8 +9,22 @@ All on `main`, Gecko kept as the engine.
 - `tools/chrome-compat/convert-crx.mjs` — adds a Gecko add-on id, rewrites MV3
   `service_worker` → `background.scripts`, drops `key`.
 - `docs/chrome-extensions.md` — install paths (about:debugging temporary, or
-  sign) and the full "won't work on Gecko" list. In-browser Web Store flow is
-  labelled **Planned**.
+  sign) and the full "won't work on Gecko" list.
+
+## 2.1b Add from Chrome Web Store — built as code, needs a build to verify
+- `tools/chrome-compat/crx-format.mjs` — CRX2/CRX3 header strip → ZIP, Web Store
+  id parse, ondemand `.crx` download URL. Unit-tested
+  (`tools/chrome-compat/tests/crx.test.mjs`, 5/5).
+- `src/zen/chrome-compat/AkiWebStoreInstall.sys.mjs` — engine: sends a Chrome UA
+  on `chromewebstore.google.com` so the store drops the "Switch to Chrome"
+  banner, then downloads → converts → sideloads via `AddonManager`. The
+  unzip/convert/rezip repackaging and the "Add to Aki" content button are
+  scaffolded (run only in a build).
+- `prefs/zen/chrome-webstore.yaml` — `aki.chrome-compat.webstore-install.enabled`
+  (on) and `xpinstall.signatures.required = false` (the reason this works on an
+  Aki build but not on stock Firefox).
+- Still blocked by Gecko: Chrome-only APIs, some MV3 service workers, themes,
+  licence-checked extensions.
 
 ## 2.2 Per-site Chrome UA fallback — logic built & tested; engine wire-up Planned
 - `prefs/zen/chrome-compat.yaml` — `aki.chrome-compat.ua-fallback.enabled`

@@ -7,8 +7,10 @@ work on Gecko at all. This page explains what works, how to install a Chrome
 extension, and what will not work.
 
 > **Status.** The command-line tools in `tools/chrome-compat/` are built and
-> tested. A one-click "install from the Chrome Web Store" button inside the
-> browser is **Planned**, not built — see the end of this page.
+> tested. The in-browser **"Add from Chrome Web Store"** flow is now built as
+> code (CRX download + convert + sideload, plus the Web Store UA so the store
+> stops blocking Aki) but **needs a real Aki build to verify** — see
+> "Add from the Chrome Web Store" below.
 
 ## The short version
 
@@ -95,10 +97,71 @@ Full reference: MDN
 and the
 [porting guide](https://extensionworkshop.com/documentation/develop/porting-a-google-chrome-extension/).
 
-## Planned: in-browser Chrome Web Store install
+## Add from the Chrome Web Store
 
-A built-in flow (paste a Chrome Web Store link → AkiBrowser downloads the CRX,
-runs the compatibility check and converter, and offers to load or sign it) is
-**Planned**. It is not built yet. The logic the tools in `tools/chrome-compat/`
-already implement is what that flow would reuse. Fetching from the Chrome Web
-Store is subject to Google's terms, so that step stays an explicit user action.
+**Status: built as code, needs a real Aki build to verify.** This is why Aki can
+install extensions where stock Firefox can't — Aki is its own Gecko build, so it
+turns off AMO signature enforcement (`xpinstall.signatures.required = false`,
+set in `prefs/zen/chrome-webstore.yaml`) and can install the converted add-on.
+
+### Why the store blocks Aki, and what we do about it
+
+The Chrome Web Store checks the user-agent and shows non-Chrome browsers a
+"Switch to Chrome to install extensions and themes" banner instead of the
+install UI. When `aki.chrome-compat.webstore-install.enabled` is on, Aki sends a
+Chrome user-agent **only** on `chromewebstore.google.com`
+(`AkiWebStoreInstall._sync` sets `general.useragent.override.…`), so the store
+serves its normal listing and install UI.
+
+### What the user does
+
+1. Open any extension page on `chromewebstore.google.com` in Aki.
+2. The store now shows the listing normally (no "Switch to Chrome" banner).
+   Aki adds an **"Add to Aki"** button next to the store's own install button.
+3. Click **Add to Aki**. Aki downloads the extension, converts it for Gecko, and
+   shows the normal add-on install prompt. Confirm it.
+4. The extension appears in `about:addons` like any other.
+
+That's it — no `about:debugging`, no manual CRX download, no signing step.
+
+### How it works under the hood
+
+- **Download.** `buildCrxDownloadUrl(id)` builds the Web Store "ondemand"
+  endpoint (`clients2.google.com/service/update2/crx?…`), the same one Chrome
+  uses; it 302-redirects to the raw `.crx`.
+- **Unwrap.** A `.crx` is a short header followed by a ZIP. `stripCrxHeader`
+  (CRX2 and CRX3) returns the ZIP. Both live in
+  `tools/chrome-compat/crx-format.mjs` and are unit-tested
+  (`tools/chrome-compat/tests/crx.test.mjs`); `AkiWebStoreInstall.sys.mjs`
+  mirrors them.
+- **Convert.** `convertManifest` (from `convert-crx.mjs`) adds a stable Gecko
+  add-on id, rewrites an MV3 `service_worker` into `background.scripts`, and
+  drops the Chrome-only `key`. The ZIP is repackaged as an `.xpi`.
+- **Install.** The `.xpi` is handed to `AddonManager`, which prompts the user.
+  Installing an unsigned add-on is only possible because of the signing pref
+  above.
+
+The repackaging step (unzip → convert → rezip with `nsIZipReader`/`nsIZipWriter`)
+and the "Add to Aki" content button are present as a **scaffold** in
+`src/zen/chrome-compat/AkiWebStoreInstall.sys.mjs`; they can only run inside a
+build, so they are not yet verified.
+
+### What still won't work
+
+Installing succeeds, but Chrome-only behaviour inside an extension still fails on
+Gecko — exactly what `check-manifest.mjs` flags. Run it on anything important
+before relying on it. The common blockers:
+
+- **Chrome-only APIs** — `chrome.offscreen`, `chrome.gcm`, `chrome.debugger`,
+  `chrome.declarativeNetRequest` beyond Gecko's rule limits, some
+  `chrome.sidePanel`, `chrome.identity` getAuthToken (Google-account tied), and
+  others. Features using them silently break.
+- **MV3 service workers** that depend on Chrome-specific lifecycle details may
+  not survive the rewrite to an event page.
+- **Themes.** The store banner also mentions themes; Chrome themes are a
+  different packaging and are out of scope for this flow.
+- **Enterprise/policy-pinned or paid/licensed extensions** that phone home to
+  Google for a licence check.
+
+Fetching from the Chrome Web Store is subject to Google's terms; the download is
+always started by an explicit user click, never in the background.
