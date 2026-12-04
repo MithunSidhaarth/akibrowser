@@ -78,19 +78,110 @@
     return window.MozXULElement.parseXULToFragment(xul);
   }
 
+  /**
+   * Aki: small interactions on the start stage. The crystal tilts toward the
+   * pointer with a moving highlight, the button is magnetic, the title
+   * re-scrambles on hover, and Enter starts. All undone when the stage ends.
+   */
+  function initAkiWelcomeInteractions() {
+    const browser = document.getElementById("browser");
+    const crystal = document.getElementById("aki-welcome-crystal");
+    const button = document.getElementById("zen-welcome-start-button");
+    const title = document.getElementById("zen-welcome-title");
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const onMove = event => {
+      const rect = browser.getBoundingClientRect();
+      const nx = (event.clientX - rect.left) / rect.width - 0.5;
+      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+      if (crystal && !reduce) {
+        crystal.style.setProperty("--aki-ry", `${(nx * 28).toFixed(2)}deg`);
+        crystal.style.setProperty("--aki-rx", `${(-ny * 28).toFixed(2)}deg`);
+      }
+      crystal?.style.setProperty("--aki-sx", `${(50 + nx * 90).toFixed(1)}%`);
+      crystal?.style.setProperty("--aki-sy", `${(40 + ny * 90).toFixed(1)}%`);
+      crystal?.style.setProperty("--aki-bx", `${(50 - nx * 120).toFixed(1)}%`);
+      if (button && !reduce) {
+        const b = button.getBoundingClientRect();
+        const dx = event.clientX - (b.left + b.width / 2);
+        const dy = event.clientY - (b.top + b.height / 2);
+        const pull = Math.max(0, 1 - Math.hypot(dx, dy) / 140);
+        button.style.translate = `${(dx * 0.25 * pull).toFixed(1)}px ${(dy * 0.35 * pull).toFixed(1)}px`;
+      }
+    };
+    const kGlyphs = "\u2593\u2591\u2592/\\<>_-=+*#~";
+    let lastScramble = 0;
+    const onTitleEnter = () => {
+      const now = performance.now();
+      if (reduce || now - lastScramble < 1200) {
+        return;
+      }
+      lastScramble = now;
+      const chars = [...title.querySelectorAll(".zen-welcome-char")];
+      chars.forEach((el, i) => {
+        el.dataset.akiChar ??= el.textContent;
+        const until = now + 220 + i * 40;
+        const spin = t => {
+          if (t >= until || !el.isConnected) {
+            el.textContent = el.dataset.akiChar;
+            el.classList.remove("aki-scramble");
+            return;
+          }
+          el.textContent = kGlyphs[(Math.random() * kGlyphs.length) | 0];
+          el.classList.add("aki-scramble");
+          window.requestAnimationFrame(spin);
+        };
+        window.requestAnimationFrame(spin);
+      });
+    };
+    const onKey = event => {
+      if (event.key === "Enter" && document.getElementById("zen-welcome-start")) {
+        button?.click();
+      }
+    };
+    browser.addEventListener("pointermove", onMove);
+    title?.addEventListener("pointerenter", onTitleEnter);
+    window.addEventListener("keydown", onKey);
+    button?.addEventListener(
+      "click",
+      () => {
+        browser.removeEventListener("pointermove", onMove);
+        title?.removeEventListener("pointerenter", onTitleEnter);
+        window.removeEventListener("keydown", onKey);
+      },
+      { once: true }
+    );
+  }
+
   function initializeZenWelcome() {
     document.documentElement.setAttribute("zen-welcome-stage", "true");
     const XUL = `
       <html:canvas id="aki-welcome-splash"></html:canvas>
       <html:div id="zen-welcome">
         <html:div id="zen-welcome-start">
+          <html:div class="aki-welcome-corner aki-welcome-tl">
+            <html:div class="aki-welcome-mini-logo"></html:div>
+            <html:span>aki</html:span>
+          </html:div>
+          <html:div class="aki-welcome-corner aki-welcome-tr">01 / 04</html:div>
+          <html:div class="aki-welcome-corner aki-welcome-bl">
+            <html:span class="aki-welcome-dot"></html:span>
+            <html:span data-l10n-id="aki-welcome-private"></html:span>
+          </html:div>
           <html:div id="aki-welcome-glass">
-            <html:div id="aki-welcome-logo"></html:div>
-            <html:p id="aki-welcome-kicker" data-l10n-id="aki-welcome-kicker"></html:p>
+            <html:div id="aki-welcome-crystal">
+              <html:div class="aki-welcome-edge"></html:div>
+              <html:div class="aki-welcome-face"></html:div>
+              <html:div id="aki-welcome-logo"></html:div>
+              <html:div class="aki-welcome-spec"></html:div>
+            </html:div>
             <html:h1 id="zen-welcome-title"></html:h1>
+            <html:p id="aki-welcome-kicker" data-l10n-id="aki-welcome-kicker"></html:p>
             <button class="footer-button primary" id="zen-welcome-start-button"
                     data-l10n-id="aki-welcome-get-started">
             </button>
+            <html:p id="aki-welcome-key" data-l10n-id="aki-welcome-press-enter"></html:p>
           </html:div>
         </html:div>
         <html:div id="zen-welcome-pages">
@@ -118,7 +209,10 @@
           colors: ["#FF9688", "#EE7FC0", "#AA7DE6"],
           rainbow: false,
           theme: "light",
-          swirl: 3,
+          intensity: 0.7,
+          size: 0.9,
+          swirl: 4,
+          trail: 1.2,
           clickSplash: true,
           intro: true,
         }
@@ -126,6 +220,7 @@
     } catch (e) {
       console.error("Aki: welcome splash failed to start", e);
     }
+    initAkiWelcomeInteractions();
     window.MozXULElement.insertFTLIfNeeded("browser/zen-welcome.ftl");
     window.MozXULElement.insertFTLIfNeeded("browser/migrationWizard.ftl");
     window.MozXULElement.insertFTLIfNeeded("browser/zen-migration.ftl");
@@ -989,7 +1084,7 @@
       "click",
       async () => {
         await animate(
-          "#zen-welcome-title .zen-welcome-char, #zen-welcome-start-button, #aki-welcome-kicker, #aki-welcome-logo",
+          "#zen-welcome-title .zen-welcome-char, #zen-welcome-start-button, #aki-welcome-kicker, #aki-welcome-key, #aki-welcome-crystal, .aki-welcome-corner",
           { opacity: [1, 0], y: [0, -14] },
           {
             duration: 0.3,

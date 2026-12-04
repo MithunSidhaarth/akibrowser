@@ -185,7 +185,10 @@ Status: written 2026-12-04, needs a build to verify.
 The first-run welcome (Zen's `src/zen/welcome/`) now opens on a white page
 with a clear crystal-glass card over a WebGL dawn-ink "splash cursor" instead
 of Zen's background video: logo, "Welcome to Aki", "Beyond the feed" and a
-**Get started with Aki** button. Clean and minimal, by request (no subtitle). The
+**Get started with Aki** button. Clean and minimal, by request (no subtitle).
+Interactive (igloo.inc-inspired): the crystal slab with the Aki mark tilts
+toward the pointer, the title re-scrambles on hover, the button is magnetic,
+Enter starts, and tiny mono labels sit in three corners. The
 later pages (import, theme, spaces) are Zen's, unchanged.
 
 - `src/aki/welcome/aki-splash.js` — WebGL2 fluid simulation ported to plain
