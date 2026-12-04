@@ -1,0 +1,11 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Use the Aki Dawn Start Page as the home page and home button target.
+# (Replacing the new-tab page as well needs an about:newtab override and is a
+# follow-up; see docs/aki-features.md.)
+- name: browser.startup.homepage
+  value: "chrome://browser/content/aki-start/aki-start.html"
+- name: browser.startup.page
+  value: 1
