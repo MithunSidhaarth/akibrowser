@@ -178,11 +178,17 @@ jobs:
         run: python3 scripts/copy_language_pack.py en-US
 
       - name: Put the Aki icon on the installer wrapper
+        # Cosmetic: a failure here must not block the 3h build. The wine
+        # launcher needs the 32-bit glibc loader, so try to install it first.
+        continue-on-error: true
         # The final installer .exe is Mozilla's prebuilt 7-Zip SFX stub plus
         # the 7z payload, and that stub carries Firefox's icon. Swap the
         # stub's icon resource for Aki's before packaging. rcedit is pinned.
         run: |
           set -euxo pipefail
+          sudo dpkg --add-architecture i386 || true
+          sudo apt-get -o Acquire::Retries=3 update || true
+          sudo apt-get install -y libc6:i386 || true
           curl -fsSL -o /tmp/rcedit.exe \
             https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe
           SFX="$PWD/engine/other-licenses/7zstub/firefox/7zSD.Win32.sfx"
