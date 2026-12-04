@@ -182,14 +182,17 @@ Both are served at `chrome://browser/content/aki/` (`src/aki/jar.inc.mn`).
 
 Status: written 2026-12-04, needs a build to verify.
 
-The first-run welcome (Zen's `src/zen/welcome/`) now opens on a liquid-glass
-card over a dawn "splash cursor" instead of Zen's background video:
-"Welcome to Aki · Beyond the feed" and a **Get started with Aki** button. The
+The first-run welcome (Zen's `src/zen/welcome/`) now opens on a white page
+with a clear crystal-glass card over a WebGL dawn-ink "splash cursor" instead
+of Zen's background video: logo, "Welcome to Aki", "Beyond the feed" and a
+**Get started with Aki** button. Clean and minimal, by request (no subtitle). The
 later pages (import, theme, spaces) are Zen's, unchanged.
 
-- `src/aki/welcome/aki-splash.js` — canvas splash (additive dawn blobs, CSS
-  blur, idle figure-eight, off under reduced motion); loaded with
-  `loadSubScript` from `ZenWelcome.mjs`, stopped when the pages finish.
+- `src/aki/welcome/aki-splash.js` — WebGL2 fluid simulation ported to plain
+  JS from React Bits' SplashCursor (MIT + Commons Clause; attribution kept in
+  the file). Light theme, dawn palette, click bursts, intro stroke, no-op
+  without WebGL2. Loaded with `loadSubScript` from `ZenWelcome.mjs`, stopped
+  and its GL context released when the welcome pages finish.
 - `src/aki/welcome/aki-welcome.css` — glass card, title, CTA; linked from
   `zen-assets.inc.xhtml`, served via `src/aki/jar.inc.mn`.
 - Strings in `locales/en-US/browser/browser/zen-welcome.ftl`
