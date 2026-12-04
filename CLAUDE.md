@@ -200,8 +200,9 @@ respect reduced-motion.
 1. **Dawn palette + time-of-day theme** — warm sunrise→dusk accent gradient;
    chrome accent tint shifts by time of day.
 2. **Floating content canvas** — page in a rounded, inset, soft-shadowed panel.
-3. **Spaces as soft tinted pills** — colour-tinted rounded pills, generous
-   spacing.
+3. **Spaces as soft tinted pills** — DONE (written, needs a build): see
+   `docs/aki-features.md` §4 "Clean sidebar and spaces" (also adds default
+   Job / Work / Home spaces, pref `aki.spaces.first-run`).
 4. **Signature spring motion** — one consistent spring easing token across tab
    open, space switch, panel reveal.
 5. **Branded tab-unload micro-interaction** — gentle dim/fade + "X MB freed" when
