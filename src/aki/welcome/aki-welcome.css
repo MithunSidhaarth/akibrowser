@@ -1,0 +1,124 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/*
+ * Aki welcome: "Beyond the feed" on a liquid-glass card over a dawn splash
+ * cursor (src/aki/welcome/aki-splash.js). Replaces Zen's video start stage;
+ * the later Zen welcome pages (import, theme, spaces) are unchanged.
+ */
+
+#aki-welcome-splash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: blur(22px) saturate(140%);
+  background:
+    radial-gradient(60% 50% at 20% 15%, #2a1838 0, transparent 70%),
+    radial-gradient(50% 50% at 85% 90%, #2b1530 0, transparent 70%),
+    #0d0912;
+}
+
+#zen-welcome-start {
+  padding: 24px;
+}
+
+#aki-welcome-glass {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 48px 48px 40px;
+  border-radius: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #f6eff8;
+  opacity: 0;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.08)),
+    rgba(22, 12, 30, 0.42);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 40px rgba(255, 255, 255, 0.05),
+    0 30px 80px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+
+  /* Specular highlight that follows the pointer. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(240px 160px at var(--aki-mx, 30%) var(--aki-my, 0%), rgba(255, 255, 255, 0.22), transparent 70%);
+  }
+
+  /* Bright top rim. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 8%;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+    opacity: 0.6;
+  }
+}
+
+#aki-welcome-logo {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='20' y1='20' x2='100' y2='100'%3E%3Cstop stop-color='%23FF9688'/%3E%3Cstop offset='.5' stop-color='%23EE7FC0'/%3E%3Cstop offset='1' stop-color='%23AA7DE6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='54' cy='66' r='30' fill='none' stroke='url(%23g)' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M84 36V96' stroke='url(%23g)' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#aki-welcome-kicker {
+  margin: 0 0 6px;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+#zen-welcome-start #aki-welcome-glass #zen-welcome-title {
+  max-width: none;
+  transform: none;
+  font-size: 4.2rem;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: #ffe6ef;
+}
+
+#aki-welcome-sub {
+  margin: 14px auto 28px;
+  max-width: 40ch;
+  font-size: 15px;
+  color: #f1e6f5;
+  text-shadow: 0 1px 12px rgba(13, 9, 18, 0.6);
+}
+
+#zen-welcome-start #zen-welcome-start-button {
+  min-height: 52px;
+  padding: 0 28px !important;
+  border-radius: 999px !important;
+  font-weight: 600;
+  color: #2a0f22 !important;
+  fill: #2a0f22 !important;
+  background: linear-gradient(100deg, #ff9688, #ee7fc0 55%, #aa7de6) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 10px 30px rgba(238, 127, 192, 0.35);
+  flex-direction: row-reverse;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #aki-welcome-splash {
+    filter: none;
+  }
+}

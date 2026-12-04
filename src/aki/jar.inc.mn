@@ -13,3 +13,5 @@
         content/browser/aki/aki-sleep-stats.mjs                                 (../../aki/sleep-saver/aki-sleep-stats.mjs)
         content/browser/aki/aki-sleep-saver.css                                 (../../aki/sleep-saver/aki-sleep-saver.css)
         content/browser/aki/aki-sidebar.css                                     (../../aki/sidebar/aki-sidebar.css)
+        content/browser/aki/aki-splash.js                                       (../../aki/welcome/aki-splash.js)
+        content/browser/aki/aki-welcome.css                                     (../../aki/welcome/aki-welcome.css)

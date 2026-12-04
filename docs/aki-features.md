@@ -177,3 +177,23 @@ Both are served at `chrome://browser/content/aki/` (`src/aki/jar.inc.mn`).
    switcher, the sidebar and the urlbar view. Zero duration under reduced motion.
 
 (3, the tinted space pills, is §4. 5, the tab-unload interaction, is §2.)
+
+## Welcome screen ("Beyond the feed")
+
+Status: written 2026-12-04, needs a build to verify.
+
+The first-run welcome (Zen's `src/zen/welcome/`) now opens on a liquid-glass
+card over a dawn "splash cursor" instead of Zen's background video:
+"Welcome to Aki · Beyond the feed" and a **Get started with Aki** button. The
+later pages (import, theme, spaces) are Zen's, unchanged.
+
+- `src/aki/welcome/aki-splash.js` — canvas splash (additive dawn blobs, CSS
+  blur, idle figure-eight, off under reduced motion); loaded with
+  `loadSubScript` from `ZenWelcome.mjs`, stopped when the pages finish.
+- `src/aki/welcome/aki-welcome.css` — glass card, title, CTA; linked from
+  `zen-assets.inc.xhtml`, served via `src/aki/jar.inc.mn`.
+- Strings in `locales/en-US/browser/browser/zen-welcome.ftl`
+  (`zen-welcome-title-line1/2`, `aki-welcome-*`).
+- `welcome-background.mp4` is no longer packaged (smaller installer).
+- Shows only on a brand-new profile (`zen.welcome-screen.seen`).
+- Prototype: https://claude.ai/artifact/99kg24BZLiuruBpgbiERy9
