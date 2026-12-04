@@ -1,0 +1,15 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0 (http://mozilla.org/MPL/2.0/).
+ * AkiBrowser Sleep Saver: a tab that has been slept to save memory gets a
+ * small dawn "resting" glyph and a gentle dimming. UNVERIFIED in a build. */
+.tabbrowser-tab[aki-resting="true"] .tab-content { opacity: .55; }
+.tabbrowser-tab[aki-resting="true"] .tab-icon-image {
+  filter: saturate(.4);
+}
+.tabbrowser-tab[aki-resting="true"] .tab-label::after {
+  content: "";
+  display: inline-block;
+  width: 7px; height: 7px; margin-inline-start: 6px; border-radius: 50%;
+  background: linear-gradient(100deg, #ff9e7a, #8d7bff);
+  vertical-align: middle;
+}
