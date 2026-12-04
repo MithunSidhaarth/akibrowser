@@ -1,0 +1,71 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ *
+ * AkiBrowser clean sidebar (the "cleaner pass" prototype):
+ *  - the selected tab gets a thin edge in the current space's colour
+ *    (--aki-active-space-color, set in ZenSpaceIcons.mjs from the space's
+ *    theme; falls back to --zen-primary-color);
+ *  - sleeping tabs (Firefox's [pending], and Sleep Saver's [aki-resting])
+ *    are dimmed with a desaturated icon, and fade when they go to sleep;
+ *  - the space switcher shows each space as a dot in its own colour
+ *    (--aki-space-color, set in ZenSpaceIcons.mjs), and the active one as a
+ *    tinted pill.
+ * Collapsing the sidebar to an icon strip is Zen's own toggle
+ * (cmd_zenToggleSidebar). Everything here is gated on aki.sidebar.clean.
+ * UNVERIFIED in a build. */
+
+@media -moz-pref("aki.sidebar.clean") {
+  /* Selected tab: a 3px edge in the space colour, no other decoration. */
+  #tabbrowser-tabs .tabbrowser-tab:not([zen-essential])[visuallyselected] > .tab-stack > .tab-background {
+    box-shadow: inset 3px 0 0 0 var(--aki-active-space-color, var(--zen-primary-color));
+  }
+
+  :root[zen-right-side="true"] #tabbrowser-tabs .tabbrowser-tab:not([zen-essential])[visuallyselected] > .tab-stack > .tab-background {
+    box-shadow: inset -3px 0 0 0 var(--aki-active-space-color, var(--zen-primary-color));
+  }
+
+  /* Sleeping tabs: dimmed, icon desaturated. Clicking wakes them as usual. */
+  .tabbrowser-tab:is([pending], [aki-resting="true"]):not([visuallyselected]) > .tab-stack > .tab-content {
+    opacity: 0.5;
+    transition: opacity 0.6s ease;
+  }
+
+  .tabbrowser-tab:is([pending], [aki-resting="true"]):not([visuallyselected]) .tab-icon-image {
+    filter: saturate(0.3);
+  }
+
+  /* Sleep Saver marks a tab with [aki-unload="setting"] for 600ms while it
+   * goes to sleep, so the dim plays as a fade rather than a jump. */
+  .tabbrowser-tab[aki-unload="setting"] > .tab-stack > .tab-content {
+    opacity: 0.5;
+    transition: opacity 0.6s ease;
+  }
+
+  /* Space switcher: every space is a small dot in its colour; the active one
+   * becomes a soft pill tinted with that colour. */
+  #zen-workspaces-button toolbarbutton {
+    filter: none;
+    opacity: 0.75;
+    border-radius: var(--zen-border-radius-round, 999px);
+  }
+
+  #zen-workspaces-button toolbarbutton .zen-workspace-icon[no-icon="true"] {
+    background: var(--aki-space-color, var(--zen-color-contrast-40));
+  }
+
+  #zen-workspaces-button toolbarbutton[active="true"] {
+    opacity: 1;
+    background-color: color-mix(in srgb, var(--aki-space-color, var(--zen-primary-color)) 22%, transparent);
+  }
+
+  #zen-workspaces-button toolbarbutton[active="true"] .zen-workspace-icon {
+    fill: var(--aki-space-color, var(--zen-sidebar-themed-icon-fill));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tabbrowser-tab > .tab-stack > .tab-content {
+      transition: none;
+    }
+  }
+}

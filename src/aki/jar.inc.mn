@@ -12,3 +12,4 @@
         content/browser/aki/AkiSleepSaver.mjs                                   (../../aki/sleep-saver/AkiSleepSaver.mjs)
         content/browser/aki/aki-sleep-stats.mjs                                 (../../aki/sleep-saver/aki-sleep-stats.mjs)
         content/browser/aki/aki-sleep-saver.css                                 (../../aki/sleep-saver/aki-sleep-saver.css)
+        content/browser/aki/aki-sidebar.css                                     (../../aki/sidebar/aki-sidebar.css)
