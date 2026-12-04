@@ -881,7 +881,7 @@ class nsZenWorkspaces {
     }
     this._workspaceCache = spacesFromStore.length
       ? [...spacesFromStore]
-      : [this.#createWorkspaceData("Space", undefined)];
+      : this.#createFirstRunWorkspaces();
     for (const workspace of this._workspaceCache) {
       // Spaces created while containers were disabled were saved without one
       workspace.containerTabId ??= 0;
@@ -2904,6 +2904,63 @@ class nsZenWorkspaces {
         i++;
       }
     }
+  }
+
+  /**
+   * Aki: the spaces a brand-new profile starts with. By default these are
+   * Job, Work and Home, each tinted with one stop of the dawn gradient. The
+   * set comes from the `aki.spaces.first-run` pref (comma-separated names);
+   * an empty pref, or a private or unsynced window, keeps Zen's single
+   * "Space".
+   *
+   * @returns {object[]} Workspace data for the first window.
+   */
+  #createFirstRunWorkspaces() {
+    const names = Services.prefs
+      .getStringPref("aki.spaces.first-run", "")
+      .split(",")
+      .map(name => name.trim())
+      .filter(Boolean);
+    if (!names.length || this.privateWindowOrDisabled) {
+      return [this.#createWorkspaceData("Space", undefined)];
+    }
+    const kSelectable = "chrome://browser/skin/zen-icons/selectable/";
+    // Known names get a matching icon and dawn colour; others cycle the dawn.
+    const kAkiSpaceLooks = {
+      job: { icon: "rocket.svg", color: [238, 127, 192] },
+      work: { icon: "briefcase.svg", color: [255, 150, 136] },
+      home: { icon: "heart.svg", color: [170, 125, 230] },
+    };
+    const kDawn = [
+      [238, 127, 192],
+      [255, 150, 136],
+      [170, 125, 230],
+    ];
+    return names.map((name, index) => {
+      const look = kAkiSpaceLooks[name.toLowerCase()] ?? {
+        color: kDawn[index % kDawn.length],
+      };
+      const workspace = this.#createWorkspaceData(
+        name,
+        look.icon ? kSelectable + look.icon : undefined
+      );
+      // #createWorkspaceData names a space after its container; keep ours.
+      workspace.name = name;
+      workspace.theme = nsZenThemePicker.getTheme(
+        [
+          {
+            c: look.color,
+            isCustom: false,
+            algorithm: "",
+            isPrimary: true,
+            lightness: Math.round((Math.max(...look.color) / 255) * 100),
+            type: "explicit-lightness",
+          },
+        ],
+        0.35
+      );
+      return workspace;
+    });
   }
 
   #createWorkspaceData(name, icon, containerTabId = 0) {

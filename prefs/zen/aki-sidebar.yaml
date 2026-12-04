@@ -1,0 +1,15 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki sidebar. See docs/aki-features.md ("Clean sidebar and spaces").
+
+# Spaces a brand-new profile starts with, comma-separated. Job, Work and Home
+# get their own icon and dawn colour. Empty = Zen's single "Space".
+- name: aki.spaces.first-run
+  value: "Job,Work,Home"
+
+# Quieter sidebar: space-coloured active tab, dimmed sleeping tabs and the
+# space switcher as small tinted pills. false = Zen's stock look.
+- name: aki.sidebar.clean
+  value: true
