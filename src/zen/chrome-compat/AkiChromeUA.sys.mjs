@@ -8,8 +8,10 @@
  * STATUS: engine integration is UNBUILT/UNTESTED. The Firefox source is not
  * part of this repo, so this module has not been loaded or run. The matching
  * and UA-building logic it relies on is implemented and tested in
- * tools/chrome-compat/ua-overrides.mjs. Wire-up (registering the module in
- * ZenComponents.manifest and loading it at startup) is still to do.
+ * tools/chrome-compat/ua-overrides.mjs. It is registered as
+ * resource:///modules/aki/AkiChromeUA.sys.mjs (src/zen/chrome-compat/moz.build)
+ * and initialised at startup from ZenPreloadedScripts.js. Still to verify in a
+ * build: that current Gecko honours general.useragent.override.<domain>.
  *
  * When enabled via the pref aki.chrome-compat.ua-fallback.enabled, this reads
  * chrome-ua-overrides.json and sets Gecko's per-domain UA override prefs
@@ -24,7 +26,12 @@ const OVERRIDES_URL = "chrome://browser/content/zen-components/chrome-compat/chr
 export const AkiChromeUA = {
   _applied: new Set(),
 
+  _initialized: false,
+
+  // App-wide; called from every window's startup, so only the first call acts.
   async init() {
+    if (this._initialized) return;
+    this._initialized = true;
     Services.prefs.addObserver(PREF_ENABLED, this);
     await this._sync();
   },

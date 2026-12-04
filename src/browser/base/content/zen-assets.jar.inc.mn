@@ -24,6 +24,7 @@
 #include ../../../zen/settings/jar.inc.mn
 #include ../../../zen/about/jar.inc.mn
 #include ../../../zen/migration/jar.inc.mn
+#include ../../../zen/chrome-compat/jar.inc.mn
 
 #include ../../../aki/newtab/jar.inc.mn
 #include ../../../aki/jar.inc.mn

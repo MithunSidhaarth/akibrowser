@@ -8,6 +8,7 @@ EXTRA_PP_COMPONENTS += [
 
 DIRS += [
     "boosts",
+    "chrome-compat",
     "common",
     "compact-mode",
     "drag-and-drop",
