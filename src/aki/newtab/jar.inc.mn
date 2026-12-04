@@ -1,0 +1,23 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki start page (shell + shared helpers + the 9 themes), served at
+# chrome://browser/content/aki-newtab/…
+
+        content/browser/aki-newtab/aki-newtab.html                              (../../aki/newtab/aki-newtab.html)
+        content/browser/aki-newtab/aki-newtab-bridge.js                         (../../aki/newtab/aki-newtab-bridge.js)
+        content/browser/aki-newtab/aki-newtab-common.css                        (../../aki/newtab/aki-newtab-common.css)
+        content/browser/aki-newtab/aki-start-data.js                            (../../aki/newtab/aki-start-data.js)
+        content/browser/aki-newtab/aki-fit.js                                   (../../aki/newtab/aki-fit.js)
+        content/browser/aki-newtab/aki-tilt.js                                  (../../aki/newtab/aki-tilt.js)
+        content/browser/aki-newtab/aki-search.js                                (../../aki/newtab/aki-search.js)
+        content/browser/aki-newtab/themes/future-spatial.html                   (../../aki/newtab/themes/future-spatial.html)
+        content/browser/aki-newtab/themes/future-orb.html                       (../../aki/newtab/themes/future-orb.html)
+        content/browser/aki-newtab/themes/spatial-carousel.html                 (../../aki/newtab/themes/spatial-carousel.html)
+        content/browser/aki-newtab/themes/spatial-sheets.html                   (../../aki/newtab/themes/spatial-sheets.html)
+        content/browser/aki-newtab/themes/spatial-night.html                    (../../aki/newtab/themes/spatial-night.html)
+        content/browser/aki-newtab/themes/spatial-exploded.html                 (../../aki/newtab/themes/spatial-exploded.html)
+        content/browser/aki-newtab/themes/spatial-orb.html                      (../../aki/newtab/themes/spatial-orb.html)
+        content/browser/aki-newtab/themes/dev-prompt.html                       (../../aki/newtab/themes/dev-prompt.html)
+        content/browser/aki-newtab/themes/dev-index.html                        (../../aki/newtab/themes/dev-index.html)

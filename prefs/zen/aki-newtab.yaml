@@ -1,0 +1,26 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki start page. One page (aki-newtab.html) serves the home page and the new
+# tab; it shows the theme chosen in Settings → Appearance → "Start page".
+#
+# Theme ids: future-spatial, future-orb, spatial-carousel, spatial-sheets,
+# spatial-night, spatial-exploded, spatial-orb, dev-prompt, dev-index.
+- name: aki.newtab.theme
+  value: "future-spatial"
+
+# Sync the chosen theme across devices with Aki Sync.
+- name: services.sync.prefs.sync.aki.newtab.theme
+  value: true
+
+# Use the Aki start page for new tabs too (not just the home page). Applied at
+# startup through AboutNewTab.newTabURL; set false to get Firefox's new tab.
+- name: aki.newtab.enabled
+  value: true
+
+- name: browser.startup.homepage
+  value: "chrome://browser/content/aki-newtab/aki-newtab.html"
+
+- name: browser.startup.page
+  value: 1
