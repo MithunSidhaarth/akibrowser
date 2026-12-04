@@ -104,6 +104,26 @@
     }
   }
 
+  // Aki: design features (dawn palette, floating canvas, spring motion) and
+  // the Sleep Saver. Both are per-window controllers that need gBrowser and
+  // gZenWorkspaces, so they load once the window has finished starting up.
+  window.addEventListener(
+    "load",
+    () => {
+      for (const script of [
+        "chrome://browser/content/aki/AkiDesign.mjs",
+        "chrome://browser/content/aki/AkiSleepSaver.mjs",
+      ]) {
+        try {
+          ChromeUtils.importESModule(script, { global: "current" });
+        } catch (e) {
+          console.error("Aki: failed to load " + script, e);
+        }
+      }
+    },
+    { once: true }
+  );
+
   let customZenElements = [
     ["zen-folder", "chrome://browser/content/zen-components/ZenFolder.mjs"],
     ["zen-workspace-creation", "resource:///modules/zen/ZenSpaceCreation.mjs"],
