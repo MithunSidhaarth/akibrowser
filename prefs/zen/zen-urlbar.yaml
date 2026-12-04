@@ -2,8 +2,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+# Aki: off so Ctrl+T opens the Aki start page instead of a floating URL bar.
 - name: zen.urlbar.replace-newtab
-  value: true
+  value: false
 
 - name: zen.urlbar.show-protections-icon
   value: false
