@@ -4,6 +4,13 @@
 
 # Aki Chrome-compatibility modules, served at resource:///modules/aki/…
 EXTRA_JS_MODULES.aki += [
+    "AkiChromeConvert.sys.mjs",
     "AkiChromeUA.sys.mjs",
     "AkiWebStoreInstall.sys.mjs",
+]
+
+# "Add to Aki" button on Chrome Web Store pages, served at resource:///actors/…
+FINAL_TARGET_FILES.actors += [
+    "actors/AkiWebStoreChild.sys.mjs",
+    "actors/AkiWebStoreParent.sys.mjs",
 ]
