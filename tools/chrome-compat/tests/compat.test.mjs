@@ -20,11 +20,14 @@ const chromeMV3 = {
   side_panel: { default_path: "panel.html" },
 };
 
-test("checker flags offscreen as a blocker and reports it won't load", () => {
-  const { findings, summary, loadable } = checkManifest(chromeMV3);
-  assert.equal(loadable, false);
-  assert.ok(summary.blocker >= 1);
-  assert.ok(findings.some((f) => f.where === "permissions:offscreen" && f.level === "blocker"));
+test("checker flags real blockers, and offscreen/sidePanel as shimmed", () => {
+  const { findings, loadable } = checkManifest(chromeMV3);
+  assert.equal(loadable, true);
+  assert.ok(findings.some((f) => f.where === "permissions:offscreen" && f.level === "autofix"));
+  assert.ok(findings.some((f) => f.where === "permissions:sidePanel" && f.level === "autofix"));
+  const dbg = checkManifest({ ...chromeMV3, permissions: ["debugger"] });
+  assert.equal(dbg.loadable, false);
+  assert.ok(dbg.findings.some((f) => f.where === "permissions:debugger" && f.level === "blocker"));
   assert.ok(findings.some((f) => f.where.includes("service_worker") && f.level === "autofix"));
   assert.ok(findings.some((f) => f.where === "web_accessible_resources" && f.level === "warning"));
   assert.ok(findings.some((f) => f.where === "declarative_net_request"));
@@ -53,11 +56,12 @@ test("missing gecko id is auto-fixable, not a blocker", () => {
 
 test("converter rewrites service worker, adds id, drops key", () => {
   const { manifest, changes } = convertManifest(chromeMV3);
-  assert.deepEqual(manifest.background, { scripts: ["sw.js"], type: "module" });
+  // The sidePanel/offscreen shim runs before the extension's own worker.
+  assert.deepEqual(manifest.background, { scripts: ["aki-chrome-shim.js", "sw.js"], type: "module" });
   assert.ok(!("service_worker" in manifest.background));
   assert.ok(!("key" in manifest));
   assert.ok(manifest.browser_specific_settings.gecko.id.endsWith("@akibrowser.chrome-compat"));
-  assert.equal(changes.length, 3);
+  assert.ok(changes.length >= 3);
   // input not mutated
   assert.ok("key" in chromeMV3);
   assert.ok(chromeMV3.background.service_worker === "sw.js");
@@ -74,6 +78,6 @@ test("after conversion the checker has no autofix findings left", () => {
   const { manifest } = convertManifest(chromeMV3);
   const { summary } = checkManifest(manifest);
   assert.equal(summary.autofix, 0);
-  // offscreen/sidePanel are still real blockers/warnings the author must handle.
-  assert.ok(summary.blocker >= 1);
+  // offscreen/sidePanel are shimmed now, so nothing blocks this one.
+  assert.equal(summary.blocker, 0);
 });

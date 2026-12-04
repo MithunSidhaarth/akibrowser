@@ -10,9 +10,12 @@
  * that check-manifest.mjs marks "autofix":
  *   - add browser_specific_settings.gecko.id if missing (derived, stable);
  *   - rewrite an MV3 background service_worker into background.scripts;
- *   - drop the Chrome-only "key" field.
- * It never edits the extension's JavaScript, so APIs Gecko lacks are still the
- * author's problem — run check-manifest.mjs first and read its blockers.
+ *   - drop the Chrome-only "key" and "update_url" fields;
+ *   - map side_panel to sidebar_action and add a shim for chrome.sidePanel and
+ *     chrome.offscreen (src/zen/chrome-compat/AkiChromeConvert.sys.mjs, shared
+ *     with the browser's Web Store installer).
+ * It never edits the extension's own JavaScript; APIs with no Gecko
+ * counterpart stay unsupported — run check-manifest.mjs and read its blockers.
  *
  * This file is pure data-in/data-out so it can be unit tested. The CRX
  * download/unpack/repack flow is described in docs/chrome-extensions.md; we do
@@ -23,6 +26,9 @@
  */
 
 import { createHash } from "node:crypto";
+import { applyChromeApiShims, SHIM_FILE, SHIM_SOURCE } from "../../src/zen/chrome-compat/AkiChromeConvert.sys.mjs";
+
+export { SHIM_FILE, SHIM_SOURCE };
 
 /**
  * Derive a stable, valid Gecko add-on id from the extension's name.
@@ -43,7 +49,8 @@ export function deriveGeckoId(manifest, seed = "") {
 
 /**
  * Convert a Chrome manifest object to a Gecko-compatible one.
- * Returns { manifest, changes } where changes lists what was rewritten.
+ * Returns { manifest, changes, needsShim }. When needsShim is true, write
+ * SHIM_SOURCE into the package as SHIM_FILE.
  * The input object is not mutated.
  */
 export function convertManifest(input, { geckoId, strictMinVersion } = {}) {
@@ -83,8 +90,16 @@ export function convertManifest(input, { geckoId, strictMinVersion } = {}) {
     delete m.key;
     changes.push('Removed Chrome-only "key" field (Gecko derives the origin from the add-on id).');
   }
+  if ("update_url" in m) {
+    delete m.update_url;
+    changes.push('Removed "update_url" (it points at Google\'s updater).');
+  }
 
-  return { manifest: m, changes };
+  // 4. Side panel / offscreen: map and shim.
+  const shim = applyChromeApiShims(m);
+  changes.push(...shim.changes);
+
+  return { manifest: m, changes, needsShim: shim.needsShim };
 }
 
 async function main(argv) {
@@ -101,12 +116,13 @@ async function main(argv) {
     return 2;
   }
   const input = JSON.parse(readFileSync(mfPath, "utf8"));
-  const { manifest, changes } = convertManifest(input);
+  const { manifest, changes, needsShim } = convertManifest(input);
   for (const c of changes) console.log("~ " + c);
   if (!changes.length) console.log("No mechanical changes needed.");
   if (argv.includes("--write")) {
     copyFileSync(mfPath, mfPath + ".chrome.bak");
     writeFileSync(mfPath, JSON.stringify(manifest, null, 2) + "\n");
+    if (needsShim) writeFileSync(join(dir, SHIM_FILE), SHIM_SOURCE);
     console.log(`\nWrote Gecko manifest to ${mfPath} (original backed up as manifest.json.chrome.bak).`);
     console.log("Load it with about:debugging > This Firefox > Load Temporary Add-on, or zip it to an .xpi and sign it.");
   } else {
