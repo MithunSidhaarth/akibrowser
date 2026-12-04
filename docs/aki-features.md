@@ -73,3 +73,36 @@ The underlying tab-unloading behaviour is driven by the prefs in
 `min_inactive_duration_before_unload`), which are shipped. The Sleep Saver layer
 on top of that — attributing and surfacing the memory saved — is the part still
 to be integrated and verified against a real build.
+
+---
+
+## 3. Mac-style window controls (traffic lights) — *Shipped (unverified in build)*
+
+The close / minimize / maximize buttons are restyled into three coloured dots
+in the macOS "traffic light" style, on by default.
+
+**Spec (from the design thread)**
+
+- 12px dots, 8px gap, 14px inset from the window's top-left, 28px hit area
+- close `#FF5F57`, minimize `#FEBC2E`, maximize `#28C840`, each with a 0.5px
+  darker ring
+- glyphs (×, −, two arrows) appear on all three only when the pointer is over
+  the group
+- pressed state ~15% darker
+- unfocused window: all three turn `#DDD6D3`
+- RTL layouts mirror the group to the right
+
+**Files**
+
+- `src/aki/window-controls/aki-window-controls.css` — restyles Gecko's native
+  `.titlebar-min` / `.titlebar-max` / `.titlebar-restore` / `.titlebar-close`,
+  gated on `:root[aki-window-controls="mac"]`
+- `src/zen/common/ZenPreloadedScripts.js` — reflects the pref onto the root
+  attribute and observes changes
+- `prefs/zen/aki-window-controls.yaml` — `aki.window-controls.mac = true`
+  (set to `false` for the platform's native buttons)
+- registered in `src/zen/common/jar.inc.mn` and linked from
+  `src/browser/base/content/zen-assets.inc.xhtml`
+
+CSS and the pref wiring are in place but not yet verified against a real build;
+the exact glyph weight may need a nudge once seen on-device.
