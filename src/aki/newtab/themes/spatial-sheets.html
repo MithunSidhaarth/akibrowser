@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Theme: spatial-sheets ("Glass sheets", Spatial B). Each space is a sheet of
+   - glass in a depth stack; pick a space on the left to bring its sheet to the
+   - front. Ported from the SpDepth mockup. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glass sheets</title>
+<link rel="stylesheet" href="../aki-newtab-common.css">
+<style>
+  body{background:#eeedf6}
+  #stage{background:linear-gradient(180deg,#f7f6fb,#e6e4f1);color:#12121c;perspective:1600px}
+  input::placeholder{color:rgba(20,20,40,.4)}
+  .glow1{position:absolute;right:-120px;top:-160px;width:600px;height:600px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,158,122,.45),rgba(255,126,176,.2) 50%,rgba(255,255,255,0))}
+  .glow2{position:absolute;left:-160px;bottom:-220px;width:640px;height:640px;border-radius:50%;background:radial-gradient(closest-side,rgba(141,123,255,.35),rgba(89,208,255,.15) 55%,rgba(255,255,255,0))}
+  aside{position:absolute;left:56px;top:56px;display:flex;flex-direction:column;gap:22px;width:300px}
+  #dateline{font-family:var(--aki-mono);font-size:11px;color:#6a6a80}
+  h1{margin:0;font-size:50px;font-weight:200;line-height:1.02;letter-spacing:-1.5px}
+  nav{display:flex;flex-direction:column;gap:4px}
+  .tab{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 0;font-size:17px;font-weight:300;color:#6a6a80}
+  .tab[aria-current="true"]{font-weight:500;color:#12121c}
+  .tab i{width:10px;height:10px;border-radius:50%;display:block}
+  .tab:focus-visible{outline:2px solid #8d7bff}
+  #tilt{position:absolute;left:420px;top:90px;width:560px;height:500px;transform-style:preserve-3d;transition:transform .9s var(--aki-spring)}
+  .layer{position:absolute;inset:0;border-radius:34px;padding:30px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;
+    background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 1px 0 #fff,0 40px 90px rgba(40,30,90,.16);backdrop-filter:blur(24px);
+    transition:transform 1s var(--aki-spring),opacity 1s,filter 1s}
+  .hd{display:flex;justify-content:space-between;align-items:center}
+  .hd .nm{font-size:30px;font-weight:300}
+  .hd .sw{width:36px;height:36px;border-radius:12px}
+  .layer form{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;background:#fff;color:#6a6a80;box-shadow:0 10px 30px rgba(30,30,70,.06)}
+  .layer input{flex:1;border:0;outline:0;background:transparent;font:300 16px var(--aki-sans);color:#12121c}
+  .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1}
+  .it{border-radius:20px;background:rgba(255,255,255,.7);padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+  .it span{font-size:15px}
+  .it small{font-family:var(--aki-mono);font-size:10px;color:#6a6a80}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow1" aria-hidden="true"></div>
+  <div class="glow2" aria-hidden="true"></div>
+  <aside>
+    <span id="dateline"></span>
+    <h1>Each space is a sheet of glass.</h1>
+    <nav id="tabs" aria-label="Spaces"></nav>
+  </aside>
+  <div id="tilt"></div>
+</div>
+<script src="../aki-start-data.js"></script>
+<script src="../aki-fit.js"></script>
+<script src="../aki-tilt.js"></script>
+<script src="../aki-search.js"></script>
+<script>
+(function () {
+  var d = window.AkiData;
+  var c = d.clock();
+  document.getElementById("dateline").textContent = c.dateLine.replace(",", "") + " · " + c.hhmm;
+  var L = d.spaces().slice(0, 4);
+  var tabsEl = document.getElementById("tabs");
+  var tilt = document.getElementById("tilt");
+  var tabs = [], layers = [], i = 0;
+
+  L.forEach(function (l, j) {
+    var t = document.createElement("button");
+    t.type = "button";
+    t.className = "tab";
+    var dot = document.createElement("i"); dot.style.background = l.c || "#8d7bff";
+    t.append(dot, document.createTextNode(l.name));
+    t.addEventListener("click", function () { i = j; render(); });
+    tabsEl.appendChild(t);
+    tabs.push(t);
+
+    var layer = document.createElement("div");
+    layer.className = "layer";
+    var hd = document.createElement("div"); hd.className = "hd";
+    var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = l.name;
+    var sw = document.createElement("span"); sw.className = "sw"; sw.style.background = l.c || "#8d7bff";
+    hd.append(nm, sw);
+    var form = document.createElement("form");
+    form.setAttribute("role", "search");
+    form.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>';
+    var input = document.createElement("input");
+    input.type = "text"; input.autocomplete = "off";
+    input.placeholder = "Search in " + l.name;
+    input.setAttribute("aria-label", "Search in " + l.name);
+    form.appendChild(input);
+    akiWireSearch(form, input);
+    var items = document.createElement("div"); items.className = "items";
+    (l.tabs || []).slice(0, 4).forEach(function (name) {
+      var it = document.createElement("div"); it.className = "it";
+      var s = document.createElement("span"); s.textContent = name;
+      var sm = document.createElement("small"); sm.textContent = "OPEN";
+      it.append(s, sm);
+      items.appendChild(it);
+    });
+    layer.append(hd, form, items);
+    tilt.appendChild(layer);
+    layers.push(layer);
+  });
+
+  function render() {
+    var n = L.length;
+    layers.forEach(function (el, j) {
+      var dd = (j - i + n) % n;
+      el.style.zIndex = String(10 - dd);
+      el.style.opacity = String(dd === 0 ? 1 : 0.55 - dd * 0.1);
+      el.style.filter = "blur(" + (dd === 0 ? 0 : dd * 1.5) + "px)";
+      el.style.transform = "translate3d(" + dd * 46 + "px," + -dd * 26 + "px," + -dd * 120 + "px)";
+      el.inert = dd !== 0; // only the front sheet takes input
+      tabs[j].setAttribute("aria-current", String(dd === 0));
+    });
+  }
+  akiTilt(document.getElementById("stage"), function (rx, ry) {
+    tilt.style.transform = "rotateX(" + rx + "deg) rotateY(" + (Number(ry) - 14).toFixed(2) + "deg)";
+  }, { ampX: 7, ampY: 9 });
+  render();
+})();
+</script>
+</body>
+</html>

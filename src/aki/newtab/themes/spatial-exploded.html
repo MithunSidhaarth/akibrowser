@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Theme: spatial-exploded ("Exploded browser", Spatial D). The new tab pulls
+   - the window apart into layers; a toggle puts it back together. Ported from
+   - the SpExploded mockup. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exploded browser</title>
+<link rel="stylesheet" href="../aki-newtab-common.css">
+<style>
+  body{background:#ebeaf3}
+  #stage{background:radial-gradient(100% 90% at 50% 0%,#ffffff,#ebeaf3 60%,#dcdbea);color:#12121c;perspective:1800px}
+  input::placeholder{color:rgba(20,20,40,.4)}
+  .copy{position:absolute;left:48px;top:44px;display:flex;flex-direction:column;gap:10px;width:280px;z-index:2}
+  h1{margin:0;font-size:40px;font-weight:200;line-height:1.05;letter-spacing:-1px}
+  .copy p{margin:0;font-size:14px;color:#55556a;line-height:1.5}
+  #toggle{all:unset;cursor:pointer;align-self:flex-start;margin-top:8px;padding:10px 18px;border-radius:999px;background:#12121c;color:#fff;font-size:13px}
+  #toggle:focus-visible{outline:2px solid #8d7bff;outline-offset:2px}
+  #tilt{position:absolute;left:380px;top:130px;width:600px;height:420px;transform-style:preserve-3d;transition:transform .9s var(--aki-spring)}
+  .ex{position:absolute;box-sizing:border-box;transition:transform 1.1s var(--aki-spring)}
+  .glass{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 1px 0 #fff,0 40px 90px rgba(40,30,90,.16);backdrop-filter:blur(24px)}
+  #l0{left:0;top:0;width:600px;height:420px;border-radius:30px;background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 1px #fff,0 60px 120px rgba(40,30,90,.18)}
+  #l1{left:14px;top:14px;width:150px;height:392px;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .lb{font-family:var(--aki-mono);font-size:10px;color:#6a6a80}
+  .sp{padding:9px 12px;font-size:13px;color:#55556a;border-radius:12px}
+  .sp.on{background:linear-gradient(135deg,rgba(255,158,122,.35),rgba(255,126,176,.35));color:#12121c}
+  .dots{margin-top:auto;display:flex;gap:6px}
+  .dots i{width:10px;height:10px;border-radius:50%;display:block}
+  #l2{left:180px;top:14px;width:406px;height:52px;border-radius:18px;padding:0 16px;display:flex;align-items:center;gap:10px;color:#6a6a80}
+  #l2 input{flex:1;border:0;outline:0;background:transparent;font:300 15px var(--aki-sans);color:#12121c}
+  #l3{left:180px;top:80px;width:406px;height:326px;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px}
+  #clock{font-size:64px;font-weight:100;letter-spacing:-2px;line-height:1}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1}
+  .cards span{border-radius:16px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="copy">
+    <h1>The browser, taken apart.</h1>
+    <p>New tab pulls the window into layers, so every piece is one glance away.</p>
+    <button id="toggle" type="button" aria-pressed="true">Put it back together</button>
+  </div>
+  <div id="tilt">
+    <div class="ex" id="l0"></div>
+    <div class="ex glass" id="l1" aria-label="Spaces">
+      <span class="lb">SPACES</span>
+      <span id="spaces" style="display:contents"></span>
+      <div class="dots" aria-hidden="true"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+    </div>
+    <form class="ex glass" id="l2" role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="q" type="text" placeholder="Search or go" aria-label="Search" autocomplete="off">
+    </form>
+    <div class="ex glass" id="l3">
+      <span id="clock">--:--</span>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+</div>
+<script src="../aki-start-data.js"></script>
+<script src="../aki-fit.js"></script>
+<script src="../aki-tilt.js"></script>
+<script src="../aki-search.js"></script>
+<script>
+(function () {
+  var d = window.AkiData;
+  document.getElementById("clock").textContent = d.clock().hhmm;
+  akiWireSearch(document.getElementById("l2"), document.getElementById("q"));
+
+  var spaces = d.spaces();
+  var sp = document.getElementById("spaces");
+  spaces.slice(0, 3).forEach(function (s, i) {
+    var row = document.createElement("span");
+    row.className = "sp" + (i === 0 ? " on" : "");
+    row.textContent = s.name;
+    sp.appendChild(row);
+  });
+  var cards = document.getElementById("cards");
+  ["linear-gradient(135deg,#ff9e7a,#ff7eb0)", "linear-gradient(135deg,#ff7eb0,#8d7bff)", "linear-gradient(135deg,#8d7bff,#59d0ff)"].forEach(function (g) {
+    var c = document.createElement("span");
+    c.style.background = g;
+    cards.appendChild(c);
+  });
+
+  var open = true, rx = 0, ry = 0;
+  var tilt = document.getElementById("tilt");
+  var L = ["l0", "l1", "l2", "l3"].map(function (id) { return document.getElementById(id); });
+  var btn = document.getElementById("toggle");
+  function render() {
+    tilt.style.transform = "rotateX(" + (open ? 52 + rx : rx).toFixed(2) + "deg) rotateY(" + ry + "deg) rotateZ(" + (open ? -28 : 0) + "deg)";
+    var z = open ? [0, 60, 150, 100] : [0, 1, 2, 1];
+    L.forEach(function (el, k) { el.style.transform = "translateZ(" + z[k] + "px)"; });
+    btn.textContent = open ? "Put it back together" : "Take it apart";
+    btn.setAttribute("aria-pressed", String(open));
+  }
+  btn.addEventListener("click", function () { open = !open; render(); });
+  akiTilt(document.getElementById("stage"), function (x, y) { rx = Number(x); ry = Number(y); render(); }, { ampX: 7, ampY: 9 });
+  render();
+})();
+</script>
+</body>
+</html>

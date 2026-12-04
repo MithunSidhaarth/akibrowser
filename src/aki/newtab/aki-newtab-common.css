@@ -1,0 +1,54 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Shared base for every start-page theme.
+ *
+ * - No web fonts are fetched (a privacy browser should not ping a font CDN on
+ *   every new tab). Geist is used if the user has it installed; otherwise the
+ *   system UI / monospace fonts.
+ * - The design stage is a fixed 1040x680 canvas; aki-fit.js scales it to the
+ *   viewport.
+ * - One global reduced-motion guard: every theme's animation and transition
+ *   is switched off when the user asks for less motion.
+ */
+:root {
+  --aki-sans: Geist, "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --aki-mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --aki-dawn: linear-gradient(135deg, #ff9e7a, #ff7eb0 50%, #8d7bff);
+  --aki-spring: cubic-bezier(.16, 1, .3, 1);
+}
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: var(--aki-sans);
+}
+#stage {
+  width: 1040px;
+  height: 680px;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  transform-origin: center center;
+}
+.aki-mono { font-family: var(--aki-mono); }
+.aki-sample {
+  font-family: var(--aki-mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+  opacity: .6;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid #8d7bff; outline-offset: 2px; }
+input:focus-visible { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
