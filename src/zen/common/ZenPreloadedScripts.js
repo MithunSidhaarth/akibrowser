@@ -82,6 +82,28 @@
     );
   }
 
+  // Aki: use the Aki start page for new tabs as well as the home page.
+  // AboutNewTab.newTabURL is the same hook WebExtensions' newtab override uses.
+  // Idempotent, so running it once per window is fine.
+  {
+    const AKI_NT_PREF = "aki.newtab.enabled";
+    const AKI_NT_URL = "chrome://browser/content/aki-newtab/aki-newtab.html";
+    try {
+      const { AboutNewTab } = ChromeUtils.importESModule(
+        "resource:///modules/AboutNewTab.sys.mjs"
+      );
+      if (Services.prefs.getBoolPref(AKI_NT_PREF, true)) {
+        if (AboutNewTab.newTabURL !== AKI_NT_URL) {
+          AboutNewTab.newTabURL = AKI_NT_URL;
+        }
+      } else if (AboutNewTab.newTabURL === AKI_NT_URL) {
+        AboutNewTab.resetNewTabURL();
+      }
+    } catch (e) {
+      console.error("Aki: could not set the new tab page", e);
+    }
+  }
+
   let customZenElements = [
     ["zen-folder", "chrome://browser/content/zen-components/ZenFolder.mjs"],
     ["zen-workspace-creation", "resource:///modules/zen/ZenSpaceCreation.mjs"],
