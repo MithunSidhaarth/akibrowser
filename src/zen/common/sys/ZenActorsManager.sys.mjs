@@ -73,6 +73,25 @@ let JSWINDOWACTORS = {
     safeForUntrustedWebProcess: true,
     enablePreference: "zen.view.drag-window-from-content",
   },
+  // Aki: "Add to Aki" button on Chrome Web Store extension pages.
+  AkiWebStore: {
+    parent: {
+      esModuleURI: "resource:///actors/AkiWebStoreParent.sys.mjs",
+    },
+    child: {
+      esModuleURI: "resource:///actors/AkiWebStoreChild.sys.mjs",
+      events: {
+        DOMContentLoaded: {},
+        pageshow: {},
+      },
+    },
+    matches: [
+      "https://chromewebstore.google.com/*",
+      "https://chrome.google.com/webstore/*",
+    ],
+    safeForUntrustedWebProcess: true,
+    enablePreference: "aki.chrome-compat.webstore-install.enabled",
+  },
 };
 
 if (!Services.appinfo.inSafeMode) {
