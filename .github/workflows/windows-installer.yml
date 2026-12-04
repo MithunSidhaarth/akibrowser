@@ -21,6 +21,7 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
+      SURFER_COMPAT: x86_64
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@main
