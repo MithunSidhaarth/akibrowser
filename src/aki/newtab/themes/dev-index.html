@@ -1,0 +1,158 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Theme: dev-index ("Index", Dev 4). A numbered editorial index (Localhost,
+   - Pull requests, Docs, Snippets, Spaces): click a row to expand it, switch
+   - List/Grid, and "jump to anything" at the bottom. Ported from the StartIndex
+   - mockup. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Index</title>
+<link rel="stylesheet" href="../aki-newtab-common.css">
+<style>
+  body{background:#ff9e7a}
+  #stage{box-sizing:border-box;padding:36px 48px;background:#ff9e7a;color:#1a0f1f;display:flex;flex-direction:column;
+    --ix-display:"Space Grotesk",var(--aki-sans)}
+  header{display:flex;justify-content:space-between;align-items:center;font-family:var(--aki-mono);font-size:13px;padding-bottom:14px;border-bottom:2px solid #1a0f1f}
+  .seg{display:flex;gap:4px}
+  .seg button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;color:#1a0f1f}
+  .seg button[aria-pressed="true"]{background:#1a0f1f;color:#ff9e7a}
+  .seg button:focus-visible,.ix:focus-visible{outline:2px solid #1a0f1f;outline-offset:2px}
+  #list{display:flex;flex-direction:column;overflow:auto}
+  .ix{all:unset;cursor:pointer;display:flex;flex-direction:column;border-bottom:2px solid #1a0f1f;padding:10px 0;transition:padding .4s cubic-bezier(.34,1.56,.64,1)}
+  .ix:hover{padding-left:16px}
+  .ix .line{display:flex;align-items:baseline;gap:22px}
+  .no{font-family:var(--aki-mono);font-size:14px;width:28px}
+  .nm{font-family:var(--ix-display);font-size:54px;font-weight:700;letter-spacing:-2px;line-height:1;flex:1}
+  .ct{font-family:var(--aki-mono);font-size:14px}
+  .items{display:none;gap:10px;flex-wrap:wrap;padding:12px 0 4px 50px}
+  .ix[aria-expanded="true"] .items{display:flex}
+  .pill{padding:8px 14px;border-radius:999px;background:#1a0f1f;color:#ffd8c8;font-family:var(--aki-mono);font-size:14px;text-decoration:none}
+  .pill.muted{opacity:.6}
+  #grid{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:18px}
+  .card{border:2px solid #1a0f1f;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;min-height:150px}
+  .card .meta{font-family:var(--aki-mono);font-size:13px}
+  .card .nm{font-size:30px;letter-spacing:-1px;flex:none}
+  .card .flat{font-family:var(--aki-mono);font-size:13px;line-height:1.5}
+  #stage.grid #list{display:none}
+  #stage.grid #grid{display:grid}
+  form{margin-top:auto;display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:999px;background:#1a0f1f;color:#fff}
+  form span{font-family:var(--aki-mono);color:#ff9e7a}
+  input{flex:1;border:0;outline:0;background:transparent;color:#fff;font:17px var(--aki-sans)}
+  input::placeholder{color:rgba(255,255,255,.55)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <span id="head"></span>
+    <div class="seg" role="group" aria-label="Layout">
+      <button type="button" id="b-list" aria-pressed="true">List</button>
+      <button type="button" id="b-grid" aria-pressed="false">Grid</button>
+    </div>
+  </header>
+  <div id="list"></div>
+  <div id="grid"></div>
+  <form id="searchform" role="search">
+    <span aria-hidden="true">›</span>
+    <input id="q" type="text" placeholder="Jump to anything" aria-label="Search" autocomplete="off">
+  </form>
+</div>
+<script src="../aki-start-data.js"></script>
+<script src="../aki-fit.js"></script>
+<script src="../aki-search.js"></script>
+<script>
+(function () {
+  var d = window.AkiData;
+  var c = d.clock();
+  var dev = d.dev();
+  var tz = "";
+  try {
+    tz = new Intl.DateTimeFormat(undefined, { timeZoneName: "short" }).formatToParts(new Date())
+      .filter(function (p) { return p.type === "timeZoneName"; })[0].value;
+  } catch (e) {}
+  document.getElementById("head").textContent = "AKI / INDEX — " + c.hhmm + (tz ? " " + tz : "");
+
+  // Each item: [label, href or null, muted]. Dev data only ever comes from the
+  // browser; without it the row says so instead of showing made-up servers.
+  var NEEDS = [["shown on a build", null, true]];
+  var ports = (dev.ports || []).map(function (p) {
+    return [":" + p.port + " " + (p.up === false ? "stopped" : (p.title || "up")), "http://localhost:" + p.port + "/", p.up === false];
+  });
+  var prs = (dev.prs || []).map(function (p) {
+    return ["#" + p.number + " " + (p.status || p.title || ""), p.url || "https://github.com/pulls", false];
+  });
+  var spaces = d.spaces().slice(0, 4).map(function (s) {
+    return [s.name + " " + String(s.meta || "").replace(/\D+/g, "") + (s.sample ? " (sample)" : ""), null, false];
+  });
+  var rows = [
+    ["Localhost", ports.length ? ports : (dev.sample ? NEEDS : [["nothing running", null, true]])],
+    ["Pull requests", prs.length ? prs : (dev.sample ? NEEDS : [["nothing waiting", null, true]])],
+    ["Docs", [["MDN", "https://developer.mozilla.org/", false], ["Gecko prefs", "https://searchfox.org/mozilla-central/source/modules/libpref/init/StaticPrefList.yaml", false], ["Rust book", "https://doc.rust-lang.org/book/", false]]],
+    ["Snippets", [["curl -I", null, false], ["git rebase -i", null, false], ["docker ps", null, false]]],
+    ["Spaces", spaces],
+  ];
+
+  function pill(it) {
+    var el = document.createElement(it[1] ? "a" : "span");
+    el.className = "pill" + (it[2] ? " muted" : "");
+    el.textContent = it[0];
+    if (it[1]) { el.href = it[1]; el.target = "_top"; el.addEventListener("click", function (e) { e.stopPropagation(); }); }
+    return el;
+  }
+
+  var list = document.getElementById("list");
+  var grid = document.getElementById("grid");
+  var buttons = [];
+  rows.forEach(function (r, i) {
+    var no = "0" + (i + 1), count = "(" + r[1].filter(function (x) { return !x[2] || x[1]; }).length + ")";
+    var b = document.createElement("div");
+    b.className = "ix";
+    b.tabIndex = 0;
+    b.setAttribute("role", "button");
+    b.setAttribute("aria-expanded", String(i === 0));
+    var line = document.createElement("span"); line.className = "line";
+    [["no", no], ["nm", r[0]], ["ct", count]].forEach(function (x) {
+      var s = document.createElement("span"); s.className = x[0]; s.textContent = x[1]; line.appendChild(s);
+    });
+    var items = document.createElement("span"); items.className = "items";
+    r[1].forEach(function (it) { items.appendChild(pill(it)); });
+    b.append(line, items);
+    function toggle() {
+      var open = b.getAttribute("aria-expanded") !== "true";
+      buttons.forEach(function (o) { o.setAttribute("aria-expanded", "false"); });
+      b.setAttribute("aria-expanded", String(open));
+    }
+    b.addEventListener("click", toggle);
+    b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    list.appendChild(b);
+    buttons.push(b);
+
+    var card = document.createElement("div"); card.className = "card";
+    var meta = document.createElement("span"); meta.className = "meta"; meta.textContent = no + " · " + count;
+    var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r[0];
+    var flat = document.createElement("span"); flat.className = "flat"; flat.textContent = r[1].map(function (x) { return x[0]; }).join("  ·  ");
+    card.append(meta, nm, flat);
+    grid.appendChild(card);
+  });
+
+  var stage = document.getElementById("stage");
+  var bl = document.getElementById("b-list"), bg = document.getElementById("b-grid");
+  function setView(isGrid) {
+    stage.classList.toggle("grid", isGrid);
+    bl.setAttribute("aria-pressed", String(!isGrid));
+    bg.setAttribute("aria-pressed", String(isGrid));
+    try { localStorage.setItem("aki.newtab.dev-index.view", isGrid ? "grid" : "list"); } catch (e) {}
+  }
+  bl.addEventListener("click", function () { setView(false); });
+  bg.addEventListener("click", function () { setView(true); });
+  var saved = "list";
+  try { saved = localStorage.getItem("aki.newtab.dev-index.view") || "list"; } catch (e) {}
+  setView(saved === "grid");
+  akiWireSearch(document.getElementById("searchform"), document.getElementById("q"));
+})();
+</script>
+</body>
+</html>
