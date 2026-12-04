@@ -3,6 +3,7 @@
   "version": 1,
   "chromeVersion": "131.0.0.0",
   "sites": {
+    "chromewebstore.google.com": "chrome",
     "meet.google.com": "chrome",
     "chatgpt.com": "chrome",
     "web.whatsapp.com": "chrome",
