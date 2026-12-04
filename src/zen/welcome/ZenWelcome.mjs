@@ -88,7 +88,6 @@
             <html:div id="aki-welcome-logo"></html:div>
             <html:p id="aki-welcome-kicker" data-l10n-id="aki-welcome-kicker"></html:p>
             <html:h1 id="zen-welcome-title"></html:h1>
-            <html:p id="aki-welcome-sub" data-l10n-id="aki-welcome-sub"></html:p>
             <button class="footer-button primary" id="zen-welcome-start-button"
                     data-l10n-id="aki-welcome-get-started">
             </button>
@@ -105,28 +104,24 @@
       </html:div>
     `;
     document.getElementById("browser").appendChild(parseXUL(XUL));
-    // Aki: a dawn "splash cursor" behind a liquid-glass card replaces Zen's
-    // background video. See src/aki/welcome/.
+    // Aki: a WebGL dawn-ink splash cursor on white, behind a clear glass
+    // card, replaces Zen's background video. See src/aki/welcome/.
     try {
       Services.scriptloader.loadSubScript(
         "chrome://browser/content/aki/aki-splash.js",
         window
       );
-      const glass = document.getElementById("aki-welcome-glass");
-      glass.addEventListener("pointermove", event => {
-        const rect = glass.getBoundingClientRect();
-        glass.style.setProperty(
-          "--aki-mx",
-          `${((event.clientX - rect.left) / rect.width) * 100}%`
-        );
-        glass.style.setProperty(
-          "--aki-my",
-          `${((event.clientY - rect.top) / rect.height) * 100}%`
-        );
-      });
       window.gAkiStopWelcomeSplash = window.AkiSplash.start(
         document.getElementById("aki-welcome-splash"),
-        { target: document.getElementById("browser") }
+        {
+          target: document.getElementById("browser"),
+          colors: ["#FF9688", "#EE7FC0", "#AA7DE6"],
+          rainbow: false,
+          theme: "light",
+          swirl: 3,
+          clickSplash: true,
+          intro: true,
+        }
       );
     } catch (e) {
       console.error("Aki: welcome splash failed to start", e);
@@ -994,7 +989,7 @@
       "click",
       async () => {
         await animate(
-          "#zen-welcome-title .zen-welcome-char, #zen-welcome-start-button, #aki-welcome-kicker, #aki-welcome-sub, #aki-welcome-logo",
+          "#zen-welcome-title .zen-welcome-char, #zen-welcome-start-button, #aki-welcome-kicker, #aki-welcome-logo",
           { opacity: [1, 0], y: [0, -14] },
           {
             duration: 0.3,
