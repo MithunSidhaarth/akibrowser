@@ -60,6 +60,28 @@
     ChromeUtils.importESModule(script, { global: "current" });
   }
 
+  // Aki: mac-style window controls (traffic lights). Reflect the boolean pref
+  // onto :root[aki-window-controls] so aki-window-controls.css can style the
+  // native titlebar buttons, and keep it in sync if the pref changes.
+  {
+    const AKI_WC_PREF = "aki.window-controls.mac";
+    const applyAkiWindowControls = () => {
+      let root = document.documentElement;
+      if (Services.prefs.getBoolPref(AKI_WC_PREF, false)) {
+        root.setAttribute("aki-window-controls", "mac");
+      } else {
+        root.removeAttribute("aki-window-controls");
+      }
+    };
+    applyAkiWindowControls();
+    Services.prefs.addObserver(AKI_WC_PREF, applyAkiWindowControls);
+    window.addEventListener(
+      "unload",
+      () => Services.prefs.removeObserver(AKI_WC_PREF, applyAkiWindowControls),
+      { once: true }
+    );
+  }
+
   let customZenElements = [
     ["zen-folder", "chrome://browser/content/zen-components/ZenFolder.mjs"],
     ["zen-workspace-creation", "resource:///modules/zen/ZenSpaceCreation.mjs"],
