@@ -1,0 +1,14 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki window-level features, served at chrome://browser/content/aki/…
+# (design features 1, 2, 4 and the Sleep Saver). The start page has its own
+# jar.inc.mn under newtab/.
+
+        content/browser/aki/aki-design.css                                      (../../aki/design/aki-design.css)
+        content/browser/aki/aki-dawn.mjs                                        (../../aki/design/aki-dawn.mjs)
+        content/browser/aki/AkiDesign.mjs                                       (../../aki/design/AkiDesign.mjs)
+        content/browser/aki/AkiSleepSaver.mjs                                   (../../aki/sleep-saver/AkiSleepSaver.mjs)
+        content/browser/aki/aki-sleep-stats.mjs                                 (../../aki/sleep-saver/aki-sleep-stats.mjs)
+        content/browser/aki/aki-sleep-saver.css                                 (../../aki/sleep-saver/aki-sleep-saver.css)

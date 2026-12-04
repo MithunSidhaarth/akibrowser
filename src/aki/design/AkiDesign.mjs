@@ -1,0 +1,93 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/**
+ * Aki design features 1, 2 and 4, per browser window (3, the space pills,
+ * is the sidebar work in src/aki/sidebar/). Imported from
+ * ZenPreloadedScripts.js with { global: "current" }, so `window`, `document`,
+ * `gBrowser` and `gZenWorkspaces` are this window's.
+ *
+ * Each feature reflects one boolean pref onto a :root attribute that
+ * aki-design.css keys off, so any of them can be turned off on its own:
+ *   aki.design.dawn            → aki-dawn-phase (+ aki-dawn-chrome)
+ *   aki.design.floating-canvas → aki-floating-canvas
+ *   aki.design.spring          → aki-spring
+ *
+ * STATUS: written against this tree's Zen APIs; needs a build to verify.
+ */
+
+import { DAWN_PHASES, dawnPhaseForHour, msUntilNextPhase } from "chrome://browser/content/aki/aki-dawn.mjs";
+
+const FLAGS = {
+  "aki.design.floating-canvas": "aki-floating-canvas",
+  "aki.design.spring": "aki-spring",
+};
+const DAWN_PREF = "aki.design.dawn";
+
+class AkiDesignController {
+  #dawnTimer = null;
+  #prefs = [];
+
+  init() {
+    const root = document.documentElement;
+    for (const [pref, attr] of Object.entries(FLAGS)) {
+      const apply = () => root.toggleAttribute(attr, Services.prefs.getBoolPref(pref, true));
+      this.#watch(pref, apply);
+    }
+    this.#watch(DAWN_PREF, () => this.#applyDawn());
+
+    window.addEventListener("ZenWorkspacesUIUpdate", () => this.#applyDawn());
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.#applyDawn());
+    window.addEventListener("unload", () => this.uninit(), { once: true });
+  }
+
+  uninit() {
+    clearTimeout(this.#dawnTimer);
+    for (const [pref, fn] of this.#prefs) {
+      Services.prefs.removeObserver(pref, fn);
+    }
+  }
+
+  #watch(pref, fn) {
+    Services.prefs.addObserver(pref, fn);
+    this.#prefs.push([pref, fn]);
+    fn();
+  }
+
+  // ---- 1. Dawn palette ---------------------------------------------------
+  #applyDawn() {
+    const root = document.documentElement;
+    clearTimeout(this.#dawnTimer);
+    if (!Services.prefs.getBoolPref(DAWN_PREF, true)) {
+      root.removeAttribute("aki-dawn-phase");
+      root.removeAttribute("aki-dawn-chrome");
+      return;
+    }
+    const now = new Date();
+    const phase = dawnPhaseForHour(now.getHours());
+    const p = DAWN_PHASES[phase];
+    root.setAttribute("aki-dawn-phase", phase);
+    root.style.setProperty("--aki-dawn-accent", p.accent);
+    root.style.setProperty("--aki-dawn-chrome-bg", p.chrome);
+    // Only tint the chrome when the active space has no theme of its own, and
+    // only when the tint matches the light/dark scheme (Zen picks toolbar text
+    // colours for that scheme, so a dark tint in light mode would be unreadable).
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const tintIsDark = phase === "night";
+    root.toggleAttribute("aki-dawn-chrome", !this.#activeSpaceHasTheme() && dark === tintIsDark);
+    this.#dawnTimer = setTimeout(() => this.#applyDawn(), msUntilNextPhase(now));
+  }
+
+  #activeSpaceHasTheme() {
+    try {
+      const ws = gZenWorkspaces.getActiveWorkspace();
+      return !!(ws && ws.theme && ws.theme.gradientColors && ws.theme.gradientColors.length);
+    } catch (e) {
+      return false;
+    }
+  }
+}
+
+export const gAkiDesign = new AkiDesignController();
+gAkiDesign.init();

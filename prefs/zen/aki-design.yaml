@@ -1,0 +1,24 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki design features (src/aki/design, src/aki/sleep-saver). Each can be
+# switched off on its own.
+
+# 1. Dawn palette: accent (and, for spaces without their own theme, a chrome
+#    tint) that follows the time of day.
+- name: aki.design.dawn
+  value: true
+
+# 2. Floating content canvas: page in a 10px-inset, 14px-corner panel with a
+#    warm two-layer shadow.
+- name: aki.design.floating-canvas
+  value: true
+
+# 4. Signature spring motion across tabs, space switcher, sidebar and urlbar.
+- name: aki.design.spring
+  value: true
+
+# 5. Sleep Saver: setting/resting tab states + "N tabs resting · X freed" note.
+- name: aki.sleep-saver.enabled
+  value: true
