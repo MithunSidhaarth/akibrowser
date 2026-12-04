@@ -1,0 +1,79 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Aki design features 1, 2 and 4 (see docs/design-distinction.md and the
+ * design mockups). Feature 3 (space pills) lives in src/aki/sidebar/;
+ * feature 5's batch note is in aki-sleep-saver.css.
+ *
+ * Every feature is gated on an attribute AkiDesign.mjs sets on :root from a
+ * pref, so each can be switched off on its own. Needs a build to verify.
+ */
+
+/* ---- 4. Signature spring motion ---------------------------------------
+ * One spring for everything that moves: stiffness 260, damping 22, about 10%
+ * overshoot, settles in ~380 ms. linear() approximates the real spring curve;
+ * the cubic-bezier is the fallback from the mockup. */
+:root {
+  --aki-spring-duration: 380ms;
+  --aki-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --aki-spring: linear(0, 0.063 4.2%, 0.233 8.7%, 0.494 13.9%, 0.75 19.4%, 0.937 24.9%,
+      1.055 30.4%, 1.103 35.4%, 1.103 39.6%, 1.078 44.6%, 1.04 50.6%, 1.007 57.6%,
+      0.99 65.5%, 0.991 76.8%, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --aki-spring-duration: 0ms; }
+}
+
+:root[aki-spring] {
+  /* Tabs opening/closing and space pills */
+  & .tabbrowser-tab:not([pinned]) {
+    transition-timing-function: var(--aki-spring) !important;
+  }
+  & #zen-workspaces-button toolbarbutton {
+    transition: background-color var(--aki-spring-duration) var(--aki-spring),
+      transform var(--aki-spring-duration) var(--aki-spring),
+      box-shadow var(--aki-spring-duration) var(--aki-spring);
+  }
+  /* Sidebar reveal and the command palette */
+  & #navigator-toolbox,
+  & #urlbar[breakout-extend] .urlbarView {
+    transition-timing-function: var(--aki-spring) !important;
+  }
+}
+
+/* ---- 1. Dawn palette + time-of-day theme ------------------------------
+ * AkiDesign sets aki-dawn-phase (morning|afternoon|dusk|night) and the
+ * --aki-dawn-* colours. The accent always follows the phase. The chrome tint
+ * only applies when the current space has no custom theme of its own
+ * (aki-dawn-chrome), so user-chosen space colours always win. */
+:root[aki-dawn-phase] {
+  --zen-primary-color: var(--aki-dawn-accent) !important;
+}
+:root[aki-dawn-phase][aki-dawn-chrome] {
+  & #zen-browser-background,
+  & #zen-toolbar-background {
+    --zen-main-browser-background: var(--aki-dawn-chrome-bg) !important;
+    --zen-main-browser-background-toolbar: var(--aki-dawn-chrome-bg) !important;
+  }
+}
+
+/* ---- 2. Floating content canvas ---------------------------------------
+ * The page floats on the chrome: 10px inset all round, 14px corners and a
+ * two-layer warm shadow, like paper on a desk. */
+:root[aki-floating-canvas]:not([inDOMFullscreen="true"]):not([popup-window]) {
+  --zen-element-separation: 10px !important;
+  --zen-native-inner-radius: 14px !important;
+  --zen-big-shadow: 0 1px 2px rgba(90, 40, 30, .10), 0 12px 32px rgba(90, 40, 30, .16) !important;
+
+  &[aki-dawn-phase="night"] {
+    --zen-big-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .45) !important;
+  }
+}
+
+/* 3. Spaces as soft tinted pills: built by the sidebar work in src/aki/sidebar/. */
