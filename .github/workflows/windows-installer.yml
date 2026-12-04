@@ -194,14 +194,28 @@ jobs:
           export ZEN_RELEASE=1
           . "$HOME/.cargo/env"
           npm run package
-          ls ./dist
+          # Report sizes so we can see what ships.
+          ls -lh ./dist/*.installer.exe ./dist/*.win64.zip 2>/dev/null || ls -lh ./dist
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: windows-installer
+          # Only the full offline installer. This is the light download
+          # (~90 MB). The portable .win64.zip is the whole app uncompressed
+          # (~250 MB) and is what made the old artifact ~400 MB; it is not
+          # uploaded. Add it to the portable job below if you need it.
+          name: aki-windows-installer
           retention-days: 7
           if-no-files-found: error
           path: |
-            ./dist/*.installer.exe
+            ./dist/*.win64.installer.exe
+
+      - name: Upload portable (optional, large)
+        if: ${{ false }}  # flip to true if you want the portable zip too
+        uses: actions/upload-artifact@v4
+        with:
+          name: aki-windows-portable
+          retention-days: 7
+          if-no-files-found: error
+          path: |
             ./dist/*.win64.zip
