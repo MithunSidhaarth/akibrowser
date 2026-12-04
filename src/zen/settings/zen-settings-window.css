@@ -948,7 +948,6 @@
   flex: 0 1 var(--zen-settings-art-key-size);
   min-width: 0;
   aspect-ratio: 1;
-  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1151,4 +1150,81 @@
       background: var(--zen-settings-win-card-border);
     }
   }
+}
+
+/* Aki: start-page theme picker (Appearance → Start page) */
+
+#aki-settings-startpage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--zen-space-6);
+  width: 100%;
+}
+
+.aki-startpage-picker-row,
+.aki-startpage-preview-row {
+  padding-top: 0;
+}
+
+.aki-startpage-option {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--zen-space-6);
+  margin: 0;
+  padding: var(--zen-space-6);
+  border: none;
+  border-radius: var(--zen-border-radius-10);
+  background: none;
+  color: var(--zen-settings-muted-color);
+  font: inherit;
+  font-size: var(--zen-settings-font-size-small);
+
+  & > img {
+    width: 100%;
+    aspect-ratio: 1040 / 680;
+    height: auto;
+    border-radius: var(--zen-border-radius-6);
+    outline: 2px solid transparent;
+    outline-offset: var(--zen-space-2);
+    pointer-events: none;
+  }
+
+  &:hover > img {
+    outline-color: var(--zen-settings-separator-color);
+  }
+
+  &[aria-checked="true"] {
+    color: var(--zen-settings-text-color);
+
+    & > img {
+      outline-color: AccentColor;
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--focus-outline);
+  }
+}
+
+/* Live preview: the real start page rendered at 1040x680 and scaled down. */
+#aki-startpage-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1040 / 680;
+  overflow: hidden;
+  border-radius: var(--zen-border-radius-10);
+}
+
+#aki-startpage-preview-frame {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 1040px;
+  height: 680px;
+  border: 0;
+  transform-origin: 0 0;
+  /* scale is set from ZenSettingsAppearance to fit the row width */
+  pointer-events: none;
 }
