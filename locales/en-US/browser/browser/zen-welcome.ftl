@@ -6,6 +6,8 @@ zen-welcome-title-line1 = Beyond
 zen-welcome-title-line2 = the feed
 
 aki-welcome-kicker = Welcome to { -brand-short-name }
+aki-welcome-private = private by default
+aki-welcome-press-enter = or press Enter
 aki-welcome-get-started =
     .label = Get started with { -brand-short-name }
 
