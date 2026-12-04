@@ -142,9 +142,11 @@ That's it — no `about:debugging`, no manual CRX download, no signing step.
   above.
 
 The repackaging step (unzip → convert → rezip with `nsIZipReader`/`nsIZipWriter`)
-and the "Add to Aki" content button are present as a **scaffold** in
-`src/zen/chrome-compat/AkiWebStoreInstall.sys.mjs`; they can only run inside a
-build, so they are not yet verified.
+is written in `src/zen/chrome-compat/AkiWebStoreInstall.sys.mjs`, and the module
+is registered (`resource:///modules/aki/`, `src/zen/chrome-compat/moz.build`) and
+started from `ZenPreloadedScripts.js`. It can only run inside a build, so it is
+not yet verified. The "Add to Aki" content button on store pages is still a
+**scaffold** (needs a content actor).
 
 ### What still won't work
 

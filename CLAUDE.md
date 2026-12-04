@@ -54,9 +54,9 @@ an optional AI agent.*
 5. Be honest in docs and reports: unbuilt = "Planned"/"scaffold"; report test and
    build failures plainly; never claim an in-browser feature works when it has
    only been written, not run in a build.
-6. Commit attribution (per session instruction):
-   `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>` + a `Claude-Session:`
-   line on commits; the 🤖 line on PR descriptions.
+6. Commit attribution: use the attribution lines your own session gives you
+   (a `Co-Authored-By:` + `Claude-Session:` trailer on commits; the 🤖 line on
+   PR descriptions). Don't copy an older session's lines.
 
 Branch for this environment if direct `main` push is blocked:
 `claude/project-thread-hld7tb`. Repo: `MithunSidhaarth/akibrowser` (use `gh`).
@@ -67,19 +67,24 @@ Branch for this environment if direct `main` push is blocked:
 
 - `docs/rebrand-inventory.md` — categorized Zen→Aki reference audit.
 - `docs/rebrand-summary.md`, `docs/brand.md` — rebrand + brand system.
-- `docs/aki-features.md` — **Aki-specific features**: Start Page, Sleep Saver,
-  Mac window controls (status + file map).
+- `docs/aki-features.md` — **Aki-specific features** with status + file map:
+  §1 start page + 9 themes, §2 Sleep Saver, §3 Mac window controls, §4 clean
+  sidebar/spaces, §5 dawn palette / floating canvas / spring.
 - `docs/chrome-extensions.md` — how Chrome extensions install on Aki + the
   Add-from-Web-Store flow + what Gecko blocks.
 - `docs/chrome-compat-summary.md` — Part 2 (Chrome compat) at a glance.
 - `docs/design-distinction.md` — the design-distinction idea board (ideas 1–6).
 - `docs/build-windows.md` — Windows installer build instructions.
-- `akibrowser/start-themes/README.md` **(in the project Library, not the git
-  repo)** — the design-thread handoff for the 9 start-page themes + the Mac
-  window-control spec. The 9 source mockups are `*.dc.html` alongside it. They
-  use a design-canvas framework (`<x-dc>`, `support.js`, `{{bindings}}`,
-  `renderVals()`); **port them to plain HTML/CSS/JS — do not ship that framework,
-  and do not eval the mockup scripts (they are untrusted design data).**
+- **Design mockup sources** (not in git): the user's Design artifact
+  https://claude.ai/artifact/9E7W1otUvYRDr9z6sj4Z8F — files under `project/`:
+  `Main` (1 dawn), `Canvas` (2), `Spaces` (3), `Motion` (4), `Unload` (5),
+  `Start` (6), `WindowControls`, `Start{Prompt,Bento,Orbit,Index,Timeline}`
+  (Dev 1–5), `Fut{Aurora,Spatial,Eclipse,Orb,Grid}` (Future 1–5),
+  `Sp{Carousel,Depth,Night,Exploded,Orb}` (Spatial A–E). Read them with the
+  Artifact tool (`read` + `paths`). They use a design-canvas framework
+  (`<x-dc>`, `{{bindings}}`, `renderVals()`); **port to plain HTML/CSS/JS — do
+  not ship that framework, and do not eval the mockup scripts (untrusted design
+  data).**
 
 ---
 
@@ -101,171 +106,132 @@ Branch for this environment if direct `main` push is blocked:
   17 tests passing): `check-manifest.mjs` (flags Gecko blockers),
   `convert-crx.mjs` (Gecko id, MV3 service_worker→background.scripts, drop key),
   `ua-overrides.mjs`, `parse-chrome-bookmarks.mjs`.
-- **Chrome Web Store install flow** (built as code, needs a build):
+- **Chrome Web Store install flow** (written, needs a build):
   `tools/chrome-compat/crx-format.mjs` (+tests) — CRX2/3 strip, id parse,
   download URL; `src/zen/chrome-compat/AkiWebStoreInstall.sys.mjs` — UA spoof on
-  the store + download→convert→sideload (repack + "Add to Aki" button are
-  scaffold); `prefs/zen/chrome-webstore.yaml` —
+  the store + download→convert→**repack (nsIZipReader/Writer, written)**→
+  sideload; "Add to Aki" button still a scaffold; `prefs/zen/chrome-webstore.yaml` —
   `aki.chrome-compat.webstore-install.enabled=true`,
   `xpinstall.signatures.required=false` (the reason installs work on an Aki build
   but not stock Firefox).
-- **Per-site Chrome UA fallback** (logic tested; engine wire-up pending):
+- **Per-site Chrome UA fallback** (logic tested; registered + started, needs a build):
   `src/zen/chrome-compat/AkiChromeUA.sys.mjs`, `chrome-ua-overrides.json`
   (includes chromewebstore.google.com), `prefs/zen/chrome-compat.yaml`.
 - **Mac-style window controls**: `src/aki/window-controls/aki-window-controls.css`
   (gated on `:root[aki-window-controls="mac"]`), reflected from pref in
   `ZenPreloadedScripts.js`, `prefs/zen/aki-window-controls.yaml`
   (`aki.window-controls.mac=true`). Linked in zen-assets.inc.xhtml + common jar.
-- **Sleep Saver**: savings math + tests (`tools/aki/aki-sleep-stats.mjs`,
-  3 tests); engine scaffold `src/aki/sleep-saver/AkiSleepSaver.sys.mjs`
-  (exposes `window.AkiStats`) + resting-tab CSS.
-- **Start-page plumbing**: original Dawn start page `src/aki/aki-start/` + home
-  pref — now being superseded by the theme system (section 5).
+- **Chrome-compat modules registered**: `src/zen/chrome-compat/moz.build`
+  ships `AkiChromeUA` + `AkiWebStoreInstall` as `resource:///modules/aki/…`
+  (added to `src/zen/moz.build` DIRS); `chrome-ua-overrides.json` served via
+  `src/zen/chrome-compat/jar.inc.mn`; both `init()` once from
+  `ZenPreloadedScripts.js`.
+- **Start page: 9 switchable themes** (`src/aki/newtab/`, chrome
+  `chrome://browser/content/aki-newtab/`): all 9 ported from the mockups
+  (Spatial A–E, Future 2+4, Dev 1+4 — the user's choice); live-data bridge;
+  home page + new tab (`AboutNewTab.newTabURL`); **Settings → Appearance →
+  Start page** picker with thumbnails + live preview (`src/zen/settings/`);
+  prefs in `prefs/zen/aki-newtab.yaml` (`aki.newtab.theme` default
+  `future-spatial`, synced; `aki.newtab.enabled`). Old `src/aki/aki-start/`
+  removed. Details: `docs/aki-features.md` §1.
+- **Design features 1, 2, 4** (`src/aki/design/`, `prefs/zen/aki-design.yaml`):
+  dawn time-of-day accent + chrome tint, floating content canvas, one spring
+  token. `docs/aki-features.md` §5.
+- **Design feature 3** (space pills) + default Job/Work/Home spaces + clean
+  sidebar: done by the sidebar thread, `src/aki/sidebar/`, `docs/aki-features.md` §4.
+- **Design feature 5 / Sleep Saver** (`src/aki/sleep-saver/AkiSleepSaver.mjs`):
+  hooks `TabBrowserDiscarded` → setting/resting states + batch note
+  "N tabs resting · ~X freed · Undo"; `window.AkiStats.summary()` for the start
+  page. Memory per tab is an estimate (~100 MB). `docs/aki-features.md` §2.
+- **Window-level Aki modules** are served from `chrome://browser/content/aki/`
+  (`src/aki/jar.inc.mn`) and loaded per window on `load` from
+  `ZenPreloadedScripts.js`.
 - **Installer slimming step 1**: CI uploads only the installer, not the ~250MB
   portable zip (`.github/workflows/windows-installer.yml`).
+- **Installer slimming step 2** (`fed68a5`): 7z main stream LZMA dictionary
+  32→128 MB (`src/python/mozbuild/mozbuild/action/exe_7z_archive-py.patch`);
+  installer CI copies only en-US strings (no firefox-l10n clone) and fails if a
+  `.pdb` is in the payload.
+- **CI off Zen infra**: `build.yml` jobs `release`, `prepare-flatpak`,
+  `release-flatpak` (publish to zen-browser/* and Flathub) only run in
+  `zen-browser/desktop`; scheduled Zen workflows were already disabled;
+  `MOZ_SOURCE_REPO` points at the Aki repo.
 - Windows installer build has succeeded on CI (release, en-US only,
   debug-symbols disabled). Last known-good sha at that time: `6ffdf20`.
+  **Everything after that sha has not been through a CI build yet.**
 
 ---
 
-## 5. IN FLIGHT (being built now — may be partially committed)
+## 5. IN FLIGHT
 
-### 5a. Start-page theme system — the 9 chosen themes
-Design handoff: `akibrowser/start-themes/README.md` (Library). Build all 9 as
-**themes switchable in Settings → Appearance → "Start page"** (thumbnail + live
-preview per theme). Pref: **`aki.newtab.theme`**, default **`future-spatial`**
-("Spatial panes"). Every theme must **disable its motion under
-`prefers-reduced-motion`**.
-
-Theme id → source mockup:
-| id | mockup | note |
-|----|--------|------|
-| future-spatial | FutSpatial.dc.html | **default**; pointer-tilt 3 glass panes |
-| future-orb | FutOrb.dc.html | orb grows/sharpens as you type |
-| spatial-carousel | SpCarousel.dc.html | spaces in a 3D ring, click to rotate |
-| spatial-sheets | SpDepth.dc.html | glass-sheet depth stack, click to front |
-| spatial-night | SpNight.dc.html | dark glass + aurora + privacy stats |
-| spatial-exploded | SpExploded.dc.html | window splits into layers, toggle |
-| spatial-orb | SpOrb.dc.html | cards orbit a morphing orb |
-| dev-prompt | StartPrompt.dc.html | big command line, slash commands |
-| dev-index | StartIndex.dc.html | numbered editorial list, List/Grid toggle |
-
-**Architecture chosen** (under `src/aki/newtab/`):
-- `aki-newtab.html` — shell; loads the chosen theme into a full-bleed
-  `<iframe>`. Theme id resolution: `<html aki-newtab-theme="…">` (set by the
-  chrome newtab actor from the pref on a build) → `localStorage['aki.newtab.theme']`
-  (preview/testing fallback) → default.
-- `aki-start-data.js` — shared data layer `window.AkiData` (spaces, stats via
-  `window.AkiStats`, clock, dev). Returns **labelled sample data** when the live
-  bridge `window.__akiNewtab` / `window.AkiStats` is absent.
-- `aki-tilt.js` — shared pointer-tilt helper (no-ops under reduced motion).
-- `aki-search.js` — shared search-submit (URL vs. search engine; navigates
-  `window.top`).
-- `themes/<id>.html` — one self-contained ported theme each.
-
-**Progress:** shell + shared helpers written; `themes/future-spatial.html`
-ported (live clock/space names, tilt, search). **8 themes still to port.**
-
-**LEFT on the theme system:**
-1. Port the other 8 themes to `themes/<id>.html` (faithful look; implement each
-   mockup's interaction: carousel rotate, sheets reorder, exploded toggle, orb
-   morph-on-type, dev-prompt live filter, dev-index expand + List/Grid). Keep the
-   inline-styled look from the mockups; move keyframes to a `<style>` block; gate
-   all motion on reduced-motion.
-2. Register `src/aki/newtab/` in a `jar.inc.mn` (new file) so files serve at
-   `chrome://browser/content/aki-newtab/…`, and include it from
-   `zen-assets.jar.inc.mn`.
-3. Repoint the home/newtab pref from the old `aki-start` page to
-   `chrome://browser/content/aki-newtab/aki-newtab.html`, and **remove the old
-   `src/aki/aki-start/` + its include + `prefs/zen/aki-start.yaml`** (or keep one
-   as a fallback — decide, don't leave both wired).
-4. Add the `aki.newtab.theme` pref (new `prefs/zen/aki-newtab.yaml`, default
-   `future-spatial`, syncable).
-5. **Settings picker**: Appearance → "Start page" with a thumbnail + live
-   preview per theme, writing `aki.newtab.theme`. In Firefox this is an
-   `about:preferences` section — needs the preferences XHTML/JS overlay
-   (`src/browser/components/preferences/…` patch). Mark build-needed.
-6. **about:newtab override** (real new-tab, not just homepage): needs an
-   `AboutRedirector`/`nsIAboutModule` or activity-stream newtab pref plumbing —
-   still a follow-up (noted in `docs/aki-features.md`).
-7. Live data wiring: the `window.__akiNewtab` bridge + `window.AkiStats` must be
-   fed by the chrome side (spaces from ZenWorkspaces, trackers from the
-   content-blocking log, memory from Sleep Saver). Until then themes show
-   labelled sample data. Dev data (localhost ports, PRs) stays hidden unless the
-   bridge provides it.
-
-### 5b. Design-distinction features 1–5 (build for real, on main)
-From `docs/design-distinction.md`. All need a build to verify; motion ones must
-respect reduced-motion.
-1. **Dawn palette + time-of-day theme** — warm sunrise→dusk accent gradient;
-   chrome accent tint shifts by time of day.
-2. **Floating content canvas** — page in a rounded, inset, soft-shadowed panel.
-3. **Spaces as soft tinted pills** — DONE (written, needs a build): see
-   `docs/aki-features.md` §4 "Clean sidebar and spaces" (also adds default
-   Job / Work / Home spaces, pref `aki.spaces.first-run`).
-4. **Signature spring motion** — one consistent spring easing token across tab
-   open, space switch, panel reveal.
-5. **Branded tab-unload micro-interaction** — gentle dim/fade + "X MB freed" when
-   the RAM-saver sleeps a tab; **tie to the Sleep Saver** (`window.AkiStats` /
-   `AkiSleepSaver`). (Idea 6 = start page, covered by 5a.)
-
-**Status:** NOT STARTED as of this update.
+Nothing in flight. Everything in the old §5 (start-page theme system and design
+features 1–5) is written and pushed — see §4. None of it has run in a build.
 
 ---
 
-## 6. LEFT TO DO — the bigger picture
+## 6. LEFT TO DO
 
-- **Everything in section 5** (themes, Settings picker, design features 1–5).
-- **Verify in a real build** (cannot be done in this cloud env): all `src/` CSS
-  & JS wiring, prefs actually taking effect, Mac window-control look & glyph
-  weight, the Web Store extension **repack** (`nsIZipReader`/`nsIZipWriter`) and
-  the "Add to Aki" content button, the UA toggles, branding icons showing in the
-  built app, and start-page live data.
-- **Engine wire-up for the scaffolds**: `AkiChromeUA`, `AkiWebStoreInstall`,
-  `AkiSleepSaver` are **not yet registered** in `ZenPreloadedScripts.js` /
-  component manifests. Register + test them in a build.
-- **Installer icon**: the built `firefox.ico` is the Dawn arc, but the
-  **installer.exe wrapper** (NSIS/7z SFX) icon was reported wrong — verify and fix
-  the SFX/NSIS icon resource in a build.
-- **CI/release pipeline still points partly at Zen infra** — audit
-  `.github/workflows/` for remaining Zen artifact names/URLs; the update server is
-  deliberately dead (`.invalid`).
-- **Installer size** — see section 7.
+1. **Run the Windows installer workflow** on current `main` and fix what
+   breaks. Everything since `6ffdf20` (start page, Settings picker, design
+   features, Sleep Saver, chrome-compat registration, the 7z patch) is unbuilt.
+2. **Verify in a real build** (cannot be done in this cloud env):
+   - start page on new tab + home; theme switching from Settings is live;
+     real spaces show; `?theme=` previews render in the Settings iframe;
+   - dawn accent/tint per phase (and that space themes still win), floating
+     canvas, spring curves, reduced motion;
+   - Sleep Saver states + batch note + Undo (`gBrowser.reloadTabs` on
+     discarded tabs); tracker count from `nsITrackingDBService`;
+   - `AkiChromeUA`: current Gecko may no longer honour
+     `general.useragent.override.<domain>` — if not, switch to a
+     webRequest/`nsIHttpChannel` UA rewrite;
+   - Web Store repack + install; Mac window-control look; branding icons.
+3. **Installer .exe wrapper icon** (still wrong): the final installer is
+   Mozilla's prebuilt 7-Zip SFX stub
+   (`engine/other-licenses/7zstub/firefox/7zSD.Win32.sfx`, chosen in
+   `browser/moz.configure` `nsis_sfx_module`) + the 7z payload, and that stub
+   carries **Firefox's** icon. Fix: before `npm run package`, replace the
+   stub's icon resource with `configs/branding/release/firefox.ico` (e.g. a
+   resource editor such as rcedit run under the CI's wine), or ship an
+   Aki-branded stub. An automated CI step that downloads a third-party binary
+   for this was **not** added — the user should decide on that tool first.
+4. **"Add to Aki" button** on Chrome Web Store pages: needs a content actor
+   (JSWindowActor) that injects the button and calls
+   `AkiWebStoreInstall.installFromId`.
+5. **Live dev data for the Dev themes** (localhost ports, PRs): needs a probe
+   (e.g. a parent-side port scanner and an opt-in GitHub token). Until then
+   the Dev themes say "shown on a build" instead of faking data.
+6. **Non-en-US strings** for the new Settings entries (`aki-settings-startpage-*`
+   in `zen-settings.ftl`) — other locales fall back to en-US.
 
 ---
 
 ## 7. Installer size
 
 User wants it **"very very light."** Current state:
-- Build is **release**, **en-US only**, **debug symbols disabled**
-  (`configs/common/mozconfig`: `--enable-release --enable-optimize
-  --disable-debug-symbols` under `$ZEN_RELEASE`; Linux also strips).
-- Default artifact is now the **installer only** (~90–115 MB); the ~250 MB
-  portable zip is no longer uploaded.
-- **Realistic floor:** a full Gecko browser installer is ~**80–90 MB** compressed.
-  That is an **engine floor** — Chromium/Gecko browsers don't ship meaningfully
-  smaller. Set expectations: we can get *near* that floor, not to "tens of MB."
-
-**Still to push (LEFT TO DO):**
-- Confirm Windows build also strips PDBs / disables separate debug symbols (the
-  common mozconfig disables debug symbols; verify no PDBs are bundled in the
-  installer payload).
-- **Max installer compression**: ensure the NSIS/7z packaging uses max LZMA
-  compression.
-- **Drop unused locales**: confirm only en-US is packaged (ac_add_options
-  l10n base is set; verify `--enable-ui-locales`/packaged-locales is en-US only).
-- Report **before/after** sizes and the final floor honestly.
+- **Release**, **en-US only** (no `MOZ_CHROME_MULTILOCALE`/ui-locales, and the
+  installer CI now copies only en-US strings), **no debug symbols**
+  (`--disable-debug-symbols`, `--disable-crashreporter`, no PDB copy; CI now
+  fails if a `.pdb` lands in the payload).
+- **Max compression**: 7z `-mx` with BCJ2 and the main LZMA stream at a 128 MB
+  dictionary (was 32 MB). Expect a small gain (a few %), not a big one.
+- Default artifact is the **installer only** (~90–115 MB before step 2); the
+  ~250 MB portable zip is not uploaded.
+- **Realistic floor:** a full Gecko installer is ~**80–90 MB** compressed. That
+  is an engine floor; we can get *near* it, not to "tens of MB".
+- **Still to do:** run the workflow and record the **before/after** installer
+  size here (the package step prints it).
 
 ---
 
 ## 8. How to verify what CAN be verified here
 
 - JS unit tests: `node --test "tools/chrome-compat/tests/*.test.mjs"` and
-  `node --test "tools/aki/tests/*.test.mjs"` (currently all green).
+  `node --test "tools/aki/tests/*.test.mjs"` (23 tests, all green as of 2026-12-04).
 - Pref YAML sanity: `python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f
   in glob.glob('prefs/**/*.yaml',recursive=True)]"`.
 - Static look of a start-page theme: open `src/aki/newtab/themes/<id>.html` in
-  Playwright (chromium is pre-installed) and screenshot — the `chrome://` font
-  URLs won't resolve offline but layout/colours will.
+  Playwright (chromium is pre-installed) and screenshot; themes use system
+  fonts, so what you see is close to the build. Thumbnails in
+  `src/aki/newtab/thumbs/` were made this way (1040×680, reduced motion, 312×204 WebP).
 - You CANNOT run the browser itself here. Trust CI (the Windows installer
   workflow) for build/packaging verification.

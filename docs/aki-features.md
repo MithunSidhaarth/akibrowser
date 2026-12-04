@@ -9,70 +9,87 @@ Status legend: **Shipped** (wired into the build and working), **Scaffold**
 
 ---
 
-## 1. Dawn Start Page — *Shipped (as home page)*
+## 1. Start page with 9 switchable themes — *Written (unverified in build)*
 
-A calm, dawn-themed start page that replaces the generic new-tab clutter with a
-greeting, clock, a single focused search field, a small grid of quick links,
-and a privacy stats footer ("trackers blocked today", "saved by sleeping
-tabs").
+One start page serves the home page **and** new tabs. It shows the theme chosen
+in **Settings → Appearance → Start page** (pref `aki.newtab.theme`, default
+`future-spatial`, synced). Ported from the design mockups (Design artifact
+https://claude.ai/artifact/9E7W1otUvYRDr9z6sj4Z8F, `project/*.dc.html`) to
+plain HTML/CSS/JS.
 
-**Files**
+| id | name | mockup |
+|----|------|--------|
+| future-spatial | Spatial panes (default) | Future 2 · FutSpatial |
+| future-orb | Liquid orb | Future 4 · FutOrb |
+| spatial-carousel | Carousel room | Spatial A · SpCarousel |
+| spatial-sheets | Glass sheets | Spatial B · SpDepth |
+| spatial-night | Night glass | Spatial C · SpNight |
+| spatial-exploded | Exploded browser | Spatial D · SpExploded |
+| spatial-orb | Orb in glass | Spatial E · SpOrb |
+| dev-prompt | Prompt | Dev 1 · StartPrompt |
+| dev-index | Index | Dev 4 · StartIndex |
 
-- `src/aki/aki-start/aki-start.html` — markup
-- `src/aki/aki-start/aki-start.css` — dawn theme (gradient greeting, focus glow)
-- `src/aki/aki-start/aki-start.js` — time-of-day greeting, live clock, quick
-  links, search submit, workspace pills
-- `src/aki/aki-start/jar.inc.mn` — registers the three files under
-  `chrome://browser/content/aki-start/`
-- `prefs/zen/aki-start.yaml` — sets the page as the home page / home button
-  target (`browser.startup.homepage`, `browser.startup.page = 1`)
+**Files** (`src/aki/newtab/`, served at `chrome://browser/content/aki-newtab/`
+via `src/aki/newtab/jar.inc.mn`)
 
-**Chrome registration**
+- `aki-newtab.html` — shell; loads the theme into a full-bleed iframe.
+  `?theme=<id>` previews one theme (used by Settings).
+- `aki-newtab-bridge.js` — on a build (privileged chrome page) sets the theme
+  from the pref, reloads it live when the pref changes, and publishes
+  `window.__akiNewtab` (real spaces + tab counts from `gZenWorkspaces`, the
+  tab playing audio) and `window.AkiStats` (from the Sleep Saver).
+- `aki-start-data.js` — `window.AkiData` for themes: spaces, stats, clock,
+  reading, playing, dev. Without the bridge it returns **labelled sample
+  data**. Dev data (localhost ports, PRs) is never faked: themes say "shown on
+  a build" until a probe provides it.
+- `aki-newtab-common.css` (system fonts only, no web-font fetches; one global
+  `prefers-reduced-motion` guard), `aki-fit.js` (scales the 1040×680 stage),
+  `aki-tilt.js`, `aki-search.js` (URL vs DuckDuckGo search, navigates the top
+  tab).
+- `themes/<id>.html` — one self-contained theme each; `thumbs/<id>.webp` —
+  Settings thumbnails (40 KB total).
 
-`src/browser/base/content/zen-assets.jar.inc.mn` includes
-`../../../aki/aki-start/jar.inc.mn`, so the page is served from the browser
-chrome package at `chrome://browser/content/aki-start/aki-start.html`.
+**Wiring**
 
-**Follow-up: replace the new-tab page too**
+- `prefs/zen/aki-newtab.yaml` — `aki.newtab.theme`, `aki.newtab.enabled`
+  (new-tab override on/off), home page → the shell.
+- New-tab override: `ZenPreloadedScripts.js` sets `AboutNewTab.newTabURL`
+  (the same hook WebExtension newtab overrides use).
+- Settings picker: `src/zen/settings/panes/appearance.inc.xhtml` +
+  `sections/ZenSettingsAppearance.mjs` (3×3 thumbnail radiogroup, live
+  preview iframe, new-tab toggle); strings in
+  `locales/en-US/browser/browser/zen-settings.ftl`.
 
-Right now the start page is set as the *home page* (shown on startup and when
-the home button is pressed). Replacing the page shown for a brand-new tab
-(`about:newtab` / `about:home`) is a separate mechanism — it needs an
-`AboutRedirector` / `nsIAboutModule` override (or the activity-stream new-tab
-pref plumbing), not just a homepage pref. That is intentionally left as a
-follow-up so the shipped change stays small and reversible.
+To verify in a build: new tab and home both show the start page; changing the
+theme in Settings switches open start pages live; spaces show your real ones;
+reduced motion stops all theme animation.
+
+The earlier single "Dawn Start Page" (`src/aki/aki-start/`) was removed when
+this replaced it.
 
 ---
 
-## 2. Sleep Saver — *Scaffold*
+## 2. Sleep Saver — *Written (unverified in build)*
 
-Aki unloads inactive background tabs to free memory, and tells the user how much
-it saved. The savings math and its tests are shipped and standalone; the engine
-integration that actually observes tab unloads and exposes the running total to
-the start page is a scaffold (present but not yet wired into a build or tested
-in-product).
+Aki unloads inactive background tabs to free memory
+(`browser.tabs.unloadOnLowMemory`, `prefs/zen/aki-features.yaml`) and makes it
+visible: "a tab that sets like the sun" (design feature 5).
 
-**Shipped (pure logic + tests)**
-
-- `tools/aki/aki-sleep-stats.mjs` — `estimateSavedMB(processBytes)`,
-  `accumulate(state, addMB, todayKey)` (daily rollover), `formatSaved(mb)`
-  (MB → GB formatting)
-- `tools/aki/tests/sleep-stats.test.mjs` — 3 `node:test` cases, passing
-
-**Scaffold (not yet wired / untested in-product)**
-
-- `src/aki/sleep-saver/AkiSleepSaver.sys.mjs` — `init` / `onTabSlept` /
-  `summary`, persists a running total in the `aki.sleep-saver.state` pref and
-  exposes `window.AkiStats` for the start-page footer. Imports the savings math
-  from `resource://aki/aki-sleep-stats.mjs`.
-- `src/aki/sleep-saver/aki-sleep-saver.css` — styles a resting tab
-  (`.tabbrowser-tab[aki-resting="true"]`) with a small dawn glyph.
-
-The underlying tab-unloading behaviour is driven by the prefs in
-`prefs/zen/aki-features.yaml` (`browser.tabs.unloadOnLowMemory`,
-`min_inactive_duration_before_unload`), which are shipped. The Sleep Saver layer
-on top of that — attributing and surfacing the memory saved — is the part still
-to be integrated and verified against a real build.
+- `src/aki/sleep-saver/AkiSleepSaver.mjs` — per-window controller, loaded from
+  `ZenPreloadedScripts.js`. On `TabBrowserDiscarded`: tab gets
+  `aki-unload="setting"` for 600 ms, then `aki-resting="true"` and
+  `.tab-label[aki-saved-label]`; one note per batch at the bottom of the
+  sidebar, "N tabs resting · ~X freed · Undo", gone after 4 s (Undo reloads
+  that batch). Waking (select / reload) clears the state. Publishes
+  `window.AkiStats.summary()` → memory rested today + trackers blocked today
+  (`nsITrackingDBService`).
+- Memory per tab is an **estimate** (`ESTIMATED_MB_PER_TAB = 100`, shown with
+  "~"): the tab's process is gone by the time the discard event fires.
+- `src/aki/sleep-saver/aki-sleep-stats.mjs` — pure math (tested by
+  `tools/aki/tests/sleep-stats.test.mjs` through `tools/aki/aki-sleep-stats.mjs`).
+- `src/aki/sleep-saver/aki-sleep-saver.css` — the batch note. The tab-row look
+  of the setting/resting states is in `src/aki/sidebar/aki-sidebar.css` (§4).
+- Pref `aki.sleep-saver.enabled` (`prefs/zen/aki-design.yaml`).
 
 ---
 
@@ -130,3 +147,28 @@ https://claude.ai/artifact/JigvGQMXnDgQGrE3qQdqwQ).
 To verify in a build: a fresh profile shows the three spaces with the right
 icons and tints; switching spaces changes the selected-tab edge colour;
 unloaded tabs look dimmed; collapsing still shows the coloured space switcher.
+
+---
+
+## 5. Design features: dawn palette, floating canvas, spring — *Written (unverified in build)*
+
+From `docs/design-distinction.md`, matched to the design board. Each has its
+own pref in `prefs/zen/aki-design.yaml`; `src/aki/design/AkiDesign.mjs`
+reflects them onto `:root` attributes that `src/aki/design/aki-design.css` uses.
+Both are served at `chrome://browser/content/aki/` (`src/aki/jar.inc.mn`).
+
+1. **Dawn palette** (`aki.design.dawn`) — phases from
+   `src/aki/design/aki-dawn.mjs` (tested in `tools/aki/tests/dawn.test.mjs`):
+   morning 6–12 coral `#ff9e7a`, afternoon 12–17 pink `#ff7eb0`, dusk 17–21
+   and night violet `#8d7bff`. The accent (`--zen-primary-color`) always
+   follows the phase. The chrome tint (`#fde3d4` / `#fbe0ec` / `#e4ddff` /
+   `#17131f`) applies only when the active space has no theme of its own and
+   the tint matches the light/dark scheme. Re-evaluated at each phase boundary.
+2. **Floating content canvas** (`aki.design.floating-canvas`) — 10px inset,
+   14px corners, two-layer warm shadow (`0 1px 2px` + `0 12px 32px`, rgba 90,40,30).
+4. **Signature spring** (`aki.design.spring`) — `--aki-spring` (linear()
+   approximation of stiffness 260 / damping 22, ~10% overshoot, ~380 ms;
+   fallback `cubic-bezier(.34,1.56,.64,1)`), applied to tabs, the space
+   switcher, the sidebar and the urlbar view. Zero duration under reduced motion.
+
+(3, the tinted space pills, is §4. 5, the tab-unload interaction, is §2.)
