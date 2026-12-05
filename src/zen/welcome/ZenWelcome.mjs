@@ -140,6 +140,14 @@
         button?.click();
       }
     };
+    // Liquid fill blooms from where the pointer enters or leaves the button.
+    const setFillOrigin = event => {
+      const b = button.getBoundingClientRect();
+      button.style.setProperty("--aki-px", `${event.clientX - b.left}px`);
+      button.style.setProperty("--aki-py", `${event.clientY - b.top}px`);
+    };
+    button?.addEventListener("pointerenter", setFillOrigin);
+    button?.addEventListener("pointerleave", setFillOrigin);
     browser.addEventListener("pointermove", onMove);
     title?.addEventListener("pointerenter", onTitleEnter);
     window.addEventListener("keydown", onKey);
@@ -178,9 +186,12 @@
             </html:div>
             <html:h1 id="zen-welcome-title"></html:h1>
             <html:p id="aki-welcome-kicker" data-l10n-id="aki-welcome-kicker"></html:p>
-            <button class="footer-button primary" id="zen-welcome-start-button"
-                    data-l10n-id="aki-welcome-get-started">
-            </button>
+            <html:button id="zen-welcome-start-button" class="aki-welcome-cta">
+              <html:span class="aki-cta-fill"></html:span>
+              <html:span class="aki-cta-shine"></html:span>
+              <html:span class="aki-cta-label" data-l10n-id="aki-welcome-get-started"></html:span>
+              <html:span class="aki-cta-icon"></html:span>
+            </html:button>
             <html:p id="aki-welcome-key" data-l10n-id="aki-welcome-press-enter"></html:p>
           </html:div>
         </html:div>
