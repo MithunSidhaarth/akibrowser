@@ -190,10 +190,10 @@
 
 /* Get started: a liquid-glass pill. Dawn liquid blooms from where the pointer
    enters (--aki-px/--aki-py set in ZenWelcome.mjs), an idle shimmer sweeps
-   across, and the arrow chip flips to white and tilts up on hover. */
-/* Specificity must beat zen-welcome.css's nested
-   #zen-welcome-start #zen-welcome-start-button (2 ids) !important green
-   background, or the pill falls back to Zen's default accent. */
+   across, and the arrow chip flips to white and tilts up on hover.
+   The selector has to beat Zen's `#zen-welcome-start #zen-welcome-start-button`
+   rule (green background, square padding, both !important), which otherwise
+   wins and leaves a green box around the black arrow chip. */
 #zen-welcome-start #zen-welcome-start-button.aki-welcome-cta {
   appearance: none;
   position: relative;
@@ -204,15 +204,16 @@
   gap: 14px;
   min-height: 56px;
   padding: 0 8px 0 26px !important;
-  min-width: 0;
-  border-radius: 999px;
+  min-width: 0 !important;
+  border-radius: 999px !important;
   cursor: pointer;
   font: 600 15px/1 var(--zen-font, system-ui);
   letter-spacing: -0.01em;
   color: #121016;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.28)) !important;
   backdrop-filter: blur(10px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  fill: currentColor;
   box-shadow:
     inset 0 1px 1px #fff,
     inset 0 -1px 1px rgba(18, 16, 22, 0.05),

@@ -6,3 +6,8 @@
 # to fall back to the platform's native window buttons.
 - name: aki.window-controls.mac
   value: true
+
+# Hide the mac-style buttons until the pointer reaches the top-right corner
+# (they fade in on hover or keyboard focus). Off = always visible.
+- name: aki.window-controls.autohide
+  value: false
