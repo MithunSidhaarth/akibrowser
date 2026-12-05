@@ -12,6 +12,20 @@
   body{background:#dfe2ee}
   input::placeholder{color:rgba(20,20,40,.4)}
   .tilt{transition:transform .8s cubic-bezier(.16,1,.3,1)}
+  #scene{pointer-events:none}
+  #scene > *{pointer-events:auto}
+  .tile{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;box-sizing:border-box}
+  a.tile{background:#fff;box-shadow:inset 0 0 0 1px rgba(20,20,40,.08),0 8px 18px rgba(30,30,70,.08);transition:transform .25s cubic-bezier(.3,1.5,.4,1)}
+  a.tile:hover,a.tile:focus-visible{transform:translateY(-3px)}
+  a.tile img{width:22px;height:22px}
+  .sp{all:unset;display:flex;align-items:center;gap:8px;font:300 20px var(--aki-sans);color:#6a6a80;padding:4px 0;cursor:default;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp.on{color:#12121c}
+  .sp.on::after{content:"";width:7px;height:7px;border-radius:50%;background:#ff7eb0;flex:none}
+  button.sp{cursor:pointer;transition:color .2s,transform .25s cubic-bezier(.3,1.5,.4,1)}
+  button.sp:hover,button.sp:focus-visible{color:#12121c;transform:translateX(4px)}
+  .pane-btn[role=button]{cursor:pointer}
+  .pane-btn[role=button]:hover #cgo{color:#12121c}
+  :focus-visible{outline:2px solid #ff7eb0;outline-offset:3px}
   @media (prefers-reduced-motion: reduce){.tilt{transition:none}}
 </style>
 </head>
@@ -19,17 +33,15 @@
 <div id="stage" style="background:radial-gradient(120% 90% at 50% 0%,#ffffff 0%,#eceef6 55%,#dfe2ee 100%);color:#12121c;perspective:1400px">
   <div style="position:absolute;left:50%;top:520px;width:900px;height:300px;margin-left:-450px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,158,122,.35),rgba(141,123,255,.25) 50%,rgba(255,255,255,0))"></div>
   <div class="tilt" id="scene" style="position:absolute;inset:0;transform-style:preserve-3d">
-    <div style="position:absolute;left:90px;top:170px;width:230px;height:300px;border-radius:28px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 40px 80px rgba(30,30,70,.12);backdrop-filter:blur(20px);transform:translateZ(-80px) rotateY(18deg);padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
-      <span style="font-family:var(--aki-mono);font-size:11px;color:#6a6a80">SPACES</span>
-      <span style="font-size:20px;font-weight:300" id="sp0">Work <span style="color:#ff7eb0">●</span></span>
-      <span style="font-size:20px;font-weight:300;color:#6a6a80" id="sp1">Study</span>
-      <span style="font-size:20px;font-weight:300;color:#6a6a80" id="sp2">Personal</span>
+    <div id="spaces" style="position:absolute;left:90px;top:170px;width:230px;height:300px;border-radius:28px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 40px 80px rgba(30,30,70,.12);backdrop-filter:blur(20px);transform:translateZ(-80px) rotateY(18deg);padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;overflow:hidden">
+      <span style="font-family:var(--aki-mono);font-size:11px;color:#6a6a80;margin-bottom:6px">SPACES</span>
     </div>
-    <div style="position:absolute;left:720px;top:170px;width:230px;height:300px;border-radius:28px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 40px 80px rgba(30,30,70,.12);backdrop-filter:blur(20px);transform:translateZ(-80px) rotateY(-18deg);padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+    <div id="cont" class="pane-btn" style="position:absolute;left:720px;top:170px;width:230px;height:300px;border-radius:28px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 40px 80px rgba(30,30,70,.12);backdrop-filter:blur(20px);transform:translateZ(-80px) rotateY(-18deg);padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
       <span style="font-family:var(--aki-mono);font-size:11px;color:#6a6a80">CONTINUE</span>
-      <span style="font-size:16px;font-weight:400;line-height:1.35">The slow web is back</span>
-      <span style="font-size:13px;color:#6a6a80">8 min left</span>
-      <div style="margin-top:auto;height:4px;border-radius:2px;background:rgba(20,20,40,.08)"><div style="width:62%;height:4px;border-radius:2px;background:linear-gradient(90deg,#ff9e7a,#8d7bff)"></div></div>
+      <span style="font-size:16px;font-weight:400;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical" id="ctitle">The slow web is back</span>
+      <span style="font-size:13px;color:#6a6a80" id="cleft">8 min left</span>
+      <div id="cbar" style="margin-top:auto;height:4px;border-radius:2px;background:rgba(20,20,40,.08)"><div style="width:62%;height:4px;border-radius:2px;background:linear-gradient(90deg,#ff9e7a,#8d7bff)"></div></div>
+      <span id="cgo" style="margin-top:auto;display:none;font-family:var(--aki-mono);font-size:11px;color:#6a6a80">OPEN TAB →</span>
     </div>
     <div style="position:absolute;left:340px;top:130px;width:360px;height:380px;border-radius:36px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px #fff,0 60px 120px rgba(30,30,70,.18);backdrop-filter:blur(30px);transform:translateZ(40px);padding:34px 30px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:18px">
       <span style="font-family:var(--aki-mono);font-size:11px;color:#6a6a80" id="dateline">FRI · 04 DEC</span>
@@ -38,12 +50,12 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
         <input id="q" type="text" placeholder="Search or go" aria-label="Search" style="flex:1;border:0;outline:0;background:transparent;font:300 16px var(--aki-sans);color:#12121c">
       </form>
-      <div style="display:flex;gap:10px;margin-top:auto">
-        <span style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#ff9e7a,#ff7eb0)"></span><span style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#ff7eb0,#8d7bff)"></span><span style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#8d7bff,#59d0ff)"></span><span style="width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,20,40,.1)"></span>
+      <div id="tiles" style="display:flex;gap:10px;margin-top:auto">
+        <span class="tile" style="background:linear-gradient(135deg,#ff9e7a,#ff7eb0)"></span><span class="tile" style="background:linear-gradient(135deg,#ff7eb0,#8d7bff)"></span><span class="tile" style="background:linear-gradient(135deg,#8d7bff,#59d0ff)"></span><span class="tile" style="background:#fff;box-shadow:inset 0 0 0 1px rgba(20,20,40,.1)"></span>
       </div>
     </div>
   </div>
-  <span style="position:absolute;left:0;right:0;bottom:34px;text-align:center;font-family:var(--aki-mono);font-size:11px;color:#6a6a80">Panes tilt toward your pointer, like glass in space</span>
+  <span style="position:absolute;left:0;right:0;bottom:34px;text-align:center;font-family:var(--aki-mono);font-size:11px;color:#6a6a80"><span id="hint">Panes tilt toward your pointer, like glass in space</span></span>
 </div>
 <script src="../aki-start-data.js"></script>
 <script src="../aki-fit.js"></script>

@@ -6,7 +6,8 @@
  * Shared search-submit helper for the start-page themes. On submit, a value
  * that looks like a URL is opened directly; anything else goes to the user's
  * default search engine. The themes run inside the start-page iframe, so we
- * navigate the top-level tab (window.top).
+ * navigate the top-level tab (window.top). Searches use the browser's default
+ * engine on a build (AkiData.search); DuckDuckGo is the preview fallback.
  */
 function akiWireSearch(form, input) {
   if (!form || !input) return;
@@ -14,6 +15,9 @@ function akiWireSearch(form, input) {
     e.preventDefault();
     var v = (input.value || "").trim();
     if (!v) return;
+    var looksUrlFirst = /^https?:\/\//i.test(v) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v);
+    // On a build, non-URLs go to the user's default search engine.
+    if (!looksUrlFirst && window.AkiData && window.AkiData.search(v)) return;
     var looksUrl = /^https?:\/\//i.test(v) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v);
     var dest = looksUrl
       ? (/^https?:\/\//i.test(v) ? v : "https://" + v)

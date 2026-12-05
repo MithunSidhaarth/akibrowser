@@ -11,9 +11,13 @@
  * We use that to:
  *   1. set <html aki-newtab-theme> from the aki.newtab.theme pref (and reload
  *      the theme live when the pref changes, e.g. from the Settings picker);
- *   2. publish window.__akiNewtab (spaces, reading, playing, dev) and
+ *   2. publish window.__akiNewtab (spaces, reading, playing, tiles, dev) and
  *      window.AkiStats (trackers, memory rested) for the themes, which read
- *      them from their parent via aki-start-data.js.
+ *      them from their parent via aki-start-data.js;
+ *   3. publish window.__akiNewtab.actions so themes can act on the browser:
+ *      switch space, jump back to a tab, open a site, search with the user's
+ *      default engine. Data is rebuilt when the page becomes visible again and
+ *      themes are told through an "aki-newtab-data" event.
  *
  * In a plain browser/preview `Services` is undefined and this file does
  * nothing, so the themes fall back to their labelled sample data.
@@ -47,29 +51,132 @@
     return fallback[i % fallback.length];
   }
 
+  const START_URL = "chrome://browser/content/aki-newtab/aki-newtab.html";
+
+  // Tabs are handed to themes as small ids, never as objects.
+  const tabIds = new WeakMap();
+  const tabsById = new Map();
+  let nextTabId = 1;
+  function idFor(tab) {
+    let id = tabIds.get(tab);
+    if (!id) {
+      id = nextTabId++;
+      tabIds.set(tab, id);
+    }
+    tabsById.set(id, tab);
+    return id;
+  }
+
+  function isRealTab(t) {
+    if (!t || t.closing || t.hasAttribute("zen-empty-tab")) return false;
+    const spec = t.linkedBrowser && t.linkedBrowser.currentURI && t.linkedBrowser.currentURI.spec;
+    return !!spec && !spec.startsWith(START_URL) && spec !== "about:blank" && spec !== "about:newtab";
+  }
+
   function readSpaces(win) {
     const ws = win && win.gZenWorkspaces;
     if (!ws || typeof ws.getWorkspaces !== "function") return null;
     const tabs = (win.gBrowser && win.gBrowser.tabs) || [];
     return ws.getWorkspaces().map((space, i) => {
-      const own = tabs.filter((t) => t.getAttribute("zen-workspace-id") === space.uuid && !t.hasAttribute("zen-empty-tab"));
+      const own = tabs.filter((t) => t.getAttribute("zen-workspace-id") === space.uuid && isRealTab(t));
       // Most recently used tab in this space.
-      const last = own.slice().sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0];
+      const byRecent = own.slice().sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+      const last = byRecent[0];
       return {
         name: space.name || "Space " + (i + 1),
         meta: own.length + (own.length === 1 ? " TAB" : " TABS"),
         last: last ? last.label : "",
-        tabs: own.slice(0, 4).map((t) => t.label),
+        tabs: byRecent.slice(0, 4).map((t) => t.label),
+        tabIds: byRecent.slice(0, 4).map(idFor),
         c: spaceGradient(space, i),
         uuid: space.uuid,
+        active: space.uuid === ws.activeWorkspace,
       };
     });
   }
 
+  // "Continue": the most recently used real tab other than this one.
+  function readContinue(win) {
+    const tabs = ((win && win.gBrowser && win.gBrowser.tabs) || []).filter(isRealTab);
+    const t = tabs.filter((x) => !x.selected).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))[0];
+    if (!t) return null;
+    let host = "";
+    try { host = t.linkedBrowser.currentURI.host.replace(/^www\./, ""); } catch (e) {}
+    let spaceName = "";
+    try {
+      const sp = win.gZenWorkspaces.getWorkspaces().find((w) => w.uuid === t.getAttribute("zen-workspace-id"));
+      spaceName = sp ? sp.name : "";
+    } catch (e) {}
+    const mins = Math.max(1, Math.round((Date.now() - (t.lastAccessed || Date.now())) / 60000));
+    const ago = mins < 60 ? mins + " min ago" : Math.round(mins / 60) + " h ago";
+    return {
+      title: t.label,
+      left: [host, spaceName, ago].filter(Boolean).join(" · "),
+      tabId: idFor(t),
+      progress: null,
+    };
+  }
+
+  // Most-visited sites from history, one per host, with favicons.
+  async function readTiles() {
+    const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+    const db = await PlacesUtils.promiseDBConnection();
+    const rows = await db.execute(
+      "SELECT url, title FROM moz_places WHERE hidden = 0 AND frecency > 0 " +
+        "AND (url LIKE 'https://%' OR url LIKE 'http://%') ORDER BY frecency DESC LIMIT 60"
+    );
+    const seen = new Set();
+    const out = [];
+    for (const row of rows) {
+      const url = row.getResultByName("url");
+      let host;
+      try { host = new URL(url).host.replace(/^www\./, ""); } catch (e) { continue; }
+      if (seen.has(host)) continue;
+      seen.add(host);
+      const origin = new URL(url).origin;
+      out.push({ url: origin + "/", title: host, icon: "page-icon:" + origin + "/" });
+      if (out.length >= 8) break;
+    }
+    return out;
+  }
+
+  function mostRecentWindow() {
+    return Services.wm.getMostRecentWindow("navigator:browser");
+  }
+
+  const actions = {
+    async switchSpace(uuid) {
+      const win = mostRecentWindow();
+      if (!win || !win.gZenWorkspaces || !uuid) return;
+      await win.gZenWorkspaces.changeWorkspaceWithID(uuid);
+    },
+    async selectTab(id) {
+      const win = mostRecentWindow();
+      const tab = tabsById.get(id);
+      if (!win || !tab || tab.closing || !tab.isConnected) return;
+      const spaceId = tab.getAttribute("zen-workspace-id");
+      if (spaceId && win.gZenWorkspaces && spaceId !== win.gZenWorkspaces.activeWorkspace) {
+        await win.gZenWorkspaces.changeWorkspaceWithID(spaceId);
+      }
+      win.gBrowser.selectedTab = tab;
+    },
+    open(url) {
+      if (!/^https?:\/\//i.test(String(url))) return;
+      window.top.location.href = url;
+    },
+    async search(q) {
+      q = String(q || "").trim();
+      if (!q) return;
+      const engine = await Services.search.getDefault();
+      const sub = engine && engine.getSubmission(q);
+      window.top.location.href = sub ? sub.uri.spec : "https://duckduckgo.com/?q=" + encodeURIComponent(q);
+    },
+  };
+
   function readPlaying(win) {
     const tabs = (win && win.gBrowser && win.gBrowser.tabs) || [];
     const t = tabs.find((x) => x.hasAttribute("soundplaying"));
-    return t ? { title: t.label, from: "playing in a tab" } : null;
+    return t ? { title: t.label, from: "playing in a tab", tabId: idFor(t) } : null;
   }
 
   function build() {
@@ -83,6 +190,12 @@
       const p = readPlaying(win);
       if (p) bridge.playing = p;
     } catch (e) { console.error("aki-newtab: playing", e); }
+    try {
+      const r = readContinue(win);
+      if (r) bridge.reading = r;
+    } catch (e) { console.error("aki-newtab: continue", e); }
+    bridge.actions = actions;
+    if (window.__akiNewtab && window.__akiNewtab.tiles) bridge.tiles = window.__akiNewtab.tiles;
     // Dev data (localhost ports, PRs) needs a dedicated probe that does not
     // exist yet; it stays absent so themes say "shown on a build" honestly.
     window.__akiNewtab = bridge;
@@ -100,7 +213,26 @@
     );
   } catch (e) {}
 
+  function notify() {
+    // Themes live in the stage iframe; tell both windows.
+    for (const w of [window, document.getElementById("aki-stage") && document.getElementById("aki-stage").contentWindow]) {
+      try { w && w.dispatchEvent(new w.CustomEvent("aki-newtab-data")); } catch (e) {}
+    }
+  }
+
   build();
+  readTiles().then((tiles) => {
+    window.__akiNewtab.tiles = tiles;
+    notify();
+  }, (e) => console.error("aki-newtab: tiles", e));
+
+  // Spaces and tabs change while this page sits in the background.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      build();
+      notify();
+    }
+  });
 
   // Live theme switching from Settings: reload the stage when the pref changes.
   const onPref = () => {

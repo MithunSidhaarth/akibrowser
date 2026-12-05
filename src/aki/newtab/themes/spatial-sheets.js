@@ -16,7 +16,10 @@
     t.className = "tab";
     var dot = document.createElement("i"); dot.style.background = l.c || "#8d7bff";
     t.append(dot, document.createTextNode(l.name));
-    t.addEventListener("click", function () { i = j; render(); });
+    t.addEventListener("click", function () {
+      if (i === j && d.switchSpace(l)) return; // front sheet: go to the space
+      i = j; render();
+    });
     tabsEl.appendChild(t);
     tabs.push(t);
 
@@ -36,11 +39,19 @@
     form.appendChild(input);
     akiWireSearch(form, input);
     var items = document.createElement("div"); items.className = "items";
-    (l.tabs || []).slice(0, 4).forEach(function (name) {
+    (l.tabs || []).slice(0, 4).forEach(function (name, k) {
       var it = document.createElement("div"); it.className = "it";
       var s = document.createElement("span"); s.textContent = name;
       var sm = document.createElement("small"); sm.textContent = "OPEN";
       it.append(s, sm);
+      var tabId = l.tabIds && l.tabIds[k];
+      if (tabId) {
+        it.style.cursor = "pointer";
+        it.tabIndex = 0;
+        it.setAttribute("role", "button");
+        it.addEventListener("click", function () { d.selectTab(tabId); });
+        it.addEventListener("keydown", function (e) { if (e.key === "Enter") d.selectTab(tabId); });
+      }
       items.appendChild(it);
     });
     layer.append(hd, form, items);

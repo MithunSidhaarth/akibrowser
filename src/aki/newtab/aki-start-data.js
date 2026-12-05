@@ -24,8 +24,25 @@
     } catch (e) {}
     return null;
   }
-  const bridge = lookup("__akiNewtab");
-  const statsSource = lookup("AkiStats");
+  // Looked up on every read: the bridge rebuilds its object when the page
+  // becomes visible again, so a cached reference would go stale.
+  let bridge = lookup("__akiNewtab");
+  let statsSource = lookup("AkiStats");
+  function refresh() {
+    bridge = lookup("__akiNewtab");
+    statsSource = lookup("AkiStats");
+  }
+  function act(name, ...args) {
+    refresh();
+    const fn = bridge && bridge.actions && bridge.actions[name];
+    if (typeof fn !== "function") return false;
+    try {
+      Promise.resolve(fn(...args)).catch((e) => console.error("aki-newtab:", name, e));
+    } catch (e) {
+      console.error("aki-newtab:", name, e);
+    }
+    return true;
+  }
 
   function sampleSpaces() {
     return [
@@ -50,8 +67,62 @@
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
 
+    /** True on a build, where the start page can act on the browser. */
+    get live() {
+      refresh();
+      return !!(bridge && bridge.actions);
+    },
+
+    /** Switch to a space (live only). */
+    switchSpace(space) {
+      return !!(space && !space.sample && space.uuid && act("switchSpace", space.uuid));
+    },
+
+    /** Jump to an open tab by the id the bridge gave it (live only). */
+    selectTab(id) {
+      return !!(id && act("selectTab", id));
+    },
+
+    /** Open a web address in this tab. */
+    open(url) {
+      if (act("open", url)) return;
+      try { window.top.location.href = url; } catch (e) { window.location.href = url; }
+    },
+
+    /** Search with the browser's default engine; returns false off-build. */
+    search(q) {
+      return act("search", q);
+    },
+
+    /** Most-visited sites (live, arrives a moment after load). */
+    tiles() {
+      refresh();
+      return (bridge && Array.isArray(bridge.tiles) && bridge.tiles) || [];
+    },
+
+    /** Call fn whenever live data changes (tiles loaded, page shown again). */
+    onUpdate(fn) {
+      window.addEventListener("aki-newtab-data", () => { refresh(); fn(); });
+    },
+
+    /** Make an element switch to `space` on click / Enter (no-op off-build). */
+    bindSpace(el, space) {
+      if (!el || !space || space.sample || !space.uuid) return;
+      el.style.cursor = "pointer";
+      if (!el.hasAttribute("tabindex") && el.tagName !== "BUTTON" && el.tagName !== "A") {
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "button");
+      }
+      el.title = "Switch to " + space.name;
+      el.addEventListener("click", () => AkiData.switchSpace(space));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && el.tagName !== "BUTTON") AkiData.switchSpace(space);
+      });
+    },
+
     /** Spaces/workspaces. Live when the bridge provides them. */
     spaces() {
+      refresh();
       if (bridge && Array.isArray(bridge.spaces) && bridge.spaces.length) {
         return bridge.spaces.map((s, i) => ({ sample: false, ...s }));
       }
@@ -60,6 +131,7 @@
 
     /** Privacy + memory stats. Live reads window.AkiStats (Sleep Saver). */
     stats() {
+      refresh();
       const st = (statsSource && statsSource.summary && statsSource.summary()) || null;
       if (st) {
         return {
@@ -90,6 +162,7 @@
 
     /** "Keep reading" item. Live when the bridge provides one. */
     reading() {
+      refresh();
       if (bridge && bridge.reading) return { sample: false, ...bridge.reading };
       return { sample: true, title: "The slow web is back", left: "8 min left", progress: 0.62 };
     },

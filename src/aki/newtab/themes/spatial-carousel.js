@@ -25,7 +25,12 @@
     var mt = document.createElement("span"); mt.className = "mt"; mt.textContent = (p.meta || "") + (p.sample ? " · SAMPLE" : "");
     var ls = document.createElement("span"); ls.className = "ls"; ls.textContent = p.last || "";
     b.append(sw, nm, mt, ls);
-    b.addEventListener("click", function () { i = j; render(); });
+    // First click turns the room to a space; clicking the front one opens it.
+    b.addEventListener("click", function () {
+      if (i === j && d.switchSpace(p)) return;
+      i = j; render();
+    });
+    if (!p.sample) b.title = "Click again to switch to " + p.name;
     ring.appendChild(b);
     panes.push(b);
   });
