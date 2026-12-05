@@ -54,7 +54,15 @@ via `src/aki/newtab/jar.inc.mn`)
 - `prefs/zen/aki-newtab.yaml` — `aki.newtab.theme`, `aki.newtab.enabled`
   (new-tab override on/off), home page → the shell.
 - New-tab override: `ZenPreloadedScripts.js` sets `AboutNewTab.newTabURL`
-  (the same hook WebExtension newtab overrides use).
+  (the same hook WebExtension newtab overrides use), and adds the start page
+  to `gInitialPages` so the URL bar stays empty on it.
+- Fixes (2026-12-05, needs a build to verify): Zen's spaces startup treated
+  the start page as an "empty" initial tab (it equals the new tab URL) and
+  swapped it for a blank tab plus the floating URL bar; `ZenSpaceManager.mjs`
+  now keeps it. A one-time reset (`aki.newtab.reset-replace-newtab`) clears a
+  user value of `zen.urlbar.replace-newtab` left by older builds, so Ctrl+T
+  opens the start page. Little windows still open blank (Zen loads
+  `about:blank` there), so they never get the start page.
 - Settings picker: `src/zen/settings/panes/appearance.inc.xhtml` +
   `sections/ZenSettingsAppearance.mjs` (3×3 thumbnail radiogroup, live
   preview iframe, new-tab toggle); strings in
