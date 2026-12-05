@@ -22,7 +22,7 @@
     return ["#" + p.number + " " + (p.status || p.title || ""), p.url || "https://github.com/pulls", false];
   });
   var spaces = d.spaces().slice(0, 4).map(function (s) {
-    return [s.name + " " + String(s.meta || "").replace(/\D+/g, "") + (s.sample ? " (sample)" : ""), null, false];
+    return [s.name + " " + String(s.meta || "").replace(/\D+/g, "") + (s.sample ? " (sample)" : ""), null, false, s];
   });
   var rows = [
     ["Localhost", ports.length ? ports : (dev.sample ? NEEDS : [["nothing running", null, true]])],
@@ -37,6 +37,11 @@
     el.className = "pill" + (it[2] ? " muted" : "");
     el.textContent = it[0];
     if (it[1]) { el.href = it[1]; el.target = "_top"; el.addEventListener("click", function (e) { e.stopPropagation(); }); }
+    if (it[3] && !it[3].sample) {
+      // A space pill switches to that space.
+      d.bindSpace(el, it[3]);
+      el.addEventListener("click", function (e) { e.stopPropagation(); });
+    }
     return el;
   }
 

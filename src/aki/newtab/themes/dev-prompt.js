@@ -44,10 +44,16 @@
         var dt = new Date(n < 1e12 ? n * 1000 : n);
         return isNaN(dt) ? "Unix time to a date" : dt.toUTCString().replace(" GMT", " UTC");
       }, key: "Enter", run: function (a) { show(this.what(a)); } },
+    { tag: "space", ex: (d.spaces()[0] || { name: "work" }).name.toLowerCase(), what: function (a) { return "Switch to the " + a + " space"; }, key: "Enter",
+      run: function (a) {
+        var v = String(a || "").trim().toLowerCase();
+        var s = d.spaces().filter(function (x) { return x.name.toLowerCase().indexOf(v) === 0; })[0];
+        if (!s || s.sample || !d.switchSpace(s)) show(d.live ? "No space called " + a : "Switching spaces works on a build.");
+      } },
     { tag: "npm", ex: "zod", what: function (a) { return "Package page for " + a + ", size and weekly downloads"; }, key: "Enter",
       run: function (a) { nav("https://www.npmjs.com/package/" + encodeURIComponent(a)); } },
   ];
-  var CHIPS = ["port", "mdn", "gh", "json", "npm"];
+  var CHIPS = ["port", "mdn", "gh", "space", "npm"];
 
   var q = document.getElementById("q");
   var hitsEl = document.getElementById("hits");

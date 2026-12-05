@@ -17,6 +17,12 @@
   var pl = d.playing();
   document.getElementById("read-title").textContent = pl.title;
   document.getElementById("read-left").textContent = pl.from + (pl.sample ? " · sample" : "");
+  if (pl.tabId) {
+    var card = document.getElementById("read-title").parentElement;
+    card.style.cursor = "pointer";
+    card.title = "Go to the tab that is playing";
+    card.addEventListener("click", function () { d.selectTab(pl.tabId); });
+  }
 
   var glow = ["rgba(255,126,176,.5)", "rgba(141,123,255,.5)", "rgba(89,208,255,.5)"];
   var wrap = document.getElementById("swatches");
@@ -25,14 +31,18 @@
     p.className = "sw";
     p.title = s.name;
     p.style.background = s.c || "#8d7bff";
+    d.bindSpace(p, s);
+    if (s.active) p.style.outline = "2px solid rgba(255,255,255,.7)";
     p.style.boxShadow = "0 0 24px " + glow[i];
     wrap.appendChild(p);
   });
-  var add = document.createElement("span");
-  add.className = "sw";
-  add.style.background = "rgba(255,255,255,.08)";
-  add.style.boxShadow = "inset 0 0 0 1px rgba(255,255,255,.15)";
-  wrap.appendChild(add);
+  if (!d.live) {
+    var add = document.createElement("span");
+    add.className = "sw";
+    add.style.background = "rgba(255,255,255,.08)";
+    add.style.boxShadow = "inset 0 0 0 1px rgba(255,255,255,.15)";
+    wrap.appendChild(add);
+  }
 
   akiWireSearch(document.getElementById("searchform"), document.getElementById("q"));
   var scene = document.getElementById("scene");

@@ -56,6 +56,14 @@ via `src/aki/newtab/jar.inc.mn`)
 - New-tab override: `ZenPreloadedScripts.js` sets `AboutNewTab.newTabURL`
   (the same hook WebExtension newtab overrides use), and adds the start page
   to `gInitialPages` so the URL bar stays empty on it.
+- Interactive (2026-12-05, needs a build to verify): the bridge exposes
+  `__akiNewtab.actions` (switchSpace, selectTab, open, search with the default
+  engine), a live "continue" tab and most-visited tiles from Places;
+  `AkiData` wraps them (`switchSpace`, `selectTab`, `open`, `search`, `tiles`,
+  `bindSpace`, `onUpdate`). Every theme uses them: space names/pills/panes
+  switch space, tab rows and the continue/playing cards jump to the tab, tiles
+  open sites, Dev Prompt has `/space <name>`, Future Orb switches when you type a
+  space's name. Off-build the themes keep their labelled sample data.
 - Fixes (2026-12-05, needs a build to verify): Zen's spaces startup treated
   the start page as an "empty" initial tab (it equals the new tab URL) and
   swapped it for a blank tab plus the floating URL bar; `ZenSpaceManager.mjs`
