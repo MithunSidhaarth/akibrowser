@@ -35,6 +35,16 @@
                 <html:span class="zen-settings-row-text" data-l10n-id="zen-settings-window-newtab-button-top"/>
                 <html:moz-toggle class="zen-settings-toggle" data-pref="zen.view.show-newtab-button-top"/>
               </html:div>
+#ifndef XP_MACOSX
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-window-controls-mac"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.window-controls.mac"/>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row" data-depends-on="aki.window-controls.mac">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-window-controls-autohide"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.window-controls.autohide"/>
+              </html:div>
+#endif
             </html:div>
           </html:div>
           <html:div id="aki-settings-startpage-group" class="zen-settings-group">

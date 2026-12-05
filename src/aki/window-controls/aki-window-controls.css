@@ -25,7 +25,8 @@
  * maximise #28C840; glyphs on group hover; pressed ~15% darker; unfocused
  * window -> grey. macOS keeps its real traffic lights, so this is skipped
  * there. Gated on :root[aki-window-controls="mac"] (pref
- * aki.window-controls.mac).
+ * aki.window-controls.mac); hidden until hover with
+ * :root[aki-window-controls-autohide] (pref aki.window-controls.autohide).
  */
 
 @media not (-moz-platform: macos) {
@@ -142,6 +143,25 @@
   :root[aki-window-controls="mac"]:is([sizemode="maximized"], [sizemode="fullscreen"]) .titlebar-max,
   :root[aki-window-controls="mac"]:not([sizemode="maximized"], [sizemode="fullscreen"]) .titlebar-restore {
     display: none !important;
+  }
+
+  /* Auto-hide (pref aki.window-controls.autohide): the buttons stay in place
+     but are invisible until the pointer reaches them or they get keyboard
+     focus, so they can still be clicked where you expect them. */
+  :root[aki-window-controls="mac"][aki-window-controls-autohide] .titlebar-buttonbox-container {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+
+    &:hover,
+    &:focus-within {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root[aki-window-controls="mac"][aki-window-controls-autohide] .titlebar-buttonbox-container {
+      transition: none;
+    }
   }
 
   /* Unfocused window: all three go grey, no glyphs. */
