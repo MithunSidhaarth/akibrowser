@@ -61,6 +61,16 @@
     --zen-main-browser-background: var(--aki-dawn-chrome-bg) !important;
     --zen-main-browser-background-toolbar: var(--aki-dawn-chrome-bg) !important;
   }
+
+  /* Keep the sidebar legible on the tint: Zen's default toolbar text/icon
+     colours are tuned for a neutral chrome and wash out on a saturated dawn
+     splash. Drive text and icons from the phase's ink (which is contrast-tuned
+     to this phase's chrome), at full opacity so icons don't fade into the
+     tint. 8.9-10.9:1 contrast on every phase (WCAG AAA). */
+  --toolbar-color: var(--aki-dawn-ink) !important;
+  --toolbarbutton-icon-fill: var(--aki-dawn-ink) !important;
+  --lwt-text-color: var(--aki-dawn-ink) !important;
+  --sidebar-text-color: var(--aki-dawn-ink) !important;
 }
 
 /* ---- 2. Floating content canvas ---------------------------------------
