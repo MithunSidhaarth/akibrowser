@@ -17,9 +17,24 @@
     orb.style.top = (230 - os / 2) + "px";
     orb.style.filter = "blur(" + Math.max(2, 14 - n / 2) + "px) saturate(1.2)";
     // The assistant is optional and not wired yet, so Enter always searches.
+    var hit = spaceFor(v);
     status.textContent = v
-      ? (v.indexOf(".") !== -1 ? "Go to " + v : "Enter to search the web")
+      ? (hit ? "Enter to switch to " + hit.name : v.indexOf(".") !== -1 ? "Go to " + v : "Enter to search the web")
       : "The orb sharpens and grows as you type";
   });
+  // Typing a space's name and pressing Enter switches to it (on a build).
+  function spaceFor(v) {
+    v = String(v || "").trim().toLowerCase();
+    if (!v || !d.live) return null;
+    return d.spaces().filter(function (s) { return !s.sample && s.name.toLowerCase() === v; })[0] || null;
+  }
+  document.getElementById("searchform").addEventListener("submit", function (e) {
+    var hit = spaceFor(q.value);
+    if (!hit) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    q.value = "";
+    d.switchSpace(hit);
+  }, true);
   akiWireSearch(document.getElementById("searchform"), q);
 })();
