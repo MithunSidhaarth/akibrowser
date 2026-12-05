@@ -15,7 +15,11 @@
 
 A productivity-focused desktop browser for Windows and Linux, built on Gecko (Firefox).
 
-> **Early stage.** Today the browser's behaviour comes from its upstream base. The Aki-specific features below are plans, not shipped work.
+> **Early stage.** Many Aki-specific features are now written and land in the
+> repository, and a Windows installer builds successfully on CI. But "in the
+> repo and builds" is not the same as "verified working in the browser" — most
+> of these features have **not yet been clicked through in a running build**.
+> Status below distinguishes the two. Nothing here is a finished, QA'd product.
 
 ## Contents
 
@@ -45,7 +49,12 @@ with this identity, though it is still early software.
 
 ## Roadmap
 ..
-Status is stated honestly. "Done" means it is in this repository today.
+Status is stated honestly, with three levels:
+- **Done** — in the repository and working (or, for plumbing, verified by tests/CI).
+- **Built\*** — written and in the repository, and it compiles/packages in a
+  successful build, **but has not been verified running in the browser yet**.
+- **Working** — inherited from the Zen base and known to work.
+- **Planned** — designed or intended, not built.
 
 | Item | Status |
 | --- | --- |
@@ -53,18 +62,28 @@ Status is stated honestly. "Done" means it is in this repository today.
 | Rebrand user-visible text, docs and CI to AkiBrowser | Done |
 | Rename build identity: binary `aki`, app id `aki`, profile `~/.aki`, vendor, Flatpak id | Done |
 | Update URLs point away from Zen (`.invalid` host + release links) | Done |
-| Real Aki icons and logo ("Dawn arc" mark) | Done |
+| Aki "Dawn arc" icons and logo | Done |
 | Rename internal code names (`src/zen`, `zen.*` prefs, `Zen*` classes) | Not planned (kept for upstream merges) |
-| Verified Windows and Linux builds under the Aki name | Planned |
+| Windows installer builds on CI under the Aki name (release, en-US, ~108 MB) | Done |
+| Verified Windows/Linux builds run correctly under the Aki name (click-through QA) | Planned |
 | Vertical tabs + workspaces (from Zen base) | Working |
 | Split-screen browsing (from Zen base) | Working |
-| Privacy: strict built-in tracker/ad blocking (ETP, defaults on) | Partial |
+| Privacy: strict built-in tracker blocking (ETP strict + Total Cookie Protection, defaults on) | Built\* |
 | Privacy: cosmetic ad element-hiding (uBlock/Brave style) | Planned |
-| Performance: auto-unload background tabs (defaults on) | Partial |
+| Performance: auto-unload background tabs (defaults on) | Built\* |
+| Performance: "Sleep Saver" — resting-tab states + "N tabs resting · ~X freed" note | Built\* |
+| Start page: 9 switchable themes + Settings → Appearance picker | Built\* |
+| Design distinction: dawn time-of-day accent, floating canvas, tinted space pills, spring motion | Built\* |
+| Mac-style traffic-light window controls | Built\* |
+| Chrome extensions: compatibility tooling + "Add from Chrome Web Store" flow | Built\* |
 | Performance: user-set hard RAM/CPU cap + dashboard | Planned |
 | Optional AI research/automation agent | Planned |
 
-Nothing is marked "In progress" yet.
+**\* Built** items are the key caveat: they are real code in this repo and a
+successful CI build (run `47339049412`) compiled and packaged all of them, but
+they still need a human to run the installer and confirm they behave as intended.
+See [docs/build-verification.md](docs/build-verification.md) for the exact
+confirmed-vs-needs-testing list.
 
 ## The Aki assistant (concept)
 
@@ -79,11 +98,18 @@ This is a design idea, not a feature. None of it is implemented.
 
 - **Engine:** Gecko, the Firefox engine, downloaded and built by [Surfer](https://github.com/zen-browser/surfer), the tool Zen uses to manage a Firefox fork.
 - **This repository does not contain Firefox itself.** It holds the patches, branding, preferences, locale files and scripts that Surfer applies on top of a downloaded Firefox source tree.
-- **Changes versus upstream Zen, so far:** all user-visible branding (window and About names, locale strings, installer and desktop entry), the build identity (binary name, app id, profile folder, vendor, distribution id, Flatpak id), update and release-notes URLs (pointed at a non-resolving `.invalid` host and this repo), placeholder icons, and CI (renamed, with Zen's scheduled jobs paused). Internal code names (`src/zen`, `zen.*` preferences, `Zen*` JavaScript classes) are deliberately kept so fixes from upstream Zen still merge cleanly. The browser's behaviour is otherwise upstream Zen.
+- **Changes versus upstream Zen, so far:** all user-visible branding (window and About names, locale strings, installer and desktop entry), the build identity (binary name, app id, profile folder, vendor, distribution id, Flatpak id), update and release-notes URLs (pointed at a non-resolving `.invalid` host and this repo), the "Dawn arc" icons and logo, and CI (renamed, with Zen's scheduled jobs paused and its publish jobs repo-gated off). Internal code names (`src/zen`, `zen.*` preferences, `Zen*` JavaScript classes) are deliberately kept so fixes from upstream Zen still merge cleanly.
+- **New Aki features in the repository** (all **Built\***, i.e. they compile and package but are not yet click-through verified — see the Roadmap and [docs/aki-features.md](docs/aki-features.md)): strict privacy defaults and tab auto-unload; a 9-theme start page with a Settings picker; the "Sleep Saver" resting-tab experience; design-distinction touches (dawn time-of-day accent, floating content canvas, tinted space pills, one spring-motion curve); Mac-style window controls; and Chrome-extension compatibility tooling plus an "Add from Chrome Web Store" install flow ([docs/chrome-extensions.md](docs/chrome-extensions.md)). Beyond these, the browser's behaviour is still upstream Zen.
 
 ## Build and run
 
-These steps are inherited from Zen and have not yet been verified under the Aki name. Check the [Zen docs](https://docs.zen-browser.app) if something differs.
+The local steps below are inherited from Zen; the local `npm run build`/`start`
+flow has not been re-verified under the Aki name, so check the
+[Zen docs](https://docs.zen-browser.app) if something differs. The cloud path is
+further along: the **Windows installer builds successfully on CI** (the "Windows
+installer (manual build)" GitHub Actions workflow; see
+[docs/build-windows.md](docs/build-windows.md)), producing a release, en-US,
+~108 MB installer.
 
 **Requirements:** Git, Node.js and npm (see `.nvmrc`), Python 3 (see `.python-version`), and a Rust toolchain (see `rust-toolchain.toml`). A Firefox build needs a lot of disk space (tens of GB) and time.
 
@@ -115,7 +141,7 @@ Directory names follow the upstream Zen layout:
 | `prefs/` | Default browser preferences |
 | `locales/` | Translation files |
 | `scripts/`, `tools/` | Build and maintenance helpers |
-| `docs/` | Developer docs inherited from Zen |
+| `docs/` | Developer docs: Aki features, rebrand, Chrome-compat, build/CI notes (plus some inherited from Zen) |
 | `surfer.json` | Brand names, Firefox version and build options |
 | `LICENSE` | Mozilla Public License 2.0 |
 
@@ -132,7 +158,10 @@ Issues and pull requests: <https://github.com/MithunSidhaarth/akibrowser>
 ## FAQ
 
 **Is AkiBrowser usable today?**
-Not as its own product yet. It is a rebrand of Zen Browser, and the build has not been verified under the Aki name.
+Not as a finished product yet. It is a rebrand of Zen Browser with a growing set
+of Aki-specific features in the repo (see the Roadmap). A Windows installer
+builds on CI under the Aki name, but the Aki features have not yet been
+click-through tested in a running build, so treat it as pre-release.
 
 **Does it block ads or limit RAM now?**
 Partly. AkiBrowser turns on Gecko's strict built-in tracking protection by
