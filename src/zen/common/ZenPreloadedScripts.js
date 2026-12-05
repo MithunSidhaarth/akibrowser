@@ -65,6 +65,7 @@
   // native titlebar buttons, and keep it in sync if the pref changes.
   {
     const AKI_WC_PREF = "aki.window-controls.mac";
+    const AKI_WC_AUTOHIDE_PREF = "aki.window-controls.autohide";
     const applyAkiWindowControls = () => {
       let root = document.documentElement;
       if (Services.prefs.getBoolPref(AKI_WC_PREF, false)) {
@@ -72,12 +73,23 @@
       } else {
         root.removeAttribute("aki-window-controls");
       }
+      root.toggleAttribute(
+        "aki-window-controls-autohide",
+        Services.prefs.getBoolPref(AKI_WC_AUTOHIDE_PREF, false)
+      );
     };
     applyAkiWindowControls();
     Services.prefs.addObserver(AKI_WC_PREF, applyAkiWindowControls);
+    Services.prefs.addObserver(AKI_WC_AUTOHIDE_PREF, applyAkiWindowControls);
     window.addEventListener(
       "unload",
-      () => Services.prefs.removeObserver(AKI_WC_PREF, applyAkiWindowControls),
+      () => {
+        Services.prefs.removeObserver(AKI_WC_PREF, applyAkiWindowControls);
+        Services.prefs.removeObserver(
+          AKI_WC_AUTOHIDE_PREF,
+          applyAkiWindowControls
+        );
+      },
       { once: true }
     );
   }
