@@ -70,6 +70,9 @@ class AkiDesignController {
     root.setAttribute("aki-dawn-phase", phase);
     root.style.setProperty("--aki-dawn-accent", p.accent);
     root.style.setProperty("--aki-dawn-chrome-bg", p.chrome);
+    // Text/icon ink tuned to contrast against this phase's chrome tint, so the
+    // sidebar stays legible on any phase (see aki-design.css).
+    root.style.setProperty("--aki-dawn-ink", p.ink);
     // Only tint the chrome when the active space has no theme of its own, and
     // only when the tint matches the light/dark scheme (Zen picks toolbar text
     // colours for that scheme, so a dark tint in light mode would be unreadable).
