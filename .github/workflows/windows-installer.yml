@@ -7,12 +7,21 @@ name: Windows installer (manual build)
 # portable zip is optional and off (see the last step).
 # Size: release, en-US only, no debug symbols/PDBs, no crash reporter, max 7z
 # LZMA with a 128 MB dictionary (src/python/mozbuild/.../exe_7z_archive-py.patch).
+# Speed: sccache (on by default) caches C++/Rust compilation in the GitHub
+# Actions cache, so the first build is still a full ~3h compile but later builds
+# only recompile what changed (typically ~20-40 min). configs/common/mozconfig
+# turns on --with-ccache=sccache + RUSTC_WRAPPER when SCCACHE_GHA_ENABLED=true.
 
 permissions:
   contents: read
 
 on:
   workflow_dispatch:
+    inputs:
+      use-sccache:
+        description: "Use sccache to reuse compilation across runs (faster rebuilds)"
+        type: boolean
+        default: true
 
 jobs:
   windows-installer:
@@ -23,6 +32,7 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       SURFER_COMPAT: x86_64
+      SCCACHE_GHA_ENABLED: ${{ inputs.use-sccache && 'true' || 'false' }}
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@main
@@ -37,6 +47,21 @@ jobs:
         with:
           node-version-file: ".nvmrc"
           cache: npm
+
+      - name: Run sccache-cache
+        uses: mozilla-actions/sccache-action@main
+        if: ${{ inputs.use-sccache }}
+        with:
+          disable_annotations: true
+
+      - name: Expose actions cache variables
+        # sccache's GHA backend reads these from the build subprocess.
+        uses: actions/github-script@v6
+        if: ${{ inputs.use-sccache }}
+        with:
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env['ACTIONS_CACHE_URL'])
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env['ACTIONS_RUNTIME_TOKEN'])
 
       - name: Setup Git
         run: |
