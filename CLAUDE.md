@@ -166,7 +166,8 @@ Branch for this environment if direct `main` push is blocked:
   `zen-browser/desktop`; scheduled Zen workflows were already disabled;
   `MOZ_SOURCE_REPO` points at the Aki repo.
 - Windows installer build has succeeded on CI (release, en-US only,
-  debug-symbols disabled). Last known-good sha at that time: `6ffdf20`.
+  debug-symbols disabled). Last known-good sha at that time: `6ffdf20`; latest green build: `d628691`
+  (2026-12-05, run 47460941148) — built, but in-browser behaviour still unverified.
   **Everything after that sha has not been through a CI build yet.**
 
 ---
@@ -224,8 +225,9 @@ User wants it **"very very light."** Current state:
   ~250 MB portable zip is not uploaded.
 - **Realistic floor:** a full Gecko installer is ~**80–90 MB** compressed. That
   is an engine floor; we can get *near* it, not to "tens of MB".
-- **Still to do:** run the workflow and record the **before/after** installer
-  size here (the package step prints it).
+- **Measured 2026-12-05** (run 47460941148, sha `d628691`, after slimming
+  step 2): installer artifact **88.3 MB** (92,614,123 bytes zipped). That is
+  at the engine floor; further cuts need removing engine features.
 
 ---
 
