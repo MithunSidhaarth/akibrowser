@@ -8,8 +8,7 @@ zen-welcome-title-line2 = the feed
 aki-welcome-kicker = Welcome to { -brand-short-name }
 aki-welcome-private = private by default
 aki-welcome-press-enter = or press Enter
-aki-welcome-get-started =
-    .label = Get started with { -brand-short-name }
+aki-welcome-get-started = Get started with { -brand-short-name }
 
 zen-welcome-back = Back
 zen-welcome-skip = Skip for now
