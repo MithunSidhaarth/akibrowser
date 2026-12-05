@@ -191,7 +191,10 @@
 /* Get started: a liquid-glass pill. Dawn liquid blooms from where the pointer
    enters (--aki-px/--aki-py set in ZenWelcome.mjs), an idle shimmer sweeps
    across, and the arrow chip flips to white and tilts up on hover. */
-#zen-welcome .aki-welcome-cta {
+/* Specificity must beat zen-welcome.css's nested
+   #zen-welcome-start #zen-welcome-start-button (2 ids) !important green
+   background, or the pill falls back to Zen's default accent. */
+#zen-welcome-start #zen-welcome-start-button.aki-welcome-cta {
   appearance: none;
   position: relative;
   isolation: isolate;
