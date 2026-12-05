@@ -10,7 +10,13 @@
  * slab holding the Aki mark that tilts toward the pointer, a title that
  * re-scrambles on hover, a magnetic button, Enter to start, and three tiny
  * mono labels in the corners. Interactions live in ZenWelcome.mjs
- * (initAkiWelcomeInteractions). Later welcome pages are Zen's, unchanged.
+ * (initAkiWelcomeInteractions).
+ *
+ * Get started plays "logo to corner" (akiLogoToCorner): the crystal flies to
+ * the corner logo. Setup steps then use Aki's own layout, not Zen's sidebar
+ * card: one question centred on the open page, liquid-glass pills whose dawn
+ * fill blooms from the press point, headings that re-type from glyphs, a dawn
+ * progress line along the top, and Enter to continue.
  */
 
 #aki-welcome-splash {
@@ -23,15 +29,34 @@
   background: #f7f8fa;
 }
 
+#zen-welcome {
+  --aki-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
 #zen-welcome-start {
   position: relative;
   color: #121016 !important;
-  --aki-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+/* Dawn progress line along the top edge, filled per setup step. */
+#aki-welcome-dawnline {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  z-index: 3;
+  height: 2px;
+  width: var(--aki-progress, 0%);
+  background: linear-gradient(90deg, #ff9688, #ee7fc0, #aa7de6);
+  box-shadow: 0 0 12px rgba(238, 127, 192, 0.6);
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
 }
 
 /* Tiny labels in the corners. */
 .aki-welcome-corner {
   position: absolute;
+  z-index: 2;
+  pointer-events: none;
   padding: 22px 26px;
   display: flex;
   align-items: center;
@@ -163,7 +188,7 @@
 /* Get started: a liquid-glass pill. Dawn liquid blooms from where the pointer
    enters (--aki-px/--aki-py set in ZenWelcome.mjs), an idle shimmer sweeps
    across, and the arrow chip flips to white and tilts up on hover. */
-#zen-welcome-start #zen-welcome-start-button.aki-welcome-cta {
+#zen-welcome .aki-welcome-cta {
   appearance: none;
   position: relative;
   isolation: isolate;
@@ -274,5 +299,334 @@
   }
   .aki-cta-shine {
     animation: none;
+  }
+}
+
+/* ---------- Setup steps: Aki's own layout ----------
+   Zen's sidebar card + option grid become one centred column on the open
+   page: heading, description, options, then the buttons. The sidebar box is
+   flattened with display: contents so its children can be re-ordered. */
+#zen-welcome #zen-welcome-pages {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  padding: 72px 24px 64px;
+  box-sizing: border-box;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+  color: #121016;
+
+  #zen-welcome-page-sidebar {
+    display: contents;
+  }
+
+  #zen-welcome-page-sidebar-content {
+    order: 1;
+    flex: none;
+    width: min(780px, 100%);
+    height: 9.5rem;
+  }
+
+  .zen-welcome-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    text-align: center;
+
+    & h1 {
+      margin: 0 0 14px;
+      font: 700 clamp(2.1rem, 5vw, 3.4rem) / 1.02 var(--zen-font, system-ui);
+      letter-spacing: -0.045em;
+      text-wrap: balance;
+      color: #121016;
+
+      .aki-glyph {
+        display: inline-block;
+        min-width: 0.22em;
+      }
+      .aki-scramble {
+        color: #c9c3cf;
+      }
+    }
+
+    & p {
+      margin: 0;
+      max-width: 500px;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #5d5764;
+      text-wrap: balance;
+    }
+  }
+
+  #zen-welcome-page-content {
+    order: 2;
+    flex: 1 1 auto;
+    width: min(860px, 100%);
+    height: auto;
+    min-height: 0;
+    max-height: 22rem;
+    overflow: visible;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .zen-welcome-page {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 12px;
+    padding: 28px 0;
+
+    &[page="import"],
+    &[page="search"] {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-content: normal;
+      align-items: center;
+      justify-content: safe center;
+      padding-top: 2.5rem;
+      padding-bottom: 2.5rem;
+    }
+
+    &[page="essentials"] {
+      justify-content: center;
+      align-items: center;
+      padding: 28px 0;
+    }
+  }
+
+  /* Options become liquid-glass pills. */
+  .zen-welcome-page .zen-welcome-option,
+  .zen-welcome-page[page] .zen-welcome-option {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: auto;
+    max-width: 380px;
+    min-height: 52px;
+    padding: 0 20px 0 8px;
+    gap: 11px;
+    border-radius: 999px;
+    font: 600 15px / 1.2 var(--zen-font, system-ui);
+    letter-spacing: -0.01em;
+    color: #121016;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.28));
+    backdrop-filter: blur(10px) saturate(180%);
+    box-shadow:
+      inset 0 1px 1px #fff,
+      inset 0 0 0 0.5px rgba(18, 16, 22, 0.07),
+      0 10px 26px -16px rgba(18, 16, 22, 0.35);
+    scale: 1;
+    transition: translate 0.4s cubic-bezier(0.3, 1.4, 0.4, 1), color 0.3s, box-shadow 0.3s;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: radial-gradient(circle at var(--aki-px, 50%) var(--aki-py, 50%), #ff9688 0, #ee7fc0 50%, #aa7de6 100%);
+      clip-path: circle(0% at var(--aki-px, 50%) var(--aki-py, 50%));
+      transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    &:hover {
+      scale: 1;
+      translate: 0 -2px;
+    }
+
+    .zen-welcome-option-radio {
+      order: -2;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(18, 16, 22, 0.06);
+      transition: background-color 0.3s, box-shadow 0.3s;
+
+      &::after {
+        inset: 13px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff9688, #aa7de6);
+        opacity: 0.35;
+      }
+    }
+
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/no-has-selector */
+    &:has(.engine-icon-wrapper) .zen-welcome-option-radio {
+      display: none;
+    }
+
+    .zen-welcome-option-label {
+      order: 0;
+      padding: 0;
+    }
+
+    .engine-icon-wrapper {
+      order: -1;
+      width: 36px;
+      height: 36px;
+      margin: 0;
+      align-self: center;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .engine-icon-backdrop {
+      display: none;
+    }
+    .engine-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+    }
+
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/no-has-selector */
+    &:has(:checked) {
+      scale: 1;
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.5),
+        0 16px 34px -14px rgba(238, 127, 192, 0.75);
+
+      &::before {
+        clip-path: circle(160% at var(--aki-px, 50%) var(--aki-py, 50%));
+      }
+      .zen-welcome-option-radio {
+        background: rgba(255, 255, 255, 0.25);
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+        &::after {
+          background: #fff;
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  /* Import: a column of pills; a source's profiles open in glass below it. */
+  .zen-welcome-page[page="import"] {
+    .zen-welcome-import-source {
+      width: min(380px, 100%);
+      max-width: none;
+    }
+    .zen-welcome-option {
+      max-width: none;
+      width: 100%;
+    }
+    .zen-welcome-import-profiles-list {
+      margin: 6px 14px 0;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 0 0 0.5px rgba(18, 16, 22, 0.08), 0 10px 26px -18px rgba(18, 16, 22, 0.35);
+    }
+  }
+  .zen-welcome-page[page="search"] .zen-welcome-option {
+    width: min(380px, 100%);
+    max-width: none;
+  }
+
+  /* Essentials: no mock browser, just a row of glass app tiles. */
+  .zen-welcome-mock-browser {
+    width: auto;
+    height: auto;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+
+    .zen-welcome-mock-browser-sidebar {
+      width: auto;
+      height: auto;
+      padding: 0;
+      background: none;
+    }
+    .zen-welcome-mock-browser-dots,
+    .zen-welcome-mock-tab {
+      display: none;
+    }
+    #zen-welcome-essentials {
+      grid-template-columns: repeat(5, 76px);
+      gap: 14px;
+      justify-content: center;
+    }
+    .zen-welcome-essential {
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      background-color: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px) saturate(180%);
+      box-shadow: inset 0 1px 1px #fff, 0 10px 26px -16px rgba(18, 16, 22, 0.35);
+      transition: scale 0.3s cubic-bezier(0.3, 1.4, 0.4, 1), box-shadow 0.3s;
+
+      &[selected] {
+        border-color: transparent;
+        background-color: color-mix(in srgb, var(--zen-welcome-app-color) 16%, white);
+        box-shadow: inset 0 0 0 2px #ee7fc0, 0 14px 30px -14px rgba(238, 127, 192, 0.7);
+      }
+    }
+  }
+
+  /* Buttons under the options: primary is the liquid pill, the rest are
+     small mono text links. */
+  #zen-welcome-page-sidebar-buttons {
+    order: 3;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+  }
+
+  #zen-welcome-page-sidebar-buttons .zen-big-accent-button:not(.primary),
+  #zen-welcome-back {
+    padding: 4px 2px;
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    font: 500 12px / 1 var(--aki-mono);
+    color: #8a8592;
+    text-transform: lowercase;
+    border: none;
+    border-bottom: 1px solid transparent;
+    gap: 6px;
+
+    &:hover {
+      scale: 1;
+      filter: none;
+      color: #121016;
+      border-bottom-color: currentColor;
+    }
+  }
+
+  #zen-welcome-back {
+    order: 4;
+    align-self: center;
+    margin-top: 16px;
+
+    &::before {
+      content: "\2190";
+      width: auto;
+      height: auto;
+      background: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #aki-welcome-dawnline,
+  #zen-welcome-pages .zen-welcome-option,
+  #zen-welcome-pages .zen-welcome-option::before {
+    transition: none !important;
   }
 }

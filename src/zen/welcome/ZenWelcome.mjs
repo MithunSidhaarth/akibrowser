@@ -110,7 +110,7 @@
         button.style.translate = `${(dx * 0.25 * pull).toFixed(1)}px ${(dy * 0.35 * pull).toFixed(1)}px`;
       }
     };
-    const kGlyphs = "\u2593\u2591\u2592/\\<>_-=+*#~";
+    const kGlyphs = kAkiGlyphs;
     let lastScramble = 0;
     const onTitleEnter = () => {
       const now = performance.now();
@@ -162,21 +162,168 @@
     );
   }
 
+  const kAkiGlyphs = "\u2593\u2591\u2592/\\<>_-=+*#~";
+
+  function akiReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  /**
+   * Aki: the "logo to corner" exit. Title letters lift away and blur, the
+   * button fades, then the crystal glides to the small logo in the top-left
+   * corner, shrinks into it and the corner logo pops back. Uses the Web
+   * Animations API directly so the crystal's own tilt transform is the start.
+   */
+  async function akiLogoToCorner() {
+    const crystal = document.getElementById("aki-welcome-crystal");
+    const corner = document.querySelector(".aki-welcome-mini-logo");
+    const easeIn = "cubic-bezier(.6,0,.8,.2)";
+    const chars = [
+      ...document.querySelectorAll("#zen-welcome-title .zen-welcome-char"),
+    ];
+    if (akiReducedMotion() || !crystal || !corner) {
+      await animate(
+        "#aki-welcome-glass",
+        { opacity: [1, 0] },
+        { duration: 0.2 }
+      );
+      return;
+    }
+    chars.forEach((el, i) =>
+      el.animate(
+        [
+          { opacity: 1 },
+          { opacity: 0, transform: "translateY(-18px)", filter: "blur(6px)" },
+        ],
+        { duration: 320, delay: i * 16, easing: easeIn, fill: "forwards" }
+      )
+    );
+    for (const el of document.querySelectorAll(
+      "#aki-welcome-kicker, #aki-welcome-key, #zen-welcome-start-button"
+    )) {
+      el.animate(
+        [{ opacity: 1 }, { opacity: 0, transform: "scale(.94)" }],
+        { duration: 240, easing: easeIn, fill: "forwards" }
+      );
+    }
+    const from = crystal.getBoundingClientRect();
+    const to = corner.getBoundingClientRect();
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    // The mark inside the crystal is ~46% of its width.
+    const k = to.width / (from.width * 0.46);
+    const start = getComputedStyle(crystal).transform;
+    crystal.style.animation = "none";
+    crystal.style.transition = "none";
+    corner.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 160,
+      fill: "forwards",
+    });
+    const fly = crystal.animate(
+      [
+        { transform: start === "none" ? "none" : start },
+        {
+          transform: `translate(${dx * 0.55}px, ${dy * 0.55}px) scale(${(1 + k) / 2.2}) rotate(-6deg)`,
+          offset: 0.55,
+        },
+        { transform: `translate(${dx}px, ${dy}px) scale(${k})` },
+      ],
+      {
+        duration: 720,
+        delay: 180,
+        easing: "cubic-bezier(.55,0,.15,1)",
+        fill: "forwards",
+      }
+    );
+    for (const sel of [".aki-welcome-face", ".aki-welcome-edge", ".aki-welcome-spec"]) {
+      crystal.querySelector(sel)?.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 380,
+        delay: 420,
+        fill: "forwards",
+      });
+    }
+    document
+      .getElementById("aki-welcome-splash")
+      ?.animate([{ opacity: 1 }, { opacity: 0.45 }], {
+        duration: 900,
+        fill: "forwards",
+      });
+    await fly.finished;
+    corner.getAnimations().forEach(a => a.cancel());
+    corner.animate(
+      [
+        { opacity: 0, transform: "scale(1.4)" },
+        { opacity: 1, transform: "scale(1)" },
+      ],
+      { duration: 380, easing: "cubic-bezier(.3,1.6,.4,1)" }
+    );
+    await crystal.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 160,
+      fill: "forwards",
+    }).finished;
+  }
+
+  /** Aki: re-type a heading from glyphs, like the welcome title. */
+  function akiDecode(el) {
+    const text = el.textContent;
+    if (!text || akiReducedMotion()) {
+      return;
+    }
+    el.removeAttribute("data-l10n-id");
+    el.setAttribute("aria-label", text);
+    el.replaceChildren(
+      ...[...text].map(c => {
+        const span = document.createElement("span");
+        span.className = "aki-glyph";
+        span.textContent = c === " " ? "\u00a0" : "";
+        return span;
+      })
+    );
+    const cells = [...el.children];
+    const t0 = performance.now();
+    const tick = now => {
+      let done = true;
+      cells.forEach((cell, i) => {
+        if (text[i] === " ") {
+          return;
+        }
+        if (now >= t0 + 120 + i * 26) {
+          cell.textContent = text[i];
+          cell.classList.remove("aki-scramble");
+        } else {
+          done = false;
+          if (now >= t0 + i * 10) {
+            cell.textContent = kAkiGlyphs[(Math.random() * kAkiGlyphs.length) | 0];
+            cell.classList.add("aki-scramble");
+          }
+        }
+      });
+      if (!done && el.isConnected) {
+        window.requestAnimationFrame(tick);
+      } else if (done) {
+        // Back to plain text so selection and a11y read normally.
+        el.textContent = text;
+      }
+    };
+    window.requestAnimationFrame(tick);
+  }
+
   function initializeZenWelcome() {
     document.documentElement.setAttribute("zen-welcome-stage", "true");
     const XUL = `
       <html:canvas id="aki-welcome-splash"></html:canvas>
       <html:div id="zen-welcome">
+        <html:div id="aki-welcome-dawnline"></html:div>
+        <html:div class="aki-welcome-corner aki-welcome-tl">
+          <html:div class="aki-welcome-mini-logo"></html:div>
+          <html:span>aki</html:span>
+        </html:div>
+        <html:div class="aki-welcome-corner aki-welcome-tr" id="aki-welcome-step">01</html:div>
+        <html:div class="aki-welcome-corner aki-welcome-bl">
+          <html:span class="aki-welcome-dot"></html:span>
+          <html:span data-l10n-id="aki-welcome-private"></html:span>
+        </html:div>
         <html:div id="zen-welcome-start">
-          <html:div class="aki-welcome-corner aki-welcome-tl">
-            <html:div class="aki-welcome-mini-logo"></html:div>
-            <html:span>aki</html:span>
-          </html:div>
-          <html:div class="aki-welcome-corner aki-welcome-tr">01 / 04</html:div>
-          <html:div class="aki-welcome-corner aki-welcome-bl">
-            <html:span class="aki-welcome-dot"></html:span>
-            <html:span data-l10n-id="aki-welcome-private"></html:span>
-          </html:div>
           <html:div id="aki-welcome-glass">
             <html:div id="aki-welcome-crystal">
               <html:div class="aki-welcome-edge"></html:div>
@@ -397,12 +544,51 @@
       return this.#content;
     }
 
+    #onKey = event => {
+      // Aki: Enter moves on, unless a control has focus and handles it.
+      if (
+        event.key !== "Enter" ||
+        event.target.closest?.("button, input, label, select, textarea")
+      ) {
+        return;
+      }
+      this.buttonsContainer.querySelector(".primary")?.click();
+    };
+
+    #onPointerDown = event => {
+      // Aki: the dawn fill of an option blooms from where it was pressed.
+      const option = event.target.closest?.(".zen-welcome-option");
+      if (!option) {
+        return;
+      }
+      const rect = option.getBoundingClientRect();
+      option.style.setProperty("--aki-px", `${event.clientX - rect.left}px`);
+      option.style.setProperty("--aki-py", `${event.clientY - rect.top}px`);
+    };
+
     init() {
       document.getElementById("zen-welcome-start").remove();
       const pages = document.getElementById("zen-welcome-pages");
       pages.style.display = "flex";
       animate(pages, { opacity: [0, 1] }, { ...kFade, duration: 0.45 });
       this.backButton.addEventListener("click", () => this.back());
+      window.addEventListener("keydown", this.#onKey);
+      pages.addEventListener("pointerdown", this.#onPointerDown);
+    }
+
+    #updateProgress(index) {
+      const total = this.#pages.length + 1;
+      const pad = n => String(n).padStart(2, "0");
+      const step = document.getElementById("aki-welcome-step");
+      if (step) {
+        step.textContent = `${pad(Math.min(index + 2, total))} / ${pad(total)}`;
+      }
+      document
+        .getElementById("zen-welcome")
+        ?.style.setProperty(
+          "--aki-progress",
+          `${Math.min(100, ((index + 1) / this.#pages.length) * 100).toFixed(1)}%`
+        );
     }
 
     next() {
@@ -435,6 +621,7 @@
       this.#exit(this.textContainer, { x: [0, -80 * direction] });
       this.#exit(this.contentContainer, {});
       this.backButton.toggleAttribute("disabled", index === 0);
+      this.#updateProgress(index);
       this.updateButtons();
       this.#renderText(page, direction);
       this.#renderContent(page);
@@ -469,14 +656,16 @@
         return;
       }
       this.textContainer.appendChild(text);
+      // Aki: the heading re-types itself from glyphs; text rises in softly.
+      akiDecode(title);
       animate(
         [...text.children],
-        { opacity: [0, 1], x: [120 * direction, 0] },
+        { opacity: [0, 1], y: [10 * direction, 0] },
         {
           ...kSpring,
-          bounce: 0.4,
-          visualDuration: 0.3,
-          delay: getMotion().stagger(0.03),
+          bounce: 0.2,
+          visualDuration: 0.4,
+          delay: getMotion().stagger(0.04),
         }
       );
     }
@@ -501,7 +690,27 @@
         element.className = button.primary
           ? "zen-big-accent-button primary"
           : "zen-big-accent-button";
-        document.l10n.setAttributes(element, button.l10n);
+        if (button.primary) {
+          // Aki: the same liquid-glass pill as "Get started".
+          element.classList.add("aki-welcome-cta");
+          const fill = document.createElement("span");
+          fill.className = "aki-cta-fill";
+          const label = document.createElement("span");
+          label.className = "aki-cta-label";
+          document.l10n.setAttributes(label, button.l10n);
+          const icon = document.createElement("span");
+          icon.className = "aki-cta-icon";
+          element.append(fill, label, icon);
+          const setOrigin = event => {
+            const rect = element.getBoundingClientRect();
+            element.style.setProperty("--aki-px", `${event.clientX - rect.left}px`);
+            element.style.setProperty("--aki-py", `${event.clientY - rect.top}px`);
+          };
+          element.addEventListener("pointerenter", setOrigin);
+          element.addEventListener("pointerleave", setOrigin);
+        } else {
+          document.l10n.setAttributes(element, button.l10n);
+        }
         element.addEventListener("click", () => {
           if (button.onclick?.(this) !== false) {
             this.next();
@@ -516,6 +725,8 @@
     }
 
     async finish() {
+      window.removeEventListener("keydown", this.#onKey);
+      removeVideoBackground();
       ++this.#buttonsToken;
       this.buttonsContainer.replaceChildren();
       this.backButton.toggleAttribute("disabled", true);
@@ -844,7 +1055,8 @@
         descriptions: ["zen-welcome-workspace-colors-description"],
         buttons: [kNextButton],
         render(content) {
-          removeVideoBackground();
+          // Aki: the dawn ink stays behind every setup step; it is removed
+          // in finish() instead of here.
           const anchor = document.createElement("div");
           anchor.id = "zen-welcome-workspace-colors-anchor";
           content.appendChild(anchor);
@@ -1094,20 +1306,7 @@
     button.addEventListener(
       "click",
       async () => {
-        await animate(
-          "#zen-welcome-title .zen-welcome-char, #zen-welcome-start-button, #aki-welcome-kicker, #aki-welcome-key, #aki-welcome-crystal, .aki-welcome-corner",
-          { opacity: [1, 0], y: [0, -14] },
-          {
-            duration: 0.3,
-            ease: "easeIn",
-            delay: getMotion().stagger(0.012),
-          }
-        );
-        await animate(
-          "#aki-welcome-glass",
-          { opacity: [1, 0], scale: [1, 0.97] },
-          { duration: 0.25, ease: "easeIn" }
-        );
+        await akiLogoToCorner();
         new nsZenWelcomePages(getWelcomePages());
       },
       { once: true }
