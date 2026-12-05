@@ -188,8 +188,25 @@ of Zen's background video: logo, "Welcome to Aki", "Beyond the feed" and a
 **Get started with Aki** button. Clean and minimal, by request (no subtitle).
 Interactive (igloo.inc-inspired): the crystal slab with the Aki mark tilts
 toward the pointer, the title re-scrambles on hover, the button is magnetic,
-Enter starts, and tiny mono labels sit in three corners. The
-later pages (import, theme, spaces) are Zen's, unchanged.
+Enter starts, and tiny mono labels sit in three corners.
+
+**Get started → "logo to corner"** (2026-12-05, needs a build to verify): the
+title letters lift away and blur, the button fades, and the crystal flies to
+the small logo in the top-left corner and becomes it (`akiLogoToCorner()` in
+`ZenWelcome.mjs`). The corner labels now live in `#zen-welcome`, so they stay
+through setup.
+
+**Setup steps in Aki's own layout** (not Zen's sidebar card + grid): one
+question centred on the open page, the heading re-typing from glyphs
+(`akiDecode()`), options as liquid-glass pills whose dawn fill blooms from the
+press point, a liquid **Next** pill with mono `skip` / `← back` links under it,
+a dawn progress line along the top plus a `NN / NN` counter in the corner, and
+Enter to continue. The dawn ink stays behind every step and is stopped in
+`finish()`. Essentials lose the mock browser and become a row of glass tiles.
+Zen's step logic (import, colours, search, ads, essentials, default browser)
+is unchanged; the colours step still opens Zen's theme picker panel.
+Full-flow mockup: https://claude.ai/artifact/T1htbug9GEYjgpfk1fQj7F (its live
+page retint on "Pick your light" is mockup-only).
 
 - `src/aki/welcome/aki-splash.js` — WebGL2 fluid simulation ported to plain
   JS from React Bits' SplashCursor (MIT + Commons Clause; attribution kept in
