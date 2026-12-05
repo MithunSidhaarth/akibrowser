@@ -137,6 +137,13 @@ in the macOS "traffic light" style, on by default.
 CSS and the pref wiring are in place but not yet verified against a real build;
 the exact glyph weight may need a nudge once seen on-device.
 
+**Hide or turn off (2026-12-05).** Settings → Appearance has two toggles on
+Windows/Linux: "Mac-style window buttons" (`aki.window-controls.mac`, off =
+native buttons) and "Hide window buttons until you point at them"
+(`aki.window-controls.autohide`, default off; the group fades in on hover or
+keyboard focus). In a little window the top strip (which holds its address bar)
+is no longer collapsed and the buttons sit inline at its end.
+
 ## 4. Clean sidebar and spaces — *Written (unverified in build)*
 
 The sidebar design chosen on 2026-12-04 (clickable prototype:
