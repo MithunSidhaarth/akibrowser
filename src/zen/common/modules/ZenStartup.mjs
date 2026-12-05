@@ -197,6 +197,15 @@ class ZenStartup {
     if (BrowserHandler.kiosk) {
       return;
     }
+    // Aki: the Aki welcome (dawn-ink splash + setup) is new. Profiles upgraded
+    // from an earlier Aki/Zen build already have zen.welcome-screen.seen set, so
+    // they would never see it. Replay it exactly once per profile on this build,
+    // then leave the normal first-run behaviour alone.
+    const kAkiWelcomeReplayedPref = "aki.welcome.replayed-v1";
+    if (!Services.prefs.getBoolPref(kAkiWelcomeReplayedPref, false)) {
+      Services.prefs.setBoolPref(kWelcomeScreenSeenPref, false);
+      Services.prefs.setBoolPref(kAkiWelcomeReplayedPref, true);
+    }
     if (
       !Services.prefs.getBoolPref(kWelcomeScreenSeenPref, false) ||
       Services.prefs.getBoolPref(kWelcomeScreenAlwaysShowPref, false)
