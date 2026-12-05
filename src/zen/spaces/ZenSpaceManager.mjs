@@ -1026,11 +1026,19 @@ class nsZenWorkspaces {
     // tab like any other initial tab instead of removing it, or the first
     // homepage would be lost.
     const startupURI = await gBrowserInit.uriToLoadPromise;
+    // Aki: the start page is also the new tab page, so isInitialPage() calls
+    // it "empty" and Zen would swap it for a blank tab and a floating URL bar.
+    // Keep it: it is the page the user asked to start on.
+    const startupFirstURI =
+      typeof startupURI === "string" ? startupURI.split("|")[0] : "";
     if (
       this._tabToRemoveForEmpty &&
       !this._initialTab &&
-      typeof startupURI === "string" &&
-      !isInitialPage(startupURI.split("|")[0])
+      startupFirstURI &&
+      (!isInitialPage(startupFirstURI) ||
+        startupFirstURI.startsWith(
+          "chrome://browser/content/aki-newtab/aki-newtab.html"
+        ))
     ) {
       delete this._tabToRemoveForEmpty._markedForReplacement;
       this._initialTab = this._tabToRemoveForEmpty;

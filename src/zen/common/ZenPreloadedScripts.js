@@ -92,9 +92,25 @@
       const { AboutNewTab } = ChromeUtils.importESModule(
         "resource:///modules/AboutNewTab.sys.mjs"
       );
+      // One-time: profiles from older Aki/Zen builds may carry a user value
+      // for zen.urlbar.replace-newtab, which turns Ctrl+T into a floating URL
+      // bar instead of the start page. Reset it once; later choices stick.
+      const AKI_NT_MIGRATED = "aki.newtab.reset-replace-newtab";
+      if (!Services.prefs.getBoolPref(AKI_NT_MIGRATED, false)) {
+        Services.prefs.clearUserPref("zen.urlbar.replace-newtab");
+        Services.prefs.setBoolPref(AKI_NT_MIGRATED, true);
+      }
       if (Services.prefs.getBoolPref(AKI_NT_PREF, true)) {
         if (AboutNewTab.newTabURL !== AKI_NT_URL) {
           AboutNewTab.newTabURL = AKI_NT_URL;
+        }
+        // Treat the start page like about:newtab: empty URL bar, and the
+        // initial-page checks in browser.js / Zen spaces recognise it.
+        if (
+          Array.isArray(window.gInitialPages) &&
+          !window.gInitialPages.includes(AKI_NT_URL)
+        ) {
+          window.gInitialPages.push(AKI_NT_URL);
         }
       } else if (AboutNewTab.newTabURL === AKI_NT_URL) {
         AboutNewTab.resetNewTabURL();
