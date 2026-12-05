@@ -17,6 +17,8 @@
  *   - pin the group to the window's top-right corner as a small notch, and
  *     collapse Zen's full-width top strip, so there is no empty top bar
  *     (user request 2026-12-04: "top bar in the right side only top").
+ *    Not in a little window (Zen's popup-style window): its address bar is
+ *    that top strip, so collapsing it left an empty grey bar (2026-12-05).
  *     Order stays minimise, maximise, close so close is outermost.
  *
  * Spec: 12px dots, 8px gap, 28px hit area; close #FF5F57, minimise #FEBC2E,
@@ -29,7 +31,7 @@
 @media not (-moz-platform: macos) {
   /* No full-width top bar: Zen's top strip shrinks to the canvas gap and its
      other contents are hidden; only the button group stays visible. */
-  :root[aki-window-controls="mac"]:not([inDOMFullscreen="true"]) #zen-appcontent-navbar-wrapper {
+  :root[aki-window-controls="mac"]:not([inDOMFullscreen="true"], [zen-little-window]) #zen-appcontent-navbar-wrapper {
     height: var(--zen-element-separation) !important;
     min-height: 0 !important;
     opacity: 1 !important;
@@ -37,7 +39,7 @@
   }
 
   /* The buttons: a small notch pinned to the top-right corner. */
-  :root[aki-window-controls="mac"] .titlebar-buttonbox-container {
+  :root[aki-window-controls="mac"]:not([zen-little-window]) .titlebar-buttonbox-container {
     visibility: visible;
     pointer-events: auto !important;
     position: fixed !important;
@@ -53,6 +55,14 @@
     align-items: center;
     background: var(--zen-main-browser-background, #1d1724);
     border-end-start-radius: 12px;
+  }
+
+  /* Little window: its address bar lives in that top strip, so the strip
+     stays and the buttons sit inline at its end, like Zen's own layout. */
+  :root[aki-window-controls="mac"][zen-little-window] .titlebar-buttonbox-container {
+    height: auto !important;
+    padding-inline: 4px 6px;
+    align-items: center;
   }
 
   :root[aki-window-controls="mac"] .titlebar-buttonbox {
