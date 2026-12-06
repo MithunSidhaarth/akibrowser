@@ -144,6 +144,35 @@
     return Services.wm.getMostRecentWindow("navigator:browser");
   }
 
+  // The <browser> showing this start page. This page runs in the parent
+  // process, so a plain `location.href = "https://..."` from it can be
+  // refused (a privileged page may not load web content into itself), which
+  // made search and quick tabs do nothing on a build. Load through the
+  // browser window instead, like the address bar does.
+  function hostBrowser() {
+    try {
+      return window.docShell && window.docShell.chromeEventHandler;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function navigate(url, postData) {
+    const browser = hostBrowser();
+    const win = (browser && browser.ownerGlobal) || mostRecentWindow();
+    try {
+      if (win && typeof win.openTrustedLinkIn === "function") {
+        const params = { postData: postData || null };
+        if (browser && browser.localName === "browser") params.targetBrowser = browser;
+        win.openTrustedLinkIn(url, "current", params);
+        return;
+      }
+    } catch (e) {
+      console.error("aki-newtab: navigate", e);
+    }
+    window.top.location.href = url;
+  }
+
   const actions = {
     async switchSpace(uuid) {
       const win = mostRecentWindow();
@@ -162,7 +191,7 @@
     },
     open(url) {
       if (!/^https?:\/\//i.test(String(url))) return;
-      window.top.location.href = url;
+      navigate(String(url));
     },
     // Media and tabs (used by the Launchpad designs' live widgets).
     muteTab(id) {
@@ -206,9 +235,15 @@
     async search(q) {
       q = String(q || "").trim();
       if (!q) return;
-      const engine = await Services.search.getDefault();
-      const sub = engine && engine.getSubmission(q);
-      window.top.location.href = sub ? sub.uri.spec : "https://duckduckgo.com/?q=" + encodeURIComponent(q);
+      let sub = null;
+      try {
+        const engine = await Services.search.getDefault();
+        sub = engine && engine.getSubmission(q);
+      } catch (e) {
+        console.error("aki-newtab: default engine", e);
+      }
+      if (sub) navigate(sub.uri.spec, sub.postData);
+      else navigate("https://duckduckgo.com/?q=" + encodeURIComponent(q));
     },
   };
 

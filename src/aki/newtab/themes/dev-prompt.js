@@ -19,7 +19,7 @@
     portsEl.textContent = dev.sample ? "local servers show here on a build" : "no local servers";
   }
 
-  function nav(url) { try { window.top.location.href = url; } catch (e) { window.location.href = url; } }
+  function nav(url) { window.AkiData.open(url); }
   var out = document.getElementById("out");
   function show(text) { out.textContent = text; out.style.display = "block"; }
   var prs = (dev.prs && dev.prs.length) || 0;

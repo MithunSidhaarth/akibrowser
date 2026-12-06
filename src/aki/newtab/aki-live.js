@@ -455,7 +455,7 @@
     if (q) { quick.open(q.i); return; }
     const u = normalizeUrl(v);
     if (u && !/\s/.test(v)) { d.open(u); return; }
-    if (!d.search(v)) { try { window.top.location.href = "https://duckduckgo.com/?q=" + encodeURIComponent(v); } catch (e) {} }
+    if (!d.search(v)) d.open("https://duckduckgo.com/?q=" + encodeURIComponent(v));
   }
   function matches(text) {
     const v = String(text || "").trim().toLowerCase();

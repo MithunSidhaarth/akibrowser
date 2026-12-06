@@ -22,6 +22,12 @@ function akiWireSearch(form, input) {
     var dest = looksUrl
       ? (/^https?:\/\//i.test(v) ? v : "https://" + v)
       : "https://duckduckgo.com/?q=" + encodeURIComponent(v);
+    // AkiData.open loads through the browser on a build (a privileged start
+    // page can't always navigate itself) and falls back to location here.
+    if (window.AkiData) {
+      window.AkiData.open(dest);
+      return;
+    }
     try {
       window.top.location.href = dest;
     } catch (err) {

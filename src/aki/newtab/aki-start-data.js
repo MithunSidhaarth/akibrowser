@@ -195,4 +195,16 @@
   };
 
   window.AkiData = AkiData;
+
+  // Plain links to web pages: on a build the start page is a privileged page
+  // that can't always navigate itself, so route a normal left click through
+  // AkiData.open (which loads via the browser). Modified clicks (new tab,
+  // new window) keep the browser's own handling.
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a || !/^https?:\/\//i.test(a.href)) return;
+    e.preventDefault();
+    AkiData.open(a.href);
+  });
 })();
