@@ -154,6 +154,7 @@
       for (const script of [
         "chrome://browser/content/aki/AkiDesign.mjs",
         "chrome://browser/content/aki/AkiSleepSaver.mjs",
+        "chrome://browser/content/aki/AkiMedia.mjs",
       ]) {
         try {
           ChromeUtils.importESModule(script, { global: "current" });

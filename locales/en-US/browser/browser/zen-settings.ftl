@@ -280,3 +280,6 @@ aki-settings-startpage-spatial-orb = Orb in glass
 aki-settings-startpage-dev-prompt = Prompt
 aki-settings-startpage-dev-index = Index
 aki-settings-startpage-launchpad = Launchpad
+aki-settings-media-header = Now playing
+aki-settings-media-waveform = Show a moving bar graph and controls on tabs playing audio or video
+aki-settings-media-pill = Show a now-playing pill in the address bar

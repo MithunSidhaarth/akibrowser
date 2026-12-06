@@ -1,0 +1,279 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Aki "now playing": tab waveform + address bar pill (AkiMedia.mjs).
+ * Tab pieces only show with :root[aki-tab-waveform]; the pill only with
+ * :root[aki-media-pill]. Both follow the prefs live.
+ */
+
+:root {
+  --aki-media-dawn: linear-gradient(135deg, #ff9e7a, #ff7eb0 50%, #8d7bff);
+  --aki-media-accent: #ff7eb0;
+  --aki-icon-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 2.8v10.4c0 .6.7 1 1.2.6l8-5.2a.7.7 0 0 0 0-1.2l-8-5.2c-.5-.4-1.2 0-1.2.6z'/%3E%3C/svg%3E");
+  --aki-icon-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='2.5' width='3.2' height='11' rx='1'/%3E%3Crect x='9.3' y='2.5' width='3.2' height='11' rx='1'/%3E%3C/svg%3E");
+  --aki-icon-prev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2.5' y='3' width='2' height='10' rx='.8'/%3E%3Cpath d='M13.5 3.6v8.8c0 .6-.7 1-1.2.6L5.9 8.6a.7.7 0 0 1 0-1.2l6.4-4.4c.5-.4 1.2 0 1.2.6z'/%3E%3C/svg%3E");
+  --aki-icon-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='11.5' y='3' width='2' height='10' rx='.8'/%3E%3Cpath d='M2.5 3.6v8.8c0 .6.7 1 1.2.6l6.4-4.4a.7.7 0 0 0 0-1.2L3.7 3c-.5-.4-1.2 0-1.2.6z'/%3E%3C/svg%3E");
+  --aki-icon-vol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6v4h2.6L8 13V3L4.6 6z'/%3E%3Cpath d='M10.5 5.2a4 4 0 0 1 0 5.6M12.3 3.4a6.6 6.6 0 0 1 0 9.2' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --aki-icon-muted: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6v4h2.6L8 13V3L4.6 6z'/%3E%3Cpath d='M10.5 6l3.5 4M14 6l-3.5 4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------ bar graph */
+
+.aki-wave {
+  appearance: none;
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  padding: 0 2px;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--aki-media-accent);
+  cursor: pointer;
+  flex: none;
+}
+.aki-wave > i {
+  display: block;
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.aki-wave > i:nth-child(1) { --aki-wave-max: 9px; animation-delay: -0.3s; }
+.aki-wave > i:nth-child(2) { --aki-wave-max: 14px; animation-delay: -0.7s; }
+.aki-wave > i:nth-child(3) { --aki-wave-max: 11px; animation-delay: -0.1s; }
+.aki-wave > i:nth-child(4) { --aki-wave-max: 7px; animation-delay: -0.5s; }
+
+@keyframes aki-wave-bounce {
+  from { height: 3px; }
+  to { height: var(--aki-wave-max, 12px); }
+}
+
+/* Moving only while sound actually comes out of the tab. */
+.tabbrowser-tab[aki-media-playing]:not([muted]) .aki-wave > i,
+.aki-media-pill[playing] .aki-wave > i {
+  animation: aki-wave-bounce 0.8s ease-in-out infinite alternate;
+}
+.tabbrowser-tab[muted] .aki-wave {
+  color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.tabbrowser-tab:not([aki-media-playing]) .aki-wave > i:nth-child(odd) { height: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aki-wave > i { animation: none !important; height: var(--aki-wave-max, 8px) !important; }
+}
+
+/* ---------------------------------------------------------- tab waveform */
+
+:root[aki-tab-waveform] .tabbrowser-tab[aki-media] {
+  & .tab-content { position: relative; }
+  & .aki-wave { display: flex; }
+
+  /* Our bar graph replaces the speaker button and Zen's note animation. */
+  & .tab-audio-button,
+  & .zen-media-notes,
+  & .tab-icon-overlay:is([soundplaying], [muted]) {
+    display: none !important;
+  }
+
+  & .aki-wave-progress {
+    display: none;
+    position: absolute;
+    inset-inline: 8px;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  &[aki-media-progress] .aki-wave-progress { display: block; }
+  & .aki-wave-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--aki-media-dawn);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 1s linear;
+  }
+}
+:root:not([aki-tab-waveform]) :is(.aki-wave-controls, .aki-wave-progress),
+:root:not([aki-tab-waveform]) .tabbrowser-tab .aki-wave {
+  display: none !important;
+}
+
+/* Inline controls appear when you point at the playing tab. */
+.aki-wave-controls {
+  display: none;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+  margin-inline-end: 2px;
+}
+:root[aki-tab-waveform] .tabbrowser-tab[aki-media]:hover .aki-wave-controls {
+  display: flex;
+}
+.aki-wave-btn {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  position: relative;
+}
+.aki-wave-btn::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+.aki-wave-btn:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.aki-wave-btn:disabled { display: none; }
+.aki-wave-btn[data-act="prev"]::before { mask-image: var(--aki-icon-prev); }
+.aki-wave-btn[data-act="next"]::before { mask-image: var(--aki-icon-next); }
+.aki-wave-btn[data-act="toggle"]::before { mask-image: var(--aki-icon-pause); }
+.aki-wave-btn[data-act="toggle"][state="play"]::before { mask-image: var(--aki-icon-play); }
+.aki-wave-btn[data-act="mute"]::before { mask-image: var(--aki-icon-vol); }
+.aki-wave-btn[data-act="mute"][state="muted"]::before { mask-image: var(--aki-icon-muted); }
+
+/* Narrow tabs (collapsed sidebar, essentials): just a tiny bar graph on the
+   icon, no controls. */
+:root:not([zen-sidebar-expanded="true"]) .tabbrowser-tab[aki-media],
+.tabbrowser-tab[aki-media][zen-essential] {
+  & .aki-wave-controls { display: none !important; }
+  & .aki-wave {
+    position: absolute;
+    inset-inline-end: 1px;
+    bottom: 1px;
+    height: 10px;
+    padding: 1px 2px;
+    gap: 1px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--zen-colors-tertiary, Canvas) 85%, transparent);
+    scale: 0.8;
+  }
+  & .aki-wave > i { width: 2px; }
+  & .aki-wave-progress { inset-inline: 3px; bottom: 0; }
+}
+
+/* Zen's sidebar media card would duplicate the tab controls; keep only the
+   camera/microphone sharing cards. */
+:root[aki-tab-waveform] #zen-media-controls-toolbar .zen-media-card:not([media-sharing]) {
+  display: none !important;
+}
+:root[aki-tab-waveform] #zen-media-controls-toolbar:not(:has(.zen-media-card[media-sharing]:not([hidden]))) {
+  display: none !important;
+}
+
+/* ------------------------------------------------------ address bar pill */
+
+.aki-media-pill {
+  appearance: none;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  max-width: 220px;
+  margin: 0 4px;
+  padding: 0 9px 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--aki-media-dawn);
+  color: #fff;
+  font: 600 11px/1 system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  align-self: center;
+  box-shadow: 0 4px 12px -4px rgba(255, 126, 176, 0.6);
+}
+:root[aki-media-pill] .aki-media-pill:not([hidden]) { display: inline-flex; }
+.aki-media-pill:hover { filter: brightness(1.06); }
+.aki-media-pill:focus-visible { outline: 2px solid #8d7bff; outline-offset: 2px; }
+.aki-media-pill .aki-wave { display: flex; color: #fff; height: 12px; padding: 0; cursor: inherit; }
+.aki-media-pill .aki-wave > i:nth-child(2) { --aki-wave-max: 12px; }
+.aki-media-pill-label { overflow: hidden; text-overflow: ellipsis; }
+
+#aki-media-panel {
+  --panel-padding: 0;
+}
+.aki-media-panel-body {
+  width: 320px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font: 13px system-ui, sans-serif;
+}
+.aki-media-panel-head {
+  font: 600 10px ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.aki-media-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.aki-media-row { display: flex; align-items: center; gap: 10px; }
+.aki-media-row-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex: none;
+  object-fit: contain;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.aki-media-row-text { flex: 1; min-width: 0; }
+.aki-media-row-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aki-media-row-sub { font-size: 11px; opacity: 0.65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aki-media-row-btn {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.aki-media-row > .aki-media-row-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: none;
+  position: relative;
+  background: var(--aki-media-dawn);
+  color: #fff;
+}
+.aki-media-row > .aki-media-row-btn::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  background: currentColor;
+  mask: var(--aki-icon-pause) center / contain no-repeat;
+}
+.aki-media-row > .aki-media-row-btn[state="play"]::before { mask-image: var(--aki-icon-play); }
+.aki-media-row > .aki-media-row-btn:disabled { opacity: 0.4; cursor: default; }
+.aki-media-row-actions { display: flex; gap: 6px; }
+.aki-media-row-actions > .aki-media-row-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.aki-media-row-actions > .aki-media-row-btn:hover,
+.aki-media-row > .aki-media-row-btn:hover { filter: brightness(1.08); }

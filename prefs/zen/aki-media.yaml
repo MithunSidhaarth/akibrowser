@@ -1,0 +1,16 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki "now playing" (src/aki/media/). Both picked by the user 2026-12-06.
+
+# A tab with audio/video shows a moving bar graph (click to mute), a progress
+# line and, on hover, previous / play-pause / next / mute. Hides Zen's sidebar
+# media card (camera/mic sharing cards stay).
+- name: aki.media.tab-waveform
+  value: true
+
+# A "now playing" pill in the address bar listing every media tab in the
+# window, with play/pause, mute, go to tab and picture-in-picture.
+- name: aki.media.urlbar-pill
+  value: true

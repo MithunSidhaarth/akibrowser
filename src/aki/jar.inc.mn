@@ -15,3 +15,6 @@
         content/browser/aki/aki-sidebar.css                                     (../../aki/sidebar/aki-sidebar.css)
         content/browser/aki/aki-splash.js                                       (../../aki/welcome/aki-splash.js)
         content/browser/aki/aki-welcome.css                                     (../../aki/welcome/aki-welcome.css)
+        content/browser/aki/AkiMedia.mjs                                        (../../aki/media/AkiMedia.mjs)
+        content/browser/aki/aki-media-state.mjs                                 (../../aki/media/aki-media-state.mjs)
+        content/browser/aki/aki-media.css                                       (../../aki/media/aki-media.css)

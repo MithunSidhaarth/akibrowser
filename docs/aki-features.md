@@ -260,3 +260,24 @@ page retint on "Pick your light" is mockup-only).
 - `welcome-background.mp4` is no longer packaged (smaller installer).
 - Shows only on a brand-new profile (`zen.welcome-screen.seen`).
 - Prototype: https://claude.ai/artifact/99kg24BZLiuruBpgbiERy9
+
+## 6. Now playing: tab waveform + address bar pill
+
+Picked by the user on 2026-12-06 (mockups 4 and 2). Status: **written, needs a
+build to verify.**
+
+- `src/aki/media/AkiMedia.mjs` (per window, loaded from `ZenPreloadedScripts.js`),
+  `aki-media.css` (linked in `zen-assets.inc.xhtml`), pure helpers in
+  `aki-media-state.mjs` (tested: `tools/aki/tests/media-state.test.mjs`).
+- **Tab waveform** (`aki.media.tab-waveform`, default on): a tab with media gets
+  a moving bar graph (click = mute), a dawn progress line and, on hover,
+  previous / play-pause / next / mute. Collapsed sidebar and essentials show a
+  tiny bar graph only. Replaces the speaker icon and Zen's note animation, and
+  hides Zen's sidebar media card (camera/mic sharing cards stay).
+- **Address bar pill** (`aki.media.urlbar-pill`, default on): in
+  `#page-action-buttons`; opens a panel listing every media tab in the window
+  with play/pause, mute, go to tab and picture-in-picture (when the page has a
+  video that can pop out).
+- State comes from each tab's `MediaController` (same as Zen's card and OS
+  media keys). Sounds shorter than 1 s (pings) are ignored. Both toggles are in
+  Settings → Appearance → Now playing.
