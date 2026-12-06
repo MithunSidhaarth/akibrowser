@@ -129,7 +129,9 @@
   };
 
   R.media = (box, o) => {
-    const list = L.media();
+    let list = L.media();
+    // o.host: only this site's media, and nothing at all when there is none.
+    if (o.host) { list = list.filter((m) => m.host === o.host || String(m.host).endsWith("." + o.host)); if (!list.length) return; }
     if (!list.length) return box.appendChild(empty(L.live ? "Nothing is playing. Audio and video from any tab shows up here." : "Media from your tabs shows here in Aki."));
     for (const m of list.slice(0, o.limit || 3)) {
       const r = el("div", "lw-media" + (m.playing ? " lw-playing" : ""));
@@ -250,6 +252,30 @@
     r.addEventListener("click", () => L.selectTab(mail[0].id));
     box.appendChild(r);
     box.appendChild(el("div", "lw-mute lw-small lw-ellipsis", mail.map((t) => t.host).join(" · ")));
+  };
+
+  // Open tabs on one site (o.host), newest first. Click to switch, × to close.
+  R.site = (box, o) => {
+    const h = String(o.host || "").replace(/^www\./, "");
+    const list = L.tabs().filter((t) => t.host === h || t.host.endsWith("." + h) || h.endsWith("." + t.host))
+      .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+    if (!list.length) {
+      if (o.quiet) return;
+      box.appendChild(empty(L.live ? "Not open right now." : "Open tabs on " + h + " show here in Aki.", o.url ? () => window.AkiData.open(o.url) : null, "Open " + (o.name || h)));
+      return;
+    }
+    const ul = el("div", "lw-list");
+    for (const t of list.slice(0, o.limit || 5)) {
+      const r = el("div", "lw-row lw-tab");
+      const b = el("button", "lw-grow lw-plain", null, { type: "button", title: t.title });
+      b.append(el("span", "lw-ellipsis lw-strong lw-block", t.title), el("span", "lw-ellipsis lw-mute lw-small lw-block",
+        [t.spaceName, t.playing ? "playing" : t.resting ? "resting" : L.util.ago(t.lastAccessed)].filter(Boolean).join(" · ")));
+      b.addEventListener("click", () => L.selectTab(t.id));
+      r.append(b, btn("lw-x", "×", () => L.closeTab(t.id), { "aria-label": "Close " + t.title, title: "Close tab" }));
+      ul.appendChild(r);
+    }
+    box.appendChild(ul);
+    if (list.length > (o.limit || 5)) box.appendChild(el("div", "lw-mute lw-small", "+" + (list.length - (o.limit || 5)) + " more"));
   };
 
   R.rest = (box) => {

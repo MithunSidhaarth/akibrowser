@@ -106,3 +106,5 @@ a.lw-stat:hover { background: var(--w-chip-hover); }
 .lw-big { all: unset; cursor: default; display: flex; align-items: baseline; gap: 8px; }
 button.lw-big { cursor: pointer; }
 .lw-big b { font: 600 34px/1 var(--w-head); }
+.lw-plain { all: unset; cursor: pointer; display: block; flex: 1; min-width: 0; text-align: left; }
+.lw-plain:focus-visible { outline: 2px solid var(--w-solid); border-radius: 6px; }

@@ -1,0 +1,85 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Theme: cards ("Live cards"). Launchpad design E (2026-12-06): every quick
+   - tab is a tall card that shows what's live there (its open tabs, GitHub,
+   - mail count, what's playing), plus widget cards you can add (focus,
+   - weather, today, note). Scroll sideways; the last card adds one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aki</title>
+<link rel="stylesheet" href="../aki-newtab-common.css">
+<link rel="stylesheet" href="../aki-live.css">
+<link rel="stylesheet" href="../aki-live-widgets.css">
+<style>
+  :root{--ink:#f3eefa;--dim:rgba(230,220,250,.6);--line:rgba(230,220,250,.14);
+    --w-ink:var(--ink);--w-mute:var(--dim);--w-chip:rgba(255,255,255,.06);--w-chip-hover:rgba(255,255,255,.12);--w-line:var(--line);--w-solid:#ee7fc0;
+    --w-l0:rgba(255,255,255,.06);--w-l1:#4a2d5c;--w-l2:#8a4a8f;--w-l3:#d26aa8;--w-l4:#ffb3c8;
+    --lv-bg:#17121f;--lv-ink:var(--ink);--lv-mute:var(--dim);--lv-line:var(--line);--lv-field:rgba(255,255,255,.06)}
+  body{display:flex;flex-direction:column;align-items:stretch;overflow:hidden;height:100%;width:100%;background:#0b0913;color:var(--ink)}
+  .glow{position:fixed;left:-120px;right:-120px;top:58%;height:600px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(255,150,136,.35),rgba(238,127,192,.22) 35%,rgba(170,125,230,.12) 60%,transparent 75%);filter:blur(30px)}
+  .mono{font:11px var(--aki-mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  header{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:44px 64px 0;flex-wrap:wrap}
+  h1{margin:10px 0 0;font:600 clamp(36px,4.4vw,56px)/1 var(--aki-sans);letter-spacing:-.04em}
+  .bar{position:relative;width:min(420px,100%)}
+  .bar input{width:100%;box-sizing:border-box;height:52px;border:0;outline:0;border-radius:16px;padding:0 18px 0 44px;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px var(--line);color:var(--ink);font:14px var(--aki-sans)}
+  .bar input:focus{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 2px rgba(238,127,192,.5)}
+  .bar svg{position:absolute;left:16px;top:18px;width:16px;height:16px;opacity:.55;pointer-events:none}
+  .bar .lv-sugs{position:absolute;left:0;right:0;top:58px;z-index:5}
+  .tools{position:relative;display:flex;gap:8px;padding:22px 64px 0;flex-wrap:wrap;align-items:center}
+  .pill{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:0 0 0 1px var(--line)}
+  .pill:hover{background:rgba(255,255,255,.06)}
+  .pill[aria-current=true],.pill[aria-pressed=true]{background:var(--ink);color:#0b0913}
+  .tools .sp{flex:1}
+  #row{position:relative;flex:1;min-height:0;width:100%;max-width:100vw;box-sizing:border-box;display:flex;gap:18px;align-items:stretch;overflow-x:auto;overflow-y:hidden;padding:24px 64px 28px;scroll-snap-type:x proximity;scroll-padding-inline:64px;scrollbar-width:thin}
+  .lc{flex:0 0 auto;width:300px;border-radius:26px;scroll-snap-align:start;background:linear-gradient(170deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 50%,rgba(170,125,230,.10));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px var(--line),0 30px 60px rgba(0,0,0,.4);backdrop-filter:blur(20px);padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;min-height:0;transition:transform .35s var(--aki-spring)}
+  .lc:hover{transform:translateY(-6px)}
+  .lc.wide{width:380px}
+  .lc.hot{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(238,127,192,.55),0 30px 60px rgba(238,127,192,.15)}
+  .hd{display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:12px;outline:none}
+  .hd:focus-visible{box-shadow:0 0 0 2px #ee7fc0}
+  .hd .lw-face{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font:600 16px var(--aki-sans);flex:none;background:linear-gradient(150deg,rgba(255,255,255,.3),rgba(255,255,255,.06))}
+  .hd .lw-face img{width:22px;height:22px}
+  .hd .t{flex:1;min-width:0}.hd .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{padding:3px 9px;border-radius:999px;background:var(--aki-dawn);font-size:11px;font-weight:600}
+  .x{all:unset;cursor:pointer;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--dim);font-size:16px;opacity:0;transition:opacity .2s}
+  .lc:hover .x,.x:focus-visible,body.lv-edit .x{opacity:1}
+  .x:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+  .bd{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+  .ft{display:flex;gap:8px}
+  .ft button{all:unset;cursor:pointer;font-size:12px;font-weight:500;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.08)}
+  .ft button:hover{background:rgba(255,255,255,.14)}
+  .ft .go{background:var(--ink);color:#0b0913}
+  .addc{border:1.5px dashed var(--line);background:none;box-shadow:none;backdrop-filter:none}
+  .addc form{display:flex;flex-direction:column;gap:10px}
+  .addc input{height:42px;border:0;outline:0;border-radius:12px;padding:0 14px;background:rgba(255,255,255,.06);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:13px var(--aki-sans)}
+  .addc input:focus{box-shadow:0 0 0 2px rgba(238,127,192,.5)}
+  .addc .err{font-size:12px;color:#ff9aa8;min-height:1em}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{all:unset;cursor:pointer;font-size:12px;padding:6px 11px;border-radius:999px;box-shadow:0 0 0 1px var(--line)}
+  .chips button:hover{background:rgba(255,255,255,.06)}
+  .chips button[aria-pressed=true]{background:rgba(238,127,192,.2);box-shadow:0 0 0 1px rgba(238,127,192,.5)}
+  .lc.lv-over{box-shadow:0 0 0 2px #ee7fc0}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<header>
+  <div><div class="mono" id="crumb"></div><h1 id="title">Pick up where you left off</h1></div>
+  <form class="bar" id="barform" role="search" autocomplete="off">
+    <input id="q" placeholder="Search, type a site, or jump to a tab" aria-label="Search or jump">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <div class="lv-sugs" id="sugs" role="listbox"></div>
+  </form>
+</header>
+<div class="tools"><nav id="spaces" style="display:flex;gap:8px;flex-wrap:wrap" aria-label="Spaces"></nav><span class="sp"></span><button class="pill" id="edit" aria-pressed="false">Edit</button></div>
+<div id="row" role="list" aria-label="Live cards"></div>
+<script src="../aki-start-data.js"></script>
+<script src="../aki-live.js"></script>
+<script src="../aki-live-widgets.js"></script>
+<script src="cards.js"></script>
+</body>
+</html>
