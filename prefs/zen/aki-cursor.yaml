@@ -1,0 +1,15 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki cursor (src/aki/cursor/): dawn arrow, dawn ring on links, ink I-beam.
+# Settings → Appearance → Cursor.
+
+# The browser's own UI uses the Aki cursor.
+- name: aki.cursor.enabled
+  value: true
+
+# Web pages use it too, through a user stylesheet: a site's own cursor rules
+# (games, maps, editors) always win. Off = pages get the system cursor.
+- name: aki.cursor.pages
+  value: true

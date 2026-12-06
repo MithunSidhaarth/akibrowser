@@ -316,6 +316,13 @@
       const r = readContinue(win);
       if (r) bridge.reading = r;
     } catch (e) { console.error("aki-newtab: continue", e); }
+    try {
+      // Aki cursor on the start page (src/aki/cursor/), when it's on for pages.
+      if (Services.prefs.getBoolPref("aki.cursor.enabled", true) && Services.prefs.getBoolPref("aki.cursor.pages", true)) {
+        const { startPageCss } = ChromeUtils.importESModule("chrome://browser/content/aki/aki-cursor-css.mjs");
+        bridge.cursorCss = startPageCss();
+      }
+    } catch (e) { console.error("aki-newtab: cursor", e); }
     bridge.actions = actions;
     if (window.__akiNewtab && window.__akiNewtab.tiles) bridge.tiles = window.__akiNewtab.tiles;
     // Dev data (localhost ports, PRs) needs a dedicated probe that does not

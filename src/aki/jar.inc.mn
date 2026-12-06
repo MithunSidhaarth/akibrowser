@@ -18,3 +18,5 @@
         content/browser/aki/AkiMedia.mjs                                        (../../aki/media/AkiMedia.mjs)
         content/browser/aki/aki-media-state.mjs                                 (../../aki/media/aki-media-state.mjs)
         content/browser/aki/aki-media.css                                       (../../aki/media/aki-media.css)
+        content/browser/aki/AkiCursor.mjs                                       (../../aki/cursor/AkiCursor.mjs)
+        content/browser/aki/aki-cursor-css.mjs                                  (../../aki/cursor/aki-cursor-css.mjs)

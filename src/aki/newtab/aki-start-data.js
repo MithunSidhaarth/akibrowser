@@ -31,7 +31,21 @@
   function refresh() {
     bridge = lookup("__akiNewtab");
     statsSource = lookup("AkiStats");
+    applyCursor();
   }
+  // The Aki cursor (aki.cursor.*), handed over by the bridge as CSS.
+  let cursorStyle = null;
+  function applyCursor() {
+    const css = (bridge && bridge.cursorCss) || "";
+    if (!cursorStyle) {
+      if (!css || !document.head) return;
+      cursorStyle = document.createElement("style");
+      cursorStyle.id = "aki-cursor";
+      document.head.appendChild(cursorStyle);
+    }
+    if (cursorStyle.textContent !== css) cursorStyle.textContent = css;
+  }
+  applyCursor();
   function act(name, ...args) {
     refresh();
     const fn = bridge && bridge.actions && bridge.actions[name];
