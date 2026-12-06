@@ -1,0 +1,26 @@
+// Icon 1 is the app icon (also used for the window and taskbar).
+1 ICON "../../configs/branding/release/firefox.ico"
+1 24 "aki-setup.manifest"
+
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "AkiBrowser"
+      VALUE "FileDescription", "AkiBrowser Setup"
+      VALUE "ProductName", "AkiBrowser"
+      VALUE "OriginalFilename", "aki-setup.exe"
+      VALUE "LegalCopyright", "MPL 2.0. Based on Zen Browser."
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

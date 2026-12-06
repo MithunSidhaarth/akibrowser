@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- Aki setup, "Dawn Line". Shown by tools/aki-setup (WebView2). The Rust side
+     drives it through window.aki.* and listens on window.ipc.postMessage. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Aki Setup</title>
+<style>
+@font-face{font-family:"Space Grotesk";font-weight:500 600;src:url(data:font/woff2;base64,{{SPACE_GROTESK}}) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;src:url(data:font/woff2;base64,{{JETBRAINS_MONO}}) format("woff2")}
+:root{--ink:#141318;--muted:#5E5A66;--soft:#6B6773;--track:#EEEAF2;--dawn:linear-gradient(90deg,#FF9688,#EE7FC0,#AA7DE6)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#FCFBFD;color:var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;cursor:default}
+.app{position:relative;height:100%;padding:40px 52px 44px;display:flex;flex-direction:column;opacity:0;transition:opacity .5s ease}
+.app.in{opacity:1}
+.glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(2px)}
+.glow.a{width:520px;height:520px;right:-180px;top:-260px;background:radial-gradient(circle,rgba(238,127,192,.13),rgba(252,251,253,0) 65%)}
+.glow.b{width:520px;height:520px;left:-220px;bottom:-300px;background:radial-gradient(circle,rgba(170,125,230,.12),rgba(252,251,253,0) 65%)}
+header{position:relative;display:flex;justify-content:space-between;align-items:center;height:32px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:28px;height:28px}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.tag{font-size:12px;color:var(--soft);letter-spacing:.08em}
+.winbtns{display:flex;gap:2px}
+.winbtns button{width:32px;height:32px;border-radius:50%;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--soft);transition:background .15s}
+.winbtns button:hover{background:rgba(20,19,24,.06);color:var(--ink)}
+.winbtns button:focus-visible,.change:focus-visible,.go:focus-visible{outline:2px solid #AA7DE6;outline-offset:2px}
+main{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0}
+h1{margin:0;font:600 64px/1.02 "Space Grotesk",sans-serif;letter-spacing:-.04em;white-space:pre-line;min-height:131px}
+.sub{font-size:14px;color:var(--muted);min-height:20px;white-space:pre-line}
+.foot{position:relative;display:flex;flex-direction:column;gap:22px}
+.line{position:relative;height:2px;background:var(--track);border-radius:2px;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--dawn);background-size:656px 2px;transition:width .35s cubic-bezier(.2,.7,.2,1)}
+.sweep{position:absolute;top:0;bottom:0;width:25%;opacity:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0))}
+.busy .sweep{opacity:1;animation:sweep 1.6s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes sweep{0%{transform:translateX(-120%)}100%{transform:translateX(420%)}}
+.row{display:flex;justify-content:space-between;align-items:center;min-height:52px;gap:16px}
+.where{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;color:var(--soft)}
+.path{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
+.change{border:none;background:none;padding:6px 4px;font:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:rgba(20,19,24,.25);text-underline-offset:3px;cursor:pointer;border-radius:4px}
+.change:hover{text-decoration-color:var(--ink)}
+.pct{font-size:13px;color:var(--ink)}
+.go{position:relative;display:flex;align-items:center;gap:14px;height:52px;padding:0 8px 0 26px;border-radius:999px;border:1px solid rgba(20,19,24,.1);background:#fff;font:500 15px "Segoe UI Variable Text","Segoe UI",sans-serif;color:var(--ink);cursor:pointer;overflow:hidden;box-shadow:0 8px 24px rgba(170,125,230,.12);flex:none}
+.go .bg{position:absolute;inset:0;background:var(--dawn);opacity:0;transition:opacity .3s}
+.go .label{position:relative;transition:color .3s}
+.go .arrow{position:relative;width:36px;height:36px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.go:hover .bg,.go.done .bg{opacity:1}
+.go:hover .label,.go.done .label{color:#fff}
+.go:active{transform:scale(.98)}
+.go[disabled]{pointer-events:none;opacity:.6}
+[hidden]{display:none!important}
+.err .fill{background:#C2415B}
+@media (prefers-reduced-motion:reduce){.busy .sweep{animation:none;opacity:0}.app,.fill,.go .bg,.go .label{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="glow a"></div><div class="glow b"></div>
+  <header data-drag>
+    <div class="brand" data-drag><img src="data:image/png;base64,{{ICON}}" alt="" data-drag><span class="mono tag" data-drag>AKI SETUP</span></div>
+    <div class="winbtns">
+      <button id="min" aria-label="Minimise"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      <button id="close" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3L3 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+  <main data-drag>
+    <h1 id="h" data-drag aria-live="polite"></h1>
+    <div id="sub" class="sub mono" data-drag></div>
+  </main>
+  <div class="foot">
+    <div class="line" id="line" role="progressbar" aria-label="Install progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div><div class="sweep"></div></div>
+    <div class="row" data-drag>
+      <div class="where mono" data-drag><span class="path" id="path" data-drag></span><button class="change mono" id="change">Change</button></div>
+      <span class="pct mono" id="pct" hidden>0%</span>
+      <button class="go" id="go"><span class="bg"></span><span class="label" id="goLabel">Install</span><span class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const send = (msg) => { try { window.ipc.postMessage(msg); } catch (e) { /* preview outside the app */ } };
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const GLYPHS = "!<>-_/[]{}=+*^?#01";
+
+  // Glyph decode: reveal text left to right through scrambled glyphs.
+  // One run per element; a newer call cancels the older one.
+  const runs = new WeakMap();
+  function decode(el, text, speed = 2.2) {
+    const prev = runs.get(el);
+    if (prev) cancelAnimationFrame(prev.raf);
+    if (reduced || !text) { el.textContent = text; runs.delete(el); return; }
+    const run = { raf: 0 };
+    runs.set(el, run);
+    let t = 0;
+    const step = () => {
+      t++;
+      const shown = Math.min(text.length, Math.floor(t * speed / 2));
+      let out = text.slice(0, shown);
+      for (let i = shown; i < text.length; i++) {
+        const c = text[i];
+        out += c === " " || c === "\n" ? c : GLYPHS[(i * 7 + t * 3) % GLYPHS.length];
+      }
+      el.textContent = out;
+      if (shown < text.length) run.raf = requestAnimationFrame(step);
+      else runs.delete(el);
+    };
+    step();
+  }
+
+  let state = "";
+  let pct = 0;
+  let status = "";
+
+  const VIEWS = {
+    welcome: { h: "Browse\nbeyond the feed.", btn: "Install", change: true, close: true, busy: false },
+    installing: { h: "Installing\nAki.", btn: null, change: false, close: false, busy: true },
+    done: { h: "Ready when\nyou are.", btn: "Open Aki", change: false, close: true, busy: false },
+    error: { h: "Setup didn’t\nfinish.", btn: "Try again", change: true, close: true, busy: false },
+  };
+
+  function show(name, data = {}) {
+    const v = VIEWS[name];
+    if (!v) return;
+    const changed = name !== state;
+    state = name;
+    if (changed) decode($("h"), v.h, 1.6);
+    if ("sub" in data) decode($("sub"), data.sub || "");
+    if (data.path) { $("path").textContent = data.path; $("path").title = data.path; }
+    $("app").classList.toggle("busy", v.busy);
+    $("app").classList.toggle("err", name === "error");
+    $("change").hidden = !v.change;
+    $("close").hidden = !v.close;
+    $("pct").hidden = name !== "installing";
+    $("go").hidden = !v.btn;
+    $("go").disabled = false;
+    $("go").classList.toggle("done", name === "done");
+    if (v.btn) $("goLabel").textContent = v.btn;
+    if (name === "welcome" || name === "error") setPct(name === "error" ? pct : 0);
+    if (name === "installing" && changed) { pct = 0; status = ""; setPct(0); }
+    if (name === "done") setPct(100);
+  }
+
+  function setPct(p) {
+    pct = Math.max(0, Math.min(100, p));
+    $("fill").style.width = pct + "%";
+    $("line").setAttribute("aria-valuenow", String(Math.floor(pct)));
+    $("pct").textContent = Math.floor(pct) + "%";
+  }
+
+  // Called by the app with real progress. Never moves backwards.
+  function progress(p, label) {
+    if (state !== "installing") return;
+    if (p > pct) setPct(p);
+    if (label && label !== status) { status = label; decode($("sub"), label); }
+  }
+
+  window.aki = { show, progress };
+
+  $("go").addEventListener("click", () => {
+    if (state === "welcome" || state === "error") { $("go").disabled = true; send("install"); }
+    else if (state === "done") { $("go").disabled = true; send("launch"); }
+  });
+  $("change").addEventListener("click", () => send("pick"));
+  $("close").addEventListener("click", () => send("close"));
+  $("min").addEventListener("click", () => send("minimize"));
+  document.addEventListener("mousedown", (e) => {
+    if (e.button === 0 && e.target.closest("[data-drag]") && !e.target.closest("button")) send("drag");
+  });
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state !== "installing") send("close");
+    if ((e.ctrlKey && ["r", "p", "f", "+", "-", "=", "0"].includes(e.key.toLowerCase())) || e.key === "F5") e.preventDefault();
+  });
+
+  requestAnimationFrame(() => $("app").classList.add("in"));
+  send("ready");
+})();
+</script>
+</body>
+</html>

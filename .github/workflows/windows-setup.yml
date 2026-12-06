@@ -1,0 +1,55 @@
+name: Windows Dawn Line setup (fast, reuses an installer)
+
+# Builds Aki's setup window (tools/aki-setup) and wraps the full installer from
+# an earlier "Windows installer (manual build)" run into AkiBrowser-Setup.exe.
+# Takes minutes, not hours: use it when only the setup window changed.
+
+permissions:
+  contents: read
+  actions: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      installer-run-id:
+        description: "Run id of a successful Windows installer build to wrap"
+        required: true
+        type: string
+
+jobs:
+  setup:
+    name: Build AkiBrowser-Setup.exe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Download the full installer
+        uses: actions/download-artifact@v4
+        with:
+          name: aki-windows-installer
+          run-id: ${{ inputs.installer-run-id }}
+          github-token: ${{ github.token }}
+          path: dl
+
+      - name: Install tools
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y p7zip-full clang lld llvm
+
+      - name: Build and wrap
+        run: |
+          set -euxo pipefail
+          INST=$(ls dl/*.installer.exe | head -1)
+          mkdir -p out
+          tools/aki-setup/ci-build.sh "$INST" out/AkiBrowser-Setup.exe
+          ls -lh out/AkiBrowser-Setup.exe
+
+      - name: Upload Dawn Line setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: aki-windows-setup
+          retention-days: 7
+          if-no-files-found: error
+          path: out/AkiBrowser-Setup.exe

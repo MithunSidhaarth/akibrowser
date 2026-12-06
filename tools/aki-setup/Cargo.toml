@@ -1,0 +1,36 @@
+[package]
+name = "aki-setup"
+version = "1.0.0"
+edition = "2021"
+license = "MPL-2.0"
+description = "Aki's Dawn Line setup: a small window that runs the full Aki installer silently underneath."
+publish = false
+
+[[bin]]
+name = "aki-setup"
+path = "src/main.rs"
+
+[dependencies]
+
+[target.'cfg(windows)'.dependencies]
+tao = "0.38"
+wry = { version = "0.58", default-features = false, features = ["os-webview"] }
+rfd = "0.18"
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_System_Threading",
+  "Win32_System_Registry",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Graphics_Dwm",
+] }
+
+[build-dependencies]
+embed-resource = "3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

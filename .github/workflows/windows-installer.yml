@@ -253,6 +253,30 @@ jobs:
             echo "Payload (uncompressed):"; tail -1 /tmp/payload.txt
           fi
 
+      - name: Build the Dawn Line setup (AkiBrowser-Setup.exe)
+        # Wraps the full installer in Aki's own setup window (tools/aki-setup).
+        # If this fails, the plain installer below still uploads.
+        id: dawnline
+        continue-on-error: true
+        run: |
+          set -euxo pipefail
+          sudo apt-get -o Acquire::Retries=3 install -y p7zip-full clang lld llvm
+          . "$HOME/.cargo/env"
+          INST=$(ls ./dist/*.win64.installer.exe | head -1)
+          tools/aki-setup/ci-build.sh "$INST" ./dist/AkiBrowser-Setup.exe
+          ls -lh ./dist/AkiBrowser-Setup.exe
+
+      - name: Upload Dawn Line setup
+        if: ${{ steps.dawnline.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          # The download to install from: Aki's setup window with the full
+          # installer inside (~1 MB bigger than the plain installer).
+          name: aki-windows-setup
+          retention-days: 7
+          if-no-files-found: error
+          path: ./dist/AkiBrowser-Setup.exe
+
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
