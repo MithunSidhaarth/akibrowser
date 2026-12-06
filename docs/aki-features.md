@@ -281,3 +281,34 @@ build to verify.**
 - State comes from each tab's `MediaController` (same as Zen's card and OS
   media keys). Sounds shorter than 1 s (pings) are ignored. Both toggles are in
   Settings → Appearance → Now playing.
+
+## 7. Launchpad designs A–H (real data) — *Written (unverified in build)*
+
+Eight extra start-page themes, picked in Settings → Appearance → Start page:
+`ice` (A), `shard` (B), `deck` (C), `ring` (D), `cards` (E), `quiet` (F),
+`columns` (G), `board` (H). Every one has an add-quick-tab button, keys 1–9,
+"/" to search, drag to reorder and an edit mode.
+
+- Shared data layer `src/aki/newtab/aki-live.js` (`AkiLive`): quick tabs
+  (`aki.launchpad.shortcuts`, shared with `launchpad`), open tabs and media
+  from the bridge, focus timer (rests other spaces through
+  `gBrowser.explicitUnloadTabs`), today list, note, GitHub (REST; optional
+  token adds GraphQL contributions; 15 min cache), weather (Open-Meteo).
+  GitHub and weather fetch nothing until the user connects them.
+- Shared widgets `aki-live-widgets.js` (`AkiWidgets.mount(box, kind)`):
+  github, prs, media, focus, weather, note, today, recent, inbox, rest, site.
+- Bridge additions (`aki-newtab-bridge.js`): `openTabs`, `media`, actions
+  `muteTab`, `media`, `closeTab`, `restOtherSpaces`, live updates while visible.
+- Deck commands: /add /space /focus /stop /rest /tab /pause /todo /note /gh
+  /weather /help.
+- Click-tested in Chromium off-build (add/remove quick tab on all 8, deck
+  commands, quiet drawers, board tray). Not run in a real build.
+
+## 8. Aki cursor — *Written (unverified in build)*
+
+`src/aki/cursor/`: dawn arrow, dawn ring on links/buttons, ink I-beam
+(`aki-cursor-css.mjs`, tested in `tools/aki/tests/cursor-css.test.mjs`).
+`AkiCursor.mjs` (per window) loads the UI sheet gated on `:root[aki-cursor]`
+and registers a *user* sheet for web pages, so a site's own cursor wins.
+Start pages get it from the bridge (`cursorCss`). Prefs `aki.cursor.enabled`,
+`aki.cursor.pages`; Settings → Appearance → Cursor.

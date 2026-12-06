@@ -165,6 +165,9 @@ Branch for this environment if direct `main` push is blocked:
   `release-flatpak` (publish to zen-browser/* and Flathub) only run in
   `zen-browser/desktop`; scheduled Zen workflows were already disabled;
   `MOZ_SOURCE_REPO` points at the Aki repo.
+- **Launchpad designs A–H + Aki cursor** (2026-12-06, written, needs a
+  build): 8 real-data start-page themes on a shared `AkiLive`/`AkiWidgets`
+  layer, and a UI + web-page cursor. `docs/aki-features.md` §7–8.
 - Windows installer build has succeeded on CI (release, en-US only,
   debug-symbols disabled). Last known-good sha at that time: `6ffdf20`; latest green build: `d628691`
   (2026-12-05, run 47460941148) — built, but in-browser behaviour still unverified.
