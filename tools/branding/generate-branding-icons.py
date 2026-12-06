@@ -21,10 +21,11 @@ The mapping of branding file -> master:
   *.ico / *.icns                 -> app icon (squircle)
   wizWatermark.bmp               -> white mark on dark
 
-The app icon is the glossy "3D" version: branding-src/aki-icon-3d.png, a
-1024px render of aki-icon-3d.svg (re-render with render-3d-icon.sh after
-editing the SVG; cairosvg can't do its blur filters). Sizes of 16px and
-below use the flat aki-icon.svg, which stays crisper that small.
+The app icon is the glossy "3D" spiral "a" on a transparent background:
+branding-src/aki-icon-3d.png, a 1024px render of aki-icon-3d.svg (re-render
+with render-3d-icon.sh after editing the SVG; cairosvg can't do its blur
+filters). The flat squircle aki-icon.svg is only a fallback if the PNG is
+missing.
 """
 
 import io
@@ -44,15 +45,14 @@ ICON = os.path.join(SRC, "aki-icon.svg")        # squircle app icon
 MARK = os.path.join(SRC, "aki-logo.svg")         # bare gradient mark
 MARK_WHITE = os.path.join(SRC, "aki-logo-white.svg")
 ICON_3D = os.path.join(SRC, "aki-icon-3d.png")   # glossy app icon, 1024px
-FLAT_MAX = 16  # at or below this size, use the flat icon
 
 _icon_3d = None
 
 
 def render_icon(w, h):
-    """App icon at w x h: glossy 3D master, flat SVG for tiny sizes."""
+    """App icon at w x h from the glossy 3D master."""
     global _icon_3d
-    if max(w, h) <= FLAT_MAX or not os.path.exists(ICON_3D):
+    if not os.path.exists(ICON_3D):
         return render(ICON, w, h)
     if _icon_3d is None:
         _icon_3d = Image.open(ICON_3D).convert("RGBA")
