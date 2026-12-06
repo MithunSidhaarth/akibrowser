@@ -54,7 +54,11 @@
     margin: 0 !important;
     padding-inline: 10px 8px;
     align-items: center;
-    background: var(--zen-main-browser-background, #1d1724);
+    /* Dark glass rather than the chrome colour: the chrome tint can be light
+       (dawn splash) while the page under the corner is dark, which made the
+       notch a pale block (2026-12-06). Glass reads on light and dark pages. */
+    background: rgba(18, 16, 22, 0.55);
+    backdrop-filter: blur(12px) saturate(140%);
     border-end-start-radius: 12px;
   }
 
@@ -148,13 +152,24 @@
   /* Auto-hide (pref aki.window-controls.autohide): the buttons stay in place
      but are invisible until the pointer reaches them or they get keyboard
      focus, so they can still be clicked where you expect them. */
+  /* !important: Zen's compact-mode and caption rules also set opacity on the
+     container, and the earlier version lost to them, so nothing hid. The
+     dots are faded too in case the container's opacity is overridden. */
   :root[aki-window-controls="mac"][aki-window-controls-autohide] .titlebar-buttonbox-container {
-    opacity: 0;
-    transition: opacity 0.15s ease;
+    opacity: 0 !important;
+    transition: opacity 0.15s ease !important;
 
-    &:hover,
-    &:focus-within {
-      opacity: 1;
+    & .titlebar-button::before {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    &:is(:hover, :focus-within) {
+      opacity: 1 !important;
+
+      & .titlebar-button::before {
+        opacity: 1;
+      }
     }
   }
 

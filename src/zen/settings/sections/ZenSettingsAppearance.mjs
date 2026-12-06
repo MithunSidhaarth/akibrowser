@@ -28,7 +28,7 @@ export class ZenSettingsAppearance {
     const box = document.getElementById("aki-startpage-preview");
     const frame = document.getElementById("aki-startpage-preview-frame");
     const current = () =>
-      Services.prefs.getStringPref(kAkiStartPagePref, "future-spatial");
+      Services.prefs.getStringPref(kAkiStartPagePref, "launchpad");
     const preview = theme => {
       const src = kAkiStartPageURL + "?theme=" + encodeURIComponent(theme);
       if (frame.getAttribute("src") !== src) {
