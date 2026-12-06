@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Theme: board ("Widget board"). Launchpad design H (2026-12-06): soft
+   - clay. Quick tabs on top, and a board of widgets you arrange yourself:
+   - Edit board to drag, resize (S/M/L) or remove, and add from the tray. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aki</title>
+<link rel="stylesheet" href="../aki-newtab-common.css">
+<link rel="stylesheet" href="../aki-live.css">
+<link rel="stylesheet" href="../aki-live-widgets.css">
+<style>
+  :root{--ink:#2a2230;--dim:rgba(60,45,70,.55);
+    --w-ink:var(--ink);--w-mute:var(--dim);--w-chip:rgba(120,90,80,.06);--w-chip-hover:rgba(120,90,80,.11);--w-line:rgba(120,90,80,.14);--w-solid:#9b4e86;
+    --w-l0:rgba(120,90,80,.08);--w-l1:#f3d4dd;--w-l2:#e7a3bf;--w-l3:#c46fa0;--w-l4:#8a3f74;
+    --lv-bg:#fcfaf8;--lv-ink:var(--ink);--lv-mute:var(--dim);--lv-line:rgba(120,90,80,.16);--lv-field:rgba(120,90,80,.06);
+    --clay:0 10px 24px rgba(120,90,80,.10),0 2px 4px rgba(120,90,80,.06),inset 0 2px 0 #fff,inset 0 -3px 6px rgba(170,125,230,.06)}
+  body{display:block;overflow-x:hidden;overflow-y:auto;min-height:100%;background:#f4f0ec;color:var(--ink)}
+  .clay{background:#fcfaf8;box-shadow:var(--clay)}
+  .mono{font:10.5px var(--aki-mono);letter-spacing:.15em;color:var(--dim);text-transform:uppercase}
+  header{display:flex;align-items:center;gap:18px;padding:34px 56px 0;flex-wrap:wrap}
+  h1{margin:0;font:600 30px var(--aki-sans);letter-spacing:-.02em}
+  .bar{position:relative;margin-left:auto;width:min(460px,100%)}
+  .bar input{width:100%;box-sizing:border-box;height:50px;border:0;outline:0;border-radius:999px;padding:0 20px 0 46px;font:14px var(--aki-sans);color:var(--ink);background:#fcfaf8;box-shadow:var(--clay)}
+  .bar input:focus{box-shadow:var(--clay),0 0 0 2px rgba(155,78,134,.35)}
+  .bar svg{position:absolute;left:18px;top:17px;width:16px;height:16px;opacity:.5;pointer-events:none}
+  .bar .lv-sugs{position:absolute;left:0;right:0;top:56px;z-index:5}
+  .pbtn{all:unset;cursor:pointer;height:50px;padding:0 22px;border-radius:999px;font-size:14px;font-weight:600;background:#fcfaf8;box-shadow:0 8px 18px rgba(120,90,80,.12)}
+  .pbtn[aria-pressed=true]{background:var(--ink);color:#fff}
+  #quick{display:flex;gap:14px;align-items:center;padding:24px 56px 0;flex-wrap:wrap}
+  .qt{all:unset;cursor:pointer;position:relative;min-width:120px;height:64px;border-radius:20px;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;background:#fcfaf8;box-shadow:var(--clay);transition:transform .2s var(--aki-spring)}
+  .qt:hover{transform:translateY(-4px)}.qt:active{transform:scale(.94)}
+  .qt:focus-visible{outline:2px solid #9b4e86;outline-offset:3px}
+  .qt .lw-face{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:600 15px var(--aki-sans);color:#fff;overflow:hidden;flex:none}
+  .qt .lw-face img{width:20px;height:20px;background:#fff;border-radius:5px;padding:2px}
+  .qt .nm{font-size:13px;font-weight:500}
+  .qt kbd{font:10px var(--aki-mono);color:var(--dim);margin-left:auto;padding-left:6px}
+  .qt .b{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:var(--aki-dawn);color:#fff;font:700 10px/20px var(--aki-sans);text-align:center}
+  .qt .rm{position:absolute;left:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#e0566b;color:#fff;border:0;padding:0;font-size:13px;line-height:22px;z-index:2}
+  .qt.add{background:none;box-shadow:none;border:1.5px dashed rgba(120,90,80,.3);padding:0 20px;font-size:13px;font-weight:500;color:var(--dim)}
+  #board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);grid-auto-flow:dense;gap:20px;padding:30px 56px 40px}
+  @media (max-width:1100px){#board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .wd{position:relative;border-radius:28px;padding:18px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;min-width:0;background:#fcfaf8;box-shadow:var(--clay)}
+  .wd.s{grid-column:span 1}.wd.m{grid-column:span 2}.wd.l{grid-column:span 2;grid-row:span 2}
+  @media (max-width:1100px){.wd.m,.wd.l{grid-column:span 2}}
+  .wd .top{display:flex;align-items:center;gap:6px}
+  .wd .top .mono{flex:1}
+  .ctl{display:none;gap:4px}
+  body.edit-board .ctl{display:flex}
+  body.edit-board .wd{animation:wg .32s ease-in-out infinite alternate;cursor:grab}
+  body.edit-board .wd:nth-child(2n){animation-delay:-.16s}
+  @media (prefers-reduced-motion:reduce){body.edit-board .wd{animation:none;outline:1.5px dashed rgba(155,78,134,.4)}}
+  @keyframes wg{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
+  .ctl button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:600 10px var(--aki-mono);background:rgba(120,90,80,.07)}
+  .ctl button:hover{background:rgba(120,90,80,.14)}
+  .ctl button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .ctl .del{color:#c0392b}
+  .wd.over{box-shadow:var(--clay),0 0 0 2px #9b4e86}
+  .wd.dragging{opacity:.4}
+  #tray{position:sticky;bottom:18px;margin:0 56px 24px;border-radius:24px;padding:14px 18px;display:none;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(252,250,248,.92);backdrop-filter:blur(12px);box-shadow:0 18px 40px rgba(120,90,80,.2),0 0 0 1px rgba(120,90,80,.08)}
+  body.edit-board #tray{display:flex}
+  #tray button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;background:#fff;box-shadow:0 0 0 1px rgba(120,90,80,.14)}
+  #tray button:hover{box-shadow:0 0 0 1.5px #9b4e86}
+  #tray button.reset{margin-left:auto;background:none;box-shadow:none;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hello">Hello</h1><div class="mono" id="when"></div>
+  <form class="bar" id="barform" role="search" autocomplete="off">
+    <input id="q" placeholder="Search or jump" aria-label="Search or jump">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <div class="lv-sugs" id="sugs" role="listbox"></div>
+  </form>
+  <button class="pbtn" id="editb" aria-pressed="false">Edit board</button>
+</header>
+<nav id="quick" aria-label="Quick tabs"></nav>
+<main id="board" aria-label="Widgets"></main>
+<div id="tray" role="toolbar" aria-label="Add a widget"></div>
+<script src="../aki-start-data.js"></script>
+<script src="../aki-live.js"></script>
+<script src="../aki-live-widgets.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
