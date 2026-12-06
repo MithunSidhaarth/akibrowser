@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Theme: columns ("Space columns"). Launchpad design G (2026-12-06): your
+   - real spaces side by side. Each column has its live numbers, sites pinned
+   - to that space, and its recent tabs (switch or close). Quick tabs sit in
+   - the header. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aki</title>
+<link rel="stylesheet" href="../aki-newtab-common.css">
+<link rel="stylesheet" href="../aki-live.css">
+<link rel="stylesheet" href="../aki-live-widgets.css">
+<style>
+  :root{--ink:#1b1726;--dim:rgba(30,30,50,.58);--w-ink:var(--ink);--w-mute:var(--dim);--w-chip:rgba(255,255,255,.7);--w-chip-hover:#fff;--w-line:rgba(60,40,90,.1)}
+  body{display:flex;flex-direction:column;overflow:hidden;height:100%;width:100%;align-items:stretch;background:#f1eff6;color:var(--ink)}
+  .mono{font:11px var(--aki-mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  header{display:flex;align-items:center;gap:20px;padding:30px 48px 0;flex-wrap:wrap}
+  .logo{width:32px;height:32px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#ffd1c9,#ee7fc0 55%,#aa7de6)}
+  .bar{position:relative;margin-left:auto;width:min(520px,100%)}
+  .bar input{width:100%;box-sizing:border-box;height:50px;border:0;outline:0;border-radius:16px;background:rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(60,40,90,.08);padding:0 18px 0 44px;font:14px var(--aki-sans);color:var(--ink)}
+  .bar input:focus{box-shadow:0 0 0 2px rgba(170,125,230,.5)}
+  .bar svg{position:absolute;left:16px;top:17px;width:16px;height:16px;opacity:.5;pointer-events:none}
+  .bar .lv-sugs{position:absolute;left:0;right:0;top:56px;z-index:5}
+  #quick{display:flex;gap:8px;padding:18px 48px 0;flex-wrap:wrap;align-items:center}
+  .qt{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(60,40,90,.08);font-size:13px;font-weight:500;position:relative}
+  .qt:hover{background:#fff}
+  .qt .lw-face{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;overflow:hidden}
+  .qt .lw-face img{width:16px;height:16px}
+  .qt kbd{font:10px var(--aki-mono);color:var(--dim)}
+  .qt .b{padding:1px 7px;border-radius:999px;background:var(--aki-dawn);color:#fff;font-size:10px;font-weight:700}
+  .qt .rm{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:#e0566b;color:#fff;border:0;padding:0;font-size:11px;line-height:18px}
+  .qt.add{border:1.5px dashed rgba(60,40,90,.2);background:none;box-shadow:none;padding:6px 14px;color:var(--dim)}
+  .tb{all:unset;cursor:pointer;font:11px var(--aki-mono);letter-spacing:.14em;color:var(--dim);padding:6px 8px;border-radius:8px}
+  .tb:hover,.tb[aria-pressed=true]{color:var(--ink);background:rgba(255,255,255,.6)}
+  #cols{flex:1;min-height:0;display:flex;gap:20px;padding:20px 48px 40px;overflow-x:auto}
+  .col{flex:1 1 0;min-width:280px;border-radius:28px;padding:22px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;overflow:hidden;background:rgba(255,255,255,.45);box-shadow:0 0 0 1px rgba(60,40,90,.06);transition:flex-grow .5s var(--aki-spring)}
+  .col.on{flex-grow:1.45;background:linear-gradient(170deg,rgba(255,255,255,.9),rgba(255,255,255,.6));box-shadow:0 0 0 1px rgba(60,40,90,.08),0 24px 50px rgba(60,40,90,.1)}
+  .ch{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:12px}
+  .ch:focus-visible{outline:2px solid #aa7de6}
+  .ch h2{margin:4px 0 0;font:600 32px/1 var(--aki-sans);letter-spacing:-.03em}
+  .ch i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 4px rgba(255,255,255,.6)}
+  .stat{border-radius:18px;background:rgba(255,255,255,.7);padding:12px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat b{display:block;font:600 24px/1.1 var(--aki-sans)}.stat span{font-size:11px;color:var(--dim)}
+  .pins{display:flex;flex-wrap:wrap;gap:6px}
+  .pin{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:999px;background:rgba(255,255,255,.75);font-size:12px;position:relative}
+  .pin:hover{background:#fff}
+  .pin .lw-face{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;background:rgba(60,40,90,.08);overflow:hidden}
+  .pin .lw-face img{width:14px;height:14px}
+  .pin .x{display:none;margin-left:2px;color:var(--dim)}
+  body.lv-edit .pin .x{display:inline}
+  .pin.add{border:1px dashed rgba(60,40,90,.22);background:none;padding:5px 10px;color:var(--dim)}
+  .tabs{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+  .actions{display:flex;gap:8px}
+  .actions button{all:unset;cursor:pointer;font-size:12px;font-weight:500;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(60,40,90,.08)}
+  .actions button:hover{background:#fff}
+  .actions .pri{background:var(--ink);color:#fff;box-shadow:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true"></div>
+  <div class="mono" id="crumb">AKI · ALL SPACES</div>
+  <form class="bar" id="barform" role="search" autocomplete="off">
+    <input id="q" placeholder="Search every space, or type a site" aria-label="Search every space">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <div class="lv-sugs" id="sugs" role="listbox"></div>
+  </form>
+</header>
+<nav id="quick" aria-label="Quick tabs"></nav>
+<div id="cols" role="list" aria-label="Spaces"></div>
+<script src="../aki-start-data.js"></script>
+<script src="../aki-live.js"></script>
+<script src="../aki-live-widgets.js"></script>
+<script src="columns.js"></script>
+</body>
+</html>
