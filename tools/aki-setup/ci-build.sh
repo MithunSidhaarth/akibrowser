@@ -24,7 +24,10 @@ cargo test --release
 cargo xwin build --release --target x86_64-pc-windows-msvc
 exe="$here/target/x86_64-pc-windows-msvc/release/aki-setup.exe"
 # One file: the WebView2 loader must be linked in, not a DLL beside the exe.
-if command -v llvm-objdump >/dev/null && llvm-objdump -p "$exe" | grep -qi "WebView2Loader.dll"; then
+objdump="$(command -v llvm-objdump || ls /usr/bin/llvm-objdump-* 2>/dev/null | head -1 || true)"
+if [ -z "$objdump" ]; then echo "llvm-objdump not found" >&2; exit 1; fi
+echo "aki-setup.exe imports:"; "$objdump" -p "$exe" | grep -i "DLL Name" | sort -u
+if "$objdump" -p "$exe" | grep -qi "WebView2Loader.dll"; then
   echo "aki-setup.exe imports WebView2Loader.dll; it would not run on its own" >&2
   exit 1
 fi
