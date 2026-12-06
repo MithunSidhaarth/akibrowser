@@ -8,7 +8,7 @@ a sunrise gradient that runs warm to cool:
 
 - **Gradient:** `#ff9e7a` → `#ff7eb0` → `#8d7bff`, at 135° (top-left to
   bottom-right).
-- **App icon:** the spiral "a" mark alone (no background square), as a glossy "3D" tube in the dawn gradient: deeper-toned rim, light sheen and specular line along the top, soft drop shadow. Chosen 2026-12-06 so it sits with other desktop browser icons.
+- **App icon:** the spiral "a" mark alone (no background square), in the "soft clay" style: matte pink with a deeper-toned rim, a soft sheen and a drop shadow. Chosen 2026-12-06 from six directions so it sits with other desktop browser icons.
 - **Monochrome:** solid white on dark backgrounds, solid `#0c0b10` on light.
 
 ## Master art
