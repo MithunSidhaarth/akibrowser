@@ -164,6 +164,45 @@
       if (!/^https?:\/\//i.test(String(url))) return;
       window.top.location.href = url;
     },
+    // Media and tabs (used by the Launchpad designs' live widgets).
+    muteTab(id) {
+      const tab = tabsById.get(id);
+      if (tab && tab.isConnected && !tab.closing) tab.toggleMuteAudio();
+    },
+    media(id, what) {
+      const tab = tabsById.get(id);
+      const c = tab && controllerOf(tab);
+      if (!c) return;
+      const keys = c.supportedKeys || [];
+      if (what === "toggle") {
+        if (c.isPlaying) c.pause("user");
+        else c.play();
+      } else if (what === "next" && keys.includes("nexttrack")) {
+        c.nextTrack();
+      } else if (what === "prev" && keys.includes("previoustrack")) {
+        c.prevTrack();
+      }
+    },
+    closeTab(id) {
+      const win = mostRecentWindow();
+      const tab = tabsById.get(id);
+      if (win && tab && tab.isConnected && !tab.closing) win.gBrowser.removeTab(tab);
+    },
+    // Focus mode: put every tab outside the active space to sleep (frees
+    // memory, the tabs stay in place and reload when selected). Returns how
+    // many tabs were rested.
+    restOtherSpaces() {
+      const win = mostRecentWindow();
+      const ws = win && win.gZenWorkspaces;
+      if (!win || !ws) return 0;
+      const list = win.gBrowser.tabs.filter((t) =>
+        isRealTab(t) && !t.selected && !t.pinned && !t.hasAttribute("soundplaying") &&
+        t.linkedPanel && t.getAttribute("zen-workspace-id") !== ws.activeWorkspace);
+      if (list.length) {
+        Promise.resolve(win.gBrowser.explicitUnloadTabs(list)).catch((e) => console.error("aki-newtab: rest", e));
+      }
+      return list.length;
+    },
     async search(q) {
       q = String(q || "").trim();
       if (!q) return;
@@ -172,6 +211,83 @@
       window.top.location.href = sub ? sub.uri.spec : "https://duckduckgo.com/?q=" + encodeURIComponent(q);
     },
   };
+
+  function controllerOf(tab) {
+    try {
+      const c = tab.linkedBrowser.browsingContext.mediaController;
+      return c && c.isActive ? c : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function hostOf(tab) {
+    try { return tab.linkedBrowser.currentURI.host.replace(/^www\./, ""); } catch (e) { return ""; }
+  }
+
+  // Every real tab in the window, newest first, for live badges (unread
+  // counts in titles), "jump back in" lists and the tab-aware widgets.
+  function readOpenTabs(win) {
+    const tabs = ((win && win.gBrowser && win.gBrowser.tabs) || []).filter(isRealTab);
+    let names = {};
+    try {
+      for (const w of win.gZenWorkspaces.getWorkspaces()) names[w.uuid] = w.name;
+    } catch (e) {}
+    return tabs
+      .slice()
+      .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))
+      .slice(0, 80)
+      .map((t) => {
+        let url = "";
+        try { url = t.linkedBrowser.currentURI.spec; } catch (e) {}
+        const space = t.getAttribute("zen-workspace-id") || "";
+        return {
+          id: idFor(t),
+          title: t.label,
+          host: hostOf(t),
+          url,
+          icon: t.getAttribute("image") || "",
+          space,
+          spaceName: names[space] || "",
+          lastAccessed: t.lastAccessed || 0,
+          resting: !t.linkedPanel,
+          playing: t.hasAttribute("soundplaying"),
+          muted: t.hasAttribute("muted"),
+        };
+      });
+  }
+
+  // Tabs with media (playing or paused with an active media session).
+  function readMedia(win) {
+    const tabs = ((win && win.gBrowser && win.gBrowser.tabs) || []).filter(isRealTab);
+    const out = [];
+    for (const t of tabs) {
+      const c = controllerOf(t);
+      if (!c && !t.hasAttribute("soundplaying")) continue;
+      let meta = null;
+      try { meta = c && c.getMetadata(); } catch (e) {}
+      let pos = null;
+      try { pos = c && c.getPositionState(); } catch (e) {}
+      const art = meta && meta.artwork && meta.artwork.length ? meta.artwork[meta.artwork.length - 1].src : "";
+      out.push({
+        id: idFor(t),
+        title: (meta && meta.title) || t.label,
+        artist: (meta && meta.artist) || "",
+        art: /^https?:|^data:image\//.test(art) ? art : "",
+        icon: t.getAttribute("image") || "",
+        host: hostOf(t),
+        playing: c ? !!c.isPlaying : t.hasAttribute("soundplaying"),
+        muted: t.hasAttribute("muted"),
+        canNext: !!(c && (c.supportedKeys || []).includes("nexttrack")),
+        canPrev: !!(c && (c.supportedKeys || []).includes("previoustrack")),
+        canToggle: !!c,
+        position: pos ? Number(pos.position) || 0 : 0,
+        duration: pos ? Number(pos.duration) || 0 : 0,
+        at: Date.now(),
+      });
+    }
+    return out.sort((a, b) => b.playing - a.playing);
+  }
 
   function readPlaying(win) {
     const tabs = (win && win.gBrowser && win.gBrowser.tabs) || [];
@@ -190,6 +306,12 @@
       const p = readPlaying(win);
       if (p) bridge.playing = p;
     } catch (e) { console.error("aki-newtab: playing", e); }
+    try {
+      bridge.openTabs = readOpenTabs(win);
+    } catch (e) { console.error("aki-newtab: tabs", e); }
+    try {
+      bridge.media = readMedia(win);
+    } catch (e) { console.error("aki-newtab: media", e); }
     try {
       const r = readContinue(win);
       if (r) bridge.reading = r;
@@ -233,6 +355,28 @@
       notify();
     }
   });
+
+  // Keep the live widgets current while the page is on screen: tab titles
+  // (unread counts), sound, mute and space changes. Throttled to one rebuild
+  // per 400 ms, skipped while the page is hidden.
+  (function liveUpdates() {
+    const win = mostRecentWindow();
+    if (!win) return;
+    let pending = null;
+    const kick = () => {
+      if (pending || document.visibilityState !== "visible") return;
+      pending = setTimeout(() => {
+        pending = null;
+        try { build(); notify(); } catch (e) { console.error("aki-newtab: live", e); }
+      }, 400);
+    };
+    const events = ["TabAttrModified", "TabOpen", "TabClose", "TabSelect", "TabBrowserDiscarded", "ZenWorkspacesUIUpdate", "ZenWorkspaceDataChanged"];
+    for (const ev of events) win.addEventListener(ev, kick);
+    window.addEventListener("unload", () => {
+      clearTimeout(pending);
+      for (const ev of events) win.removeEventListener(ev, kick);
+    }, { once: true });
+  })();
 
   // Live theme switching from Settings: reload the stage when the pref changes.
   const onPref = () => {

@@ -1,0 +1,80 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Dialog + toast shared by the Launchpad designs (aki-live.js). Each design
+   sets --lv-* on :root to match its look. */
+:root {
+  --lv-bg: #ffffff;
+  --lv-ink: #16202c;
+  --lv-mute: rgba(22, 32, 44, .62);
+  --lv-line: rgba(22, 32, 44, .12);
+  --lv-field: rgba(22, 32, 44, .05);
+  --lv-accent: linear-gradient(135deg, #ff9e7a, #ff7eb0 50%, #8d7bff);
+  --lv-accent-ink: #fff;
+}
+.aki-lv-back {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center;
+  background: rgba(10, 8, 20, .35);
+  backdrop-filter: blur(6px);
+  animation: aki-lv-in .18s ease;
+}
+.aki-lv-dialog {
+  width: min(420px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 22px;
+  border-radius: 20px;
+  background: var(--lv-bg);
+  color: var(--lv-ink);
+  box-shadow: 0 0 0 1px var(--lv-line), 0 30px 80px -20px rgba(0, 0, 0, .45);
+  font: 14px/1.45 var(--aki-sans);
+  display: flex; flex-direction: column; gap: 12px;
+  animation: aki-lv-pop .25s var(--aki-spring);
+}
+.aki-lv-dialog h3 { margin: 0; font: 600 18px var(--aki-sans); }
+.aki-lv-dialog p { margin: 0; color: var(--lv-mute); font-size: 13px; }
+.aki-lv-dialog label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--lv-mute); }
+.aki-lv-dialog input {
+  height: 42px; box-sizing: border-box; padding: 0 12px;
+  border-radius: 11px; border: 1px solid var(--lv-line);
+  background: var(--lv-field); color: var(--lv-ink);
+  font: 15px var(--aki-sans); outline: none;
+}
+.aki-lv-dialog input:focus { border-color: #ff7eb0; box-shadow: 0 0 0 3px rgba(255, 126, 176, .18); }
+.aki-lv-err { min-height: 0; color: #e0566b; font-size: 13px; }
+.aki-lv-err:empty { display: none; }
+.aki-lv-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.aki-lv-row button {
+  height: 40px; padding: 0 18px; border-radius: 11px; border: 0;
+  font: 600 14px var(--aki-sans); cursor: pointer;
+}
+.aki-lv-cancel { background: transparent; color: var(--lv-mute); }
+.aki-lv-ok { background: var(--lv-accent); color: var(--lv-accent-ink); }
+.aki-lv-ok:disabled { opacity: .6; cursor: progress; }
+.aki-lv-toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 1001;
+  translate: -50% 20px; opacity: 0; pointer-events: none;
+  padding: 10px 16px; border-radius: 999px;
+  background: var(--lv-ink); color: var(--lv-bg);
+  font: 500 13px var(--aki-sans);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .5);
+  transition: opacity .2s, translate .3s var(--aki-spring);
+}
+.aki-lv-toast.on { opacity: 1; translate: -50% 0; }
+@keyframes aki-lv-in { from { opacity: 0; } }
+@keyframes aki-lv-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+
+/* Bar suggestions + quick-tab drag states (aki-live.js wireBar / wireTile). */
+.lv-sugs { display: flex; flex-direction: column; padding: 6px; border-radius: 16px; background: var(--lv-bg); color: var(--lv-ink); box-shadow: 0 0 0 1px var(--lv-line), 0 20px 50px -16px rgba(0, 0, 0, .4); }
+.lv-sugs[hidden] { display: none; }
+.lv-sug { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; font: 14px var(--aki-sans); }
+.lv-sug:hover, .lv-sug.lv-sel { background: var(--lv-field); }
+.lv-sug-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-sug-sub { color: var(--lv-mute); font: 11px var(--aki-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.lv-dragging { opacity: .35; }
+.lv-over { outline: 2px dashed #ff7eb0; outline-offset: 4px; }
+[data-remove] { display: none; }
+body.lv-edit [data-remove] { display: grid; }
+@keyframes lv-wobble { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
+body.lv-edit .lv-tile { animation: lv-wobble .28s ease-in-out infinite alternate; }
