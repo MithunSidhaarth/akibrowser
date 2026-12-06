@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
-# Aki start page (shell + shared helpers + the 9 themes), served at
+# Aki start page (shell + shared helpers + all themes, incl. the 8 Launchpad designs), served at
 # chrome://browser/content/aki-newtab/…
 
         content/browser/aki-newtab/aki-newtab.html                              (../../aki/newtab/aki-newtab.html)
@@ -43,3 +43,31 @@
         content/browser/aki-newtab/thumbs/dev-prompt.webp                      (../../aki/newtab/thumbs/dev-prompt.webp)
         content/browser/aki-newtab/thumbs/dev-index.webp                       (../../aki/newtab/thumbs/dev-index.webp)
         content/browser/aki-newtab/thumbs/launchpad.webp                       (../../aki/newtab/thumbs/launchpad.webp)
+        content/browser/aki-newtab/aki-live.js                                  (../../aki/newtab/aki-live.js)
+        content/browser/aki-newtab/aki-live.css                                 (../../aki/newtab/aki-live.css)
+        content/browser/aki-newtab/aki-live-widgets.js                          (../../aki/newtab/aki-live-widgets.js)
+        content/browser/aki-newtab/aki-live-widgets.css                         (../../aki/newtab/aki-live-widgets.css)
+        content/browser/aki-newtab/themes/ice.html                              (../../aki/newtab/themes/ice.html)
+        content/browser/aki-newtab/themes/ice.js                                (../../aki/newtab/themes/ice.js)
+        content/browser/aki-newtab/thumbs/ice.webp                              (../../aki/newtab/thumbs/ice.webp)
+        content/browser/aki-newtab/themes/shard.html                            (../../aki/newtab/themes/shard.html)
+        content/browser/aki-newtab/themes/shard.js                              (../../aki/newtab/themes/shard.js)
+        content/browser/aki-newtab/thumbs/shard.webp                            (../../aki/newtab/thumbs/shard.webp)
+        content/browser/aki-newtab/themes/deck.html                             (../../aki/newtab/themes/deck.html)
+        content/browser/aki-newtab/themes/deck.js                               (../../aki/newtab/themes/deck.js)
+        content/browser/aki-newtab/thumbs/deck.webp                             (../../aki/newtab/thumbs/deck.webp)
+        content/browser/aki-newtab/themes/ring.html                             (../../aki/newtab/themes/ring.html)
+        content/browser/aki-newtab/themes/ring.js                               (../../aki/newtab/themes/ring.js)
+        content/browser/aki-newtab/thumbs/ring.webp                             (../../aki/newtab/thumbs/ring.webp)
+        content/browser/aki-newtab/themes/cards.html                            (../../aki/newtab/themes/cards.html)
+        content/browser/aki-newtab/themes/cards.js                              (../../aki/newtab/themes/cards.js)
+        content/browser/aki-newtab/thumbs/cards.webp                            (../../aki/newtab/thumbs/cards.webp)
+        content/browser/aki-newtab/themes/quiet.html                            (../../aki/newtab/themes/quiet.html)
+        content/browser/aki-newtab/themes/quiet.js                              (../../aki/newtab/themes/quiet.js)
+        content/browser/aki-newtab/thumbs/quiet.webp                            (../../aki/newtab/thumbs/quiet.webp)
+        content/browser/aki-newtab/themes/columns.html                          (../../aki/newtab/themes/columns.html)
+        content/browser/aki-newtab/themes/columns.js                            (../../aki/newtab/themes/columns.js)
+        content/browser/aki-newtab/thumbs/columns.webp                          (../../aki/newtab/thumbs/columns.webp)
+        content/browser/aki-newtab/themes/board.html                            (../../aki/newtab/themes/board.html)
+        content/browser/aki-newtab/themes/board.js                              (../../aki/newtab/themes/board.js)
+        content/browser/aki-newtab/thumbs/board.webp                            (../../aki/newtab/thumbs/board.webp)

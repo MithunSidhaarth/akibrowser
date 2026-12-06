@@ -8,6 +8,7 @@
     "spatial-exploded", "spatial-orb",
     "dev-prompt", "dev-index",
     "launchpad",
+    "ice", "shard", "deck", "ring", "cards", "quiet", "columns", "board",
   ];
   var DEFAULT = "launchpad";
 

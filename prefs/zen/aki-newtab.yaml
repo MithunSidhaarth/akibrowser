@@ -7,7 +7,8 @@
 #
 # Theme ids: future-spatial, future-orb, spatial-carousel, spatial-sheets,
 # spatial-night, spatial-exploded, spatial-orb, dev-prompt, dev-index,
-# launchpad (default since 2026-12-06).
+# launchpad (default since 2026-12-06), and the 8 Launchpad designs (real
+# data, 2026-12-06): ice, shard, deck, ring, cards, quiet, columns, board.
 - name: aki.newtab.theme
   value: "launchpad"
 
