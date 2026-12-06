@@ -27,8 +27,9 @@ exe="$here/target/x86_64-pc-windows-msvc/release/aki-setup.exe"
 objdump="$(command -v llvm-objdump || ls /usr/bin/llvm-objdump-* 2>/dev/null | head -1 || true)"
 if [ -z "$objdump" ]; then echo "llvm-objdump not found" >&2; exit 1; fi
 echo "aki-setup.exe imports:"; "$objdump" -p "$exe" | grep -i "DLL Name" | sort -u
-if "$objdump" -p "$exe" | grep -qi "WebView2Loader.dll"; then
-  echo "aki-setup.exe imports WebView2Loader.dll; it would not run on its own" >&2
+# Only DLLs every Windows 10/11 has: no WebView2 loader, no VC++ runtime.
+if "$objdump" -p "$exe" | grep -qiE "WebView2Loader\.dll|VCRUNTIME|MSVCP"; then
+  echo "aki-setup.exe needs a DLL that isn't on every Windows; it would not run on its own" >&2
   exit 1
 fi
 python3 "$here/wrap-installer.py" "$exe" "$installer" "$out"
