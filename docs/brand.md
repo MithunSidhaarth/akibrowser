@@ -8,7 +8,7 @@ a sunrise gradient that runs warm to cool:
 
 - **Gradient:** `#ff9e7a` → `#ff7eb0` → `#8d7bff`, at 135° (top-left to
   bottom-right).
-- **App icon:** the white mark on the gradient, in a rounded-square (squircle).
+- **App icon:** the white mark on the gradient, in a rounded-square (squircle), with a glossy "3D" finish (soft light, bevel, gloss cap, raised mark, drop shadow) so it sits well next to other desktop browser icons. Flat version kept for 16px and for in-app use.
 - **Monochrome:** solid white on dark backgrounds, solid `#0c0b10` on light.
 
 ## Master art
@@ -17,7 +17,8 @@ The master SVGs live in `branding-src/`:
 
 | File | What |
 | --- | --- |
-| `aki-icon.svg` | App icon: white mark on the gradient squircle |
+| `aki-icon.svg` | Flat app icon: white mark on the gradient squircle (used at 16px) |
+| `aki-icon-3d.svg` / `aki-icon-3d.png` | Glossy app icon (source SVG + 1024px render from `tools/branding/render-3d-icon.sh`); used for every app icon above 16px |
 | `aki-logo.svg` | Bare gradient mark (transparent background) |
 | `aki-logo-white.svg` / `aki-logo-black.svg` | Monochrome marks |
 | `aki-wordmark.svg` / `aki-wordmark-white.svg` | Mark + "AkiBrowser" wordmark |
