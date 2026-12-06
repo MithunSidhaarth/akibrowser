@@ -39,18 +39,23 @@ AkiSetup.setDir("D:\\Apps\\Aki");
 With no host present the page runs a self-contained demo (Install → animated
 install → done) so it previews on its own.
 
-## Remaining work (needs a Windows machine)
+## Host wrapper
 
-1. **Host wrapper** — a small native window that shows `index.html`, and on
-   `install` runs Aki's own NSIS installer silently
-   (`AkiSetup.exe /S /D=<dir>` — the installer built by `windows-installer.yml`,
-   with the two new fixes), mapping its progress/exit to `setPhase`. On `open`,
-   launch `aki.exe`; on `cancel`, confirm then abort. **Decision pending**
-   (WebView2 single-exe vs. reskinning the NSIS wizard) — see the thread.
-2. **Bundle fonts** offline: `fonts/SpaceGrotesk.woff2`, `Inter.woff2`,
-   `JetBrainsMono.woff2` (the `@font-face` rules already point at them; today
-   they fall back to the nearest system face).
-3. **Wire into CI** once the host approach is chosen.
+`host/` holds the native window: a WebView2 + WinForms (.NET 8) app,
+`AkiSetup.exe`, that shows this UI and runs Aki's NSIS installer underneath.
+It handles every action (install / open / cancel / change / retry / drag),
+embeds this UI and the fonts, and launches the installer silently
+(`aki-installer.exe /S /D=<dir>`). See `host/BUILD.md` to build and package it.
+
+Fonts are bundled in `fonts/` (Space Grotesk, Inter, JetBrains Mono — OFL 1.1),
+so the UI renders offline; `@font-face` falls back to system faces if a file is
+missing. Verified offline (bundled fonts load, no network requests).
+
+## Still needs a Windows machine
+
+- Compile `host/` and click-test it (window look, drag, DPI, the real silent
+  install + UAC, Open Aki). See `host/BUILD.md`.
+- Optional: a CI job to publish `AkiSetup.exe` and bundle it with the installer.
 
 The design mockup framework (`<x-dc>`, `support.js`) is **not** shipped — this
 is a clean re-implementation (see CLAUDE.md §3).

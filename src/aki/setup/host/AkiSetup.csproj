@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Aki "Dawn Line" setup wrapper.
+       A tiny WinForms + WebView2 host that shows ../index.html and runs Aki's
+       own NSIS installer underneath. Build on Windows (or cross-publish) with:
+
+         dotnet publish -c Release -r win-x64
+
+       The published AkiSetup.exe expects Aki's installer beside it as
+       "aki-installer.exe" (the *.win64.installer.exe produced by
+       windows-installer.yml, renamed). The web UI is embedded as resources. -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <AssemblyName>AkiSetup</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>Aki Setup</AssemblyTitle>
+    <Product>Aki</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+  </ItemGroup>
+
+  <!-- Embed the web UI (index.html, logo, fonts) so the exe is self-contained.
+       Paths are relative to this .csproj (host/ sits under src/aki/setup). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\index.html" LogicalName="web/index.html" />
+    <EmbeddedResource Include="..\aki-logo.png" LogicalName="web/aki-logo.png" />
+    <EmbeddedResource Include="..\fonts\*.ttf" LogicalName="web/fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

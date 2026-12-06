@@ -25,9 +25,9 @@
 <style>
   /* Fonts are bundled beside this file for an offline installer; the named
      families fall back to close system faces if a face is missing. */
-  @font-face{font-family:"Space Grotesk";src:local("Space Grotesk"),url("fonts/SpaceGrotesk.woff2") format("woff2");font-weight:500 600;font-display:swap}
-  @font-face{font-family:"Inter";src:local("Inter"),url("fonts/Inter.woff2") format("woff2");font-weight:400 500;font-display:swap}
-  @font-face{font-family:"JetBrains Mono";src:local("JetBrains Mono"),url("fonts/JetBrainsMono.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:local("Space Grotesk"),url("fonts/SpaceGrotesk.ttf") format("truetype");font-weight:300 700;font-display:swap}
+  @font-face{font-family:"Inter";src:local("Inter"),url("fonts/Inter.ttf") format("truetype");font-weight:100 900;font-display:swap}
+  @font-face{font-family:"JetBrains Mono";src:local("JetBrains Mono"),url("fonts/JetBrainsMono.ttf") format("truetype");font-weight:100 800;font-display:swap}
 
   :root{
     --bg:#FCFBFD; --ink:#141318; --edge:#ECE9F1; --mut:#6B6773; --mut2:#5E5A66;
@@ -225,6 +225,13 @@ beyond the feed.</h1>
     else if (phase === "error") { if (!toHost("retry")) demoInstall(); }
   });
   closeBtn.addEventListener("click", function () { toHost("cancel"); });
+
+  // Let the window be dragged by its header (raw WebView2 ignores
+  // -webkit-app-region; the host does the move on this message).
+  document.querySelector(".top").addEventListener("pointerdown", function (e) {
+    if (e.target.closest("#close")) return;     // the close button isn't a drag handle
+    if (e.button === 0) toHost("drag");
+  });
 
   // --- public API the native host calls -----------------------------------
   window.AkiSetup = {
