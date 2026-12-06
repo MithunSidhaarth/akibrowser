@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Theme: ice ("Ice"). Launchpad design A (2026-12-06): frosted ice-cube
+   - quick tabs with live badges, a space rail, a decoding space title, a
+   - jump-back list and one switchable live panel (GitHub, media, focus,
+   - weather, note). Dark or light (button top right). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aki</title>
+<link rel="stylesheet" href="../aki-newtab-common.css">
+<link rel="stylesheet" href="../aki-live.css">
+<link rel="stylesheet" href="../aki-live-widgets.css">
+<style>
+  :root{--bg:#060a11;--ink:#eaf4ff;--dim:rgba(200,222,245,.62);--line:rgba(180,215,255,.2);--glass:rgba(160,200,240,.07);--chip:rgba(180,215,255,.07);
+    --edge:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(170,210,255,.14);
+    --cube:linear-gradient(160deg,rgba(210,235,255,.30),rgba(120,170,230,.08) 60%,rgba(170,125,230,.14));
+    --shine:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));
+    --cube-sh:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -10px 20px rgba(90,150,220,.18),0 0 0 1px rgba(190,225,255,.25),0 24px 40px rgba(0,0,0,.45);
+    --fog1:rgba(90,150,220,.35);--fog2:rgba(170,125,230,.28);
+    --w-ink:var(--ink);--w-mute:var(--dim);--w-chip:var(--chip);--w-chip-hover:rgba(180,215,255,.13);--w-line:var(--line);--w-solid:#9fd8ff;--w-accent-ink:#fff;
+    --w-l0:rgba(180,215,255,.08);--w-l1:#24496e;--w-l2:#3d7db8;--w-l3:#7fc0f0;--w-l4:#d6eeff;
+    --lv-bg:#0e1622;--lv-ink:#eaf4ff;--lv-mute:rgba(200,222,245,.62);--lv-line:rgba(180,215,255,.2);--lv-field:rgba(180,215,255,.07)}
+  body[data-mode=light]{--bg:#f3f6fa;--ink:#16202c;--dim:rgba(30,45,65,.62);--line:rgba(40,70,110,.16);--glass:rgba(255,255,255,.62);--chip:rgba(40,80,130,.05);
+    --edge:inset 0 1px 0 #fff,0 0 0 1px rgba(40,80,130,.08),0 10px 30px rgba(40,80,130,.08);
+    --cube:linear-gradient(160deg,rgba(255,255,255,.95),rgba(225,238,250,.75) 60%,rgba(238,225,250,.8));
+    --shine:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));
+    --cube-sh:inset 0 1px 0 #fff,inset 0 -10px 20px rgba(120,170,230,.16),0 0 0 1px rgba(120,170,230,.22),0 22px 36px rgba(40,80,130,.16);
+    --fog1:rgba(160,205,245,.55);--fog2:rgba(255,126,176,.2);
+    --w-chip-hover:rgba(40,80,130,.09);--w-solid:#ff7eb0;--w-l0:rgba(40,80,130,.07);--w-l1:#cfe5f8;--w-l2:#8cc2ee;--w-l3:#4c93d6;--w-l4:#1f5f9e;
+    --lv-bg:#fff;--lv-ink:#16202c;--lv-mute:rgba(30,45,65,.62);--lv-line:rgba(40,70,110,.16);--lv-field:rgba(40,80,130,.05)}
+  body{display:block;overflow-x:hidden;overflow-y:auto;min-height:100%;background:var(--bg);color:var(--ink);transition:background .5s,color .5s}
+  .fog{position:fixed;border-radius:50%;pointer-events:none;filter:blur(90px)}
+  .fog.a{left:-200px;top:-260px;width:900px;height:700px;background:var(--fog1)}
+  .fog.b{right:-240px;bottom:-300px;width:900px;height:700px;background:var(--fog2)}
+  .mono{font-family:var(--aki-mono);font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .glass{background:var(--glass);box-shadow:var(--edge);backdrop-filter:blur(18px)}
+  .rail{position:fixed;left:16px;top:16px;bottom:16px;width:60px;border-radius:20px;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:10px;box-sizing:border-box;z-index:2}
+  .logo{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd1c9,#ff7eb0 55%,#8d7bff);box-shadow:inset 0 3px 4px rgba(255,255,255,.6)}
+  .rail hr{width:24px;border:0;border-top:1px solid var(--line);margin:4px 0}
+  .sp{all:unset;cursor:pointer;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:500 12px var(--aki-mono);background:var(--chip);transition:transform .25s var(--aki-spring)}
+  .sp:hover{transform:scale(1.08)}
+  .sp[aria-current=true]{background:var(--aki-dawn);color:#fff;box-shadow:0 6px 16px rgba(255,126,176,.4)}
+  .sp:focus-visible{outline:2px solid #8d7bff}
+  .hud{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 40px 0 110px}
+  .hud button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:var(--glass);box-shadow:var(--edge);font:11px var(--aki-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .hud button:hover{color:var(--ink)}
+  main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(24px,5vh,56px) 40px 48px 110px;display:flex;flex-direction:column;align-items:center}
+  h1{margin:6px 0 0;font:600 clamp(44px,6vw,68px)/1 var(--aki-sans);letter-spacing:-.03em;min-height:1em;text-align:center}
+  .bar{position:relative;margin-top:26px;width:min(640px,100%)}
+  .bar input{width:100%;box-sizing:border-box;height:56px;border-radius:18px;border:0;outline:0;padding:0 22px 0 52px;font:15px var(--aki-sans);color:var(--ink);background:var(--glass);box-shadow:var(--edge);backdrop-filter:blur(18px)}
+  .bar input::placeholder{color:var(--dim)}
+  .bar input:focus{box-shadow:var(--edge),0 0 0 3px rgba(159,216,255,.35)}
+  .bar svg{position:absolute;left:20px;top:19px;width:18px;height:18px;opacity:.6;pointer-events:none}
+  .bar .lv-sugs{position:absolute;left:0;right:0;top:62px;z-index:5}
+  #dock{margin-top:40px;display:flex;flex-wrap:wrap;justify-content:center;gap:22px;perspective:900px}
+  .q{display:flex;flex-direction:column;align-items:center;gap:10px;width:104px;position:relative}
+  .cube{all:unset;cursor:pointer;position:relative;width:104px;height:104px;border-radius:26px;background:var(--cube);box-shadow:var(--cube-sh);backdrop-filter:blur(14px);display:grid;place-items:center;font:600 30px var(--aki-sans);transition:transform .35s var(--aki-spring),box-shadow .35s}
+  .cube::before{content:"";position:absolute;left:10px;right:10px;top:7px;height:28px;border-radius:18px 18px 40% 40%;background:var(--shine);pointer-events:none}
+  .cube img{width:40px;height:40px;border-radius:10px;position:relative}
+  .q:hover .cube{transform:translateY(-8px) rotateX(10deg) rotateY(-8deg)}
+  .cube:active{transform:translateY(-2px) scale(.96)}
+  .cube:focus-visible{outline:2px solid #9fd8ff;outline-offset:3px}
+  .badge{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--aki-dawn);color:#fff;font:600 11px/22px var(--aki-sans);text-align:center;z-index:1}
+  .live{position:absolute;left:8px;bottom:8px;width:8px;height:8px;border-radius:50%;background:#5fd38d;box-shadow:0 0 8px #5fd38d}
+  .q .nm{font-size:12px;color:var(--dim);max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .q .nm kbd{font:10px var(--aki-mono);opacity:.7;margin-left:4px}
+  .rm{position:absolute;left:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:#e0566b;color:#fff;place-items:center;font-size:15px;z-index:2;border:0;padding:0}
+  .add .cube{background:transparent;box-shadow:none;border:1.5px dashed var(--line);color:var(--dim);font-weight:400}
+  .add .cube::before{display:none}
+  .tools{margin-top:16px;display:flex;gap:10px}
+  .tools button{all:unset;cursor:pointer;font:11px var(--aki-mono);letter-spacing:.12em;color:var(--dim);padding:6px 10px;border-radius:999px}
+  .tools button:hover{color:var(--ink);background:var(--chip)}
+  .lower{margin-top:34px;width:100%;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px}
+  .card{border-radius:22px;padding:18px 20px;box-sizing:border-box;min-width:0}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:500;background:var(--chip)}
+  .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+  @media (max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}.rail{display:none}main,.hud{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body data-mode="dark">
+<div class="fog a" aria-hidden="true"></div><div class="fog b" aria-hidden="true"></div>
+<nav class="rail glass" aria-label="Spaces"><div class="logo" aria-hidden="true"></div><hr><div id="spaces" style="display:flex;flex-direction:column;gap:10px"></div></nav>
+<header class="hud"><span class="mono" id="crumb">AKI / LAUNCHPAD</span><span class="mono" id="rest"></span><button class="mono glass" id="mode">Light mode</button></header>
+<main>
+  <div class="mono" id="greet"></div>
+  <h1 id="title" aria-live="polite">Aki</h1>
+  <form class="bar" id="barform" role="search" autocomplete="off">
+    <input id="q" type="text" placeholder="Search, type a site, or jump to a tab" aria-label="Search or jump">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <div class="lv-sugs" id="sugs" role="listbox"></div>
+  </form>
+  <div id="dock" role="list" aria-label="Quick tabs"></div>
+  <div class="tools"><button id="edit" aria-pressed="false">Edit quick tabs</button><span class="mono" style="padding:6px 0">Press 1–9 · / to search · drag to reorder</span></div>
+  <div class="lower">
+    <section class="card glass" aria-label="Jump back in"><div class="mono" style="margin-bottom:12px">Jump back in</div><div id="recent"></div></section>
+    <section class="card glass" aria-label="Live panel"><div class="tabs" role="tablist" id="ptabs"></div><div id="panel" role="tabpanel"></div></section>
+  </div>
+</main>
+<script src="../aki-start-data.js"></script>
+<script src="../aki-live.js"></script>
+<script src="../aki-live-widgets.js"></script>
+<script src="ice.js"></script>
+</body>
+</html>
