@@ -1,0 +1,257 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this
+     file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+     Aki "Dawn Line" setup — the front-end of Aki's Windows setup app.
+     Ported to plain HTML/CSS/JS from the user's design mockup "2 · Dawn Line"
+     (do NOT reintroduce the design-canvas framework; this is the shipped UI).
+
+     It runs inside a native host (a WebView window). The host drives it and
+     listens to it through window.AkiSetup:
+
+       host  -> page :  AkiSetup.setPhase(phase, data)
+                          phase: "welcome" | "installing" | "done" | "error"
+                          data : { percent, status, dir, error }
+       page  -> host :  window.chrome?.webview?.postMessage({type}) with
+                          type: "install" | "cancel" | "open" | "retry" | "change"
+                        (falls back to a self-running demo when no host, so the
+                         page previews on its own.) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki Setup</title>
+<style>
+  /* Fonts are bundled beside this file for an offline installer; the named
+     families fall back to close system faces if a face is missing. */
+  @font-face{font-family:"Space Grotesk";src:local("Space Grotesk"),url("fonts/SpaceGrotesk.ttf") format("truetype");font-weight:300 700;font-display:swap}
+  @font-face{font-family:"Inter";src:local("Inter"),url("fonts/Inter.ttf") format("truetype");font-weight:100 900;font-display:swap}
+  @font-face{font-family:"JetBrains Mono";src:local("JetBrains Mono"),url("fonts/JetBrainsMono.ttf") format("truetype");font-weight:100 800;font-display:swap}
+
+  :root{
+    --bg:#FCFBFD; --ink:#141318; --edge:#ECE9F1; --mut:#6B6773; --mut2:#5E5A66;
+    --track:#EEEAF2; --dawn:linear-gradient(90deg,#FF9688,#EE7FC0,#AA7DE6);
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --disp:"Space Grotesk","Inter",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:transparent;font-family:var(--sans);color:var(--ink);
+       -webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+
+  .win{width:760px;height:480px;margin:0 auto;background:var(--bg);
+       border-radius:20px;border:1px solid var(--edge);position:relative;
+       overflow:hidden;padding:44px 52px;display:flex;flex-direction:column}
+
+  /* header */
+  .top{display:flex;justify-content:space-between;align-items:center}
+  .brand{display:flex;align-items:center;gap:10px;-webkit-app-region:drag}
+  .brand img{width:28px;height:28px;display:block}
+  .brand span{font:400 12px var(--mono);color:var(--mut);letter-spacing:.08em}
+  .x{width:32px;height:32px;border-radius:50%;border:none;background:transparent;
+     display:flex;align-items:center;justify-content:center;cursor:pointer;
+     -webkit-app-region:no-drag;transition:background-color .2s}
+  .x:hover{background:#F0ECF4}
+  .x svg{stroke:var(--mut)}
+
+  /* headline block */
+  .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+  h1{margin:0;white-space:pre-line;font:600 64px/1.02 var(--disp);
+     letter-spacing:-.04em}
+  .sub{font:400 14px var(--mono);color:var(--mut2);min-height:20px}
+
+  /* footer: progress + actions */
+  .foot{display:flex;flex-direction:column;gap:22px}
+  .bar{position:relative;height:2px;background:var(--track);border-radius:2px;overflow:hidden}
+  .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--dawn);
+        transition:width .18s linear}
+  .sweep{position:absolute;top:0;bottom:0;width:25%;
+         background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9),rgba(255,255,255,0));
+         transform:translateX(-120%);display:none}
+  body[data-phase="installing"] .sweep{display:block;animation:sweep 1.6s cubic-bezier(.6,0,.2,1) infinite}
+  @keyframes sweep{0%{transform:translateX(-120%)}100%{transform:translateX(420%)}}
+
+  .row{display:flex;justify-content:space-between;align-items:center;min-height:52px;gap:16px}
+  .note{font:400 12px var(--mono);color:var(--mut)}
+  .note a{color:var(--mut);text-decoration:underline;text-underline-offset:2px;cursor:pointer;-webkit-app-region:no-drag}
+  .note a:hover{color:var(--ink)}
+  .pct{font:400 13px var(--mono);color:var(--ink);margin-left:auto}
+  body[data-phase="installing"] .pct{display:block}
+  .pct{display:none}
+
+  .btn{position:relative;display:flex;align-items:center;gap:14px;height:52px;
+       padding:0 8px 0 26px;border-radius:999px;border:1px solid rgba(20,19,24,.1);
+       background:#fff;font:500 15px var(--sans);cursor:pointer;overflow:hidden;
+       -webkit-app-region:no-drag}
+  .btn .bfill{position:absolute;inset:0;background:var(--dawn);opacity:0;transition:opacity .3s}
+  .btn .blabel{position:relative;color:var(--ink);transition:color .3s;white-space:nowrap}
+  .btn .barrow{position:relative;width:36px;height:36px;border-radius:50%;background:var(--ink);
+               display:flex;align-items:center;justify-content:center;flex:none}
+  .btn:hover .bfill{opacity:1}
+  .btn:hover .blabel{color:#fff}
+  body[data-phase="installing"] .btn{display:none}
+
+  /* error tint */
+  body[data-phase="error"] h1{color:#B23B57}
+  body[data-phase="error"] .fill{background:#E0859A;width:100%!important}
+
+  @media (prefers-reduced-motion:reduce){
+    .sweep,.fill,.btn .bfill,.btn .blabel,.x{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body data-phase="welcome">
+  <div class="win" role="dialog" aria-label="Aki Setup">
+    <div class="top">
+      <div class="brand"><img src="aki-logo.png" alt=""><span>AKI SETUP</span></div>
+      <button class="x" id="close" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+
+    <div class="mid">
+      <h1 id="heading">Browse
+beyond the feed.</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+
+    <div class="foot">
+      <div class="bar"><div class="fill" id="fill"></div><div class="sweep"></div></div>
+      <div class="row">
+        <span class="note" id="note">C:\Program Files\Aki&nbsp;·&nbsp;<a id="change">change</a></span>
+        <span class="pct" id="pct">0%</span>
+        <button class="btn" id="action">
+          <span class="bfill"></span>
+          <span class="blabel" id="actionLabel">Install</span>
+          <span class="barrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  var body = document.body;
+  var el = function (id) { return document.getElementById(id); };
+  var heading = el("heading"), sub = el("sub"), fill = el("fill"),
+      note = el("note"), pct = el("pct"), action = el("action"),
+      actionLabel = el("actionLabel"), closeBtn = el("close");
+
+  var STATUS = ["Unpacking the engine", "Placing files", "Setting up your spaces", "Polishing the glass"];
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var installDir = "C:\\Program Files\\Aki";
+
+  // --- scramble/decode text effect for the install status line ------------
+  var GLYPHS = "!<>-_/[]{}=+*^?#01", decTimer = null, decText = "", decStart = 0;
+  function decodeFrame() {
+    var t = (performance.now() - decStart) / 90;        // ~ mockup's tick cadence
+    var shown = Math.min(decText.length, Math.floor(t * 2.2));
+    var out = decText.slice(0, shown);
+    for (var i = shown; i < decText.length; i++)
+      out += decText[i] === " " ? " " : GLYPHS[(i * 7 + Math.floor(t * 3)) % GLYPHS.length];
+    sub.textContent = out;
+    if (shown < decText.length) decTimer = requestAnimationFrame(decodeFrame);
+  }
+  function setStatus(text) {
+    if (decTimer) cancelAnimationFrame(decTimer);
+    decText = text; decStart = performance.now();
+    if (reduced) { sub.textContent = text; } else { decodeFrame(); }
+  }
+
+  // --- host bridge --------------------------------------------------------
+  function toHost(type) {
+    try {
+      if (window.chrome && window.chrome.webview && window.chrome.webview.postMessage) {
+        window.chrome.webview.postMessage({ type: type });
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  // --- phases -------------------------------------------------------------
+  function render(phase, data) {
+    data = data || {};
+    // Stop any running status-decode animation when we leave the install
+    // phase, or it would overwrite the next phase's sub text.
+    if (phase !== "installing" && decTimer) { cancelAnimationFrame(decTimer); decTimer = null; }
+    body.setAttribute("data-phase", phase);
+    if (phase === "welcome") {
+      heading.textContent = "Browse\nbeyond the feed.";
+      sub.textContent = "";
+      fill.style.width = "0%";
+      note.innerHTML = esc(installDir) + "&nbsp;·&nbsp;<a id='change'>change</a>";
+      bindChange();
+      actionLabel.textContent = "Install";
+      closeBtn.style.display = "";
+    } else if (phase === "installing") {
+      heading.textContent = "Installing\nAki.";
+      var p = clamp(data.percent);
+      fill.style.width = p + "%";
+      pct.textContent = Math.floor(p) + "%";
+      setStatus(data.status || STATUS[p < 25 ? 0 : p < 55 ? 1 : p < 80 ? 2 : 3]);
+      note.textContent = installDir;
+      closeBtn.style.display = "";          // host may confirm-cancel
+    } else if (phase === "done") {
+      heading.textContent = "Ready when\nyou are.";
+      sub.textContent = "Aki is installed.";
+      fill.style.width = "100%";
+      note.textContent = "Pin to taskbar · on";
+      actionLabel.textContent = "Open Aki";
+      closeBtn.style.display = "";
+    } else if (phase === "error") {
+      heading.textContent = "Something\nslipped.";
+      sub.textContent = data.error || "Setup could not finish. Nothing was left half-installed.";
+      note.textContent = installDir;
+      actionLabel.textContent = "Try again";
+      closeBtn.style.display = "";
+    }
+  }
+  function clamp(n) { n = Number(n); return isNaN(n) ? 0 : Math.max(0, Math.min(100, n)); }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+  function bindChange() {
+    var c = el("change");
+    if (c) c.addEventListener("click", function () { if (!toHost("change")) {/* preview: no-op */} });
+  }
+
+  // --- actions ------------------------------------------------------------
+  action.addEventListener("click", function () {
+    var phase = body.getAttribute("data-phase");
+    if (phase === "welcome") { if (!toHost("install")) demoInstall(); }
+    else if (phase === "done") { toHost("open"); }
+    else if (phase === "error") { if (!toHost("retry")) demoInstall(); }
+  });
+  closeBtn.addEventListener("click", function () { toHost("cancel"); });
+
+  // Let the window be dragged by its header (raw WebView2 ignores
+  // -webkit-app-region; the host does the move on this message).
+  document.querySelector(".top").addEventListener("pointerdown", function (e) {
+    if (e.target.closest("#close")) return;     // the close button isn't a drag handle
+    if (e.button === 0) toHost("drag");
+  });
+
+  // --- public API the native host calls -----------------------------------
+  window.AkiSetup = {
+    setPhase: function (phase, data) { if (data && data.dir) installDir = data.dir; render(phase, data); },
+    setDir: function (dir) { installDir = dir; if (body.getAttribute("data-phase") === "welcome") render("welcome"); }
+  };
+
+  // --- self-running demo (only when no native host is present) ------------
+  function demoInstall() {
+    render("installing", { percent: 0 });
+    var p = 0;
+    var id = setInterval(function () {
+      p = Math.min(100, p + 0.9);
+      render("installing", { percent: p });
+      if (p >= 100) { clearInterval(id); setTimeout(function () { render("done"); }, 350); }
+    }, 80);
+  }
+
+  render("welcome");
+})();
+</script>
+</body>
+</html>

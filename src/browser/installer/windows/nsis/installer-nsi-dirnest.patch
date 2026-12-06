@@ -1,0 +1,43 @@
+diff --git a/browser/installer/windows/nsis/installer.nsi b/browser/installer/windows/nsis/installer.nsi
+index bdae08d..defb6f7 100755
+--- a/browser/installer/windows/nsis/installer.nsi
++++ b/browser/installer/windows/nsis/installer.nsi
+@@ -1247,6 +1247,38 @@ Function preDirectory
+ FunctionEnd
+ 
+ Function leaveDirectory
++  ; Aki: if the chosen folder already holds unrelated files, and is not itself
++  ; an existing Aki install, install into an "AkiBrowser" subfolder rather than
++  ; scattering our files among the user's. This keeps the install directory to
++  ; our own files, so the uninstaller removes only what we added and the
++  ; recorded size is exact.
++  ${IfNot} ${FileExists} "$INSTDIR\${FileMainEXE}"
++    Push $0
++    Push $1
++    Push $2
++    StrCpy $0 ""
++    ClearErrors
++    FindFirst $1 $2 "$INSTDIR\*.*"
++    ${Do}
++      ${If} $2 == ""
++        ${ExitDo}
++      ${EndIf}
++      ${If} $2 != "."
++      ${AndIf} $2 != ".."
++        StrCpy $0 "notempty"
++        ${ExitDo}
++      ${EndIf}
++      FindNext $1 $2
++    ${Loop}
++    FindClose $1
++    ${If} $0 == "notempty"
++      StrCpy $INSTDIR "$INSTDIR\AkiBrowser"
++    ${EndIf}
++    Pop $2
++    Pop $1
++    Pop $0
++  ${EndIf}
++
+   ${If} $InstallType == ${INSTALLTYPE_BASIC}
+     Call CheckExistingInstall
+   ${EndIf}

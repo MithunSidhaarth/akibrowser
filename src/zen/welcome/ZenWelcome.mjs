@@ -136,7 +136,11 @@
       });
     };
     const onKey = event => {
-      if (event.key === "Enter" && document.getElementById("zen-welcome-start")) {
+      if (
+        event.key === "Enter" &&
+        !event.repeat &&
+        document.getElementById("zen-welcome-start")
+      ) {
         button?.click();
       }
     };
@@ -151,16 +155,15 @@
     browser.addEventListener("pointermove", onMove);
     title?.addEventListener("pointerenter", onTitleEnter);
     window.addEventListener("keydown", onKey);
-    button?.addEventListener(
-      "click",
-      () => {
-        browser.removeEventListener("pointermove", onMove);
-        title?.removeEventListener("pointerenter", onTitleEnter);
-        window.removeEventListener("keydown", onKey);
-      },
-      { once: true }
-    );
+    // Undone by the start handler in animateInitialStage().
+    return () => {
+      browser.removeEventListener("pointermove", onMove);
+      title?.removeEventListener("pointerenter", onTitleEnter);
+      window.removeEventListener("keydown", onKey);
+    };
   }
+
+  let gAkiStopWelcomeInteractions = null;
 
   const kAkiGlyphs = "\u2593\u2591\u2592/\\<>_-=+*#~";
 
@@ -201,10 +204,11 @@
     for (const el of document.querySelectorAll(
       "#aki-welcome-kicker, #aki-welcome-key, #zen-welcome-start-button"
     )) {
-      el.animate(
-        [{ opacity: 1 }, { opacity: 0, transform: "scale(.94)" }],
-        { duration: 240, easing: easeIn, fill: "forwards" }
-      );
+      el.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.94)" }], {
+        duration: 240,
+        easing: easeIn,
+        fill: "forwards",
+      });
     }
     const from = crystal.getBoundingClientRect();
     const to = corner.getBoundingClientRect();
@@ -235,7 +239,11 @@
         fill: "forwards",
       }
     );
-    for (const sel of [".aki-welcome-face", ".aki-welcome-edge", ".aki-welcome-spec"]) {
+    for (const sel of [
+      ".aki-welcome-face",
+      ".aki-welcome-edge",
+      ".aki-welcome-spec",
+    ]) {
       crystal.querySelector(sel)?.animate([{ opacity: 1 }, { opacity: 0 }], {
         duration: 380,
         delay: 420,
@@ -293,7 +301,8 @@
         } else {
           done = false;
           if (now >= t0 + i * 10) {
-            cell.textContent = kAkiGlyphs[(Math.random() * kAkiGlyphs.length) | 0];
+            cell.textContent =
+              kAkiGlyphs[(Math.random() * kAkiGlyphs.length) | 0];
             cell.classList.add("aki-scramble");
           }
         }
@@ -355,30 +364,35 @@
     document.getElementById("browser").appendChild(parseXUL(XUL));
     // Aki: a WebGL dawn-ink splash cursor on white, behind a clear glass
     // card, replaces Zen's background video. See src/aki/welcome/.
+    // Skipped under reduced motion: the fluid follows every pointer move.
     try {
-      Services.scriptloader.loadSubScript(
-        "chrome://browser/content/aki/aki-splash.js",
-        window
-      );
-      window.gAkiStopWelcomeSplash = window.AkiSplash.start(
-        document.getElementById("aki-welcome-splash"),
-        {
-          target: document.getElementById("browser"),
-          colors: ["#FF9688", "#EE7FC0", "#AA7DE6"],
-          rainbow: false,
-          theme: "light",
-          intensity: 0.7,
-          size: 0.9,
-          swirl: 4,
-          trail: 1.2,
-          clickSplash: true,
-          intro: true,
-        }
-      );
+      if (akiReducedMotion()) {
+        window.gAkiStopWelcomeSplash = null;
+      } else {
+        Services.scriptloader.loadSubScript(
+          "chrome://browser/content/aki/aki-splash.js",
+          window
+        );
+        window.gAkiStopWelcomeSplash = window.AkiSplash.start(
+          document.getElementById("aki-welcome-splash"),
+          {
+            target: document.getElementById("browser"),
+            colors: ["#FF9688", "#EE7FC0", "#AA7DE6"],
+            rainbow: false,
+            theme: "light",
+            intensity: 0.7,
+            size: 0.9,
+            swirl: 4,
+            trail: 1.2,
+            clickSplash: true,
+            intro: true,
+          }
+        );
+      }
     } catch (e) {
       console.error("Aki: welcome splash failed to start", e);
     }
-    initAkiWelcomeInteractions();
+    gAkiStopWelcomeInteractions = initAkiWelcomeInteractions();
     window.MozXULElement.insertFTLIfNeeded("browser/zen-welcome.ftl");
     window.MozXULElement.insertFTLIfNeeded("browser/migrationWizard.ftl");
     window.MozXULElement.insertFTLIfNeeded("browser/zen-migration.ftl");
@@ -513,6 +527,7 @@
     #content = null;
     #renderToken = 0;
     #buttonsToken = 0;
+    #finished = false;
 
     constructor(pages) {
       this.#pages = pages;
@@ -548,6 +563,7 @@
       // Aki: Enter moves on, unless a control has focus and handles it.
       if (
         event.key !== "Enter" ||
+        event.repeat ||
         event.target.closest?.("button, input, label, select, textarea")
       ) {
         return;
@@ -703,8 +719,14 @@
           element.append(fill, label, icon);
           const setOrigin = event => {
             const rect = element.getBoundingClientRect();
-            element.style.setProperty("--aki-px", `${event.clientX - rect.left}px`);
-            element.style.setProperty("--aki-py", `${event.clientY - rect.top}px`);
+            element.style.setProperty(
+              "--aki-px",
+              `${event.clientX - rect.left}px`
+            );
+            element.style.setProperty(
+              "--aki-py",
+              `${event.clientY - rect.top}px`
+            );
           };
           element.addEventListener("pointerenter", setOrigin);
           element.addEventListener("pointerleave", setOrigin);
@@ -712,7 +734,14 @@
           document.l10n.setAttributes(element, button.l10n);
         }
         element.addEventListener("click", () => {
+          // Aki: one activation per page. A double-click used to advance
+          // twice, which skipped a page or ran finish() twice (two
+          // "aki basics" folders, essentials pinned twice).
+          if (token !== this.#buttonsToken || this.#finished) {
+            return;
+          }
           if (button.onclick?.(this) !== false) {
+            ++this.#buttonsToken;
             this.next();
           }
         });
@@ -725,6 +754,10 @@
     }
 
     async finish() {
+      if (this.#finished) {
+        return;
+      }
+      this.#finished = true;
       window.removeEventListener("keydown", this.#onKey);
       removeVideoBackground();
       ++this.#buttonsToken;
@@ -768,7 +801,7 @@
       }
       gZenFolders.createFolder(tabsToGroup, {
         renameFolder: false,
-        label: "zen basics",
+        label: "aki basics",
       });
     }
 
@@ -1267,6 +1300,26 @@
   }
 
   async function animateInitialStage() {
+    // Aki: listen for "Get started" before the intro animation runs. It used
+    // to be attached only after the title finished animating, so an early
+    // click or Enter tore down the stage interactions (Enter, tilt, magnet)
+    // without starting anything, and the welcome then ignored Enter.
+    const button = document.getElementById("zen-welcome-start-button");
+    let started = false;
+    button.addEventListener("click", async () => {
+      if (started) {
+        return;
+      }
+      started = true;
+      gAkiStopWelcomeInteractions?.();
+      gAkiStopWelcomeInteractions = null;
+      try {
+        await akiLogoToCorner();
+      } catch (e) {
+        console.error("Aki: welcome exit animation failed", e);
+      }
+      new nsZenWelcomePages(getWelcomePages());
+    });
     const [title1, title2] = await document.l10n.formatValues([
       { id: "zen-welcome-title-line1" },
       { id: "zen-welcome-title-line2" },
@@ -1302,15 +1355,9 @@
         visualDuration: 0.45,
       }
     );
-    const button = document.getElementById("zen-welcome-start-button");
-    button.addEventListener(
-      "click",
-      async () => {
-        await akiLogoToCorner();
-        new nsZenWelcomePages(getWelcomePages());
-      },
-      { once: true }
-    );
+    if (started) {
+      return;
+    }
     await animate(
       button,
       { opacity: [0, 1], y: [20, 0], filter: ["blur(2px)", "blur(0px)"] },

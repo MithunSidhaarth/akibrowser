@@ -9,6 +9,10 @@
 - name: aki.cursor.enabled
   value: true
 
+# Keep the choice in sync across devices with Aki Sync.
+- name: services.sync.prefs.sync.aki.cursor.enabled
+  value: true
+
 # Web pages use it too, through a user stylesheet: a site's own cursor rules
 # (games, maps, editors) always win. Off = pages get the system cursor.
 - name: aki.cursor.pages
