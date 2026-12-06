@@ -552,6 +552,7 @@
     mute(id) { act("muteTab", id); },
     selectTab(id) { return d.selectTab(id); },
     closeTab(id) { act("closeTab", id); },
+    restOthers() { return act("restOtherSpaces") || 0; },
     spaces() { return d.spaces(); },
     switchSpace(s) { return d.switchSpace(s); },
     stats() { return d.stats(); },

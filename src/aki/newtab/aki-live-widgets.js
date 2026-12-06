@@ -261,6 +261,21 @@
     box.appendChild(el("div", "lw-mute lw-small", (st.sample ? "" : st.memoryRested + " freed today · " + st.trackersBlocked + " trackers blocked")));
   };
 
+  // A quick tab's face: its site icon, or its letter until the icon loads.
+  function face(q, cls) {
+    const s = el("span", cls || "lw-face");
+    const letter = el("span", "lw-face-letter", q.letter);
+    s.appendChild(letter);
+    if (q.icon) {
+      const img = el("img", null, null, { alt: "" });
+      img.addEventListener("load", () => letter.remove());
+      img.addEventListener("error", () => img.remove());
+      img.src = q.icon;
+      s.appendChild(img);
+    }
+    return s;
+  }
+
   // Mount a widget: renders now and on every change; keeps focus in inputs.
   function mount(box, kind, opts) {
     const o = opts || {};
@@ -269,7 +284,7 @@
       // Don't rebuild under the user's cursor while they type.
       if (kept && document.activeElement === kept) return;
       box.textContent = "";
-      box.classList.add("lw", "lw-" + kind);
+      box.classList.add("lw", "lw-k-" + kind);
       const r = R[kind](box, o);
       kept = r && r.keep ? r.keep : null;
     };
@@ -277,5 +292,5 @@
     return L.onChange(draw);
   }
 
-  window.AkiWidgets = { mount, el, btn, ibtn, heat, kinds: Object.keys(R) };
+  window.AkiWidgets = { mount, el, btn, ibtn, heat, face, kinds: Object.keys(R) };
 })();
