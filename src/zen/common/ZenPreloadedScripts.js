@@ -94,6 +94,25 @@
     );
   }
 
+  // Aki: custom dawn-gradient cursor. Reflect the boolean pref onto
+  // :root[aki-cursor="on"] so aki-cursor.css can apply it, and keep it in sync.
+  {
+    const AKI_CURSOR_PREF = "aki.cursor.enabled";
+    const applyAkiCursor = () => {
+      document.documentElement.setAttribute(
+        "aki-cursor",
+        Services.prefs.getBoolPref(AKI_CURSOR_PREF, true) ? "on" : "off"
+      );
+    };
+    applyAkiCursor();
+    Services.prefs.addObserver(AKI_CURSOR_PREF, applyAkiCursor);
+    window.addEventListener(
+      "unload",
+      () => Services.prefs.removeObserver(AKI_CURSOR_PREF, applyAkiCursor),
+      { once: true }
+    );
+  }
+
   // Aki: use the Aki start page for new tabs as well as the home page.
   // AboutNewTab.newTabURL is the same hook WebExtensions' newtab override uses.
   // Idempotent, so running it once per window is fine.

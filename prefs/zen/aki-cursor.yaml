@@ -1,0 +1,13 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki custom cursor: a dawn-gradient pointer on the browser chrome. The off
+# switch is Settings → Appearance → "Aki cursor" (this pref). On by default.
+
+- name: aki.cursor.enabled
+  value: true
+
+# Keep the choice in sync across devices with Aki Sync.
+- name: services.sync.prefs.sync.aki.cursor.enabled
+  value: true

@@ -270,6 +270,7 @@ aki-settings-startpage-description = Shown on new tabs and the home page. Hover 
 aki-settings-startpage-newtab = Use the Aki start page for new tabs
 aki-settings-window-controls-mac = Mac-style window buttons
 aki-settings-window-controls-autohide = Hide window buttons until you point at them
+aki-settings-cursor = Aki cursor (a dawn-gradient pointer)
 aki-settings-startpage-future-spatial = Spatial panes
 aki-settings-startpage-future-orb = Liquid orb
 aki-settings-startpage-spatial-carousel = Carousel room
