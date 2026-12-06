@@ -151,6 +151,12 @@
       const [m] = list.splice(from, 1); list.splice(to, 0, m); LS.set(K.quick, list); emit();
     },
     rename(i, name) { const list = rawQuick().slice(); if (!list[i]) return; list[i].name = String(name).trim() || list[i].name; LS.set(K.quick, list); emit(); },
+    // Changes only when something a quick-tab tile shows changes. Designs use
+    // it to skip rebuilding tiles on the once-a-second focus/media tick.
+    signature() {
+      return JSON.stringify([document.body.classList.contains("lv-edit"),
+        quick.list().map((q) => [q.url, q.name, q.badge, q.openTab ? q.openTab.id : 0, q.playing])]);
+    },
     // Opens the quick tab: switches to it if it's already open, else loads it here.
     open(i) {
       const q = quick.list()[i];

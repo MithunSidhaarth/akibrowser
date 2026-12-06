@@ -56,7 +56,11 @@
   }
 
   // ---- quick tabs
+  let tileSig = "";
   function renderDock() {
+    const sigNow = L.quick.signature();
+    if (sigNow === tileSig) return;
+    tileSig = sigNow;
     const dock = $("dock");
     dock.textContent = "";
     for (const q of L.quick.list()) {

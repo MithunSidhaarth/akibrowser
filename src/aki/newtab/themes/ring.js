@@ -74,7 +74,7 @@
     const list = L.quick.list();
     // Rebuild only when something visible changed, so hover and the spin
     // animation aren't interrupted by the once-a-second focus tick.
-    const next = JSON.stringify([document.body.classList.contains("lv-edit"), list.map((q) => [q.url, q.name, q.badge, !!q.openTab])]);
+    const next = L.quick.signature();
     if (next === sig) return;
     sig = next;
     ring.textContent = "";

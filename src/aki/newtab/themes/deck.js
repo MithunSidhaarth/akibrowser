@@ -153,7 +153,11 @@
   }
 
   // ---- keycaps
+  let tileSig = "";
   function renderKeys() {
+    const sigNow = L.quick.signature();
+    if (sigNow === tileSig) return;
+    tileSig = sigNow;
     const box = $("keys");
     box.textContent = "";
     const list = L.quick.list();

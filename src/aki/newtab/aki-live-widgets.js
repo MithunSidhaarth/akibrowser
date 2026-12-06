@@ -277,12 +277,22 @@
   }
 
   // Mount a widget: renders now and on every change; keeps focus in inputs.
+  // A press in progress: a rebuild between mousedown and mouseup would eat
+  // the click (media and focus widgets re-render every second).
+  let pressIn = null;
+  const pending = new Set();
+  document.addEventListener("pointerdown", (e) => { pressIn = e.target; }, true);
+  document.addEventListener("pointerup", () => {
+    setTimeout(() => { pressIn = null; const p = [...pending]; pending.clear(); p.forEach((f) => f()); }, 0);
+  }, true);
+
   function mount(box, kind, opts) {
     const o = opts || {};
     let kept = null;
     const draw = () => {
-      // Don't rebuild under the user's cursor while they type.
+      // Don't rebuild under the user's cursor while they type or click.
       if (kept && document.activeElement === kept) return;
+      if (pressIn && box.contains(pressIn)) { pending.add(draw); return; }
       box.textContent = "";
       box.classList.add("lw", "lw-k-" + kind);
       const r = R[kind](box, o);
