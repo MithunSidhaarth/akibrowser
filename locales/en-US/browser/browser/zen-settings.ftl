@@ -279,3 +279,4 @@ aki-settings-startpage-spatial-exploded = Exploded browser
 aki-settings-startpage-spatial-orb = Orb in glass
 aki-settings-startpage-dev-prompt = Prompt
 aki-settings-startpage-dev-index = Index
+aki-settings-startpage-launchpad = Launchpad

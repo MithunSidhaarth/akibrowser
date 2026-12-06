@@ -7,8 +7,9 @@
     "spatial-carousel", "spatial-sheets", "spatial-night",
     "spatial-exploded", "spatial-orb",
     "dev-prompt", "dev-index",
+    "launchpad",
   ];
-  var DEFAULT = "future-spatial";
+  var DEFAULT = "launchpad";
 
   function pick() {
     var fromChrome = document.documentElement.getAttribute("aki-newtab-theme");

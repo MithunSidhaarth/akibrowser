@@ -1,0 +1,143 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Theme: launchpad ("Launchpad"). A practical home page: one command bar
+   - that searches, opens addresses and filters your shortcuts, a dock of 3D
+   - quick-tab tiles you can add, remove and reorder, your spaces with the tab
+   - each one was on, and a focus timer + scratch note. Responsive (no fixed
+   - 1040x680 stage). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Launchpad</title>
+<link rel="stylesheet" href="../aki-newtab-common.css">
+<style>
+  :root{--bg:#0d0b12;--ink:#f3eff8;--mute:#a59fb2;--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--d1:#ff9e7a;--d2:#ff7eb0;--d3:#8d7bff}
+  body{display:block;overflow:auto;background:radial-gradient(1200px 600px at 50% -200px,rgba(255,126,176,.20),transparent 70%),radial-gradient(900px 500px at 100% 110%,rgba(141,123,255,.16),transparent 70%),var(--bg);color:var(--ink);min-height:100%}
+  main{max-width:1080px;margin:0 auto;padding:clamp(36px,9vh,96px) 32px 48px;display:flex;flex-direction:column;gap:34px}
+  .hello{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:var(--mute);font-size:14px}
+  .hello b{color:var(--ink);font:600 26px/1.1 var(--aki-sans);letter-spacing:-.02em}
+  .pulse{display:flex;gap:16px;white-space:nowrap}
+  .pulse span{display:flex;align-items:center;gap:6px}
+  .pulse i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+
+  form{position:relative}
+  #q{box-sizing:border-box;width:100%;height:64px;border-radius:20px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(20px);color:var(--ink);font:500 20px var(--aki-sans);padding:0 120px 0 58px;outline:none;transition:border-color .2s,box-shadow .2s}
+  #q:focus{border-color:rgba(255,126,176,.55);box-shadow:0 0 0 4px rgba(255,126,176,.14),0 20px 50px -20px rgba(255,126,176,.45)}
+  #q::placeholder{color:#7d778a}
+  form svg{position:absolute;left:22px;top:22px;width:20px;height:20px;pointer-events:none}
+  .kbd{position:absolute;right:18px;top:20px;font:12px var(--aki-mono);color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:3px 7px}
+  #hint{min-height:18px;margin-top:8px;color:var(--mute);font-size:13px;padding-left:6px}
+
+  h2{margin:0 0 14px;font:600 13px var(--aki-sans);color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+  h2 button{all:unset;cursor:pointer;font-size:13px;color:var(--mute);padding:4px 8px;border-radius:8px}
+  h2 button:hover,h2 button:focus-visible{color:var(--ink);background:var(--glass)}
+
+  #dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 14px;perspective:900px}
+  .tile{all:unset;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;border-radius:22px;padding:10px 4px;transition:background .2s}
+  .tile:focus-visible{outline:2px solid var(--d2);outline-offset:2px}
+  .tile.dragging{opacity:.35}
+  .tile.over{background:var(--glass)}
+  /* The 3D icon: a rounded slab with a coloured body, a lit top face, an
+     inner rim, a gloss highlight and a soft contact shadow. Tilts toward the
+     pointer (set in JS via --rx/--ry). */
+  .ico{--c1:#8d7bff;--c2:#5b4bd6;position:relative;width:68px;height:68px;border-radius:20px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);transform-style:preserve-3d;transition:transform .25s var(--aki-spring);
+    background:linear-gradient(160deg,var(--c1),var(--c2));
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -6px 10px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.12),0 2px 0 rgba(0,0,0,.35),0 14px 24px -8px color-mix(in srgb,var(--c2) 70%,black),0 24px 30px -18px rgba(0,0,0,.8)}
+  .ico::before{content:"";position:absolute;inset:3px 6px 50% 6px;border-radius:16px 16px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+  .ico span{position:absolute;inset:0;display:grid;place-items:center;font:700 28px/1 var(--aki-sans);color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.35)}
+  .ico img{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:8px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+  .tile:hover .ico{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px) scale(1.04)}
+  .tile .name{font-size:13px;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+  .tile .n{position:absolute;top:4px;left:12px;font:11px var(--aki-mono);color:var(--mute);opacity:0;transition:opacity .2s}
+  body.keys .tile .n{opacity:1}
+  .tile .x{all:unset;position:absolute;top:2px;right:10px;width:22px;height:22px;border-radius:50%;background:#2a2533;color:#fff;font-size:14px;display:grid;place-items:center;opacity:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  body.edit .tile .x{opacity:1}
+  body.edit .tile .ico{animation:wob .3s ease-in-out infinite alternate}
+  @keyframes wob{from{rotate:-1.5deg}to{rotate:1.5deg}}
+  .add .ico{--c1:#2a2533;--c2:#1b1722}
+  .add .ico span{color:var(--mute);font-weight:400;font-size:34px}
+
+  #adder{display:none;gap:10px;flex-wrap:wrap;margin-top:16px;padding:14px;border-radius:16px;background:var(--glass);border:1px solid var(--line)}
+  #adder.open{display:flex}
+  #adder input{flex:1 1 180px;min-width:0;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:15px var(--aki-sans);padding:0 12px;outline:none}
+  #adder input:focus{border-color:rgba(255,126,176,.55)}
+  #adder button{all:unset;cursor:pointer;height:40px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px;display:grid;place-items:center}
+  #adder .go{background:linear-gradient(135deg,var(--d1),var(--d2) 55%,var(--d3));color:#1b1020}
+  #adder .cancel{color:var(--mute)}
+  #adder .err{flex-basis:100%;color:#ffb3a0;font-size:13px;min-height:0}
+
+  .row2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px}
+  .card{border-radius:20px;background:var(--glass);border:1px solid var(--line);padding:18px}
+  #spaces{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .space{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--glass);border:1px solid var(--line);transition:transform .2s var(--aki-spring),background .2s}
+  .space:hover,.space:focus-visible{transform:translateY(-2px);background:var(--glass2)}
+  .space .top{display:flex;align-items:center;gap:8px;font-weight:600}
+  .space .dot{width:10px;height:10px;border-radius:50%}
+  .space .last{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .space .meta{font:11px var(--aki-mono);color:var(--mute)}
+
+  .focus{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+  .ring{position:relative;width:96px;height:96px}
+  .ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+  .ring .t{position:absolute;inset:0;display:grid;place-items:center;font:600 18px var(--aki-mono)}
+  .fbtns{display:flex;gap:6px;flex-wrap:wrap}
+  .fbtns button{all:unset;cursor:pointer;padding:7px 11px;border-radius:9px;background:var(--glass2);font-size:13px}
+  .fbtns button[aria-pressed=true]{background:#ff7eb0;color:#1b1020;font-weight:600}
+  .fbtns button:focus-visible{outline:2px solid var(--d2)}
+  #note{box-sizing:border-box;width:100%;margin-top:14px;min-height:74px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:14px/1.5 var(--aki-sans);padding:10px 12px;outline:none}
+  #note:focus{border-color:rgba(255,126,176,.55)}
+  .sample{font:11px var(--aki-mono);color:#7d778a;margin-top:10px}
+  @media (max-width:760px){.row2{grid-template-columns:minmax(0,1fr)}.hello{flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hello"><b id="greet">Good morning</b><div class="pulse"><span><i></i><span id="blocked">0 trackers blocked</span></span><span id="rested"></span></div></div>
+
+  <div>
+    <form id="searchform" role="search" autocomplete="off">
+      <input id="q" type="text" placeholder="Search, type an address, or jump to a shortcut" aria-label="Search or address" aria-describedby="hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#a59fb2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <span class="kbd" aria-hidden="true">/ to focus</span>
+    </form>
+    <div id="hint" aria-live="polite"></div>
+  </div>
+
+  <section aria-labelledby="qt">
+    <h2><span id="qt">Quick tabs · press 1–9 to open</span><button id="edit" aria-pressed="false">Edit</button></h2>
+    <div id="dock" role="list"></div>
+    <div id="adder" role="group" aria-label="Add a quick tab">
+      <input id="aurl" type="text" placeholder="Address, e.g. github.com" aria-label="Address">
+      <input id="aname" type="text" placeholder="Name (optional)" aria-label="Name">
+      <button class="go" id="asave">Add</button>
+      <button class="cancel" id="acancel">Cancel</button>
+      <div class="err" id="aerr" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="row2">
+    <section class="card" aria-labelledby="sp">
+      <h2><span id="sp">Jump back into a space</span></h2>
+      <div id="spaces"></div>
+      <div class="sample" id="spsample" hidden>Sample spaces, your own show on a build.</div>
+    </section>
+    <section class="card" aria-labelledby="fo">
+      <h2><span id="fo">Focus</span></h2>
+      <div class="focus">
+        <div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/><circle id="arc" cx="48" cy="48" r="42" fill="none" stroke="url(#fg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="0"/><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9e7a"/><stop offset=".55" stop-color="#ff7eb0"/><stop offset="1" stop-color="#8d7bff"/></linearGradient></defs></svg><div class="t" id="ftime">25:00</div></div>
+        <div>
+          <div class="fbtns" role="group" aria-label="Focus length"><button data-m="15">15</button><button data-m="25" aria-pressed="true">25</button><button data-m="50">50</button></div>
+          <div class="fbtns" style="margin-top:8px"><button id="fgo">Start</button><button id="freset">Reset</button></div>
+        </div>
+      </div>
+      <textarea id="note" placeholder="Scratch note, saved as you type" aria-label="Scratch note"></textarea>
+    </section>
+  </div>
+</main>
+<script src="../aki-start-data.js"></script>
+<script src="../aki-search.js"></script>
+<script src="launchpad.js"></script>
+</body>
+</html>

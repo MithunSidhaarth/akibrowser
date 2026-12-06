@@ -85,6 +85,23 @@ this replaced it.
 
 ---
 
+
+### Launchpad (default theme since 2026-12-06)
+The user found the original 9 themes impractical (coordinates, clock, sound
+toggle) and asked for quick tabs, shortcuts and interactive features.
+`themes/launchpad.{html,js}`, responsive (no fixed 1040x680 stage):
+- **Command bar**: search, open an address, or type a shortcut's name to jump
+  to it (Enter opens the match, Tab searches the web instead, Shift+Enter on an
+  address saves it as a quick tab). `/` focuses it.
+- **Quick tabs**: 3D glass tiles that tilt toward the pointer; add (+), remove
+  (Edit), drag to reorder, keys 1–9 open them. Stored in localStorage
+  `aki.launchpad.shortcuts`; first run seeds from most-visited sites (bridge
+  `tiles`) or a short default list. Favicons via `page-icon:` on a build.
+- **Spaces**: each space with the tab it was last on; click to switch.
+- **Focus**: 15/25/50-minute timer ring and a scratch note (localStorage).
+- Header: greeting + trackers blocked / memory freed (Sleep Saver stats).
+Needs a build to verify (favicons, live spaces, tiles seeding).
+
 ## 2. Sleep Saver — *Written (unverified in build)*
 
 Aki unloads inactive background tabs to free memory
