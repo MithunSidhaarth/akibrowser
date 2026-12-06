@@ -20,6 +20,11 @@ The mapping of branding file -> master:
   content/about-logo-private*    -> white mark
   *.ico / *.icns                 -> app icon (squircle)
   wizWatermark.bmp               -> white mark on dark
+
+The app icon is the glossy "3D" version: branding-src/aki-icon-3d.png, a
+1024px render of aki-icon-3d.svg (re-render with render-3d-icon.sh after
+editing the SVG; cairosvg can't do its blur filters). Sizes of 16px and
+below use the flat aki-icon.svg, which stays crisper that small.
 """
 
 import io
@@ -38,6 +43,20 @@ SRC = os.path.join(ROOT, "branding-src")
 ICON = os.path.join(SRC, "aki-icon.svg")        # squircle app icon
 MARK = os.path.join(SRC, "aki-logo.svg")         # bare gradient mark
 MARK_WHITE = os.path.join(SRC, "aki-logo-white.svg")
+ICON_3D = os.path.join(SRC, "aki-icon-3d.png")   # glossy app icon, 1024px
+FLAT_MAX = 16  # at or below this size, use the flat icon
+
+_icon_3d = None
+
+
+def render_icon(w, h):
+    """App icon at w x h: glossy 3D master, flat SVG for tiny sizes."""
+    global _icon_3d
+    if max(w, h) <= FLAT_MAX or not os.path.exists(ICON_3D):
+        return render(ICON, w, h)
+    if _icon_3d is None:
+        _icon_3d = Image.open(ICON_3D).convert("RGBA")
+    return _icon_3d.resize((w, h), Image.LANCZOS)
 
 
 def render(svg_path, w, h):
@@ -65,13 +84,15 @@ def regen_brand(brand):
             ext = f.rsplit(".", 1)[-1].lower()
             if ext == "png":
                 w, h = Image.open(p).size
-                render(master_for(f), w, h).save(p)
+                m = master_for(f)
+                img = render_icon(w, h) if m == ICON else render(m, w, h)
+                img.save(p)
             elif ext == "ico":
                 sizes = sorted(Image.open(p).info["sizes"])
-                imgs = [render(ICON, w, w) for (w, _h) in sizes]
+                imgs = [render_icon(w, w) for (w, _h) in sizes]
                 imgs[-1].save(p, format="ICO", sizes=sizes, append_images=imgs[:-1])
             elif ext == "icns":
-                render(ICON, 1024, 1024).save(p, format="ICNS")
+                render_icon(1024, 1024).save(p, format="ICNS")
             elif ext == "bmp":
                 w, h = Image.open(p).size
                 im = Image.new("RGBA", (w, h), (12, 11, 16, 255))
