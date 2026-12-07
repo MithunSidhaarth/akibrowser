@@ -122,7 +122,33 @@
     return (n < 10 ? "0" : "") + n;
   }
 
+  // Does the browser have a real favicon for this site? page-icon: serves a
+  // generic globe for sites you haven't visited, which made every quick tab
+  // look the same; until Places has a real icon we keep the coloured letter.
+  // Cached per origin; `onFound` runs once an icon turns up so the caller can
+  // re-render. Misses are re-checked when the page is shown again.
+  const iconKnown = new Map();
+  document.addEventListener("visibilitychange", () => {
+    for (const [k, v] of iconKnown) if (!v) iconKnown.delete(k);
+  });
+  function hasIcon(url, onFound) {
+    let origin;
+    try { origin = new URL(url).origin + "/"; } catch (e) { return false; }
+    if (iconKnown.get(origin) === true) return true;
+    if (!iconKnown.has(origin) && window.ChromeUtils && window.Services) {
+      iconKnown.set(origin, false);
+      try {
+        const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+        PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(origin))
+          .then((f) => { if (f) { iconKnown.set(origin, true); if (onFound) onFound(); } })
+          .catch(() => iconKnown.delete(origin));
+      } catch (e) { iconKnown.delete(origin); }
+    }
+    return false;
+  }
+
   const AkiData = {
+    hasIcon,
     reducedMotion:
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,

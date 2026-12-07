@@ -128,7 +128,7 @@
           i, url: s.url, name: s.name || prettyName(s.url), host: h, badge, c1, c2,
           letter: (s.name || h).charAt(0).toUpperCase(),
           key: i < 9 ? String(i + 1) : "",
-          icon: AkiLive.live ? "page-icon:" + new URL(s.url).origin + "/" : "",
+          icon: AkiLive.live && d.hasIcon(s.url, emit) ? "page-icon:" + new URL(s.url).origin + "/" : "",
           openTab: open[0] || null,
           playing: open.some((t) => t.playing),
         };
@@ -155,7 +155,7 @@
     // it to skip rebuilding tiles on the once-a-second focus/media tick.
     signature() {
       return JSON.stringify([document.body.classList.contains("lv-edit"),
-        quick.list().map((q) => [q.url, q.name, q.badge, q.openTab ? q.openTab.id : 0, q.playing])]);
+        quick.list().map((q) => [q.url, q.name, q.badge, q.openTab ? q.openTab.id : 0, q.playing, q.icon])]);
     },
     // Opens the quick tab: switches to it if it's already open, else loads it here.
     open(i) {
@@ -546,30 +546,8 @@
     });
   }
 
-  // Does the browser have a real favicon for this site? page-icon: serves a
-  // generic globe for sites you haven't visited, which made every quick tab
-  // look the same; for those we keep the coloured letter instead. The answer
-  // is cached per origin, and a re-check after a visit flips it to the icon.
-  const iconKnown = new Map();
-  function hasIcon(url) {
-    let origin;
-    try { origin = new URL(url).origin + "/"; } catch (e) { return false; }
-    if (iconKnown.get(origin) === true) return true;
-    if (!iconKnown.has(origin) && window.ChromeUtils) {
-      iconKnown.set(origin, false);
-      try {
-        const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
-        PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(origin))
-          .then((f) => { if (f) { iconKnown.set(origin, true); emit(); } })
-          .catch(() => iconKnown.delete(origin));
-      } catch (e) { iconKnown.delete(origin); }
-    }
-    return false;
-  }
-
   const AkiLive = {
     get live() { return d.live; },
-    hasIcon,
     onChange(fn) { subs.add(fn); return () => subs.delete(fn); },
     emit,
     quick,
@@ -596,7 +574,6 @@
   if (wx.config()) wx.load(false);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
-    for (const [k, v] of iconKnown) if (!v) iconKnown.delete(k);
     if (gh.config()) gh.load(false);
     if (wx.config()) wx.load(false);
     emit();

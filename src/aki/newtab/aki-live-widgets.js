@@ -293,7 +293,7 @@
     const letter = el("span", "lw-face-letter", q.letter);
     if (q.c2) letter.style.color = q.c2; // each site keeps its own colour
     s.appendChild(letter);
-    if (q.icon && window.AkiLive.hasIcon(q.url)) {
+    if (q.icon) {
       const img = el("img", null, null, { alt: "" });
       img.addEventListener("load", () => letter.remove());
       img.addEventListener("error", () => img.remove());

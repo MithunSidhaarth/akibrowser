@@ -91,9 +91,9 @@
     const letter = document.createElement("span");
     letter.textContent = (s.name || host(s.url)).charAt(0).toUpperCase();
     ico.appendChild(letter);
-    // Favicon on a build (page-icon: is a chrome-only protocol); the letter
-    // stays underneath and shows if it fails.
-    if (d.live) {
+    // Favicon on a build once Places has one (page-icon: is a chrome-only
+    // protocol); until then the coloured letter shows.
+    if (d.live && d.hasIcon(s.url, renderDock)) {
       const img = document.createElement("img");
       img.alt = "";
       img.src = "page-icon:" + new URL(s.url).origin + "/";
