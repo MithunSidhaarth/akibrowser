@@ -261,6 +261,7 @@ class AkiAIController {
 
   #buildKeys() {
     const keyset = xul("keyset", { id: "aki-ai-keyset" });
+    const commandset = xul("commandset", { id: "aki-ai-commandset" });
     const keys = [
       ["A", () => this.open("ask")],
       ["S", () => this.open("tldr")],
@@ -268,18 +269,20 @@ class AkiAIController {
       ["X", () => this.screenshotAndAsk(gBrowser.selectedBrowser)],
     ];
     for (const [k, fn] of keys) {
-      const key = xul("key", { id: "aki-ai-key-" + k.toLowerCase(), key: k, modifiers: "alt,shift" });
-      // A <key> needs an oncommand attribute for its command event to fire
-      // (same trick as ExtensionShortcuts); the real handler is the listener.
-      key.setAttribute("oncommand", "//");
-      key.addEventListener("command", () => {
+      // A <key> only fires if it has oncommand or command="". An inline
+      // oncommand is blocked by browser.xhtml's CSP (and logs an error), so
+      // point the key at a <command> and listen on that instead.
+      const id = "aki-ai-cmd-" + k.toLowerCase();
+      const cmd = xul("command", { id });
+      cmd.addEventListener("command", () => {
         if (this.enabled) {
           fn();
         }
       });
-      keyset.appendChild(key);
+      commandset.appendChild(cmd);
+      keyset.appendChild(xul("key", { id: "aki-ai-key-" + k.toLowerCase(), key: k, modifiers: "alt,shift", command: id }));
     }
-    document.documentElement.appendChild(keyset);
+    document.documentElement.append(commandset, keyset);
   }
 
   // Sparkle button in the address bar. It only shows while you point at or
