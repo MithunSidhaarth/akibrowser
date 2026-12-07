@@ -75,6 +75,8 @@ Branch for this environment if direct `main` push is blocked:
 - `docs/chrome-compat-summary.md` — Part 2 (Chrome compat) at a glance.
 - `docs/design-distinction.md` — the design-distinction idea board (ideas 1–6).
 - `docs/build-windows.md` — Windows installer build instructions.
+- `docs/code-signing.md` — SignPath code signing for the Windows installer +
+  setup (CI wired, switches on once the SignPath secrets/vars exist).
 - **Design mockup sources** (not in git): the user's Design artifact
   https://claude.ai/artifact/9E7W1otUvYRDr9z6sj4Z8F — files under `project/`:
   `Main` (1 dawn), `Canvas` (2), `Spaces` (3), `Motion` (4), `Unload` (5),

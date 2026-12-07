@@ -1,0 +1,62 @@
+# Signs one Windows .exe through SignPath (free code signing for open-source
+# projects, certificate issued by the SignPath Foundation) and puts the signed
+# file back in place of the unsigned one. Each request waits for a person on
+# the Aki team to approve it in SignPath; see docs/code-signing.md.
+name: Sign a Windows exe (SignPath)
+description: Upload an exe, have SignPath sign it, and replace it with the signed file.
+inputs:
+  file:
+    description: Path to the .exe to sign. It is replaced in place.
+    required: true
+  name:
+    description: Artifact name for the unsigned upload (unique per job).
+    required: true
+  api-token:
+    required: true
+  organization-id:
+    required: true
+  project-slug:
+    required: true
+  signing-policy-slug:
+    required: true
+  artifact-configuration-slug:
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Upload the unsigned exe
+      id: up
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ inputs.file }}
+        archive: false
+        retention-days: 1
+        if-no-files-found: error
+
+    - name: Sign with SignPath (waits for approval)
+      uses: signpath/github-action-submit-signing-request@v3
+      with:
+        api-token: ${{ inputs.api-token }}
+        organization-id: ${{ inputs.organization-id }}
+        project-slug: ${{ inputs.project-slug }}
+        signing-policy-slug: ${{ inputs.signing-policy-slug }}
+        artifact-configuration-slug: ${{ inputs.artifact-configuration-slug }}
+        github-artifact-id: ${{ steps.up.outputs.artifact-id }}
+        wait-for-completion: true
+        wait-for-completion-timeout-in-seconds: 7200
+        skip-decompress: true
+        output-artifact-directory: ${{ runner.temp }}/signed-${{ inputs.name }}
+
+    - name: Put the signed exe in place and check it is signed
+      shell: bash
+      env:
+        FILE: ${{ inputs.file }}
+        OUT: ${{ runner.temp }}/signed-${{ inputs.name }}
+      run: |
+        set -euo pipefail
+        signed=$(find "$OUT" -type f -iname '*.exe' | head -1)
+        test -n "$signed" || { echo "SignPath returned no .exe" >&2; ls -laR "$OUT"; exit 1; }
+        cp -f "$signed" "$FILE"
+        python3 "$GITHUB_WORKSPACE/tools/aki-setup/check-signed.py" "$FILE"

@@ -38,13 +38,58 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get -o Acquire::Retries=3 install -y p7zip-full clang lld llvm
 
+      - name: Is code signing set up?
+        # On once the SignPath API token secret and organization id variable
+        # exist (docs/code-signing.md). Until then builds ship unsigned.
+        id: signing
+        env:
+          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ORG" ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Unsigned build::SignPath is not set up (docs/code-signing.md). Windows SmartScreen and Defender may warn about this installer."
+          fi
+
+      - name: Find the full installer
+        id: inst
+        run: |
+          INST=$(ls dl/*.installer.exe | head -1)
+          echo "path=$INST" >> "$GITHUB_OUTPUT"
+          if python3 tools/aki-setup/check-signed.py "$INST"; then echo "signed=true" >> "$GITHUB_OUTPUT"; else echo "signed=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Sign the full installer
+        if: steps.signing.outputs.on == 'true' && steps.inst.outputs.signed != 'true'
+        uses: ./.github/actions/sign-windows
+        with:
+          file: ${{ steps.inst.outputs.path }}
+          name: unsigned-installer
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'aki' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+
       - name: Build and wrap
         run: |
           set -euxo pipefail
-          INST=$(ls dl/*.installer.exe | head -1)
           mkdir -p out
-          tools/aki-setup/ci-build.sh "$INST" out/AkiBrowser-Setup.exe
+          tools/aki-setup/ci-build.sh "${{ steps.inst.outputs.path }}" out/AkiBrowser-Setup.exe
           ls -lh out/AkiBrowser-Setup.exe
+
+      - name: Sign the Dawn Line setup
+        if: steps.signing.outputs.on == 'true'
+        uses: ./.github/actions/sign-windows
+        with:
+          file: out/AkiBrowser-Setup.exe
+          name: unsigned-setup
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'aki' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
 
       - name: Upload Dawn Line setup
         uses: actions/upload-artifact@v4
@@ -67,6 +112,12 @@ jobs:
         with:
           name: aki-windows-setup
           path: dl
+
+      - name: Show the signature Windows sees
+        shell: pwsh
+        run: |
+          $s = Get-AuthenticodeSignature (Resolve-Path dl/AkiBrowser-Setup.exe)
+          Write-Host ("Signature: {0} ({1})" -f $s.Status, $s.SignerCertificate.Subject)
 
       - name: Run setup (self-test) with screenshots
         shell: pwsh

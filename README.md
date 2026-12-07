@@ -31,6 +31,7 @@ A productivity-focused desktop browser for Windows and Linux, built on Gecko (Fi
 - [Project structure](#project-structure)
 - [Contributing](#contributing)
 - [FAQ](#faq)
+- [Code signing policy](#code-signing-policy)
 - [Credits and license](#credits-and-license)
 
 ## Vision
@@ -178,6 +179,17 @@ Building a browser engine is not realistic for a small project. Zen already solv
 
 **Is it affiliated with Zen or Mozilla?**
 No. See [NOTICE](./NOTICE) and the credits below.
+
+## Code signing policy
+
+Free code signing for the Windows installer is provided by [SignPath.io](https://about.signpath.io), with a certificate by the [SignPath Foundation](https://signpath.org). Setup: [docs/code-signing.md](docs/code-signing.md).
+
+- Committers and reviewers: Mithun Sidhaarth
+- Approvers: Mithun Sidhaarth
+
+Every release is built by GitHub Actions from this repository, and each signing request is approved by hand.
+
+Privacy: Aki connects to the sites you visit and to the services a browser needs to work safely, such as safe-browsing lists and extension updates. Optional features that send anything elsewhere, such as Aki AI, only do so when you use them. See the [privacy policy](https://aki-website-murex.vercel.app/privacy.html).
 
 ## Credits and license
 

@@ -2,7 +2,8 @@ name: Windows installer (manual build)
 
 # Manual cloud build of AkiBrowser for Windows x86_64.
 # Adapted from the upstream Zen Browser Windows release workflow:
-# cross-compiles on Linux, no PGO, no signing, no update (MAR) files.
+# cross-compiles on Linux, no PGO, no update (MAR) files. Signs the installer
+# and setup through SignPath once it is set up (docs/code-signing.md).
 # Output: the full offline installer (*.win64.installer.exe) only; the
 # portable zip is optional and off (see the last step).
 # Size: release, en-US only, no debug symbols/PDBs, no crash reporter, max 7z
@@ -14,6 +15,7 @@ name: Windows installer (manual build)
 
 permissions:
   contents: read
+  actions: read
 
 on:
   workflow_dispatch:
@@ -253,6 +255,39 @@ jobs:
             echo "Payload (uncompressed):"; tail -1 /tmp/payload.txt
           fi
 
+      - name: Is code signing set up?
+        # On once the SignPath API token secret and organization id variable
+        # exist (docs/code-signing.md). Until then builds ship unsigned.
+        id: signing
+        env:
+          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ORG" ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Unsigned build::SignPath is not set up (docs/code-signing.md). Windows SmartScreen and Defender may warn about this installer."
+          fi
+
+      - name: Find the full installer
+        id: inst
+        run: echo "path=$(ls ./dist/*.win64.installer.exe | head -1)" >> "$GITHUB_OUTPUT"
+
+      - name: Sign the full installer
+        # Signed before it is wrapped, so the installer the setup window runs
+        # from the temp folder is signed too.
+        if: steps.signing.outputs.on == 'true'
+        uses: ./.github/actions/sign-windows
+        with:
+          file: ${{ steps.inst.outputs.path }}
+          name: unsigned-installer
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'aki' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+
       - name: Build the Dawn Line setup (AkiBrowser-Setup.exe)
         # Wraps the full installer in Aki's own setup window (tools/aki-setup).
         # If this fails, the plain installer below still uploads.
@@ -265,6 +300,20 @@ jobs:
           INST=$(ls ./dist/*.win64.installer.exe | head -1)
           tools/aki-setup/ci-build.sh "$INST" ./dist/AkiBrowser-Setup.exe
           ls -lh ./dist/AkiBrowser-Setup.exe
+
+      - name: Sign the Dawn Line setup
+        # Signing appends the certificate after the setup's payload trailer;
+        # tools/aki-setup reads the trailer from before the certificate.
+        if: steps.dawnline.outcome == 'success' && steps.signing.outputs.on == 'true'
+        uses: ./.github/actions/sign-windows
+        with:
+          file: ./dist/AkiBrowser-Setup.exe
+          name: unsigned-setup
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'aki' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
 
       - name: Upload Dawn Line setup
         if: ${{ steps.dawnline.outcome == 'success' }}
