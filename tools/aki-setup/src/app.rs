@@ -24,7 +24,7 @@ use windows_sys::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObj
 use windows_sys::Win32::UI::Shell::{
     ShellExecuteExW, SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW,
 };
-use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONWARNING, MB_OK, SW_SHOWNORMAL};
 
 const DWMWA_WINDOW_CORNER_PREFERENCE: u32 = 33;
 const DWMWCP_ROUND: u32 = 2;
@@ -32,6 +32,32 @@ const DWMWCP_ROUND: u32 = 2;
 const POLL: Duration = Duration::from_millis(200);
 /// Show the window even if the page never says it is ready.
 const SHOW_TIMEOUT: Duration = Duration::from_secs(3);
+
+/// Setup log: %TEMP%\aki-setup.log (kept after setup closes, for support).
+fn log(msg: &str) {
+    use std::io::Write;
+    let path = std::env::temp_dir().join("aki-setup.log");
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+        let t = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let _ = writeln!(f, "[{t}] {msg}");
+    }
+}
+
+/// AKI_SETUP_SELFTEST=1 (CI on a Windows runner): no prompts; clicks Install
+/// itself once the page is ready, then exits 0 when Aki is installed, 1 on an
+/// install error, 3 if the setup window could not open, 4 on timeout.
+fn selftest() -> bool {
+    std::env::var_os("AKI_SETUP_SELFTEST").is_some()
+}
+
+fn exit_now(temp: &Path, code: i32) -> ! {
+    log(&format!("exit {code}"));
+    let _ = std::fs::remove_dir_all(temp);
+    std::process::exit(code)
+}
 
 #[derive(Debug)]
 enum Ev {
@@ -64,6 +90,7 @@ struct App {
     install_waiting: bool,
     shown: bool,
     demo: bool,
+    temp: PathBuf,
 }
 
 pub fn run() {
@@ -72,6 +99,7 @@ pub fn run() {
     // AKI_SETUP_DEMO=1 runs the whole flow with a pretend install (no payload
     // needed, nothing is installed) for checking the look on a real machine.
     let demo = std::env::var_os("AKI_SETUP_DEMO").is_some();
+    log(&format!("start {} demo={demo} selftest={}", env!("CARGO_PKG_VERSION"), selftest()));
 
     let event_loop = EventLoopBuilder::<Ev>::with_user_event().build();
     let proxy = event_loop.create_proxy();
@@ -115,15 +143,26 @@ pub fn run() {
 
     let webview = match webview {
         Ok(w) => w,
-        Err(_) => {
-            // No WebView2 runtime (rare: it ships with Windows 11 and current
-            // Windows 10). Fall back to the classic installer window.
+        Err(e) => {
+            // No usable WebView2 (rare: it ships with Windows 11 and current
+            // Windows 10). Say why, then fall back to the classic installer.
+            log(&format!("webview failed: {e:?}"));
             drop(window);
+            if selftest() {
+                exit_now(&temp, 3);
+            }
+            let text = format!(
+                "Aki's setup window couldn't open, so the classic installer will run instead.\n\nReason: {e}\n\nDetails are in %TEMP%\\aki-setup.log."
+            );
+            let text = wide(OsStr::new(&text));
+            let title = wide(OsStr::new("Aki Setup"));
+            unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_OK | MB_ICONWARNING) };
             classic_fallback(&temp, demo);
             let _ = std::fs::remove_dir_all(&temp);
             return;
         }
     };
+    log("webview ok");
 
     let mut app = App {
         window,
@@ -135,13 +174,27 @@ pub fn run() {
         install_waiting: false,
         shown: false,
         demo,
+        temp: temp.clone(),
     };
     let started = Instant::now();
+    if selftest() {
+        let temp = temp.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_secs(600));
+            log("selftest timed out");
+            exit_now(&temp, 4);
+        });
+    }
 
     event_loop.run(move |event, _, flow| {
         *flow = if app.shown { ControlFlow::Wait } else { ControlFlow::WaitUntil(started + SHOW_TIMEOUT) };
         match event {
-            Event::NewEvents(StartCause::ResumeTimeReached { .. }) => app.show_window(),
+            Event::NewEvents(StartCause::ResumeTimeReached { .. }) => {
+                if !app.shown {
+                    log("page did not report ready in time; showing the window anyway");
+                }
+                app.show_window();
+            }
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
                 // The silent installer can't be stopped safely halfway.
                 if app.phase != Phase::Installing {
@@ -167,6 +220,7 @@ impl App {
         match ev {
             Ev::Ipc(msg) => return self.on_ipc(&msg),
             Ev::Prepared(r) => {
+                log(&format!("prepared: {:?}", r.as_ref().map(|p| p.display().to_string())));
                 self.installer = Some(r);
                 if self.install_waiting {
                     self.install_waiting = false;
@@ -179,11 +233,19 @@ impl App {
                 }
             }
             Ev::Finished(Ok(())) => {
+                log(&format!("installed into {}", self.target.display()));
                 self.phase = Phase::Done;
                 self.js("aki.show('done',{sub:'Aki is installed.'})");
+                self.selftest_exit(0);
             }
-            Ev::Finished(Err(e)) => self.fail(&e),
+            Ev::Finished(Err(e)) => {
+                log(&format!("install failed: {e}"));
+                self.fail(&e);
+                self.selftest_exit(1);
+            }
             Ev::Declined => {
+                log("admin prompt declined");
+                self.selftest_exit(1);
                 self.phase = Phase::Welcome;
                 self.js(&format!(
                     "aki.show('welcome',{{sub:{}}})",
@@ -195,6 +257,9 @@ impl App {
     }
 
     fn on_ipc(&mut self, msg: &str) -> bool {
+        if msg != "drag" {
+            log(&format!("page: {msg}"));
+        }
         match msg {
             "ready" => {
                 self.js(&format!(
@@ -202,6 +267,9 @@ impl App {
                     js_str(&self.target.display().to_string())
                 ));
                 self.show_window();
+                if selftest() {
+                    let _ = self.proxy.send_event(Ev::Ipc("install".into()));
+                }
             }
             "install" if matches!(self.phase, Phase::Welcome | Phase::Error) => {
                 self.phase = Phase::Installing;
@@ -264,6 +332,17 @@ impl App {
             let r = if demo { demo_install(&proxy) } else { install(&installer, &target, hwnd, &proxy) };
             let _ = proxy.send_event(r);
         });
+    }
+
+    /// In a self-test, leave the screen up a few seconds (for screenshots), then exit.
+    fn selftest_exit(&self, code: i32) {
+        if selftest() {
+            let temp = self.temp.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(4));
+                exit_now(&temp, code);
+            });
+        }
     }
 
     fn fail(&mut self, e: &str) {

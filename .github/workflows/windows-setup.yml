@@ -53,3 +53,58 @@ jobs:
           retention-days: 7
           if-no-files-found: error
           path: out/AkiBrowser-Setup.exe
+
+  test:
+    # Runs the real AkiBrowser-Setup.exe on Windows: the Dawn Line window must
+    # open (not the classic fallback), install Aki silently, and exit cleanly.
+    name: Install test on Windows
+    needs: setup
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download Dawn Line setup
+        uses: actions/download-artifact@v4
+        with:
+          name: aki-windows-setup
+          path: dl
+
+      - name: Run setup (self-test) with screenshots
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          New-Item -ItemType Directory -Force shots | Out-Null
+          function Shot($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $w = 960; $h = [int]($b.Height * $w / $b.Width)
+            $small = New-Object System.Drawing.Bitmap $bmp, $w, $h
+            $path = "shots/$name.jpg"
+            $small.Save($path, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+            $g.Dispose(); $bmp.Dispose(); $small.Dispose()
+            Write-Host ("SHOT {0} {1}" -f $name, [Convert]::ToBase64String([IO.File]::ReadAllBytes($path)))
+          }
+          Remove-Item -ErrorAction SilentlyContinue "$env:TEMP\aki-setup.log"
+          $env:AKI_SETUP_SELFTEST = "1"
+          $p = Start-Process -FilePath (Resolve-Path dl/AkiBrowser-Setup.exe) -PassThru
+          $null = $p.Handle
+          $t = 0
+          while (-not $p.HasExited -and $t -lt 540) {
+            Start-Sleep -Seconds 1; $t++
+            if ($t -in 3, 8, 20, 45) { Shot "t$t" }
+          }
+          if (-not $p.HasExited) { Shot "stuck"; $p.Kill(); $code = 9 } else { $code = $p.ExitCode }
+          Write-Host "--- aki-setup.log ---"
+          Get-Content "$env:TEMP\aki-setup.log" -ErrorAction SilentlyContinue
+          $exe = Join-Path $env:ProgramFiles "AkiBrowser\aki.exe"
+          Write-Host "setup exit code: $code; aki.exe installed: $(Test-Path $exe)"
+          if ($code -ne 0 -or -not (Test-Path $exe)) { exit 1 }
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aki-setup-screenshots
+          retention-days: 7
+          path: shots/
