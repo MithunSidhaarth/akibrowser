@@ -1,0 +1,63 @@
+# One-off: publish an installer that CI already built as a public GitHub
+# pre-release, so the website's Download buttons can fetch the .exe directly.
+# Runs when this file changes on the branch it lives on; nothing is rebuilt.
+name: Publish preview release
+
+on:
+  push:
+    paths:
+      - .github/workflows/publish-preview-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  SOURCE_RUN: '47755772169' # "Windows Dawn Line setup", 2026-12-07, sha d7271e4
+  SOURCE_SHA: d7271e4d0774b211649cd1c9a8bce2fa0f64277f
+  TAG: v1.0.0-preview.1
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the built installer
+        uses: actions/download-artifact@v4
+        with:
+          name: aki-windows-setup
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: dist
+
+      - name: Name it and checksum it
+        run: |
+          ls -la dist
+          exe=$(find dist -iname '*.exe' | head -1)
+          test -n "$exe"
+          mv "$exe" dist/Aki-Setup-1.0-preview-win64.exe
+          (cd dist && sha256sum Aki-Setup-1.0-preview-win64.exe > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Create the pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'NOTES'
+          The first public preview of Aki for Windows (x86_64), based on Zen Browser and built on Gecko.
+
+          **This is an early preview.** Much of what is new in Aki (start pages, Sleep Saver, Aki AI, Now playing, the Chrome Web Store flow) has been written but not yet fully checked in this build. Expect rough edges, and please report what breaks.
+
+          - Installer: offline setup, en-US, release build without debug symbols
+          - Auto-update is switched off on purpose in this preview; download new versions from this page
+          - Verify the download with `SHA256SUMS.txt`
+
+          Aki is an independent browser based on Zen Browser. It is not affiliated with Mozilla or the Zen team. Licensed under the MPL 2.0.
+          NOTES
+          sed -i 's/^          //' notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/Aki-Setup-1.0-preview-win64.exe dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" dist/Aki-Setup-1.0-preview-win64.exe dist/SHA256SUMS.txt \
+              --target "$SOURCE_SHA" --prerelease --title "Aki 1.0 preview 1" --notes-file notes.md
+          fi
