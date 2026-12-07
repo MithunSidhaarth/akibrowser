@@ -13,6 +13,7 @@
  *   aki.design.dawn            → aki-dawn-phase (+ aki-dawn-chrome)
  *   aki.design.floating-canvas → aki-floating-canvas
  *   aki.design.spring          → aki-spring
+ *   aki.design.splash-frame    → aki-splash-frame (dawn ink in the window frame)
  *
  * STATUS: written against this tree's Zen APIs; needs a build to verify.
  */
@@ -22,6 +23,7 @@ import { DAWN_PHASES, dawnPhaseForHour, msUntilNextPhase } from "chrome://browse
 const FLAGS = {
   "aki.design.floating-canvas": "aki-floating-canvas",
   "aki.design.spring": "aki-spring",
+  "aki.design.splash-frame": "aki-splash-frame",
 };
 const DAWN_PREF = "aki.design.dawn";
 
@@ -31,6 +33,7 @@ class AkiDesignController {
 
   init() {
     const root = document.documentElement;
+    this.#addSplashLayer();
     for (const [pref, attr] of Object.entries(FLAGS)) {
       const apply = () => root.toggleAttribute(attr, Services.prefs.getBoolPref(pref, true));
       this.#watch(pref, apply);
@@ -47,6 +50,19 @@ class AkiDesignController {
     for (const [pref, fn] of this.#prefs) {
       Services.prefs.removeObserver(pref, fn);
     }
+  }
+
+  // The dawn ink-splash layer behind the floating page. It sits inside
+  // #zen-browser-background (above the space colour, below the sidebar and
+  // page), so it only shows in the window frame around the page.
+  #addSplashLayer() {
+    const bg = document.getElementById("zen-browser-background");
+    if (!bg || bg.querySelector(".aki-splash-frame")) {
+      return;
+    }
+    const layer = document.createElement("div");
+    layer.className = "aki-splash-frame";
+    bg.appendChild(layer);
   }
 
   #watch(pref, fn) {

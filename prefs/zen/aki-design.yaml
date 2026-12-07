@@ -19,6 +19,11 @@
 - name: aki.design.spring
   value: true
 
+# Dawn ink splash (the welcome screen's colours) in the window frame around
+# the floating page.
+- name: aki.design.splash-frame
+  value: true
+
 # 5. Sleep Saver: setting/resting tab states + "N tabs resting · X freed" note.
 - name: aki.sleep-saver.enabled
   value: true
