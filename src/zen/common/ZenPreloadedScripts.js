@@ -60,6 +60,17 @@
     ChromeUtils.importESModule(script, { global: "current" });
   }
 
+  // Aki: launch animation (src/aki/launch). Loaded right after ZenStartup so
+  // its overlay is up before the window's first paint and it can wait on
+  // gZenStartup.promiseInitialized to hand off. Little windows never play it.
+  if (!document.documentElement.hasAttribute("zen-little-window")) {
+    try {
+      ChromeUtils.importESModule("chrome://browser/content/aki/AkiLaunch.mjs", { global: "current" });
+    } catch (e) {
+      console.error("Aki: failed to load the launch animation", e);
+    }
+  }
+
   // Aki: mac-style window controls (traffic lights). Reflect the boolean pref
   // onto :root[aki-window-controls] so aki-window-controls.css can style the
   // native titlebar buttons, and keep it in sync if the pref changes.

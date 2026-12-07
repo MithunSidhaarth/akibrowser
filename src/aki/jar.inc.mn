@@ -24,3 +24,8 @@
         content/browser/aki/aki-ai-text.mjs                                     (../../aki/ai/aki-ai-text.mjs)
         content/browser/aki/aki-ai.css                                          (../../aki/ai/aki-ai.css)
         content/browser/aki/aki-polish.css                                      (../../aki/design/aki-polish.css)
+        content/browser/aki/AkiLaunch.mjs                                       (../../aki/launch/AkiLaunch.mjs)
+        content/browser/aki/aki-launch-motion.mjs                               (../../aki/launch/aki-launch-motion.mjs)
+        content/browser/aki/aki-launch-player.mjs                               (../../aki/launch/aki-launch-player.mjs)
+        content/browser/aki/aki-launch-state.mjs                                (../../aki/launch/aki-launch-state.mjs)
+        content/browser/aki/aki-launch.css                                      (../../aki/launch/aki-launch.css)
