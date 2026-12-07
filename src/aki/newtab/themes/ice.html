@@ -19,7 +19,7 @@
     --cube:linear-gradient(160deg,rgba(210,235,255,.30),rgba(120,170,230,.08) 60%,rgba(170,125,230,.14));
     --shine:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));
     --cube-sh:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -10px 20px rgba(90,150,220,.18),0 0 0 1px rgba(190,225,255,.25),0 24px 40px rgba(0,0,0,.45);
-    --fog1:rgba(90,150,220,.35);--fog2:rgba(170,125,230,.28);
+    --fog1:rgba(255,126,176,.42);--fog2:rgba(141,123,255,.4);--fog3:rgba(255,158,122,.3);
     --w-ink:var(--ink);--w-mute:var(--dim);--w-chip:var(--chip);--w-chip-hover:rgba(180,215,255,.13);--w-line:var(--line);--w-solid:#9fd8ff;--w-accent-ink:#fff;
     --w-l0:rgba(180,215,255,.08);--w-l1:#24496e;--w-l2:#3d7db8;--w-l3:#7fc0f0;--w-l4:#d6eeff;
     --lv-bg:#0e1622;--lv-ink:#eaf4ff;--lv-mute:rgba(200,222,245,.62);--lv-line:rgba(180,215,255,.2);--lv-field:rgba(180,215,255,.07)}
@@ -28,13 +28,18 @@
     --cube:linear-gradient(160deg,rgba(255,255,255,.95),rgba(225,238,250,.75) 60%,rgba(238,225,250,.8));
     --shine:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));
     --cube-sh:inset 0 1px 0 #fff,inset 0 -10px 20px rgba(120,170,230,.16),0 0 0 1px rgba(120,170,230,.22),0 22px 36px rgba(40,80,130,.16);
-    --fog1:rgba(160,205,245,.55);--fog2:rgba(255,126,176,.2);
+    --fog1:rgba(255,126,176,.3);--fog2:rgba(141,123,255,.26);--fog3:rgba(255,158,122,.24);
     --w-chip-hover:rgba(40,80,130,.09);--w-solid:#ff7eb0;--w-l0:rgba(40,80,130,.07);--w-l1:#cfe5f8;--w-l2:#8cc2ee;--w-l3:#4c93d6;--w-l4:#1f5f9e;
     --lv-bg:#fff;--lv-ink:#16202c;--lv-mute:rgba(30,45,65,.62);--lv-line:rgba(40,70,110,.16);--lv-field:rgba(40,80,130,.05)}
-  body{display:block;overflow-x:hidden;overflow-y:auto;min-height:100%;background:var(--bg);color:var(--ink);transition:background .5s,color .5s}
-  .fog{position:fixed;border-radius:50%;pointer-events:none;filter:blur(90px)}
-  .fog.a{left:-200px;top:-260px;width:900px;height:700px;background:var(--fog1)}
-  .fog.b{right:-240px;bottom:-300px;width:900px;height:700px;background:var(--fog2)}
+  body{display:block;overflow-x:hidden;overflow-y:auto;min-height:100%;color:var(--ink);transition:background .5s,color .5s;
+    background:
+      radial-gradient(1100px 620px at 50% -140px,color-mix(in srgb,var(--fog1) 70%,transparent),transparent 72%),
+      radial-gradient(900px 520px at 100% 108%,color-mix(in srgb,var(--fog2) 70%,transparent),transparent 72%),
+      var(--bg)}
+  .fog{position:fixed;border-radius:50%;pointer-events:none;filter:blur(100px);opacity:.9}
+  .fog.a{left:-180px;top:-240px;width:820px;height:680px;background:var(--fog1)}
+  .fog.b{right:-220px;bottom:-280px;width:860px;height:700px;background:var(--fog2)}
+  .fog.c{left:50%;top:-180px;width:900px;height:520px;margin-left:-450px;background:var(--fog3)}
   .mono{font-family:var(--aki-mono);font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
   .glass{background:var(--glass);box-shadow:var(--edge);backdrop-filter:blur(18px)}
   .rail{position:fixed;left:16px;top:16px;bottom:16px;width:60px;border-radius:20px;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:10px;box-sizing:border-box;z-index:2}
@@ -82,7 +87,7 @@
 </style>
 </head>
 <body data-mode="dark">
-<div class="fog a" aria-hidden="true"></div><div class="fog b" aria-hidden="true"></div>
+<div class="fog a" aria-hidden="true"></div><div class="fog b" aria-hidden="true"></div><div class="fog c" aria-hidden="true"></div>
 <nav class="rail glass" aria-label="Spaces"><div class="logo" aria-hidden="true"></div><hr><div id="spaces" style="display:flex;flex-direction:column;gap:10px"></div></nav>
 <header class="hud"><span class="mono" id="crumb">AKI / LAUNCHPAD</span><span class="mono" id="rest"></span><button class="mono glass" id="mode">Light mode</button></header>
 <main>
