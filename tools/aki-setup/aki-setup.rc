@@ -12,9 +12,12 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "AkiBrowser"
-      VALUE "FileDescription", "AkiBrowser Setup"
-      VALUE "ProductName", "AkiBrowser"
+      VALUE "CompanyName", "Aki"
+      VALUE "FileDescription", "Aki Browser Setup"
+      VALUE "FileVersion", "1.0.0.0"
+      VALUE "InternalName", "aki-setup"
+      VALUE "ProductName", "Aki Browser"
+      VALUE "ProductVersion", "1.0.0.0"
       VALUE "OriginalFilename", "aki-setup.exe"
       VALUE "LegalCopyright", "MPL 2.0. Based on Zen Browser."
     END
