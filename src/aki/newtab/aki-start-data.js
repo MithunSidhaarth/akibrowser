@@ -250,17 +250,21 @@
     reading() {
       refresh();
       if (bridge && bridge.reading) return { sample: false, ...bridge.reading };
+      // On a build with no tab to pick up, say so instead of a made-up item.
+      if (AkiData.live) return { sample: false, title: "Nothing to pick up yet", left: "Your last tab shows here" };
       return { sample: true, title: "The slow web is back", left: "8 min left", progress: 0.62 };
     },
 
     /** Media playing in any tab. Live when the bridge provides it. */
     playing() {
       if (bridge && bridge.playing) return { sample: false, ...bridge.playing };
+      if (AkiData.live) return { sample: false, title: "Nothing playing", from: "Audio from any tab shows here" };
       return { sample: true, title: "Lo-fi mornings", from: "from Music space" };
     },
 
     /** Developer data (localhost ports, PRs). Hidden unless the bridge has it. */
     dev() {
+      refresh();
       if (bridge && bridge.dev) return { sample: false, ...bridge.dev };
       return { sample: true, ports: [], prs: [] };
     },

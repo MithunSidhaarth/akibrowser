@@ -360,8 +360,7 @@
     } catch (e) { console.error("aki-newtab: cursor", e); }
     bridge.actions = actions;
     if (window.__akiNewtab && window.__akiNewtab.tiles) bridge.tiles = window.__akiNewtab.tiles;
-    // Dev data (localhost ports, PRs) needs a dedicated probe that does not
-    // exist yet; it stays absent so themes say "shown on a build" honestly.
+    bridge.dev = devData;
     window.__akiNewtab = bridge;
 
     // Sleep Saver + tracker stats, if the browser window exposed them.
@@ -384,7 +383,37 @@
     }
   }
 
+  // Dev themes: which common local dev-server ports answer, with the page
+  // title. Only probed while a dev-* theme is chosen, and again whenever the
+  // page is shown. Read-only GETs to localhost, 800 ms timeout each.
+  // ponytail: fixed port list; make it a pref if people ask for others.
+  const DEV_PORTS = [3000, 3001, 4200, 5000, 5173, 8000, 8080, 8888];
+  let devData = { ports: [], prs: [] };
+  async function probeDev() {
+    let theme = "";
+    try { theme = Services.prefs.getStringPref(THEME_PREF, ""); } catch (e) {}
+    if (!theme.startsWith("dev-")) return;
+    const found = await Promise.all(DEV_PORTS.map(async (port) => {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 800);
+      try {
+        const r = await fetch("http://localhost:" + port + "/", { signal: ctl.signal, credentials: "omit", cache: "no-store" });
+        let title = "";
+        try { const m = (await r.text()).slice(0, 20000).match(/<title[^>]*>([^<]{1,60})/i); title = m ? m[1].trim() : ""; } catch (e) {}
+        return { port, up: true, title };
+      } catch (e) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }));
+    devData = { ports: found.filter(Boolean), prs: [] };
+    if (window.__akiNewtab) window.__akiNewtab.dev = devData;
+    notify();
+  }
+
   build();
+  probeDev();
   readTiles().then((tiles) => {
     window.__akiNewtab.tiles = tiles;
     notify();
@@ -395,6 +424,7 @@
     if (document.visibilityState === "visible") {
       build();
       notify();
+      probeDev();
     }
   });
 

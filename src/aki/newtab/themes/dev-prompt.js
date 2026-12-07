@@ -124,5 +124,8 @@
   }, true);
   akiWireSearch(document.getElementById("searchform"), q);
   render();
+  // Local servers arrive from the browser a moment after load; redraw then.
+  var portSig = JSON.stringify(dev.ports || []);
+  d.onUpdate(function () { if (JSON.stringify(d.dev().ports || []) !== portSig) location.reload(); });
   q.focus();
 })();
