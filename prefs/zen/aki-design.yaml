@@ -24,6 +24,11 @@
 - name: aki.design.splash-frame
   value: true
 
+# Design polish (src/aki/design/aki-polish.css): tab rhythm, quiet address
+# bar, space hues, one depth, one spring, type and spacing. Off = Zen look.
+- name: aki.design.polish
+  value: true
+
 # 5. Sleep Saver: setting/resting tab states + "N tabs resting · X freed" note.
 - name: aki.sleep-saver.enabled
   value: true

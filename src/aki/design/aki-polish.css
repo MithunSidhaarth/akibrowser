@@ -1,0 +1,96 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Aki design polish (the "Design polish" mockups, 2026-12-07). All six are
+ * gated on :root[aki-polish], set by AkiDesign.mjs from aki.design.polish,
+ * so one switch puts everything back the way Zen draws it. CSS only.
+ *
+ *  1. Tab rhythm      one row height, active tab lifts with a soft shadow
+ *  2. Quiet address   page-action icons rest at half strength until you
+ *     bar             point at the bar; a dawn ring when you type. (The bar
+ *                     already shows the domain only, Zen's
+ *                     zen.urlbar.show-domain-only-in-sidebar, and trims
+ *                     https://.)
+ *  3. Space hues      the page's edge takes a whisper of the space colour
+ *  4. One depth       8px float, 14px corners; menus and panels share 12px
+ *  5. One spring      hover and selection use the Aki spring
+ *  6. Type & spacing  three sizes (11.5 / 13 / 15px), tighter tracking
+ *
+ * Needs a build to verify.
+ */
+
+:root[aki-polish] {
+  --aki-type-s: 11.5px;
+  --aki-type-m: 13px;
+  --aki-type-l: 15px;
+  --aki-polish-space: var(--aki-active-space-color, var(--zen-primary-color));
+
+  /* ---- 1. Tab rhythm + 6. type ---------------------------------------- */
+  & #tabbrowser-tabs .tabbrowser-tab:not([zen-essential]) {
+    --tab-min-height: 34px;
+
+    & .tab-label {
+      font-size: var(--aki-type-m);
+      letter-spacing: -0.005em;
+    }
+    & > .tab-stack > .tab-background {
+      transition:
+        background-color 180ms var(--aki-spring, ease),
+        filter 260ms var(--aki-spring, ease) !important;
+    }
+    &[visuallyselected] > .tab-stack > .tab-background {
+      filter: drop-shadow(0 1px 1px rgba(20, 10, 40, .06)) drop-shadow(0 3px 8px rgba(20, 10, 40, .08));
+    }
+  }
+  & .zen-current-workspace-indicator-name,
+  & .tab-group-label {
+    font-size: var(--aki-type-m);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- 2. Quiet address bar ------------------------------------------- */
+  & #urlbar .urlbar-input {
+    font-size: var(--aki-type-m);
+  }
+  & #page-action-buttons > :not(#aki-media-pill, #aki-ai-urlbar-button) {
+    transition: opacity 160ms ease;
+  }
+  & #urlbar:not(:hover, [focused]) #page-action-buttons > :not(#aki-media-pill, #aki-ai-urlbar-button) {
+    opacity: .5;
+  }
+  & #urlbar[focused]:not([breakout-extend]) > #urlbar-background {
+    outline: 1.5px solid color-mix(in srgb, var(--zen-primary-color) 55%, transparent);
+    outline-offset: -1.5px;
+  }
+
+  /* ---- 3. Space hues -------------------------------------------------- */
+  &[aki-floating-canvas]:not([inDOMFullscreen="true"]):not([popup-window]):not([zen-little-window]) .browserSidebarContainer {
+    outline: 1px solid color-mix(in srgb, var(--aki-polish-space) 24%, transparent);
+    outline-offset: -1px;
+  }
+
+  /* ---- 4. One depth --------------------------------------------------- */
+  &[aki-floating-canvas]:not([inDOMFullscreen="true"]):not([popup-window]):not([zen-little-window]) {
+    --zen-element-separation: 8px !important;
+  }
+  & menupopup,
+  & panel:not(#aki-ai-panel) {
+    --panel-border-radius: 12px;
+  }
+
+  /* ---- 6. Small text: one size ---------------------------------------- */
+  & #zen-sidebar-foot-buttons,
+  & .aki-ai-hint,
+  & #aki-sleep-note {
+    font-size: var(--aki-type-s);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[aki-polish] #tabbrowser-tabs .tabbrowser-tab > .tab-stack > .tab-background {
+    transition: none !important;
+  }
+}

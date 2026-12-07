@@ -14,6 +14,8 @@
  *   aki.design.floating-canvas → aki-floating-canvas
  *   aki.design.spring          → aki-spring
  *   aki.design.splash-frame    → aki-splash-frame (dawn ink in the window frame)
+ *   aki.design.polish          → aki-polish (tab rhythm, quiet bar, space hues,
+ *                                one depth, one spring, type; aki-polish.css)
  *
  * STATUS: written against this tree's Zen APIs; needs a build to verify.
  */
@@ -24,6 +26,7 @@ const FLAGS = {
   "aki.design.floating-canvas": "aki-floating-canvas",
   "aki.design.spring": "aki-spring",
   "aki.design.splash-frame": "aki-splash-frame",
+  "aki.design.polish": "aki-polish",
 };
 const DAWN_PREF = "aki.design.dawn";
 
@@ -40,7 +43,11 @@ class AkiDesignController {
     }
     this.#watch(DAWN_PREF, () => this.#applyDawn());
 
-    window.addEventListener("ZenWorkspacesUIUpdate", () => this.#applyDawn());
+    window.addEventListener("ZenWorkspacesUIUpdate", () => {
+      this.#applyDawn();
+      this.#applySpaceHue();
+    });
+    this.#applySpaceHue();
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.#applyDawn());
     window.addEventListener("unload", () => this.uninit(), { once: true });
   }
@@ -96,6 +103,25 @@ class AkiDesignController {
     const tintIsDark = phase === "night";
     root.toggleAttribute("aki-dawn-chrome", !this.#activeSpaceHasTheme() && dark === tintIsDark);
     this.#dawnTimer = setTimeout(() => this.#applyDawn(), msUntilNextPhase(now));
+  }
+
+  // Polish 3, space hues: expose the active space's own colour (its first
+  // theme dot) as --aki-active-space-color for aki-polish.css and the
+  // sidebar. Spaces without a theme fall back to the accent in CSS.
+  #applySpaceHue() {
+    const root = document.documentElement;
+    let color = "";
+    try {
+      const dot = gZenWorkspaces.getActiveWorkspace()?.theme?.gradientColors?.find(c => c && c.c);
+      if (dot) {
+        color = Array.isArray(dot.c) ? `rgb(${dot.c.slice(0, 3).map(n => Math.round(Number(n) || 0)).join(", ")})` : String(dot.c);
+      }
+    } catch (e) {}
+    if (color) {
+      root.style.setProperty("--aki-active-space-color", color);
+    } else {
+      root.style.removeProperty("--aki-active-space-color");
+    }
   }
 
   #activeSpaceHasTheme() {
