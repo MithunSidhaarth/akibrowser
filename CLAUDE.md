@@ -173,6 +173,11 @@ Branch for this environment if direct `main` push is blocked:
   Perplexity, never auto-sends), Ask this page, TL;DR, Recall (on-device
   index), Tidy tabs, Compare tabs, Rewrite; and six polish items behind
   `aki.design.polish`. `docs/aki-features.md` §9–10.
+- **Launch animation** (2026-12-07, written, needs a build): Apple-style
+  Dawn Line mark reveal on the first window, built from the user's motion kits
+  (motionspec easings/endcard + Dawn Line colours/sweep). `src/aki/launch/`,
+  `prefs/zen/aki-launch.yaml`, preview `tools/aki/launch-preview.html`.
+  `docs/aki-features.md` §11.
 - Windows installer build has succeeded on CI (release, en-US only,
   debug-symbols disabled). Last known-good sha at that time: `6ffdf20`; latest green build: `d628691`
   (2026-12-05, run 47460941148) — built, but in-browser behaviour still unverified.
@@ -242,7 +247,7 @@ User wants it **"very very light."** Current state:
 ## 8. How to verify what CAN be verified here
 
 - JS unit tests: `node --test "tools/chrome-compat/tests/*.test.mjs"` and
-  `node --test "tools/aki/tests/*.test.mjs"` (28 tests, all green as of 2026-12-04).
+  `node --test "tools/aki/tests/*.test.mjs"` (all green as of 2026-12-07).
 - Pref YAML sanity: `python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f
   in glob.glob('prefs/**/*.yaml',recursive=True)]"`.
 - Static look of a start-page theme: open `src/aki/newtab/themes/<id>.html` in

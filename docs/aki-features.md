@@ -347,3 +347,52 @@ quiet address bar (page-action icons rest at 50%, dawn focus ring), space hues
 (page edge tinted with the space's own colour, `--aki-active-space-color` set
 by `AkiDesign.mjs`), one depth (8px float, 12px menus/panels), one spring on
 tab hover/selection, type scale 11.5/13/15px.
+
+## 11. Launch animation — *Written (unverified in build)*
+
+An Apple-style launch: while the first window starts, a full-window overlay
+shows the Dawn Line "a" drawing itself over a dawn glow (outer arc, inner arc,
+then the stem settling on a spring), one soft settle pulse, a light sheen, a
+sonar ring, and "aki" lifting out of a blur letter by letter. Once the window
+is ready the mark lifts away and the browser settles in behind it (scale
+0.975 → 1 on a calm spring).
+
+Built from the user's motion kits:
+- **motionspec** (`github.com/MithunSidhaarth/motionspec`, MIT): the easing set
+  is a port of `motionspec/ease.py` (`spring`, `bezier`, `out_expo`, `stagger`,
+  `punch`…) and the reveal follows its `endcard` scene (glow → logo on a spring
+  → name → sonar ring). Its quality rubric is checked in the tests: first
+  motion within 0.6 s, no still stretch over 1.2 s. `spring()` is checked
+  against the Python original's value.
+- **Dawn Line** (the "AKI SETUP" installer kit): colours `#FF9688 → #EE7FC0 →
+  #AA7DE6` on `#FCFBFD` (dark: `#0E0C12`), 600 / -0.04em display type, and the
+  sweep curve `cubic-bezier(.6,0,.2,1)` for the arc draw and the sheen.
+
+Each easing is turned into a CSS `linear()` string and run with the Web
+Animations API, so it is compositor-driven (no rAF loop).
+
+Timing: intro 1.75 s; the overlay stays until `gZenStartup.promiseInitialized`
+(layout + session restore) or 4.5 s at most; exit 0.7 s. Click or any key
+skips. Only the first window of a session plays it (a shared-global flag in
+`aki-launch-state.mjs`); not for the first-run welcome (it has its own intro),
+popups, little windows, kiosk, headless or automation. Reduced motion: the
+finished mark, no movement, a 0.25 s crossfade.
+
+Files:
+- `src/aki/launch/aki-launch-motion.mjs` — easings + choreography as data
+  (pure; `tools/aki/tests/launch-motion.test.mjs`).
+- `src/aki/launch/aki-launch-player.mjs` — builds the overlay, plays tracks.
+- `src/aki/launch/AkiLaunch.mjs` — per-window gating, hold, skip, hand-off;
+  imported from `ZenPreloadedScripts.js` right after `ZenStartup.mjs`.
+- `src/aki/launch/aki-launch.css` — linked from `zen-assets.inc.xhtml`.
+- `prefs/zen/aki-launch.yaml` — `aki.launch.enabled` (true),
+  `aki.launch.every-window` (false; turn on to see it on every Ctrl+N).
+- Preview: `tools/aki/launch-preview.html` (same modules; serve the repo root
+  over http). `?theme=dark`, `?reduced=1`, `?hold=1`, `?ready=<s>`.
+
+To verify in a build: the overlay appears before the first paint (no flash
+of the half-built window), the hand-off is smooth on session restore with
+many tabs, `#browser`'s transform during the exit causes no popup glitches,
+and `aki-launch-state.mjs` really is shared across windows (if not, every
+window would play it; the fallback is the `every-window` pref staying off and
+checking `Services.wm`).

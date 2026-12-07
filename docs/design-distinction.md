@@ -28,8 +28,9 @@ running browser. Full inventory: `docs/rebrand-inventory.md`.
    (`#ff9e7a → #ff7eb0 → #8d7bff`): active workspace pill, pinned-tab ring,
    new-tab, URL-bar focus. Zen generates its accent from a user color; we ship
    Dawn as the default. CSS in `src/zen/common/styles/`.
-2. **Loading animation** — replace the startup animation with one of the 5
-   Dawn-arc candidates in `branding-src/loading-animations.html` (you pick).
+2. **Loading animation** — *done 2026-12-07*: an Apple-style launch built
+   from the user's motion kits (motionspec + Dawn Line). See
+   `docs/aki-features.md` §11.
 3. **Tinted space pills** — give each workspace a soft dawn-tinted pill shape
    instead of Zen's default, so the sidebar reads as Aki.
 4. **Branded tab-unload micro-interaction** — when a tab auto-unloads (the RAM
