@@ -8,15 +8,15 @@ import { SVG, HOTSPOT, cursor, pageCss, chromeCss, startPageCss } from "../../..
 
 test("cursor images are small, self-contained SVGs", () => {
   for (const [k, svg] of Object.entries(SVG)) {
-    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="32" height="32"/, k);
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="22" height="22"/, k);
     assert.ok(!/href=|<script|<image/i.test(svg), k + " must not load anything");
     const [x, y] = HOTSPOT[k];
-    assert.ok(x >= 0 && x < 32 && y >= 0 && y < 32, k + " hotspot inside image");
+    assert.ok(x >= 0 && x < 22 && y >= 0 && y < 22, k + " hotspot inside image");
   }
 });
 
 test("every cursor value has a system fallback", () => {
-  assert.match(cursor("arrow", "default"), /^url\("data:image\/svg\+xml,[^"]+"\) 6 4, default$/);
+  assert.match(cursor("arrow", "default"), /^url\("data:image\/svg\+xml,[^"]+"\) 4 3, default$/);
   for (const css of [pageCss(), chromeCss(), startPageCss()]) {
     for (const m of css.matchAll(/cursor: ([^;]+);/g)) {
       assert.match(m[1], /\) \d+ \d+, (default|pointer|text)( !important)?$/, m[1].slice(-40));

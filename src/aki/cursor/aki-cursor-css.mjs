@@ -19,24 +19,27 @@ const DAWN = '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0
 
 export const SVG = {
   arrow:
-    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><defs>' + DAWN + "</defs>" +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32"><defs>' + DAWN + "</defs>" +
     '<path d="M6 4.5v20.2l5.3-4.9 3.4 7.6 3.5-1.5-3.4-7.5h7.2z" fill="#000" opacity=".22" transform="translate(1 1.4)"/>' +
     '<path d="M6 4.5v20.2l5.3-4.9 3.4 7.6 3.5-1.5-3.4-7.5h7.2z" fill="none" stroke="#16202c" stroke-opacity=".45" stroke-width="3.4" stroke-linejoin="round"/>' +
     '<path d="M6 4.5v20.2l5.3-4.9 3.4 7.6 3.5-1.5-3.4-7.5h7.2z" fill="url(#g)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   pointer:
-    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><defs>' + DAWN + "</defs>" +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32"><defs>' + DAWN + "</defs>" +
     '<circle cx="16" cy="16.8" r="9" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="5"/>' +
     '<circle cx="16" cy="16" r="9" fill="none" stroke="#16202c" stroke-opacity=".35" stroke-width="6.6"/>' +
     '<circle cx="16" cy="16" r="9" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="5"/>' +
     '<circle cx="16" cy="16" r="9" fill="none" stroke="url(#g)" stroke-width="3"/>' +
     '<circle cx="16" cy="16" r="2.6" fill="url(#g)" stroke="#fff" stroke-width="1"/></svg>',
   text:
-    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32">' +
     '<path d="M12 6.5c2 0 3.2.6 4 1.6.8-1 2-1.6 4-1.6M12 25.5c2 0 3.2-.6 4-1.6.8 1 2 1.6 4 1.6M16 8v16M13.5 16h5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' +
     '<path d="M12 6.5c2 0 3.2.6 4 1.6.8-1 2-1.6 4-1.6M12 25.5c2 0 3.2-.6 4-1.6.8 1 2 1.6 4 1.6M16 8v16M13.5 16h5" fill="none" stroke="#16202c" stroke-width="1.6" stroke-linecap="round"/></svg>',
 };
 
-export const HOTSPOT = { arrow: [6, 4], pointer: [16, 16], text: [16, 16] };
+// Drawn on a 32-unit grid and shown at 22px (30% smaller than the 32px
+// original). Hotspots are in shown pixels: the 32-grid points times 22/32.
+export const SIZE = 22;
+export const HOTSPOT = { arrow: [4, 3], pointer: [11, 11], text: [11, 11] };
 
 export function dataUri(svg) {
   return "data:image/svg+xml," + encodeURIComponent(svg);
