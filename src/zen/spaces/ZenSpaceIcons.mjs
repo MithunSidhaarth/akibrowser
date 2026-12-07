@@ -138,6 +138,18 @@ class nsZenWorkspaceIcons extends MozXULElement {
       button.style.removeProperty("--aki-space-color");
     }
 
+    // Aki: a visible name next to the icon. aki-sidebar.css shows it only in
+    // the expanded sidebar; everywhere else it stays hidden.
+    let name = button.querySelector("label.aki-space-name");
+    if (!name) {
+      name = document.createXULElement("label");
+      name.setAttribute("class", "aki-space-name");
+      button.appendChild(name);
+    }
+    if (name.textContent !== workspace.name) {
+      name.textContent = workspace.name;
+    }
+
     const isSvgIcon = !!workspace.icon?.endsWith(".svg");
     const hasIcon = gZenWorkspaces.workspaceHasIcon(workspace);
 

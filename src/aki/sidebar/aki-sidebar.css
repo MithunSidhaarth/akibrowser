@@ -63,6 +63,36 @@
     fill: var(--aki-space-color, var(--zen-sidebar-themed-icon-fill));
   }
 
+  /* Space names next to the icons, while the sidebar is expanded. Buttons
+   * grow to fit the name (up to 104px; longer names get an ellipsis). */
+  :root[zen-sidebar-expanded="true"] #zen-workspaces-button toolbarbutton {
+    max-width: 104px !important;
+    min-width: var(--zen-size-30);
+    width: auto;
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    gap: 6px;
+    padding-inline: 8px 10px !important;
+
+    & .zen-workspace-icon {
+      position: static !important;
+      flex-shrink: 0;
+    }
+
+    & .aki-space-name {
+      display: block;
+      order: 1;
+      min-width: 0;
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .tabbrowser-tab > .tab-stack > .tab-content {
       transition: none;
@@ -83,4 +113,9 @@
   :root[zen-should-be-dark-mode="true"] #zen-browser-background {
     background-color: rgba(20, 20, 24, 0.75);
   }
+}
+
+/* Space names are only shown by the clean-sidebar rules above. */
+#zen-workspaces-button .aki-space-name {
+  display: none;
 }
