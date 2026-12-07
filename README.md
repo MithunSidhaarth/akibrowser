@@ -5,21 +5,44 @@
    -->
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="branding-src/aki-wordmark-white.svg">
-    <img alt="AkiBrowser" src="branding-src/aki-wordmark.svg" width="520">
-  </picture>
+  <img alt="Aki Browser. A calm, private browser." src="branding-src/4-aki-banner.png" width="100%">
 </p>
 
-# AkiBrowser
+<p align="center">
+  <a href="https://akibrowser.tech"><b>akibrowser.tech</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/MithunSidhaarth/akibrowser/releases/tag/v1.0.0-preview.1"><b>Download for Windows</b></a>
+</p>
 
-A productivity-focused desktop browser for Windows and Linux, built on Gecko (Firefox).
+<p align="center">
+  <a href="./LICENSE"><img alt="License: MPL 2.0" src="https://img.shields.io/badge/license-MPL--2.0-5d4181?style=flat-square"></a>
+  <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-d880ab?style=flat-square">
+  <img alt="Engine: Gecko" src="https://img.shields.io/badge/engine-Gecko-f3a39f?style=flat-square">
+  <img alt="Status: preview" src="https://img.shields.io/badge/status-preview-2d2556?style=flat-square">
+</p>
 
-> **Early stage.** Many Aki-specific features are now written and land in the
-> repository, and a Windows installer builds successfully on CI. But "in the
-> repo and builds" is not the same as "verified working in the browser" — most
-> of these features have **not yet been clicked through in a running build**.
-> Status below distinguishes the two. Nothing here is a finished, QA'd product.
+# Aki Browser
+
+**A calm, private browser.** Aki rests the tabs you aren't using, blocks what follows you around, and opens to a start page you'll actually like.
+
+Free and open source. Built on Gecko, the Firefox engine. Windows today.
+
+## Download
+
+Get the Windows installer from the [latest release](https://github.com/MithunSidhaarth/akibrowser/releases/tag/v1.0.0-preview.1), or visit [akibrowser.tech](https://akibrowser.tech). This is a preview, so expect rough edges.
+
+## What it does
+
+- **Calm:** unused background tabs are rested to free memory, with a note showing how much.
+- **Private:** strict tracker blocking is on by default.
+- **A start page you'll like:** nine switchable themes, chosen in Settings.
+- **Vertical tabs and workspaces, and split view,** inherited from the Zen base.
+- **Extensions:** Chrome extension compatibility tooling and an "Add from Chrome Web Store" flow.
+
+Several of these are written and build in CI but have not been click-through verified in a running build yet. The [Roadmap](#roadmap) shows exactly which.
+
+## Open source
+
+Aki is licensed under the [Mozilla Public License 2.0](./LICENSE). It is based on [Zen Browser](https://github.com/zen-browser/desktop), which is built on Mozilla Firefox. See [Credits and license](#credits-and-license).
 
 ## Contents
 
