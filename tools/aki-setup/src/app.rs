@@ -129,17 +129,33 @@ pub fn run() {
     center(&window);
     round_corners(&window);
 
-    let mut ctx = WebContext::new(Some(temp.join("webview")));
-    let ipc_proxy = proxy.clone();
-    let webview = WebViewBuilder::new_with_web_context(&mut ctx)
-        .with_html(page_html())
-        .with_background_color((252, 251, 253, 255))
-        .with_devtools(false)
-        .with_hotkeys_zoom(false)
-        .with_ipc_handler(move |req| {
-            let _ = ipc_proxy.send_event(Ev::Ipc(req.body().clone()));
-        })
-        .build(&window);
+    // WebView2 keeps its profile in a data folder. Try a fresh one in temp,
+    // then one in local app data, before giving up on the setup window.
+    let mut data_dirs = vec![temp.join("webview")];
+    if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        data_dirs.push(PathBuf::from(local).join(BRAND_DIR).join("setup-webview"));
+    }
+    let mut webview = Err(wry::Error::MessageSender);
+    let mut contexts = Vec::new();
+    for dir in data_dirs {
+        let _ = std::fs::create_dir_all(&dir);
+        contexts.push(WebContext::new(Some(dir.clone())));
+        let ctx = contexts.last_mut().unwrap();
+        let ipc_proxy = proxy.clone();
+        webview = WebViewBuilder::new_with_web_context(ctx)
+            .with_html(page_html())
+            .with_background_color((252, 251, 253, 255))
+            .with_devtools(false)
+            .with_hotkeys_zoom(false)
+            .with_ipc_handler(move |req| {
+                let _ = ipc_proxy.send_event(Ev::Ipc(req.body().clone()));
+            })
+            .build(&window);
+        match &webview {
+            Ok(_) => break,
+            Err(e) => log(&format!("webview failed with data folder {}: {e:?}", dir.display())),
+        }
+    }
 
     let webview = match webview {
         Ok(w) => w,
