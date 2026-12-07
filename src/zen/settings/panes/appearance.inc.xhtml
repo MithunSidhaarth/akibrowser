@@ -47,6 +47,37 @@
 #endif
             </html:div>
           </html:div>
+          <html:div id="aki-settings-ai-group" class="zen-settings-group">
+            <html:h2 data-l10n-id="aki-settings-ai-header"/>
+            <html:div class="zen-settings-card">
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-ai-enabled"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.ai.enabled"/>
+              </html:div>
+              <html:div class="zen-settings-row" data-depends-on="aki.ai.enabled">
+                <html:span class="zen-settings-row-text">
+                  <html:span id="aki-settings-ai-provider-label" data-l10n-id="aki-settings-ai-provider"/>
+                  <html:span class="zen-settings-row-description" data-l10n-id="aki-settings-ai-provider-description"/>
+                </html:span>
+                <menulist id="aki-settings-ai-provider" data-pref="aki.ai.provider" aria-labelledby="aki-settings-ai-provider-label">
+                  <menupopup>
+                    <menuitem value="chatgpt" label="ChatGPT"/>
+                    <menuitem value="claude" label="Claude"/>
+                    <menuitem value="gemini" label="Gemini"/>
+                    <menuitem value="perplexity" label="Perplexity"/>
+                  </menupopup>
+                </menulist>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row" data-depends-on="aki.ai.enabled">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-ai-recall"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.ai.recall.enabled"/>
+              </html:div>
+              <html:div class="zen-settings-row" data-depends-on="aki.ai.recall.enabled">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-ai-recall-clear-text"/>
+                <html:button id="aki-settings-ai-recall-clear" class="zen-settings-button" data-l10n-id="aki-settings-ai-recall-clear"/>
+              </html:div>
+            </html:div>
+          </html:div>
           <html:div id="aki-settings-media-group" class="zen-settings-group">
             <html:h2 data-l10n-id="aki-settings-media-header"/>
             <html:div class="zen-settings-card">

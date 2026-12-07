@@ -20,3 +20,7 @@
         content/browser/aki/aki-media.css                                       (../../aki/media/aki-media.css)
         content/browser/aki/AkiCursor.mjs                                       (../../aki/cursor/AkiCursor.mjs)
         content/browser/aki/aki-cursor-css.mjs                                  (../../aki/cursor/aki-cursor-css.mjs)
+        content/browser/aki/AkiAI.mjs                                           (../../aki/ai/AkiAI.mjs)
+        content/browser/aki/aki-ai-text.mjs                                     (../../aki/ai/aki-ai-text.mjs)
+        content/browser/aki/aki-ai.css                                          (../../aki/ai/aki-ai.css)
+        content/browser/aki/aki-polish.css                                      (../../aki/design/aki-polish.css)

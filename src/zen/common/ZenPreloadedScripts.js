@@ -158,6 +158,7 @@
         "chrome://browser/content/aki/AkiSleepSaver.mjs",
         "chrome://browser/content/aki/AkiMedia.mjs",
         "chrome://browser/content/aki/AkiCursor.mjs",
+        "chrome://browser/content/aki/AkiAI.mjs",
       ]) {
         try {
           ChromeUtils.importESModule(script, { global: "current" });

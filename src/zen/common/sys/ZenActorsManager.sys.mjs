@@ -92,6 +92,24 @@ let JSWINDOWACTORS = {
     safeForUntrustedWebProcess: true,
     enablePreference: "aki.chrome-compat.webstore-install.enabled",
   },
+  // Aki AI: reads the page for Ask / TL;DR / Compare / Recall (on-device),
+  // and fills the message box on the user's chosen AI site. See
+  // src/zen/aki-ai/actors/AkiAIChild.sys.mjs.
+  AkiAI: {
+    parent: {
+      esModuleURI: "resource:///actors/AkiAIParent.sys.mjs",
+    },
+    child: {
+      esModuleURI: "resource:///actors/AkiAIChild.sys.mjs",
+      events: {
+        pageshow: {},
+      },
+    },
+    matches: ["http://*/*", "https://*/*"],
+    messageManagerGroups: ["browsers"],
+    safeForUntrustedWebProcess: true,
+    enablePreference: "aki.ai.enabled",
+  },
 };
 
 if (!Services.appinfo.inSafeMode) {

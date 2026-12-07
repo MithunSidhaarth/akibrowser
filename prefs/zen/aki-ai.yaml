@@ -1,0 +1,23 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki AI (src/aki/ai/, src/zen/aki-ai/). AI is a verb you choose: nothing
+# runs or is sent until you ask. Ask / TL;DR / Recall / Tidy / Compare run on
+# this device; Screenshot & ask, Rewrite and "Send to" open your AI's site
+# in a tab, fill the message box and wait for you to press Enter.
+
+# Everything: menus, shortcuts, address-bar button, page reader.
+- name: aki.ai.enabled
+  value: true
+
+# Which AI site Screenshot & ask / Rewrite / Send to use:
+# chatgpt | claude | gemini | perplexity
+- name: aki.ai.provider
+  value: "chatgpt"
+
+# Recall keeps the title + first ~2500 characters of pages you visit in
+# <profile>/aki-recall.json (newest 3000). Never private windows or AI sites.
+# Clearing history or turning this off empties it.
+- name: aki.ai.recall.enabled
+  value: true

@@ -14,6 +14,28 @@ export class ZenSettingsAppearance {
     this.#initLayout();
     this.#initBackdrop();
     this.#initAkiStartPage();
+    this.#initAkiAI();
+  }
+
+  // Aki AI: "Clear Recall" forgets the on-device page index.
+  #initAkiAI() {
+    const button = document.getElementById("aki-settings-ai-recall-clear");
+    button?.addEventListener("click", async () => {
+      try {
+        const { AkiRecallStore } = ChromeUtils.importESModule(
+          "resource:///modules/aki/AkiRecallStore.sys.mjs"
+        );
+        await AkiRecallStore.clear();
+        document.l10n.setAttributes(button, "aki-settings-ai-recall-cleared");
+        button.disabled = true;
+        setTimeout(() => {
+          document.l10n.setAttributes(button, "aki-settings-ai-recall-clear");
+          button.disabled = false;
+        }, 2500);
+      } catch (e) {
+        console.error("Aki: could not clear Recall", e);
+      }
+    });
   }
 
   // Aki: start-page theme picker. Thumbnails choose the theme (writes

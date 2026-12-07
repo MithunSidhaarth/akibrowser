@@ -1,0 +1,15 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Aki AI: the on-device Recall store, served at resource:///modules/aki/…
+EXTRA_JS_MODULES.aki += [
+    "AkiRecallStore.sys.mjs",
+]
+
+# Page reader for Ask / TL;DR / Compare / Recall and the AI-provider
+# composer filler, served at resource:///actors/…
+FINAL_TARGET_FILES.actors += [
+    "actors/AkiAIChild.sys.mjs",
+    "actors/AkiAIParent.sys.mjs",
+]
