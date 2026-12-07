@@ -93,11 +93,11 @@ export class AkiAIChild extends JSWindowActorChild {
     return !cs || cs.visibility === "hidden" || cs.display === "none";
   }
 
-  #collect(root) {
+  #collect(root, maxChars) {
     const out = [];
     let total = 0;
     for (const el of root.querySelectorAll(BLOCK_SEL)) {
-      if (out.length >= MAX_BLOCKS || total >= MAX_CHARS) {
+      if (out.length >= MAX_BLOCKS || total >= maxChars) {
         break;
       }
       if (el.closest(SKIP_SEL)) {
@@ -122,16 +122,18 @@ export class AkiAIChild extends JSWindowActorChild {
     return out;
   }
 
-  #extract() {
+  // Reads the page. Only AkiAI:Extract keeps the elements (for citations);
+  // Recall reads a short prefix and leaves them alone.
+  #extract(maxChars = MAX_CHARS, keep = true) {
     const doc = this.document;
     const win = this.contentWindow;
     if (!doc || !doc.body) {
       return { title: "", url: "", lang: "", blocks: [] };
     }
     const main = doc.querySelector("article, main, [role=main], #content, .post, .article");
-    let found = main ? this.#collect(main) : [];
+    let found = main ? this.#collect(main, maxChars) : [];
     if (found.length < 3) {
-      found = this.#collect(doc.body);
+      found = this.#collect(doc.body, maxChars);
     }
     if (found.length < 3) {
       // Text that lives in plain <div>s: fall back to the rendered text.
@@ -142,7 +144,9 @@ export class AkiAIChild extends JSWindowActorChild {
         .slice(0, MAX_BLOCKS)
         .map(text => ({ el: null, text }));
     }
-    this.#blocks = found;
+    if (keep) {
+      this.#blocks = found;
+    }
     return {
       title: clean(doc.title),
       url: String(win.location.href),
@@ -382,7 +386,7 @@ export class AkiAIChild extends JSWindowActorChild {
     if (PROVIDER_HOSTS.includes(win.location.hostname) || !/html/.test(doc.contentType || "")) {
       return;
     }
-    const { title, url, blocks } = this.#extract();
+    const { title, url, blocks } = this.#extract(RECALL_CHARS, false);
     let text = "";
     for (const b of blocks) {
       if (text.length >= RECALL_CHARS) {

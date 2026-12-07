@@ -312,3 +312,38 @@ Eight extra start-page themes, picked in Settings → Appearance → Start page:
 and registers a *user* sheet for web pages, so a site's own cursor wins.
 Start pages get it from the bridge (`cursorCss`). Prefs `aki.cursor.enabled`,
 `aki.cursor.pages`; Settings → Appearance → Cursor.
+
+## 9. Aki AI — *Written (unverified in build)*
+
+AI is a verb you choose; nothing runs or is sent until you ask.
+
+| Feature | How | Where it runs |
+|---|---|---|
+| Screenshot & ask *AI* | right-click a page, or Alt+Shift+X | captures the visible page, opens the AI chosen in Settings → Appearance → AI (ChatGPT, Claude, Gemini, Perplexity) in a new tab, puts the image in its message box; never presses send; image is also on the clipboard |
+| Ask this page | Alt+Shift+A, address-bar sparkle, right-click → Aki AI | on device (BM25 over page passages, click a quote to jump to it); "Send to *AI*" optional |
+| TL;DR | Alt+Shift+S | on device (extractive, 5 sentences in page order) |
+| Recall | Alt+Shift+R | on device; `<profile>/aki-recall.json`, newest 3000 pages, title + first ~2500 chars; never private windows or AI sites; cleared with history, when turned off, or Settings → Clear Recall |
+| Tidy tabs | right-click a tab, or the card | on device; preview → Apply makes Zen folders → Undo unpacks and unpins; can close duplicates (Undo reopens) |
+| Compare tabs | select 2–6 tabs → right-click → Compare | on device (price, rating, weight, battery, screen, storage, memory; best per row) |
+| Ask about selection / Rewrite | right-click selected text / a text box | sends the text to your AI with the instruction pre-filled |
+
+Files: `src/aki/ai/AkiAI.mjs` (window: menus, keys, card, toast),
+`src/aki/ai/aki-ai-text.mjs` (pure helpers, tested in
+`tools/aki/tests/ai-text.test.mjs`), `src/aki/ai/aki-ai.css`,
+`src/zen/aki-ai/actors/AkiAI{Child,Parent}.sys.mjs` (page reader + message-box
+filler, registered in `ZenActorsManager.sys.mjs`),
+`src/zen/aki-ai/AkiRecallStore.sys.mjs`. Prefs `prefs/zen/aki-ai.yaml`:
+`aki.ai.enabled`, `aki.ai.provider`, `aki.ai.recall.enabled`.
+
+To verify in a build: the AI sites change their markup; the filler tries a
+paste event, then the site's file input, then a drop, and falls back to the
+clipboard + a "press Ctrl+V" toast.
+
+## 10. Design polish — *Written (unverified in build)*
+
+`src/aki/design/aki-polish.css`, gated on `:root[aki-polish]`
+(`aki.design.polish`, default on): tab rhythm (34px rows, active tab lifts),
+quiet address bar (page-action icons rest at 50%, dawn focus ring), space hues
+(page edge tinted with the space's own colour, `--aki-active-space-color` set
+by `AkiDesign.mjs`), one depth (8px float, 12px menus/panels), one spring on
+tab hover/selection, type scale 11.5/13/15px.

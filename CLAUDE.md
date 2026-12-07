@@ -168,6 +168,11 @@ Branch for this environment if direct `main` push is blocked:
 - **Launchpad designs A–H + Aki cursor** (2026-12-06, written, needs a
   build): 8 real-data start-page themes on a shared `AkiLive`/`AkiWidgets`
   layer, and a UI + web-page cursor. `docs/aki-features.md` §7–8.
+- **Aki AI + design polish (v1, 2026-12-07, written, needs a build)**:
+  right-click "Screenshot & ask <AI>" (user-chosen ChatGPT/Claude/Gemini/
+  Perplexity, never auto-sends), Ask this page, TL;DR, Recall (on-device
+  index), Tidy tabs, Compare tabs, Rewrite; and six polish items behind
+  `aki.design.polish`. `docs/aki-features.md` §9–10.
 - Windows installer build has succeeded on CI (release, en-US only,
   debug-symbols disabled). Last known-good sha at that time: `6ffdf20`; latest green build: `d628691`
   (2026-12-05, run 47460941148) — built, but in-browser behaviour still unverified.

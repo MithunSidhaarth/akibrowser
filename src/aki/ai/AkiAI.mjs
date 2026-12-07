@@ -203,7 +203,13 @@ class AkiAIController {
     }
     sub.appendChild(pop);
 
-    menu.append(sep, shot, askSel, rewrite, sub);
+    // Above "Inspect" (the developer items), else at the end.
+    const before = document.getElementById("inspect-separator");
+    if (before && before.parentNode === menu) {
+      before.before(sep, shot, askSel, rewrite, sub);
+    } else {
+      menu.append(sep, shot, askSel, rewrite, sub);
+    }
 
     menu.addEventListener("popupshowing", e => {
       if (e.target !== menu) {
@@ -399,6 +405,7 @@ class AkiAIController {
       return;
     }
     this.#busy = true;
+    let shot = null;
     try {
       const scale = Math.min(window.devicePixelRatio || 1, 2);
       const bitmap = await wg.drawSnapshot(null, scale, "rgb(255,255,255)");
@@ -418,12 +425,15 @@ class AkiAIController {
       );
       const bytes = await blob.arrayBuffer();
       this.#flash(browser);
-      await this.#sendToProvider({ image: { blob, bytes } });
+      shot = { blob, bytes };
     } catch (e) {
       console.error("Aki AI: screenshot failed", e);
       this.#toast("Couldn't capture this page.");
     } finally {
       this.#busy = false;
+    }
+    if (shot) {
+      this.#sendToProvider({ image: shot }).catch(e => console.error("Aki AI: could not open the AI", e));
     }
   }
 
