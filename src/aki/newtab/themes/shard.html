@@ -65,6 +65,14 @@
   #peek .lw-face img{width:28px;height:28px}
   #peek b{display:block;font-size:14px}#peek span{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .big{font:600 52px/1 var(--aki-sans);letter-spacing:-.03em}
+  /* Short windows (most laptops): a floating dock would sit on top of the
+     cards, so it joins the page flow under the header instead. */
+  @media (max-height:1000px){
+    body{display:flex;flex-direction:column}
+    .dockwrap{position:static;order:1;padding-top:22px}
+    .bento{order:2;padding-bottom:48px}
+    #peek{bottom:auto;top:200px}
+  }
 </style>
 </head>
 <body>
