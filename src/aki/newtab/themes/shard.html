@@ -68,7 +68,8 @@
   /* Short windows (most laptops): a floating dock would sit on top of the
      cards, so it joins the page flow under the header instead. */
   @media (max-height:1000px){
-    body{display:flex;flex-direction:column}
+    body{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+    body>*{flex-shrink:0}
     .dockwrap{position:static;order:1;padding-top:22px}
     .bento{order:2;padding-bottom:48px}
     #peek{bottom:auto;top:200px}
