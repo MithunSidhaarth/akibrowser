@@ -12,6 +12,52 @@
  *
  * live.sample === true means "this is placeholder, not your real data".
  */
+// On a build the start page is a chrome:// page with the system principal,
+// where every localStorage call throws NS_ERROR_NOT_AVAILABLE. The themes
+// keep quick tabs, notes, the focus timer, GitHub and weather settings in
+// localStorage, so nothing was saved and the widgets looked like placeholders.
+// Give these pages a localStorage backed by prefs (aki.newtab.store.*); a pref
+// observer replays the "storage" event so every open start page stays in sync.
+// Keys ending in ".cache" (GitHub/weather responses) stay in memory: they are
+// re-fetched anyway and too big for prefs.
+(function akiStorageShim() {
+  try { window.localStorage.getItem("aki"); return; } catch (e) {}
+  const S = window.Services;
+  if (!S || !S.prefs) return;
+  const P = "aki.newtab.store.";
+  const mem = new Map();
+  const isCache = (k) => /\.cache$/.test(k);
+  const keys = () => S.prefs.getChildList(P).map((n) => n.slice(P.length)).concat([...mem.keys()]);
+  const store = {
+    getItem(k) {
+      k = String(k);
+      if (isCache(k)) return mem.has(k) ? mem.get(k) : null;
+      return S.prefs.getStringPref(P + k, null);
+    },
+    setItem(k, v) {
+      k = String(k);
+      if (isCache(k)) mem.set(k, String(v));
+      else S.prefs.setStringPref(P + k, String(v));
+    },
+    removeItem(k) {
+      k = String(k);
+      if (isCache(k)) mem.delete(k);
+      else S.prefs.clearUserPref(P + k);
+    },
+    clear() { mem.clear(); S.prefs.getChildList(P).forEach((n) => S.prefs.clearUserPref(n)); },
+    key(i) { return keys()[i] ?? null; },
+    get length() { return keys().length; },
+  };
+  Object.defineProperty(window, "localStorage", { value: store, configurable: true });
+  const obs = {
+    observe(_s, _t, name) {
+      try { window.dispatchEvent(new StorageEvent("storage", { key: name.slice(P.length) })); } catch (e) {}
+    },
+  };
+  S.prefs.addObserver(P, obs);
+  window.addEventListener("unload", () => S.prefs.removeObserver(P, obs));
+})();
+
 (function () {
   // Themes run in an iframe inside aki-newtab.html; the shell owns the bridge,
   // so look on this window first, then on the parent (same origin).
