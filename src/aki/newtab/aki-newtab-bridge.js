@@ -121,9 +121,12 @@
   async function readTiles() {
     const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
     const db = await PlacesUtils.promiseDBConnection();
+    // Places refuses literal LIKE patterns ("Please enter a LIKE clause with
+    // bindings"), which left every top-site tile empty; bind them instead.
     const rows = await db.execute(
       "SELECT url, title FROM moz_places WHERE hidden = 0 AND frecency > 0 " +
-        "AND (url LIKE 'https://%' OR url LIKE 'http://%') ORDER BY frecency DESC LIMIT 60"
+        "AND (url LIKE :https OR url LIKE :http) ORDER BY frecency DESC LIMIT 60",
+      { https: "https://%", http: "http://%" }
     );
     const seen = new Set();
     const out = [];
