@@ -74,3 +74,13 @@
 #aki-sidebar-settings-button {
   list-style-image: url("chrome://global/skin/icons/settings.svg");
 }
+
+/* Dark mode on Windows Mica: the space colour is painted at ~35% over the
+ * Mica backdrop, and that backdrop can come out light (wallpaper, inactive
+ * window). Light sidebar text on it washed out. A dark base under the colour
+ * layer keeps the sidebar readable whatever Mica draws. */
+@media (-moz-windows-mica) {
+  :root[zen-should-be-dark-mode="true"] #zen-browser-background {
+    background-color: rgba(20, 20, 24, 0.75);
+  }
+}
