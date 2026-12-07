@@ -364,31 +364,32 @@
     document.getElementById("browser").appendChild(parseXUL(XUL));
     // Aki: a WebGL dawn-ink splash cursor on white, behind a clear glass
     // card, replaces Zen's background video. See src/aki/welcome/.
-    // Skipped under reduced motion: the fluid follows every pointer move.
+    // Windows turns on prefers-reduced-motion whenever "Animation effects" is
+    // off, which is common on laptops; skipping the splash then left a plain
+    // white page. The ink only moves where the user moves the pointer, so we
+    // keep it under reduced motion and just calm it down (less swirl, shorter
+    // trail, no click bursts).
     try {
-      if (akiReducedMotion()) {
-        window.gAkiStopWelcomeSplash = null;
-      } else {
-        Services.scriptloader.loadSubScript(
-          "chrome://browser/content/aki/aki-splash.js",
-          window
-        );
-        window.gAkiStopWelcomeSplash = window.AkiSplash.start(
-          document.getElementById("aki-welcome-splash"),
-          {
-            target: document.getElementById("browser"),
-            colors: ["#FF9688", "#EE7FC0", "#AA7DE6"],
-            rainbow: false,
-            theme: "light",
-            intensity: 0.7,
-            size: 0.9,
-            swirl: 4,
-            trail: 1.2,
-            clickSplash: true,
-            intro: true,
-          }
-        );
-      }
+      const calm = akiReducedMotion();
+      Services.scriptloader.loadSubScript(
+        "chrome://browser/content/aki/aki-splash.js",
+        window
+      );
+      window.gAkiStopWelcomeSplash = window.AkiSplash.start(
+        document.getElementById("aki-welcome-splash"),
+        {
+          target: document.getElementById("browser"),
+          colors: ["#FF9688", "#EE7FC0", "#AA7DE6"],
+          rainbow: false,
+          theme: "light",
+          intensity: 0.7,
+          size: 0.9,
+          swirl: calm ? 1 : 4,
+          trail: calm ? 0.8 : 1.2,
+          clickSplash: !calm,
+          intro: true,
+        }
+      );
     } catch (e) {
       console.error("Aki: welcome splash failed to start", e);
     }
