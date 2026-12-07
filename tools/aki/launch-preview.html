@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- Preview of the Aki launch animation, using the exact modules the
+     browser ships (src/aki/launch). Serve the repo root and open
+     /tools/aki/launch-preview.html (module scripts need http://).
+     ?ready=<seconds> simulates when the browser finishes starting,
+     ?theme=dark|light forces a scheme, ?reduced=1 previews reduced motion,
+     ?hold=1 stops before the exit. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aki launch animation preview</title>
+<link rel="stylesheet" href="../../src/aki/launch/aki-launch.css">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { font: 13px/1.4 system-ui, sans-serif; background: #f3eef2; }
+  /* A stand-in for the browser window behind the overlay. */
+  #browser { position: fixed; inset: 0; display: flex; gap: 10px; padding: 10px;
+    background: linear-gradient(135deg, #fde3d4, #fbe0ec 55%, #e4ddff); }
+  #browser .side { width: 210px; display: flex; flex-direction: column; gap: 8px; padding: 12px 6px; }
+  #browser .pill { height: 30px; border-radius: 10px; background: rgba(255,255,255,.55); }
+  #browser .pill.on { background: #fff; box-shadow: 0 1px 4px rgba(90,38,64,.12); }
+  #browser .page { flex: 1; border-radius: 14px; background: #fffafc;
+    box-shadow: 0 10px 30px -12px rgba(90,38,64,.35), 0 1px 3px rgba(90,38,64,.12);
+    display: grid; place-items: center; color: #8a7280; font-size: 15px; }
+  .dark #browser { background: linear-gradient(135deg, #17131f, #211c2c); }
+  .dark #browser .pill { background: rgba(255,255,255,.07); }
+  .dark #browser .pill.on { background: rgba(255,255,255,.14); }
+  .dark #browser .page { background: #1b1724; color: #9e93b8; }
+  #controls { position: fixed; right: 14px; bottom: 14px; z-index: 2147483647; display: flex; gap: 6px; }
+  #controls button { font: 600 12px system-ui; border: 0; border-radius: 99px; padding: 7px 12px;
+    background: rgba(20,19,24,.8); color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="browser">
+  <div class="side">
+    <div class="pill on"></div><div class="pill"></div><div class="pill"></div>
+    <div class="pill"></div><div class="pill"></div>
+  </div>
+  <div class="page">Your start page</div>
+</div>
+<div id="controls">
+  <button id="replay">Replay</button>
+  <button id="scheme">Light / dark</button>
+  <button id="motion">Reduced motion</button>
+</div>
+<script type="module">
+  import { createLaunchOverlay, playTracks } from "../../src/aki/launch/aki-launch-player.mjs";
+  import { introTracks, exitTracks, reducedTracks, revealAt } from "../../src/aki/launch/aki-launch-motion.mjs";
+
+  const q = new URLSearchParams(location.search);
+  let reduced = q.get("reduced") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let current = null;
+
+  function applyScheme(s) {
+    document.documentElement.classList.toggle("dark", s === "dark");
+    document.documentElement.style.colorScheme = s || "";
+  }
+  applyScheme(q.get("theme"));
+
+  async function run() {
+    current?.root.remove();
+    const overlay = createLaunchOverlay(document, { reduced });
+    current = overlay;
+    if (document.documentElement.classList.contains("dark")) overlay.root.setAttribute("scheme", "dark");
+    else if (q.get("theme") === "light") overlay.root.setAttribute("scheme", "light");
+    document.body.appendChild(overlay.root);
+    const tracks = reduced ? reducedTracks() : { intro: introTracks(), exit: exitTracks() };
+    const intro = playTracks(overlay.parts, tracks.intro);
+    const readyAt = q.has("ready") ? Number(q.get("ready")) : 1.2;
+    const wait = revealAt(readyAt, { reduced });
+    if (q.get("hold") === "1") return;
+    await new Promise(r => setTimeout(r, wait * 1000));
+    intro.finish();
+    const parts = { ...overlay.parts, window: document.getElementById("browser") };
+    await playTracks(parts, tracks.exit).done;
+    overlay.root.remove();
+    window.__akiLaunchDone = true;
+  }
+
+  document.getElementById("replay").onclick = run;
+  document.getElementById("scheme").onclick = () =>
+    applyScheme(document.documentElement.classList.contains("dark") ? "light" : "dark");
+  document.getElementById("motion").onclick = () => { reduced = !reduced; run(); };
+  run();
+</script>
+</body>
+</html>

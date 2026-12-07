@@ -1,0 +1,139 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Aki launch animation (src/aki/launch). The overlay covers the window
+ * while it starts, plays the Dawn Line mark reveal, then hands off to the
+ * browser. Colours and type come from the Dawn Line kit. Motion lives in
+ * aki-launch-motion.mjs; this file only sets the resting look. */
+
+.aki-launch {
+  --aki-launch-bg: #fcfbfd;
+  --aki-launch-ink: #141318;
+  --aki-launch-glow-a: rgba(255, 150, 136, 0.30);
+  --aki-launch-glow-b: rgba(238, 127, 192, 0.26);
+  --aki-launch-glow-c: rgba(170, 125, 230, 0.20);
+  --aki-launch-ring: rgba(238, 127, 192, 0.55);
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--aki-launch-bg);
+  color: var(--aki-launch-ink);
+  pointer-events: auto;
+  cursor: default;
+  overflow: hidden;
+  contain: strict;
+  -moz-window-dragging: drag;
+}
+
+@media (prefers-color-scheme: dark) {
+  .aki-launch:not([scheme="light"]) {
+    --aki-launch-bg: #0e0c12;
+    --aki-launch-ink: #f4f1f8;
+    --aki-launch-glow-a: rgba(255, 150, 136, 0.22);
+    --aki-launch-glow-b: rgba(238, 127, 192, 0.24);
+    --aki-launch-glow-c: rgba(170, 125, 230, 0.26);
+    --aki-launch-ring: rgba(238, 127, 192, 0.45);
+  }
+}
+
+.aki-launch[scheme="dark"] {
+  --aki-launch-bg: #0e0c12;
+  --aki-launch-ink: #f4f1f8;
+  --aki-launch-glow-a: rgba(255, 150, 136, 0.22);
+  --aki-launch-glow-b: rgba(238, 127, 192, 0.24);
+  --aki-launch-glow-c: rgba(170, 125, 230, 0.26);
+  --aki-launch-ring: rgba(238, 127, 192, 0.45);
+}
+
+.aki-launch-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  /* sit a touch above centre, like a product reveal */
+  margin-top: -4vh;
+  will-change: transform, opacity, filter;
+}
+
+.aki-launch-halo {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.aki-launch-glow {
+  position: absolute;
+  width: 460px;
+  height: 460px;
+  left: -230px;
+  top: -230px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 38% 40%, var(--aki-launch-glow-a), transparent 70%),
+    radial-gradient(closest-side at 60% 46%, var(--aki-launch-glow-b), transparent 72%),
+    radial-gradient(closest-side at 52% 64%, var(--aki-launch-glow-c), transparent 74%);
+  filter: blur(18px);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.aki-launch-ring {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  left: -66px;
+  top: -66px;
+  border-radius: 50%;
+  border: 2px solid var(--aki-launch-ring);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.aki-launch-mark {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.aki-launch-punch,
+.aki-launch-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.aki-launch-word {
+  display: flex;
+  font-family: "Space Grotesk", "Segoe UI Variable Display", "SF Pro Display",
+    system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.aki-launch-letter {
+  display: inline-block;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+
+/* Reduced motion: the finished mark, no movement; only a crossfade out. */
+.aki-launch[reduced] .aki-launch-mark,
+.aki-launch[reduced] .aki-launch-letter {
+  opacity: 1;
+}
+.aki-launch[reduced] .aki-launch-glow {
+  opacity: 0.8;
+}
