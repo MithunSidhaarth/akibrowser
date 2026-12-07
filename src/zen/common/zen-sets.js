@@ -66,6 +66,8 @@
       gZenWorkspaces.unloadAllOtherWorkspaces(),
     cmd_zenOpenSpaceRoutingSettings: () =>
       gZenSpaceRoutingManager.openSpaceRoutingSettings(window),
+    // Aki: the sidebar's Settings button.
+    cmd_akiOpenSettings: () => window.openPreferences(),
 
     // Split view
     cmd_zenSplitViewGrid: () => gZenViewSplitter.toggleShortcut("grid"),

@@ -69,3 +69,8 @@
     }
   }
 }
+
+/* Settings button in the sidebar's bottom row (zen-sidebar-icons.inc.xhtml). */
+#aki-sidebar-settings-button {
+  list-style-image: url("chrome://global/skin/icons/settings.svg");
+}
