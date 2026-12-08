@@ -14,10 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img alt="License: MPL 2.0" src="https://img.shields.io/badge/license-MPL--2.0-5d4181?style=flat-square"></a>
-  <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-d880ab?style=flat-square">
-  <img alt="Engine: Gecko" src="https://img.shields.io/badge/engine-Gecko-f3a39f?style=flat-square">
-  <img alt="Status: preview" src="https://img.shields.io/badge/status-preview-2d2556?style=flat-square">
+  <sub>Open source (MPL 2.0) &nbsp;·&nbsp; Built on Gecko &nbsp;·&nbsp; Windows today &nbsp;·&nbsp; Preview</sub>
 </p>
 
 # Aki Browser
