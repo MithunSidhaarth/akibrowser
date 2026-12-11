@@ -1,6 +1,8 @@
 plugins {
-    // AGP 9 compiles Kotlin itself (built-in Kotlin, KGP 2.2.10), so the
-    // kotlin-android plugin is not applied; only the Compose compiler is.
+    // AGP 9 compiles Kotlin itself (built-in Kotlin), so the kotlin-android
+    // plugin is not applied. The Compose compiler plugin's version also sets
+    // the Kotlin compiler AGP uses: it must be at least the kotlin-stdlib that
+    // GeckoView pulls in (2.4.x for GeckoView 162).
     id("com.android.application") version "9.1.1" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.2.10" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
 }
