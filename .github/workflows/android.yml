@@ -73,6 +73,8 @@ jobs:
           if [ -n "$AKI_KEYSTORE_B64" ]; then echo "$AKI_KEYSTORE_B64" | base64 -d > /tmp/aki-upload.jks; else unset AKI_KEYSTORE; fi
           gradle --no-daemon assembleRelease -PgeckoVersion=${{ steps.gecko.outputs.version }} -PversionCode=${{ github.run_number }}
           ls -la app/build/outputs/apk/release/
+          echo "Largest entries in the arm64 APK:"
+          unzip -lv app/build/outputs/apk/release/app-arm64-v8a-release.apk | sort -k1 -n -r | head -12
 
       - name: Play Store bundle (only with an upload key)
         if: ${{ github.event_name != 'pull_request' }}

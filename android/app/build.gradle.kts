@@ -53,7 +53,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    packaging {
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        // Compress the engine's native libraries inside the APK. Stored
+        // uncompressed (the default) they make the download about twice as big.
+        jniLibs.useLegacyPackaging = true
+    }
 }
 
 
