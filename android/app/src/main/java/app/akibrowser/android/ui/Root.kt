@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -142,7 +143,8 @@ private fun BrowseLayer(app: AkiApp, ui: Ui, tab: Tab, onVoice: () -> Unit) {
     // it whenever this screen goes away (home, rotation, closing the app).
     DisposableEffect(view) { onDispose { runCatching { view.releaseSession() } } }
     val session = tab.session
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
+    // imePadding: the page shrinks above the keyboard instead of hiding under it.
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).imePadding()) {
         AndroidView(
             factory = { (view.parent as? ViewGroup)?.removeView(view); view },
             update = { v ->

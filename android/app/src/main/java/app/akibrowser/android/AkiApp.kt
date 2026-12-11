@@ -15,6 +15,9 @@ import app.akibrowser.android.data.HistoryStore
 import app.akibrowser.android.data.Store
 import app.akibrowser.android.handoff.Handoff
 import org.mozilla.geckoview.ContentBlocking
+import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.WebExtension
+import org.mozilla.geckoview.WebExtensionController
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
 
@@ -50,7 +53,14 @@ class AkiApp : Application() {
         history = HistoryStore(this)
 
         val blocking = ContentBlocking.Settings.Builder()
-            .antiTracking(ContentBlocking.AntiTracking.STRICT)
+            // Gecko's own lists block ad, analytics, social, fingerprinting and
+            // cryptomining networks before uBlock Origin even sees them.
+            .antiTracking(
+                ContentBlocking.AntiTracking.STRICT or ContentBlocking.AntiTracking.AD or
+                    ContentBlocking.AntiTracking.ANALYTIC or ContentBlocking.AntiTracking.SOCIAL or
+                    ContentBlocking.AntiTracking.CONTENT or ContentBlocking.AntiTracking.CRYPTOMINING or
+                    ContentBlocking.AntiTracking.FINGERPRINTING or ContentBlocking.AntiTracking.STP,
+            )
             .enhancedTrackingProtectionLevel(ContentBlocking.EtpLevel.STRICT)
             .cookieBehavior(ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS)
             .safeBrowsing(ContentBlocking.SafeBrowsing.DEFAULT)
@@ -62,16 +72,60 @@ class AkiApp : Application() {
             .build()
         runtime = GeckoRuntime.create(this, settings)
 
-        // uBlock Origin, bundled in assets/extensions/ublock by the CI build.
-        runtime.webExtensionController
-            .ensureBuiltIn("resource://android/assets/extensions/ublock/", UBLOCK_ID)
-            .accept(
-                { adBlockerStatus = "ready" },
-                { e -> adBlockerStatus = "not available (" + (e?.message ?: "unknown") + ")"; Log.w(TAG, "uBlock Origin", e) },
-            )
+        startAdBlocker()
 
         browser = Browser(this)
         handoff = Handoff(this)
+    }
+
+    /**
+     * uBlock Origin is installed as a normal, Mozilla-signed extension.
+     * (GeckoView refuses it as a "built-in" one: its manifest uses keys the
+     * built-in schema rejects, so it never ran.) The signed .xpi ships in the
+     * app; if that ever fails it is fetched from addons.mozilla.org instead.
+     */
+    private fun startAdBlocker() {
+        val controller = runtime.webExtensionController
+        controller.setPromptDelegate(object : WebExtensionController.PromptDelegate {
+            override fun onInstallPromptRequest(
+                extension: WebExtension, permissions: Array<String>, origins: Array<String>, dataCollectionPermissions: Array<String>,
+            ): GeckoResult<WebExtension.PermissionPromptResponse> {
+                // Only our own ad blocker is ever installed silently.
+                val ok = extension.id == UBLOCK_ID
+                return GeckoResult.fromValue(WebExtension.PermissionPromptResponse(ok, ok, false))
+            }
+            override fun onUpdatePrompt(
+                extension: WebExtension, newPermissions: Array<String>, newOrigins: Array<String>, newDataCollectionPermissions: Array<String>,
+            ): GeckoResult<org.mozilla.geckoview.AllowOrDeny> =
+                GeckoResult.fromValue(if (extension.id == UBLOCK_ID) org.mozilla.geckoview.AllowOrDeny.ALLOW else org.mozilla.geckoview.AllowOrDeny.DENY)
+        })
+        controller.list().accept({ list ->
+            val existing = list?.firstOrNull { it.id == UBLOCK_ID }
+            if (existing != null) ready(controller, existing)
+            else install(controller, "resource://android/assets/extensions/ublock.xpi", fallback = true)
+        }, { install(controller, "resource://android/assets/extensions/ublock.xpi", fallback = true) })
+    }
+
+    private fun install(controller: WebExtensionController, uri: String, fallback: Boolean) {
+        adBlockerStatus = "installing"
+        controller.install(uri).accept(
+            { ext -> if (ext != null) ready(controller, ext) },
+            { e ->
+                Log.w(TAG, "uBlock Origin install from $uri", e)
+                if (fallback) install(controller, "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi", fallback = false)
+                else adBlockerStatus = "not running (" + (e?.message ?: "install failed") + ")"
+            },
+        )
+    }
+
+    private fun ready(controller: WebExtensionController, ext: WebExtension) {
+        val enabled = if (ext.metaData.enabled) GeckoResult.fromValue(ext)
+        else controller.enable(ext, WebExtensionController.EnableSource.USER)
+        enabled.accept({ e ->
+            val x = e ?: ext
+            if (!x.metaData.allowedInPrivateBrowsing) controller.setAllowedInPrivateBrowsing(x, true)
+            adBlockerStatus = "on (" + x.metaData.version + ")"
+        }, { e -> adBlockerStatus = "not running (" + (e?.message ?: "can't enable") + ")" })
     }
 
     private fun isMainProcess(): Boolean {
