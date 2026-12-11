@@ -7,6 +7,10 @@ on:
     paths: ["android/**", ".github/workflows/android.yml"]
   push:
     branches: [main]
+    # A tag like android-v0.1.0-preview.1 also publishes a GitHub prerelease
+    # with the arm64 APK (the file akibrowser.tech links to). Path filters
+    # don't apply to tag pushes.
+    tags: ["android-v*"]
     paths: ["android/**", ".github/workflows/android.yml"]
 
 concurrency:
@@ -109,3 +113,36 @@ jobs:
         with:
           name: aki-android-play-bundle
           path: android/app/build/outputs/bundle/release/*.aab
+
+  # Runs only for android-v* tags: publishes the arm64 APK + its SHA-256 as a
+  # GitHub prerelease, named the way akibrowser.tech links to it.
+  release:
+    if: ${{ startsWith(github.ref, 'refs/tags/android-v') }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: aki-android-arm64
+          path: out
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ver="${TAG#android-v}"
+          f="Aki-Android-${ver}-arm64.apk"
+          mv out/app-arm64-v8a-release.apk "$f"
+          sha256sum "$f" > "$f.sha256"
+          cat > notes.md <<NOTES
+          Aki for Android, preview ${ver}. For phones on Android 8 or later with a 64-bit (arm64) chip.
+
+          Install: download the .apk on your phone, open it, and allow installs from your browser when Android asks.
+
+          This is an early preview and hasn't had wide testing on devices yet. Hand-off with desktop is off until a sync server exists.
+
+          SHA-256: \`$(cut -d' ' -f1 "$f.sha256")\`
+          NOTES
+          gh release create "$TAG" "$f" "$f.sha256" --repo "$GITHUB_REPOSITORY" --prerelease --title "Aki for Android ${ver}" --notes-file notes.md
