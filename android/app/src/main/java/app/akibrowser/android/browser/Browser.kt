@@ -18,10 +18,14 @@ import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import android.os.Handler
+import android.os.Looper
 import java.util.Calendar
 
 /** One open tab: a Gecko session living in one space's cookie jar. */
-class Tab(val id: Long, val space: String, val private: Boolean, val session: GeckoSession) {
+class Tab(val id: Long, val space: String, val private: Boolean, session: GeckoSession) {
+    /** Replaced with a fresh one if Android stops the page's process. */
+    var session by mutableStateOf(session)
     var url by mutableStateOf("")
     var title by mutableStateOf("")
     var progress by mutableIntStateOf(0)
@@ -49,6 +53,10 @@ fun hostMatches(host: String, rule: String): Boolean {
 class Browser(private val app: AkiApp) {
     private val store get() = app.store
     private var nextId = 1L
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Closes a session once the screen has let go of it. */
+    private fun closeLater(s: GeckoSession) = main.postDelayed({ runCatching { s.close() } }, 400)
 
     val tabs = mutableStateListOf<Tab>()
     var current by mutableStateOf<Tab?>(null)
@@ -87,9 +95,9 @@ class Browser(private val app: AkiApp) {
     }
 
     fun close(tab: Tab) {
-        tabs.remove(tab)
-        tab.session.close()
+        if (!tabs.remove(tab)) return
         if (current == tab) select(null)
+        closeLater(tab.session)
         app.handoff.tabsChanged()
     }
 
@@ -116,6 +124,8 @@ class Browser(private val app: AkiApp) {
         }
         s.contentDelegate = object : GeckoSession.ContentDelegate {
             override fun onTitleChange(session: GeckoSession, title: String?) { p.title = title ?: "" }
+            override fun onCrash(session: GeckoSession) { if (peek === p) closePeek() }
+            override fun onKill(session: GeckoSession) { if (peek === p) closePeek() }
         }
         s.contentBlockingDelegate = blockingDelegate(null)
         s.loadUri(url)
@@ -134,7 +144,7 @@ class Browser(private val app: AkiApp) {
         app.handoff.tabsChanged()
     }
 
-    fun closePeek() { peek?.session?.close(); peek = null }
+    fun closePeek() { peek?.session?.let { closeLater(it) }; peek = null }
 
     // ---------- self-switching spaces ----------
 
@@ -204,6 +214,17 @@ class Browser(private val app: AkiApp) {
         }
     }
 
+    private fun revive(tab: Tab, dead: GeckoSession) {
+        if (tab.session !== dead || tab !in tabs) return
+        val url = tab.url
+        tab.session = newSession(tab.space, tab.private)
+        attach(tab)
+        if (current == tab) tab.session.setActive(true)
+        if (url.startsWith("http")) tab.session.loadUri(url)
+        closeLater(dead)
+        if (current == tab) toast = "Page reloaded"
+    }
+
     private fun attach(tab: Tab) {
         val s = tab.session
         s.progressDelegate = object : GeckoSession.ProgressDelegate {
@@ -224,6 +245,11 @@ class Browser(private val app: AkiApp) {
                 if (link != null && link.startsWith("http")) openPeek(link, tab.space)
             }
             override fun onCloseRequest(session: GeckoSession) { close(tab) }
+            // Android may stop a page's process to free memory (common on
+            // phones with little RAM), or the page may crash. Give the tab a
+            // fresh session and reload it instead of leaving it dead.
+            override fun onCrash(session: GeckoSession) = revive(tab, session)
+            override fun onKill(session: GeckoSession) = revive(tab, session)
         }
         s.contentBlockingDelegate = blockingDelegate(tab)
         s.historyDelegate = object : GeckoSession.HistoryDelegate {
