@@ -31,7 +31,7 @@ it picks the newest stable GeckoView, downloads uBlock Origin from
 addons.mozilla.org into `assets/extensions/ublock/`, and uploads one APK per
 CPU type (`arm64-v8a` is the one for almost every phone).
 
-Locally (Android SDK 36, JDK 17, Gradle 8.14):
+Locally (Android SDK 37, JDK 17, Gradle 9.3, AGP 9.1):
 
     cd android
     gradle assembleRelease -PgeckoVersion=<version from maven.mozilla.org>

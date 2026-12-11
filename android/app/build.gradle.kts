@@ -1,12 +1,11 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
     namespace = "app.akibrowser.android"
-    compileSdk = 36
+    compileSdk = 37  // GeckoView 162+ and current androidx need 37
 
     defaultConfig {
         applicationId = "app.akibrowser.android"
@@ -57,7 +56,6 @@ android {
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
-kotlin { jvmToolchain(17) }
 
 dependencies {
     val gecko = project.property("geckoVersion") as String
