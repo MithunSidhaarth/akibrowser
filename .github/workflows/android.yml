@@ -88,11 +88,21 @@ jobs:
           echo "$AKI_KEYSTORE_B64" | base64 -d > /tmp/aki-upload.jks
           AKI_KEYSTORE=/tmp/aki-upload.jks gradle --no-daemon bundleRelease -PgeckoVersion=${{ steps.gecko.outputs.version }} -PversionCode=${{ github.run_number }}
 
+      # Almost every phone wants the arm64 APK, so it is its own small download.
       - uses: actions/upload-artifact@v4
         with:
-          name: aki-android-apk
-          path: android/app/build/outputs/apk/release/*.apk
+          name: aki-android-arm64
+          path: android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
           if-no-files-found: error
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aki-android-other-cpus
+          path: |
+            android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk
+            android/app/build/outputs/apk/release/app-x86_64-release.apk
+          compression-level: 0
 
       - uses: actions/upload-artifact@v4
         if: ${{ hashFiles('android/app/build/outputs/bundle/release/*.aab') != '' }}
