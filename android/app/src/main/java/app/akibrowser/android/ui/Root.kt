@@ -67,6 +67,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import app.akibrowser.android.AkiApp
 import app.akibrowser.android.MainActivity
 import app.akibrowser.android.browser.Tab
+import app.akibrowser.android.data.HomeStyle
 import app.akibrowser.android.data.QuickTab
 import app.akibrowser.android.widget.AkiWidget
 import kotlinx.coroutines.delay
@@ -97,7 +98,7 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
     }
 
     val tab = browser.current
-    val light = store.homeStyle == app.akibrowser.android.data.HomeStyle.DAYLIGHT && tab == null
+    val light = store.homeStyle == HomeStyle.DAYLIGHT && tab == null
 
     BackHandler(enabled = ui.overlay != null || browser.peek != null || tab != null) {
         when {
