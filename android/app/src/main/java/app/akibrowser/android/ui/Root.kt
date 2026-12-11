@@ -1,0 +1,379 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+package app.akibrowser.android.ui
+
+import android.content.Intent
+import android.view.ViewGroup
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import app.akibrowser.android.AkiApp
+import app.akibrowser.android.MainActivity
+import app.akibrowser.android.browser.Tab
+import app.akibrowser.android.data.HomeStyle
+import app.akibrowser.android.data.QuickTab
+import app.akibrowser.android.widget.AkiWidget
+import kotlinx.coroutines.delay
+import org.mozilla.geckoview.GeckoView
+
+enum class Overlay { SEARCH, TABS, SETTINGS, MENU, SHIELD }
+
+/** Screen state that is not saved: which sheet is open. */
+class Ui {
+    var overlay by mutableStateOf<Overlay?>(null)
+    /** Search was opened from the page's bar, so Enter loads in the same tab. */
+    var searchInPlace by mutableStateOf(false)
+}
+
+private val URL_RE = Regex("^(https?://)?([\\w-]+\\.)+[a-z]{2,}(:\\d+)?(/\\S*)?$", RegexOption.IGNORE_CASE)
+fun looksLikeUrl(t: String) = !t.contains(' ') && (URL_RE.matches(t) || t.startsWith("http://") || t.startsWith("https://") || t.startsWith("localhost"))
+fun toUrl(t: String) = if (t.startsWith("http://") || t.startsWith("https://")) t else "https://$t"
+
+@Composable
+fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
+    val store = app.store
+    val browser = app.browser
+    val activity = LocalContext.current as MainActivity
+
+    if (!store.welcomed) {
+        Welcome(onDone = { store.setWelcomed(true) })
+        return
+    }
+
+    val tab = browser.current
+    val light = store.homeStyle == HomeStyle.DAYLIGHT && tab == null
+
+    BackHandler(enabled = ui.overlay != null || browser.peek != null || tab != null) {
+        when {
+            browser.peek != null -> browser.closePeek()
+            ui.overlay != null -> ui.overlay = null
+            tab != null && tab.canGoBack -> tab.session.goBack()
+            tab != null -> browser.goHome()
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(if (light) Aki.LightBg else Aki.Bg)) {
+        if (tab != null) BrowseLayer(app, ui, tab, onVoice)
+        else Home(app, ui, onVoice)
+
+        AnimatedVisibility(ui.overlay == Overlay.SEARCH, enter = fadeIn(tween(140)), exit = fadeOut(tween(120))) {
+            Search(app, ui, onGo = activity::go, onVoice = onVoice)
+        }
+        AnimatedVisibility(ui.overlay == Overlay.TABS, enter = fadeIn(tween(140)) + slideInVertically { it / 12 }, exit = fadeOut(tween(120))) {
+            TabsScreen(app, ui)
+        }
+        AnimatedVisibility(ui.overlay == Overlay.SETTINGS, enter = fadeIn(tween(140)) + slideInVertically { it / 12 }, exit = fadeOut(tween(120))) {
+            SettingsScreen(app, ui)
+        }
+        Sheet(ui.overlay == Overlay.MENU, onDismiss = { ui.overlay = null }) { Menu(app, ui) }
+        Sheet(ui.overlay == Overlay.SHIELD, onDismiss = { ui.overlay = null }) { ShieldPanel(app) }
+        browser.peek?.let { PeekSheet(app, it) }
+        Toast(browser.toast, light) { browser.toast = null }
+    }
+}
+
+// ---------- the page ----------
+
+@Composable
+private fun BrowseLayer(app: AkiApp, ui: Ui, tab: Tab, onVoice: () -> Unit) {
+    val context = LocalContext.current
+    val view = remember { GeckoView(context) }
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
+        AndroidView(
+            factory = { (view.parent as? ViewGroup)?.removeView(view); view },
+            update = { v -> if (v.session != tab.session) { v.releaseSession(); v.setSession(tab.session) } },
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        )
+        PageBar(app, ui, tab)
+    }
+}
+
+@Composable
+private fun PageBar(app: AkiApp, ui: Ui, tab: Tab) {
+    val loading = tab.progress in 1..99
+    val progress by animateFloatAsState(if (loading) tab.progress / 100f else 1f, tween(220), label = "p")
+    Box(Modifier.fillMaxWidth().background(Aki.Bg).windowInsetsPadding(WindowInsets.navigationBars)) {
+        if (loading) Box(Modifier.fillMaxWidth(progress).height(2.dp).background(Aki.DawnH))
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.weight(1f).height(46.dp).glass(RoundedCornerShape(15.dp))
+                    .clickable { ui.searchInPlace = true; ui.overlay = Overlay.SEARCH }
+                    .padding(start = 6.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ShieldButton(tab.blocked.size) { ui.overlay = Overlay.SHIELD }
+                Text(
+                    tab.host.ifEmpty { tab.url }, color = Aki.Ink, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
+                )
+                IconBtn(if (loading) "close" else "reload", Aki.Mute, "Reload") {
+                    if (loading) tab.session.stop() else tab.session.reload()
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            TabCount(app.browser.tabs.size, Aki.Ink) { ui.overlay = Overlay.TABS }
+            IconBtn("dots", Aki.Ink, "Menu") { ui.overlay = Overlay.MENU }
+        }
+    }
+}
+
+/** Green shield with the page's blocked count; pulses each time it blocks one. */
+@Composable
+private fun ShieldButton(count: Int, onClick: () -> Unit) {
+    var pulse by remember { mutableStateOf(0) }
+    LaunchedEffect(count) { if (count > 0) pulse++ }
+    val glow = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(pulse) { if (pulse > 0) { glow.snapTo(1f); glow.animateTo(0f, tween(700)) } }
+    Row(
+        Modifier.height(36.dp).clip(RoundedCornerShape(11.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Box(Modifier.size(26.dp).scale(1f + glow.value * 0.5f).alpha(glow.value * 0.5f).background(Aki.Green, CircleShape))
+            LineIcon("shield", Aki.Green, 17.dp)
+        }
+        if (count > 0) Text("$count", color = Aki.Green, fontFamily = Aki.Mono, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
+    }
+}
+
+// ---------- shared bits ----------
+
+@Composable
+fun IconBtn(icon: String, tint: Color, label: String, size: androidx.compose.ui.unit.Dp = 44.dp, onClick: () -> Unit) {
+    Box(
+        Modifier.size(size).clip(CircleShape).clickable(onClick = onClick).semanticsLabel(label),
+        contentAlignment = Alignment.Center,
+    ) { LineIcon(icon, tint, 20.dp) }
+}
+
+fun Modifier.semanticsLabel(label: String) = this.semantics { contentDescription = label; role = Role.Button }
+
+@Composable
+fun TabCount(n: Int, color: Color, onClick: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, color.copy(alpha = 0.22f), RoundedCornerShape(14.dp)).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(if (n > 99) "∞" else "$n", color = color, fontFamily = Aki.Mono, fontSize = 13.sp) }
+}
+
+/** The home page's search bar: search icon, placeholder, mic, then tabs and menu. */
+@Composable
+fun SearchBar(app: AkiApp, ui: Ui, placeholder: String, light: Boolean, onVoice: () -> Unit, showMenu: Boolean = true) {
+    val ink = if (light) Aki.LightInk else Aki.Ink
+    val mute = if (light) Aki.LightMute else Aki.Faint
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) {
+            Row(
+                Modifier.fillMaxWidth().height(52.dp).glass(RoundedCornerShape(18.dp), light)
+                    .clickable { ui.searchInPlace = false; ui.overlay = Overlay.SEARCH }
+                    .padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LineIcon("search", mute, 18.dp)
+                Text(placeholder, color = mute, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(start = 12.dp), maxLines = 1)
+                IconBtn("mic", mute, "Voice search", 44.dp, onVoice)
+            }
+            // dawn hairline under the bar
+            Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 22.dp).fillMaxWidth().height(1.dp).background(Aki.DawnH).alpha(0.9f))
+        }
+        Spacer(Modifier.width(8.dp))
+        TabCount(app.browser.tabs.size, ink) { ui.overlay = Overlay.TABS }
+        if (showMenu) IconBtn("dots", ink, "Menu") { ui.overlay = Overlay.MENU }
+    }
+}
+
+@Composable
+private fun Toast(text: String?, light: Boolean, onGone: () -> Unit) {
+    LaunchedEffect(text) { if (text != null) { delay(2600); onGone() } }
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).padding(top = 12.dp), contentAlignment = Alignment.TopCenter) {
+        AnimatedVisibility(text != null, enter = fadeIn() + slideInVertically { -it }, exit = fadeOut()) {
+            Text(
+                text ?: "", color = Aki.Ink, fontSize = 13.sp,
+                modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xF01A1722)).border(1.dp, Aki.Line, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
+            )
+        }
+    }
+}
+
+/** A bottom sheet on a dimmed backdrop; tap outside to close. */
+@Composable
+fun Sheet(visible: Boolean, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    AnimatedVisibility(visible, enter = fadeIn(tween(120)), exit = fadeOut(tween(120))) {
+        Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss))
+    }
+    AnimatedVisibility(visible, enter = slideInVertically(tween(260)) { it }, exit = slideOutVertically(tween(200)) { it }) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color(0xFF15131C))
+                    .border(1.dp, Aki.Line, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .clickable(remember { MutableInteractionSource() }, null) {}
+                    .windowInsetsPadding(WindowInsets.navigationBars).padding(20.dp),
+            ) {
+                Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 4.dp).background(Color(0x33FFFFFF), CircleShape))
+                Spacer(Modifier.height(16.dp))
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuRow(icon: String, label: String, detail: String? = null, tint: Color = Aki.Ink, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LineIcon(icon, tint, 20.dp)
+        Text(label, color = Aki.Ink, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(start = 14.dp))
+        if (detail != null) Text(detail, color = Aki.Mute, fontSize = 13.sp, fontFamily = Aki.Mono)
+    }
+}
+
+@Composable
+private fun Menu(app: AkiApp, ui: Ui) {
+    val b = app.browser
+    val tab = b.current
+    val context = LocalContext.current
+    if (tab != null) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            IconBtn("back", if (tab.canGoBack) Aki.Ink else Aki.Faint, "Back") { tab.session.goBack() }
+            IconBtn("forward", if (tab.canGoForward) Aki.Ink else Aki.Faint, "Forward") { tab.session.goForward() }
+            IconBtn("home", Aki.Ink, "Home") { ui.overlay = null; b.goHome() }
+            IconBtn("share", Aki.Ink, "Share") {
+                ui.overlay = null
+                context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, tab.url), null))
+            }
+        }
+        MenuRow("plus", "Add to quick tabs", tab.space) {
+            val list = app.store.quickTabs[tab.space].orEmpty()
+            if (list.none { it.url == tab.url }) {
+                val name = tab.title.ifBlank { tab.host }.split(" ", "-", "|", "·").first().take(14)
+                app.store.setQuickTabs(tab.space, list + QuickTab(name, tab.url))
+                AkiWidget.refresh(context)
+            }
+            b.toast = "Added to ${tab.space} quick tabs"; ui.overlay = null
+        }
+    }
+    FocusRow(app)
+    MenuRow("mask", "New private tab") { ui.overlay = null; b.open("about:blank", private = true); ui.searchInPlace = true; ui.overlay = Overlay.SEARCH }
+    MenuRow("settings", "Settings") { ui.overlay = Overlay.SETTINGS }
+}
+
+@Composable
+private fun FocusRow(app: AkiApp) {
+    val b = app.browser
+    val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); delay(1000) } }
+    val left = (app.store.focusEndsAt - now).coerceAtLeast(0)
+    Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        LineIcon("timer", if (left > 0) Aki.D2 else Aki.Ink, 20.dp)
+        if (left > 0) {
+            Text("Focus lock", color = Aki.Ink, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(start = 14.dp))
+            Text(fmt(left), color = Aki.D2, fontFamily = Aki.Mono, fontSize = 14.sp)
+            Spacer(Modifier.width(10.dp))
+            Chip("End", false) { b.stopFocus() }
+        } else {
+            Text("Focus", color = Aki.Ink, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(start = 14.dp))
+            listOf(15, 25, 50).forEach { m -> Spacer(Modifier.width(6.dp)); Chip("$m", m == app.store.focusMinutes) { b.startFocus(m); b.toast = "Focus on for $m min · feeds are locked" } }
+        }
+    }
+}
+
+fun fmt(ms: Long): String { val s = ms / 1000; return "%d:%02d".format(s / 60, s % 60) }
+
+@Composable
+fun Chip(label: String, on: Boolean, light: Boolean = false, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        Modifier.height(36.dp).clip(shape)
+            .then(if (on) Modifier.background(if (light) Color.White else Color(0x24FFFFFF)) else Modifier)
+            .border(1.dp, if (light) Color(0x22000000) else Aki.Line, shape)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = if (light) Aki.LightInk else if (on) Aki.Ink else Aki.Mute, fontSize = 13.sp, fontWeight = if (on) FontWeight.Medium else FontWeight.Normal) }
+}
+
+@Composable
+private fun ShieldPanel(app: AkiApp) {
+    val tab = app.browser.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        LineIcon("shield", Aki.Green, 22.dp)
+        Text("Tracker shield", color = Aki.Ink, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 10.dp).weight(1f))
+        MonoLabel("${app.store.blockedTotal} all time")
+    }
+    Spacer(Modifier.height(6.dp))
+    Text(
+        if (tab == null || tab.blocked.isEmpty()) "Nothing tried to follow you on this page."
+        else "${tab.blocked.size} trackers tried to follow you on ${tab.host}. All blocked.",
+        color = Aki.Mute, fontSize = 14.sp,
+    )
+    Spacer(Modifier.height(12.dp))
+    if (tab != null && tab.blocked.isNotEmpty()) {
+        LazyColumn(Modifier.fillMaxWidth().height((tab.blocked.size.coerceAtMost(6) * 40).dp)) {
+            items(tab.blocked) { h ->
+                Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(6.dp).background(Aki.Green, CircleShape))
+                    Text(h, color = Aki.Ink, fontSize = 14.sp, fontFamily = Aki.Mono, modifier = Modifier.padding(start = 12.dp))
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    MonoLabel("Ads: uBlock Origin · " + app.adBlockerStatus)
+}

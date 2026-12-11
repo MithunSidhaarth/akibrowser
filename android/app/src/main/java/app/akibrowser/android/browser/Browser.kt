@@ -1,0 +1,271 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+package app.akibrowser.android.browser
+
+import android.content.Context
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.akibrowser.android.AkiApp
+import app.akibrowser.android.data.Spaces
+import app.akibrowser.android.widget.AkiWidget
+import org.mozilla.geckoview.AllowOrDeny
+import org.mozilla.geckoview.ContentBlocking
+import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoSessionSettings
+import java.util.Calendar
+
+/** One open tab: a Gecko session living in one space's cookie jar. */
+class Tab(val id: Long, val space: String, val private: Boolean, val session: GeckoSession) {
+    var url by mutableStateOf("")
+    var title by mutableStateOf("")
+    var progress by mutableIntStateOf(0)
+    var canGoBack by mutableStateOf(false)
+    var canGoForward by mutableStateOf(false)
+    var lastUsed = System.currentTimeMillis()
+    /** Hosts the tracker shield blocked on the current page, newest last. */
+    val blocked = mutableStateListOf<String>()
+    val host: String get() = hostOf(url)
+}
+
+fun hostOf(url: String): String = runCatching { Uri.parse(url).host?.removePrefix("www.") ?: "" }.getOrDefault("")
+
+/** True when [host] is [rule] or one of its subdomains. */
+fun hostMatches(host: String, rule: String): Boolean {
+    val h = host.lowercase().removePrefix("www.")
+    val r = rule.lowercase().trim().removePrefix("www.")
+    return r.isNotEmpty() && (h == r || h.endsWith(".$r"))
+}
+
+/**
+ * Tabs, spaces and the rules that decide where a page opens: self-switching
+ * spaces, Focus lock and Peek all hook in here.
+ */
+class Browser(private val app: AkiApp) {
+    private val store get() = app.store
+    private var nextId = 1L
+
+    val tabs = mutableStateListOf<Tab>()
+    var current by mutableStateOf<Tab?>(null)
+        private set
+    /** Link opened from a long-press, shown in the Peek sheet. */
+    var peek by mutableStateOf<Peek?>(null)
+    /** A short message for the toast line (blocked by Focus, moved to a space...). */
+    var toast by mutableStateOf<String?>(null)
+
+    class Peek(val url: String, val space: String, val session: GeckoSession) {
+        var title by mutableStateOf("")
+        var progress by mutableIntStateOf(0)
+    }
+
+    fun tabsIn(space: String) = tabs.filter { it.space == space && !it.private }
+
+    // ---------- opening and closing ----------
+
+    fun open(url: String, space: String = store.currentSpace, private: Boolean = false): Tab {
+        val target = if (!private) ruleSpace(url) ?: space else space
+        if (target != store.currentSpace) { store.setSpace(target); AkiWidget.refresh(app) }
+        val tab = Tab(nextId++, target, private, newSession(target, private))
+        attach(tab)
+        tabs.add(tab)
+        select(tab)
+        tab.session.loadUri(url)
+        if (target != space && !private) toast = "Opened in $target"
+        app.handoff.tabsChanged()
+        return tab
+    }
+
+    fun select(tab: Tab?) {
+        current?.session?.setActive(false)
+        current = tab
+        tab?.let { it.lastUsed = System.currentTimeMillis(); it.session.setActive(true) }
+    }
+
+    fun close(tab: Tab) {
+        tabs.remove(tab)
+        tab.session.close()
+        if (current == tab) select(null)
+        app.handoff.tabsChanged()
+    }
+
+    fun closeAll(space: String) { tabsIn(space).forEach { close(it) } }
+
+    /** Leaves the open page and shows the home page; the tab stays open. */
+    fun goHome() = select(null)
+
+    fun switchSpace(space: String) {
+        if (space == store.currentSpace) return
+        store.setSpace(space)
+        AkiWidget.refresh(app)
+        if (current?.space != space) select(null)
+    }
+
+    // ---------- Peek ----------
+
+    fun openPeek(url: String, space: String) {
+        closePeek()
+        val s = newSession(space, false)
+        val p = Peek(url, space, s)
+        s.progressDelegate = object : GeckoSession.ProgressDelegate {
+            override fun onProgressChange(session: GeckoSession, progress: Int) { p.progress = progress }
+        }
+        s.contentDelegate = object : GeckoSession.ContentDelegate {
+            override fun onTitleChange(session: GeckoSession, title: String?) { p.title = title ?: "" }
+        }
+        s.contentBlockingDelegate = blockingDelegate(null)
+        s.loadUri(url)
+        peek = p
+    }
+
+    /** Keeps the peeked page (no reload) as a normal tab. */
+    fun pinPeek() {
+        val p = peek ?: return
+        peek = null
+        val tab = Tab(nextId++, p.space, false, p.session)
+        tab.url = p.url; tab.title = p.title
+        attach(tab)
+        tabs.add(tab)
+        select(tab)
+        app.handoff.tabsChanged()
+    }
+
+    fun closePeek() { peek?.session?.close(); peek = null }
+
+    // ---------- self-switching spaces ----------
+
+    fun ruleSpace(url: String): String? {
+        if (!store.autoSpaces) return null
+        val h = hostOf(url)
+        if (h.isEmpty()) return null
+        return store.siteRules.firstOrNull { hostMatches(h, it.host) }?.space
+    }
+
+    fun scheduledSpace(now: Calendar = Calendar.getInstance()): String {
+        val hour = now.get(Calendar.HOUR_OF_DAY)
+        val day = now.get(Calendar.DAY_OF_WEEK)
+        val weekday = day != Calendar.SATURDAY && day != Calendar.SUNDAY
+        val inHours = if (store.workStart <= store.workEnd) hour in store.workStart until store.workEnd
+        else hour >= store.workStart || hour < store.workEnd
+        return if (inHours && (weekday || !store.workWeekdaysOnly)) Spaces.WORK else Spaces.HOME
+    }
+
+    /**
+     * Called when the app comes to the front. Switches space only when the
+     * schedule itself has changed (e.g. work hours began), so a space picked
+     * by hand stays until the next change.
+     */
+    fun applySchedule(context: Context) {
+        if (!store.autoSpaces) return
+        val prefs = context.getSharedPreferences("aki", Context.MODE_PRIVATE)
+        val want = scheduledSpace()
+        val last = prefs.getString("lastScheduled", null)
+        if (want != last) {
+            prefs.edit().putString("lastScheduled", want).apply()
+            if (last != null && want != store.currentSpace) {
+                switchSpace(want)
+                toast = "Switched to $want"
+            }
+        }
+    }
+
+    // ---------- Focus lock ----------
+
+    val focusActive: Boolean get() = store.focusEndsAt > System.currentTimeMillis()
+
+    fun isDistracting(url: String): Boolean {
+        val h = hostOf(url)
+        return h.isNotEmpty() && store.distracting.any { hostMatches(h, it) }
+    }
+
+    fun startFocus(minutes: Int) = store.setFocus(System.currentTimeMillis() + minutes * 60_000L, minutes)
+    fun stopFocus() = store.setFocus(0L)
+
+    // ---------- sessions ----------
+
+    private fun newSession(space: String, private: Boolean): GeckoSession {
+        val settings = GeckoSessionSettings.Builder()
+            .contextId(if (private) "aki-private" else Spaces.contextId(space))
+            .usePrivateMode(private)
+            .useTrackingProtection(true)
+            .build()
+        return GeckoSession(settings).also { it.open(app.runtime) }
+    }
+
+    private fun blockingDelegate(tab: Tab?) = object : ContentBlocking.Delegate {
+        override fun onContentBlocked(session: GeckoSession, event: ContentBlocking.BlockEvent) {
+            val h = hostOf(event.uri)
+            if (tab != null && h.isNotEmpty() && h !in tab.blocked) tab.blocked.add(h)
+            store.addBlocked(1)
+        }
+    }
+
+    private fun attach(tab: Tab) {
+        val s = tab.session
+        s.progressDelegate = object : GeckoSession.ProgressDelegate {
+            override fun onPageStart(session: GeckoSession, url: String) {
+                tab.blocked.clear()
+                tab.progress = 5
+            }
+            override fun onProgressChange(session: GeckoSession, progress: Int) { tab.progress = progress }
+            override fun onPageStop(session: GeckoSession, success: Boolean) {
+                tab.progress = 100
+                if (!tab.private) app.history.retitle(tab.space, tab.url, tab.title)
+            }
+        }
+        s.contentDelegate = object : GeckoSession.ContentDelegate {
+            override fun onTitleChange(session: GeckoSession, title: String?) { tab.title = title ?: "" }
+            override fun onContextMenu(session: GeckoSession, screenX: Int, screenY: Int, element: GeckoSession.ContentDelegate.ContextElement) {
+                val link = element.linkUri
+                if (link != null && link.startsWith("http")) openPeek(link, tab.space)
+            }
+            override fun onCloseRequest(session: GeckoSession) { close(tab) }
+        }
+        s.contentBlockingDelegate = blockingDelegate(tab)
+        s.historyDelegate = object : GeckoSession.HistoryDelegate {
+            override fun onVisited(session: GeckoSession, url: String, lastVisitedURL: String?, flags: Int): GeckoResult<Boolean>? {
+                if (tab.private || (flags and GeckoSession.HistoryDelegate.VISIT_TOP_LEVEL) == 0) return null
+                app.history.add(tab.space, url, tab.title)
+                return GeckoResult.fromValue(true)
+            }
+        }
+        s.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onLocationChange(session: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
+                tab.url = url ?: ""
+                app.handoff.tabsChanged()
+            }
+            override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) { tab.canGoBack = canGoBack }
+            override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) { tab.canGoForward = canGoForward }
+            override fun onLoadRequest(session: GeckoSession, request: GeckoSession.NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny>? {
+                val uri = request.uri
+                if (!uri.startsWith("http")) return null
+                // Focus lock: feed sites wait until the timer ends.
+                if (focusActive && isDistracting(uri)) {
+                    val left = ((store.focusEndsAt - System.currentTimeMillis()) / 60_000L) + 1
+                    toast = "Focus is on · ${hostOf(uri)} opens in $left min"
+                    return GeckoResult.fromValue(AllowOrDeny.DENY)
+                }
+                // Links that ask for a new window open as a new tab in the same space.
+                if (request.target == GeckoSession.NavigationDelegate.TARGET_WINDOW_NEW) {
+                    open(uri, tab.space, tab.private)
+                    return GeckoResult.fromValue(AllowOrDeny.DENY)
+                }
+                // Self-switching spaces: e.g. LinkedIn always opens in Job.
+                if (!tab.private && !request.isRedirect) {
+                    val rs = ruleSpace(uri)
+                    if (rs != null && rs != tab.space) {
+                        val wasBlank = tab.url.isEmpty() || tab.url == "about:blank"
+                        open(uri, rs)
+                        if (wasBlank) close(tab)
+                        return GeckoResult.fromValue(AllowOrDeny.DENY)
+                    }
+                }
+                return GeckoResult.fromValue(AllowOrDeny.ALLOW)
+            }
+        }
+    }
+}

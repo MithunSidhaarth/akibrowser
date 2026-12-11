@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Aki welcome, phone size. Same look as desktop: white page, dawn ink
+   - from the splash simulation (aki-splash.js) under your finger, a clear
+   - crystal slab with the Aki mark, a title that decodes from glyphs, and
+   - "Get started". Leaving plays "logo to corner". -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Welcome to Aki</title>
+<style>
+  :root{--ink:#121016;--mute:#8a8492;--spring:cubic-bezier(.16,1,.3,1)}
+  html,body{margin:0;height:100%;background:#f7f8fa;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+  #ink{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .corner{position:fixed;font:10px ui-monospace,"Roboto Mono",monospace;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+  .tl{top:calc(env(safe-area-inset-top) + 18px);left:20px}.tr{top:calc(env(safe-area-inset-top) + 18px);right:20px}
+  .bl{bottom:calc(env(safe-area-inset-bottom) + 18px);left:20px}
+  main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:900px;opacity:0;animation:in 1s .2s var(--spring) forwards}
+  @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  #crystal{position:relative;width:132px;height:132px;border-radius:34px;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--spring);animation:float 6s ease-in-out infinite}
+  @keyframes float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+  .face{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 40%,rgba(220,230,255,.18) 70%,rgba(255,255,255,.45));backdrop-filter:blur(3px) saturate(190%) brightness(1.06);-webkit-backdrop-filter:blur(3px) saturate(190%);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 2px 2px #fff,inset 0 -6px 14px rgba(170,125,230,.12),inset 6px 0 14px rgba(255,150,136,.1),inset 0 0 0 .5px rgba(18,16,22,.08),0 30px 60px -20px rgba(18,16,22,.18)}
+  .spec{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(90px 70px at var(--sx,30%) var(--sy,20%),rgba(255,255,255,.95),transparent 70%),linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 45%,transparent 55%) var(--bx,0%) 0/250% 100% no-repeat}
+  #logo{position:absolute;inset:0;margin:auto;width:62px;height:62px;transform:translateZ(16px);filter:drop-shadow(0 6px 10px rgba(238,127,192,.35))}
+  h1{margin:36px 0 0;font-size:44px;line-height:1;letter-spacing:-.045em;color:var(--ink);font-weight:600;height:44px}
+  h1 .g{color:#c9c3cf}
+  #go{all:unset;position:relative;overflow:hidden;margin-top:40px;display:flex;align-items:center;gap:14px;height:56px;padding:0 8px 0 24px;border-radius:28px;background:rgba(255,255,255,.72);border:1px solid #fff;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 14px 30px -14px rgba(18,16,22,.25);font-size:16px;font-weight:600;color:var(--ink);transition:transform .3s var(--spring)}
+  #go::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#FF9688,#EE7FC0 55%,#AA7DE6);clip-path:circle(0 at var(--px,50%) var(--py,50%));transition:clip-path .55s var(--spring)}
+  #go.on::before{clip-path:circle(150% at var(--px,50%) var(--py,50%))}
+  #go span,#go i{position:relative}
+  #go i{width:40px;height:40px;border-radius:50%;background:#121016;display:grid;place-items:center;transition:background .3s}
+  #go.on{color:#fff}#go.on i{background:#fff}#go.on i svg{stroke:#121016}
+  #go:active{transform:scale(.97)}
+  /* logo to corner */
+  body.leave h1,body.leave #go,body.leave .corner{opacity:0;transition:opacity .35s}
+  body.leave #crystal{animation:none;transition:transform .8s var(--spring),opacity .5s .45s;transform:translate(calc(-50vw + 44px),calc(-50vh + 60px)) scale(.28);opacity:0}
+  @media (prefers-reduced-motion:reduce){main{animation:none;opacity:1}#crystal{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="ink"></canvas>
+<div class="corner tl">Aki · Android</div>
+<div class="corner tr">Private by default</div>
+<div class="corner bl">Touch to paint</div>
+<main>
+  <div id="crystal">
+    <div class="face"></div>
+    <svg id="logo" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="g" x1="14" y1="8" x2="114" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF9688"/><stop offset=".55" stop-color="#EE7FC0"/><stop offset="1" stop-color="#AA7DE6"/></linearGradient></defs><g fill="none" stroke="url(#g)" stroke-width="12.56" stroke-linecap="round" stroke-linejoin="round"><path d="M63.21 19.01A45 45 0 1 1 26.09 88.24"/><path d="M64 43.9a14.44 14.44 0 1 0 12.51 21.66"/><path d="M78.44 59.16v24.99"/></g></svg>
+    <div class="spec"></div>
+  </div>
+  <h1 id="title" aria-label="Beyond the feed"></h1>
+  <button id="go"><span>Get started</span><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
+</main>
+<script src="aki-splash.js"></script>
+<script>
+(function () {
+  "use strict";
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try {
+    AkiSplash.start(document.getElementById("ink"), {
+      colors: ["#FF9688", "#EE7FC0", "#AA7DE6"], rainbow: false, theme: "light", quality: "low",
+    });
+  } catch (e) {}
+
+  // Title decodes from glyphs.
+  var TEXT = "Beyond the feed", GLYPHS = "#%&*+=<>/\\|~^", t = document.getElementById("title");
+  function decode() {
+    if (reduce) { t.textContent = TEXT; return; }
+    var frame = 0, total = 26;
+    (function step() {
+      var out = "";
+      for (var i = 0; i < TEXT.length; i++) {
+        var c = TEXT[i];
+        if (c === " " || i < (frame / total) * TEXT.length) out += c.replace(/&/g, "&amp;");
+        else out += '<span class="g">' + GLYPHS[(Math.random() * GLYPHS.length) | 0].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</span>";
+      }
+      t.innerHTML = out;
+      if (++frame <= total) requestAnimationFrame(function () { setTimeout(step, 28); });
+    })();
+  }
+  setTimeout(decode, 450);
+
+  // Crystal tilts with the phone (or the finger as a fallback).
+  var c = document.getElementById("crystal");
+  function tilt(x, y) { // -1..1
+    c.style.setProperty("--ry", (x * 14).toFixed(1) + "deg");
+    c.style.setProperty("--rx", (-y * 14).toFixed(1) + "deg");
+    c.style.setProperty("--sx", (50 + x * 40).toFixed(0) + "%");
+    c.style.setProperty("--sy", (30 + y * 40).toFixed(0) + "%");
+    c.style.setProperty("--bx", (50 + x * 60).toFixed(0) + "%");
+  }
+  addEventListener("deviceorientation", function (e) {
+    if (e.gamma == null) return;
+    tilt(Math.max(-1, Math.min(1, e.gamma / 30)), Math.max(-1, Math.min(1, (e.beta - 45) / 30)));
+  });
+  addEventListener("pointermove", function (e) { tilt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); }, { passive: true });
+
+  // Get started: dawn fill blooms from the press point, then logo to corner.
+  var go = document.getElementById("go"), done = false;
+  go.addEventListener("pointerdown", function (e) {
+    var r = go.getBoundingClientRect();
+    go.style.setProperty("--px", (e.clientX - r.left) + "px");
+    go.style.setProperty("--py", (e.clientY - r.top) + "px");
+  });
+  go.addEventListener("click", function () {
+    if (done) return; done = true;
+    go.classList.add("on");
+    setTimeout(function () { document.body.classList.add("leave"); }, reduce ? 0 : 260);
+    setTimeout(function () { if (window.AkiAndroid) AkiAndroid.done(); }, reduce ? 50 : 1150);
+  });
+})();
+</script>
+</body>
+</html>
