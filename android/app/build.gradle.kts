@@ -16,9 +16,12 @@ android {
     }
 
     // One APK per CPU type keeps each download small (the engine is native code).
+    // AGP cannot build an .aab from a build that also splits per ABI
+    // (issuetracker.google.com/402800800), so the splits are off for bundle builds.
+    val buildingBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
     splits {
         abi {
-            isEnable = true
+            isEnable = !buildingBundle
             reset()
             include("arm64-v8a", "armeabi-v7a", "x86_64")
             isUniversalApk = false

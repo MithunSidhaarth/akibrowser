@@ -82,7 +82,6 @@ jobs:
 
       - name: Play Store bundle (only with an upload key)
         if: ${{ github.event_name != 'pull_request' }}
-        continue-on-error: true
         env:
           AKI_KEYSTORE_B64: ${{ secrets.AKI_KEYSTORE_B64 }}
           AKI_KEYSTORE_PASSWORD: ${{ secrets.AKI_KEYSTORE_PASSWORD }}
