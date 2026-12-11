@@ -180,6 +180,13 @@ Branch for this environment if direct `main` push is blocked:
   (motionspec easings/endcard + Dawn Line colours/sweep). `src/aki/launch/`,
   `prefs/zen/aki-launch.yaml`, preview `tools/aki/launch-preview.html`.
   `docs/aki-features.md` §11.
+- **Aki v2 (2026-12-11, written, needs a build)**: 25 v2 items (booster,
+  strict shield, locked/Ghost spaces, expiring permissions, clean links, no
+  cookie banners, safe downloads, password health, media hub, side apps,
+  highlights, capture studio, shelf, dark everywhere, video tools, snapshots,
+  4 looks + line icons/tint/motion/sounds) and Rewind, Page Watch, Universal
+  undo, Beam, Dead-link rescue. `src/aki/v2/`, `src/zen/aki-v2/`,
+  `prefs/zen/aki-v2.yaml`. `docs/aki-features.md` §12.
 - Windows installer build has succeeded on CI (release, en-US only,
   debug-symbols disabled). Last known-good sha at that time: `6ffdf20`; latest green build: `d628691`
   (2026-12-05, run 47460941148) — built, but in-browser behaviour still unverified.

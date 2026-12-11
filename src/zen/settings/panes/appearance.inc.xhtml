@@ -47,6 +47,102 @@
 #endif
             </html:div>
           </html:div>
+          <html:div id="aki-settings-look-group" class="zen-settings-group">
+            <html:h2 data-l10n-id="aki-settings-look-header"/>
+            <html:div class="zen-settings-card">
+              <html:div class="zen-settings-row">
+                <html:span class="zen-settings-row-text">
+                  <html:span id="aki-settings-look-label" data-l10n-id="aki-settings-look"/>
+                  <html:span class="zen-settings-row-description" data-l10n-id="aki-settings-look-description"/>
+                </html:span>
+                <menulist id="aki-settings-look" data-pref="aki.design.look" aria-labelledby="aki-settings-look-label">
+                  <menupopup>
+                    <menuitem value="orbit" label="Night orbit"/>
+                    <menuitem value="crystal" label="Crystal day"/>
+                    <menuitem value="hairline" label="Hairline"/>
+                    <menuitem value="depth" label="Depth"/>
+                    <menuitem value="classic" label="Classic (v1)"/>
+                  </menupopup>
+                </menulist>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-look-line-icons"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.design.line-icons"/>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-look-site-tint"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.design.site-tint"/>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-look-sounds"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.sounds.enabled"/>
+              </html:div>
+            </html:div>
+          </html:div>
+          <html:div id="aki-settings-v2-group" class="zen-settings-group">
+            <html:h2 data-l10n-id="aki-settings-v2-header"/>
+            <html:div class="zen-settings-card">
+              <html:div class="zen-settings-row">
+                <html:span class="zen-settings-row-text">
+                  <html:span id="aki-settings-dark-label" data-l10n-id="aki-settings-dark"/>
+                  <html:span class="zen-settings-row-description" data-l10n-id="aki-settings-dark-description"/>
+                </html:span>
+                <menulist id="aki-settings-dark" data-pref="aki.dark.mode" aria-labelledby="aki-settings-dark-label">
+                  <menupopup>
+                    <menuitem value="system" label="Follow my system theme"/>
+                    <menuitem value="always" label="Always"/>
+                    <menuitem value="off" label="Off"/>
+                  </menupopup>
+                </menulist>
+              </html:div>
+              <html:div class="zen-settings-row">
+                <html:span class="zen-settings-row-text">
+                  <html:span id="aki-settings-perm-label" data-l10n-id="aki-settings-perm"/>
+                  <html:span class="zen-settings-row-description" data-l10n-id="aki-settings-perm-description"/>
+                </html:span>
+                <menulist id="aki-settings-perm" data-pref="aki.privacy.permission-expiry" aria-labelledby="aki-settings-perm-label">
+                  <menupopup>
+                    <menuitem value="visit" label="Until I close Aki"/>
+                    <menuitem value="hour" label="One hour"/>
+                    <menuitem value="day" label="One day"/>
+                    <menuitem value="never" label="Until I remove it"/>
+                  </menupopup>
+                </menulist>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-v2-rewind"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.rewind.enabled"/>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-v2-undo-text"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.undo.text"/>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-v2-snapshots"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.snapshots.evening"/>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-v2-deadlink"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.deadlink.enabled"/>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-v2-unwrap"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.links.unwrap"/>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-v2-risky"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.downloads.risky-sheet"/>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-v2-video-keys"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.video.keys"/>
+              </html:div>
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:span class="zen-settings-row-text" data-l10n-id="aki-settings-v2-shelf"/>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.shelf.enabled"/>
+              </html:div>
+            </html:div>
+          </html:div>
           <html:div id="aki-settings-ai-group" class="zen-settings-group">
             <html:h2 data-l10n-id="aki-settings-ai-header"/>
             <html:div class="zen-settings-card">

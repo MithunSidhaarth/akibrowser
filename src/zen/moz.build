@@ -8,6 +8,7 @@ EXTRA_PP_COMPONENTS += [
 
 DIRS += [
     "aki-ai",
+    "aki-v2",
     "boosts",
     "chrome-compat",
     "common",

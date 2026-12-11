@@ -396,3 +396,41 @@ many tabs, `#browser`'s transform during the exit causes no popup glitches,
 and `aki-launch-state.mjs` really is shared across windows (if not, every
 window would play it; the fallback is the `every-window` pref staying off and
 checking `Services.wm`).
+
+## 12. Aki v2 — *Written (unverified in build)*
+
+Picked by the user on 2026-12-11 from the v2 ideas page: all 25 items plus
+five "standout" ones. Window code in `src/aki/v2/` (entry `AkiV2.mjs`, loaded
+from `ZenPreloadedScripts.js`), page side in
+`src/zen/aki-v2/actors/AkiPage{Child,Parent}.sys.mjs` (registered in
+`ZenActorsManager.sys.mjs`), profile stores and Beam server in
+`src/zen/aki-v2/`, prefs in `prefs/zen/aki-v2.yaml`, Settings in
+Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
+`tools/aki/tests/v2-logic.test.mjs`.
+
+| Item | Shortcut / where | Code | Notes |
+|---|---|---|---|
+| S1 Volume booster 0–400% | % badge on tab, tab menu "Volume…", Alt+Shift+V, Alt+Shift+Up/Down | `aki-boost.mjs`, child `#setBoost` | Web Audio gain → limiter; Voice/Bass EQ; per-site memory `aki-boost.json`. Cross-origin media without CORS can't be boosted (engine returns silence), so it is left at 100% and the panel says so. |
+| S2 Strict shield | Alt+Shift+K / right-click "Relax shield for this site" | `aki-privacy.mjs`, prefs | HTTPS-only, Quad9 DoH (mode 2), ECH, fingerprinting protection, no prefetch; uBlock Origin installed once from AMO on first run. |
+| S3 Locked spaces | space menu "Lock this space", Alt+Shift+L | `aki-spaces-plus.mjs` | Windows Hello/PIN via `OSKeyStore.ensureLoggedIn`; blurs tabs + page; relocks after idle or sleep. History/passwords are not hidden per space. |
+| S4 Ghost space | space menu "New Ghost space" | `aki-spaces-plus.mjs` | Own container; on last tab close / quit / next start: clearData for the container + removes visited URLs from history. |
+| S5 Expiring permissions | Settings | `aki-privacy.mjs` | Remembered camera/mic/geo/notification/screen/VR grants become timed (`aki.privacy.permission-expiry`). Monthly sweep toast. Firefox's own live camera/mic indicator is the "live dot". |
+| S6 Clean links | automatic | prefs + child `#unwrap` | Query stripping + extra list, strip on share, unwraps Google/FB/IG/Reddit/YouTube/LinkedIn redirects and Google AMP. |
+| S7 No cookie banners | automatic | prefs | `cookiebanners.service.mode=1` + global rules. |
+| S8 Safe downloads | automatic | `aki-privacy.mjs` | Sheet for files that can run code (source host, Show/Delete). Defender scan = Gecko's Attachment Services call. Remote Safe Browsing download lookups off. |
+| S9 Password health | weekly | `aki-privacy.mjs` | `LoginBreaches` check → toast to about:logins; breach + vulnerable-password prefs on. |
+| F1 Media hub | Alt+Shift+M | `aki-boost.mjs` | Play/pause, mute, per-tab volume, Only this, speed, Skip silence. |
+| F2 Side apps | strip above sidebar foot buttons | `aki-tools.mjs` | Remote `<browser>` in a floating panel, `messagemanagergroup=aki-sideapps`, per-space option. |
+| F3 Highlights & notes | Alt+Shift+H, right-click; Library Alt+Shift+J | `aki-tools.mjs`, `aki-library.*` | Text-quote anchors re-applied on visit; Markdown export. |
+| F4 Capture studio | Alt+Shift+C, right-click "Capture…" | `aki-capture.mjs`, `aki-capture.*` | Visible / full page (≤20k px) / region / 5–10 s WebM clip; editor with arrow, box, text, pixelate, undo, copy, save. |
+| F5 Shelf | drag anything, Alt+Shift+B | `aki-tools.mjs` | Above sidebar foot; unpinned items expire after 24 h; last 3 downloads draggable as files. |
+| F6 Dark everywhere | Settings, Alt+Shift+D per site | child `#dark` | Invert filter only on light pages without their own dark scheme. |
+| F7 Video tools | S/D/R on page; Media hub | child | Speed 0.25–4×, Skip silence (RMS on an AnalyserNode), auto picture-in-picture on tab switch (pip.yaml). |
+| F8 Space snapshots | Alt+Shift+Y, space menu | `aki-spaces-plus.mjs` | Add / Roll back; evening auto snapshot after 7 pm. |
+| R1 Rewind | Alt+Shift+Left | `aki-rewind.mjs` | 320 px JPEG + URL + scroll per page/tab switch in `<profile>/aki-rewind/`; 7 days; not for private/Ghost/locked. |
+| R2 Page Watch | Alt+Shift+W, right-click | `aki-tools.mjs` | Pick an element; re-fetched every 30 min, re-read on visit; price drop alerts via the OS. Script-built parts only update on visit. |
+| R3 Universal undo | Alt+Shift+Z | `aki-spaces-plus.mjs` | Closed tab, tab move, deleted space. Typed-text rescue: encrypted with OSKeyStore, 1 h, offered by a bar when the page returns. Never password/card/OTP fields. |
+| R4 Beam | Alt+Shift+E, tab menu, space menu | `aki-beam.mjs`, `AkiBeamServer.sys.mjs` | Local `nsIServerSocket` HTTP server, 128-bit one-time token in a QR, 10 min; phone gets links/file and can send link/text/file back. Plain HTTP on the LAN (not end-to-end encrypted); Windows firewall may ask once. QR: vendored qrcode-generator 1.4.4 (MIT) in `src/zen/vendor/aki-qrcode.mjs`. |
+| R7 Dead-link rescue | automatic | `aki-privacy.mjs` | 404/410/5xx or DNS/refused/timeout → bar → `web.archive.org/web/2/<url>`. |
+| Looks | Settings → Look | `aki-looks.mjs/.css` | orbit (default), crystal, hairline, depth, classic. |
+| X1–X4 | Settings | `aki-looks.*` | Line icons, site tint from favicon, motion tokens, synthesised UI sounds (off by default). |

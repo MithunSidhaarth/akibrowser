@@ -5,6 +5,7 @@
 - name: media.videocontrols.picture-in-picture.video-toggle.enabled
   value: true
 
-# TODO: Enable once we have a proper settings page
+# Aki v2 video tools (F7): a playing video pops out to picture-in-picture
+# when you switch away from its tab.
 - name: media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled
-  value: false
+  value: true

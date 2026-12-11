@@ -170,6 +170,7 @@
         "chrome://browser/content/aki/AkiMedia.mjs",
         "chrome://browser/content/aki/AkiCursor.mjs",
         "chrome://browser/content/aki/AkiAI.mjs",
+        "chrome://browser/content/aki/AkiV2.mjs",
       ]) {
         try {
           ChromeUtils.importESModule(script, { global: "current" });
