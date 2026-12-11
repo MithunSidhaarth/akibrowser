@@ -81,20 +81,20 @@ class Store(context: Context) {
     val distracting = mutableStateListOf<String>().apply { addAll(loadList("distracting", DEFAULT_DISTRACTING)) }
     val quickTabs = mutableStateMapOf<String, List<QuickTab>>().apply { Spaces.all.forEach { put(it, loadQuick(it)) } }
 
-    fun setWelcomed(v: Boolean) { welcomed = v; p.edit().putBoolean("welcomed", v).apply() }
-    fun setHomeStyle(v: HomeStyle) { homeStyle = v; p.edit().putString("homeStyle", v.name).apply() }
-    fun setEngine(v: SearchEngine) { engine = v; p.edit().putString("engine", v.name).apply() }
-    fun setSuggestions(v: Boolean) { suggestions = v; p.edit().putBoolean("suggestions", v).apply() }
-    fun setAutoSpaces(v: Boolean) { autoSpaces = v; p.edit().putBoolean("autoSpaces", v).apply() }
+    @JvmName("saveWelcomed") fun setWelcomed(v: Boolean) { welcomed = v; p.edit().putBoolean("welcomed", v).apply() }
+    @JvmName("saveHomeStyle") fun setHomeStyle(v: HomeStyle) { homeStyle = v; p.edit().putString("homeStyle", v.name).apply() }
+    @JvmName("saveEngine") fun setEngine(v: SearchEngine) { engine = v; p.edit().putString("engine", v.name).apply() }
+    @JvmName("saveSuggestions") fun setSuggestions(v: Boolean) { suggestions = v; p.edit().putBoolean("suggestions", v).apply() }
+    @JvmName("saveAutoSpaces") fun setAutoSpaces(v: Boolean) { autoSpaces = v; p.edit().putBoolean("autoSpaces", v).apply() }
     fun setWorkHours(start: Int, end: Int) { workStart = start; workEnd = end; p.edit().putInt("workStart", start).putInt("workEnd", end).apply() }
-    fun setWorkWeekdaysOnly(v: Boolean) { workWeekdaysOnly = v; p.edit().putBoolean("workWeekdaysOnly", v).apply() }
+    @JvmName("saveWorkWeekdaysOnly") fun setWorkWeekdaysOnly(v: Boolean) { workWeekdaysOnly = v; p.edit().putBoolean("workWeekdaysOnly", v).apply() }
     fun setSpace(v: String) { currentSpace = v; p.edit().putString("space", v).apply() }
     fun addBlocked(n: Int) { blockedTotal += n; p.edit().putLong("blockedTotal", blockedTotal).apply() }
     fun setFocus(endsAt: Long, minutes: Int = focusMinutes) {
         focusEndsAt = endsAt; focusMinutes = minutes
         p.edit().putLong("focusEndsAt", endsAt).putInt("focusMinutes", minutes).apply()
     }
-    fun setNote(v: String) { note = v; p.edit().putString("note", v).apply() }
+    @JvmName("saveNote") fun setNote(v: String) { note = v; p.edit().putString("note", v).apply() }
     fun setHandoff(url: String, code: String) {
         handoffUrl = url.trim().trimEnd('/'); handoffCode = code.trim()
         p.edit().putString("handoffUrl", handoffUrl).putString("handoffCode", handoffCode).apply()
