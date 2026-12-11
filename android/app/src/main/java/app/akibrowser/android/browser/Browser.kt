@@ -202,6 +202,9 @@ class Browser(private val app: AkiApp) {
             .contextId(if (private) "aki-private" else Spaces.contextId(space))
             .usePrivateMode(private)
             .useTrackingProtection(true)
+            // Phone layouts that fit the screen width, even on tablets.
+            .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
+            .viewportMode(GeckoSessionSettings.VIEWPORT_MODE_MOBILE)
             .build()
         return GeckoSession(settings).also { it.open(app.runtime) }
     }

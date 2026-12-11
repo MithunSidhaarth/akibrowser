@@ -56,15 +56,16 @@ jobs:
           echo "GeckoView $v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
 
-      - name: Bundle uBlock Origin (built-in ad blocker)
+      # The signed .xpi ships as-is; the app installs it as a normal extension
+      # on first start (GeckoView rejects uBlock Origin as a "built-in" one).
+      - name: Bundle uBlock Origin (signed .xpi)
         run: |
           url=$(curl -fsSL https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/ | python3 -c 'import json,sys; print(json.load(sys.stdin)["current_version"]["file"]["url"])')
-          curl -fsSL "$url" -o /tmp/ublock.xpi
-          dest=app/src/main/assets/extensions/ublock
+          dest=app/src/main/assets/extensions
           rm -rf "$dest" && mkdir -p "$dest"
-          unzip -q /tmp/ublock.xpi -d "$dest"
-          test -f "$dest/manifest.json"
-          python3 -c 'import json; m=json.load(open("'"$dest"'/manifest.json")); print("uBlock Origin", m["version"])'
+          curl -fsSL "$url" -o "$dest/ublock.xpi"
+          unzip -p "$dest/ublock.xpi" manifest.json | python3 -c 'import json,sys; m=json.load(sys.stdin); print("uBlock Origin", m["version"])'
+          unzip -l "$dest/ublock.xpi" | grep -q "META-INF/mozilla.rsa" && echo "Mozilla signature present"
 
       - name: Build release APKs
         env:
