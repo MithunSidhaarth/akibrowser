@@ -36,7 +36,13 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Android SDK platform 37
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" > /dev/null
+        run: |
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          pkg=$("$sdk" --list 2>/dev/null | grep -o 'platforms;android-37[^ ]*' | sort -u | head -1)
+          echo "Installing $pkg"
+          test -n "$pkg"
+          yes | "$sdk" "$pkg" > /dev/null || true
+          ls "$ANDROID_HOME/platforms"
 
       - name: Newest stable GeckoView
         id: gecko
