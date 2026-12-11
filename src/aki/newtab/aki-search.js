@@ -4,10 +4,10 @@
 
 /*
  * Shared search-submit helper for the start-page themes. On submit, a value
- * that looks like a URL is opened directly; anything else goes to the user's
- * default search engine. The themes run inside the start-page iframe, so we
- * navigate the top-level tab (window.top). Searches use the browser's default
- * engine on a build (AkiData.search); DuckDuckGo is the preview fallback.
+ * that looks like a URL is opened directly; anything else goes to Google
+ * search. The themes run inside the start-page iframe, so we
+ * navigate the top-level tab (window.top). Searches go to Google, through
+ * AkiData.search on a build and directly in a preview.
  */
 function akiWireSearch(form, input) {
   if (!form || !input) return;
@@ -16,12 +16,12 @@ function akiWireSearch(form, input) {
     var v = (input.value || "").trim();
     if (!v) return;
     var looksUrlFirst = /^https?:\/\//i.test(v) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v);
-    // On a build, non-URLs go to the user's default search engine.
+    // On a build, non-URLs go to Google through the browser.
     if (!looksUrlFirst && window.AkiData && window.AkiData.search(v)) return;
     var looksUrl = /^https?:\/\//i.test(v) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v);
     var dest = looksUrl
       ? (/^https?:\/\//i.test(v) ? v : "https://" + v)
-      : "https://duckduckgo.com/?q=" + encodeURIComponent(v);
+      : "https://www.google.com/search?q=" + encodeURIComponent(v);
     // AkiData.open loads through the browser on a build (a privileged start
     // page can't always navigate itself) and falls back to location here.
     if (window.AkiData) {

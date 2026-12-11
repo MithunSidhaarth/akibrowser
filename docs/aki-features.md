@@ -44,7 +44,7 @@ via `src/aki/newtab/jar.inc.mn`)
   a build" until a probe provides it.
 - `aki-newtab-common.css` (system fonts only, no web-font fetches; one global
   `prefers-reduced-motion` guard), `aki-fit.js` (scales the 1040×680 stage),
-  `aki-tilt.js`, `aki-search.js` (URL vs DuckDuckGo search, navigates the top
+  `aki-tilt.js`, `aki-search.js` (URL vs Google search, navigates the top
   tab).
 - `themes/<id>.html` — one self-contained theme each; `thumbs/<id>.webp` —
   Settings thumbnails (40 KB total).
