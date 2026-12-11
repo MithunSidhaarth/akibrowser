@@ -1,0 +1,180 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Aki v2 looks (aki-looks.mjs sets :root[aki-look]): crystal, orbit,
+ * hairline, depth; "classic" means none of these rules apply. Plus the line
+ * icon set (X1), site tint (X2) and motion tokens (X3). Every look sits on
+ * top of Zen's own variables, so space themes still work. Needs a build to
+ * verify.
+ */
+
+/* ---- X3 motion tokens -------------------------------------------------- */
+:root {
+  --aki-dur-1: 120ms;
+  --aki-dur-2: 180ms;
+  --aki-dur-3: 250ms;
+  --aki-site-tint: rgb(238, 127, 192);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --aki-dur-1: 0ms;
+    --aki-dur-2: 0ms;
+    --aki-dur-3: 0ms;
+  }
+  :root[aki-look] *,
+  :root[aki-look] *::before,
+  :root[aki-look] *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* ---- X2 site tint ------------------------------------------------------ */
+:root[aki-look]:not([aki-look="classic"]) #navigator-toolbox {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--aki-site-tint) 9%, transparent), transparent 60%) !important;
+  transition: background-image var(--aki-dur-3) ease;
+}
+
+/* ---- Crystal day: light glass, dawn only on hairlines ----------------- */
+:root[aki-look="crystal"] {
+  --zen-main-browser-background: #f7f6fa !important;
+  --zen-main-browser-background-toolbar: #f7f6fa !important;
+  --zen-primary-color: #ee7fc0 !important;
+  --toolbar-color: #1d1a24 !important;
+  --toolbarbutton-icon-fill: #1d1a24 !important;
+  --zen-big-shadow: 0 1px 2px rgba(40, 20, 60, 0.06), 0 10px 28px rgba(40, 20, 60, 0.1) !important;
+  color-scheme: light;
+  & .tabbrowser-tab[selected] .tab-background {
+    background: rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 0 0 1px rgba(238, 127, 192, 0.45), 0 4px 12px rgba(40, 20, 60, 0.06) !important;
+  }
+  & #urlbar-background {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid #ece8f2 !important;
+  }
+}
+
+/* ---- Night orbit: deep night, one dawn glow on the active tab --------- */
+:root[aki-look="orbit"] {
+  --zen-main-browser-background: #0d0b12 !important;
+  --zen-main-browser-background-toolbar: #0d0b12 !important;
+  --zen-primary-color: #ee7fc0 !important;
+  --toolbar-color: #ece7f4 !important;
+  --toolbarbutton-icon-fill: #cfc8dc !important;
+  --zen-big-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 16px 40px rgba(0, 0, 0, 0.55) !important;
+  & .tabbrowser-tab[selected] .tab-background {
+    background: #1b1726 !important;
+    box-shadow: inset 0 0 0 1px #342c46, 0 0 18px -4px rgba(238, 127, 192, 0.55) !important;
+  }
+  & .tabbrowser-tab[selected] .tab-background::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--aki-dawn);
+  }
+  & #urlbar-background {
+    background: #15121d !important;
+    border: 1px solid #241f31 !important;
+  }
+}
+
+/* ---- Hairline: toolbars fold into one dawn line ----------------------- */
+:root[aki-look="hairline"]:not([inDOMFullscreen="true"]) {
+  --zen-element-separation: 0px !important;
+  --zen-native-inner-radius: 0px !important;
+  & #zen-appcontent-navbar-container,
+  & #nav-bar {
+    max-height: 2px;
+    min-height: 2px !important;
+    overflow: hidden;
+    opacity: 0;
+    background: var(--aki-dawn) !important;
+    transition: max-height var(--aki-dur-3) var(--aki-spring, ease), opacity var(--aki-dur-2) ease;
+  }
+  & #zen-appcontent-navbar-container:is(:hover, :focus-within),
+  & #nav-bar:is(:hover, :focus-within) {
+    max-height: 60px;
+    opacity: 1;
+    background: var(--zen-main-browser-background-toolbar) !important;
+  }
+  & #tabbrowser-tabbox::before {
+    content: "";
+    display: block;
+    height: 2px;
+    background: var(--aki-dawn);
+  }
+}
+
+/* ---- Depth: pages as cards on a tinted space colour ------------------- */
+:root[aki-look="depth"]:not([inDOMFullscreen="true"]):not([zen-little-window]) {
+  --zen-element-separation: 14px !important;
+  --zen-native-inner-radius: 16px !important;
+  --zen-main-browser-background: linear-gradient(135deg, #2a1b2f, #1a1730) !important;
+  --zen-big-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 22px 48px rgba(0, 0, 0, 0.5) !important;
+  & .browserSidebarContainer {
+    transform: translateY(-1px);
+  }
+  & .tabbrowser-tab:not([selected]) .tab-background {
+    transform: scale(0.985);
+    opacity: 0.85;
+    transition: transform var(--aki-dur-2) var(--aki-spring, ease), opacity var(--aki-dur-2) ease;
+  }
+  & .tabbrowser-tab[selected] .tab-background {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
+  }
+}
+
+/* ---- X1 line icons ---------------------------------------------------- */
+:root[aki-line-icons] :is(#nav-bar, #zen-sidebar-top-buttons, #zen-sidebar-foot-buttons) toolbarbutton {
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(#back-button) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3.5 5.5 8l4.5 4.5'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(#forward-button) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(#reload-button) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 8a5 5 0 1 1-1.5-3.6'/%3E%3Cpath d='M13 2.5v3h-3'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(#stop-button) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(:is(#new-tab-button, #tabs-newtab-button, #vertical-tabs-newtab-button)) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(#downloads-button) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5v8M4.5 7 8 10.5 11.5 7'/%3E%3Cpath d='M3 13.5h10'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(#unified-extensions-button) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2.5h4v2.2a1.3 1.3 0 1 0 0 2.6v2.2H7.8a1.3 1.3 0 1 0-2.6 0H3v-4h2.2a1.3 1.3 0 1 0 0-2.6H3V2.5z'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(#PanelUI-menu-button) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5h10M3 8h10M3 11.5h10'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(#zen-sidebar-toggle-button, #zen-toggle-compact-mode) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='3' width='11' height='10' rx='2'/%3E%3Cpath d='M6.5 3v10'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(#home-button) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.5 8 3l5 4.5V13H9.5v-3h-3v3H3z'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}
+:root[aki-line-icons] :is(#bookmarks-menu-button, #star-button) {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='context-fill' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8L8 11.1 4.6 12.9l.7-3.8L2.5 6.5l3.8-.5z'/%3E%3C/svg%3E") !important;
+  --toolbarbutton-icon-fill-opacity: 1;
+}

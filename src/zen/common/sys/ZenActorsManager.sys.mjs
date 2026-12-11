@@ -124,6 +124,7 @@ let JSWINDOWACTORS = {
         play: { capture: true },
         keydown: {},
         input: { capture: true },
+        mousedown: { capture: true },
       },
     },
     matches: ["http://*/*", "https://*/*"],

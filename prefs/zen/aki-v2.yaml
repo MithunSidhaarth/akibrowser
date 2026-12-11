@@ -1,0 +1,145 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Aki v2 (src/aki/v2, src/zen/aki-v2). User picked all 25 v2 items plus
+# Rewind, Page Watch, Universal undo, Beam and Dead-link rescue (2026-12-11).
+# Every Aki feature has its own pref so it can be switched off on its own.
+
+- name: aki.v2.enabled
+  value: true
+
+## ----------------------------------------------------- S2 strict by default
+## On top of aki-features.yaml (strict ETP, Total Cookie Protection).
+
+# HTTPS everywhere; plain-HTTP sites show a warning page first.
+- name: dom.security.https_only_mode
+  value: true
+- name: dom.security.https_only_mode_ever_enabled
+  value: true
+
+# Encrypted DNS (Quad9, no logging, Swiss non-profit), falling back to the
+# system resolver if it fails so the web never "breaks".
+- name: network.trr.mode
+  value: 2
+- name: network.trr.uri
+  value: "https://dns.quad9.net/dns-query"
+- name: network.trr.custom_uri
+  value: "https://dns.quad9.net/dns-query"
+
+# Encrypted Client Hello: hides which site you visit from the network.
+- name: network.dns.echconfig.enabled
+  value: true
+- name: network.dns.http3_echconfig.enabled
+  value: true
+
+# Fingerprinting protection (the site-safe version, not resistFingerprinting).
+- name: privacy.fingerprintingProtection
+  value: true
+- name: privacy.fingerprintingProtection.pbmode
+  value: true
+
+# No speculative connections or prefetching to sites you have not chosen.
+- name: network.prefetch-next
+  value: false
+- name: network.dns.disablePrefetch
+  value: true
+- name: network.predictor.enabled
+  value: false
+- name: browser.urlbar.speculativeConnect.enabled
+  value: false
+- name: browser.places.speculativeConnect.enabled
+  value: false
+
+# Ad blocking at uBlock Origin strength: install uBlock Origin (GPLv3, from
+# addons.mozilla.org, signed) once on first run. aki-privacy.mjs.
+- name: aki.adblock.install-ubo
+  value: true
+
+## ------------------------------------------------ S5 expiring permissions
+# visit | hour | day | never
+- name: aki.privacy.permission-expiry
+  value: "hour"
+- name: aki.privacy.last-sweep
+  value: 0
+
+## --------------------------------------------------------- S6 clean links
+- name: privacy.query_stripping.enabled
+  value: true
+- name: privacy.query_stripping.enabled.pbmode
+  value: true
+- name: privacy.query_stripping.strip_list
+  value: "fbclid gclid dclid gbraid wbraid msclkid mc_eid mc_cid igshid yclid twclid ttclid _hsenc _hsmi oly_enc_id oly_anon_id vero_id rb_clickid s_cid __s mkt_tok utm_source utm_medium utm_campaign utm_term utm_content utm_id"
+# Copy Clean Link / strip on share.
+- name: privacy.query_stripping.strip_on_share.enabled
+  value: true
+# Skip Google/Facebook/Reddit/YouTube redirect hops and AMP (AkiPageChild).
+- name: aki.links.unwrap
+  value: true
+
+## ---------------------------------------------------- S7 no cookie banners
+# 1 = reject all; where a site has no reject button, nothing is accepted.
+- name: cookiebanners.service.mode
+  value: 1
+- name: cookiebanners.service.mode.privateBrowsing
+  value: 1
+- name: cookiebanners.service.enableGlobalRules
+  value: true
+- name: cookiebanners.service.enableGlobalRules.subFrames
+  value: true
+- name: cookiebanners.bannerClicking.enabled
+  value: true
+
+## ------------------------------------------------------ S8 safe downloads
+- name: aki.downloads.risky-sheet
+  value: true
+- name: dom.block_download_insecure
+  value: true
+# Do not send download hashes to Google; local Safe Browsing lists stay on.
+- name: browser.safebrowsing.downloads.remote.enabled
+  value: false
+
+## ------------------------------------------------------ S9 password health
+- name: signon.management.page.breach-alerts.enabled
+  value: true
+- name: signon.management.page.vulnerable-passwords.enabled
+  value: true
+- name: signon.generation.enabled
+  value: true
+- name: aki.passwords.last-check
+  value: 0
+
+## ---------------------------------------------------- S3 / S4 / F8 / R3
+- name: aki.spaces.lock-idle-minutes
+  value: 5
+- name: aki.snapshots.evening
+  value: true
+- name: aki.undo.text
+  value: true
+
+## ------------------------------------------------------------ features
+- name: aki.dark.mode
+  value: "system"
+- name: aki.dark.strength
+  value: 90
+- name: aki.video.keys
+  value: true
+- name: aki.shelf.enabled
+  value: true
+- name: aki.watch.minutes
+  value: 30
+- name: aki.rewind.enabled
+  value: true
+- name: aki.deadlink.enabled
+  value: true
+
+## -------------------------------------------------------------- design
+# classic | crystal | orbit | hairline | depth
+- name: aki.design.look
+  value: "orbit"
+- name: aki.design.line-icons
+  value: true
+- name: aki.design.site-tint
+  value: true
+- name: aki.sounds.enabled
+  value: false

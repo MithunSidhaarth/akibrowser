@@ -9,7 +9,9 @@
  *    focus is not in a text field;
  *  - remembering what you type in long text fields for Universal undo
  *    (never password, card or one-time-code fields; never in private windows);
- *  - re-applying your highlights and the darkening when a page loads.
+ *  - re-applying your highlights and the darkening when a page loads;
+ *  - clean links: a click on a Google/Facebook/Reddit/YouTube redirect hop
+ *    or a Google AMP link goes straight to the real page (aki.links.unwrap).
  *
  * Messages from the window (AkiV2.mjs / AkiPageParent):
  *  AkiPage:Boost {pct, preset}     volume booster on every media element
@@ -21,6 +23,7 @@
  *  AkiPage:Pick                    let the user click an element (Page Watch)
  *  AkiPage:Scroll {y?}             read or set scroll position (Rewind)
  *  AkiPage:Dims                    page size for full-page capture
+ *  AkiPage:Text {selector}         text of an element (Page Watch on visit)
  *  AkiPage:Fill {key, value}       put rescued text back (Universal undo)
  *
  * STATUS: written against Gecko's JSWindowActor/Xray APIs; needs a build to
@@ -63,6 +66,10 @@ export class AkiPageChild extends JSWindowActorChild {
       case "input":
         this.#typed(event.target);
         break;
+      case "mousedown":
+      case "click":
+        this.#unwrap(event);
+        break;
     }
   }
 
@@ -103,6 +110,13 @@ export class AkiPageChild extends JSWindowActorChild {
           vw: this.contentWindow.innerWidth,
           vh: this.contentWindow.innerHeight,
         };
+      }
+      case "AkiPage:Text": {
+        let el = null;
+        try {
+          el = this.document.querySelector(d.selector);
+        } catch (e) {}
+        return el ? String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 2000) : null;
       }
       case "AkiPage:Fill":
         return this.#fill(d.key, d.value);
@@ -457,6 +471,24 @@ export class AkiPageChild extends JSWindowActorChild {
       parts.unshift(part);
     }
     return parts.join(" > ");
+  }
+
+  // ------------------------------------------------------- S6 clean links
+
+  #unwrap(event) {
+    if (event.button > 1 || !Services.prefs.getBoolPref("aki.links.unwrap", true)) {
+      return;
+    }
+    const a = event.target?.closest?.("a[href]");
+    if (!a) {
+      return;
+    }
+    const real = lazy.L.unwrapLink(a.href);
+    if (real) {
+      // Rewrite before the page's own click handlers or the navigation run.
+      a.href = real;
+      a.removeAttribute("ping");
+    }
   }
 
   // --------------------------------------------------- Universal undo: text

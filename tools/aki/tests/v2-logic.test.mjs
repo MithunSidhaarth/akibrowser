@@ -104,3 +104,32 @@ test("dark and tint", () => {
   assert.ok(L.relockDue(0, 0, 1));
   assert.ok(!L.relockDue(1000, 1000, 2000));
 });
+
+test("page watch prices", () => {
+  assert.equal(L.parsePrice("₹1,299.00"), 1299);
+  assert.equal(L.parsePrice("Now 1.299,50 €"), 1299.5);
+  assert.equal(L.parsePrice("$5"), 5);
+  assert.equal(L.parsePrice("In stock"), null);
+  assert.equal(L.describeChange("$20", "$15").kind, "drop");
+  assert.equal(L.describeChange("$20", "$25").kind, "rise");
+  assert.equal(L.describeChange("a", "b").kind, "change");
+  assert.equal(L.describeChange("a", "a"), null);
+});
+
+test("rewind prune and duplicates", () => {
+  const now = 10 * 86400000;
+  const { keep, drop } = L.pruneRewind([{ t: now - 1 }, { t: now - 8 * 86400000 }], now);
+  assert.equal(keep.length, 1);
+  assert.equal(drop.length, 1);
+  assert.ok(L.rewindDuplicate([{ tab: "a", url: "u", t: now - 1000 }], "a", "u", now));
+  assert.ok(!L.rewindDuplicate([{ tab: "a", url: "u", t: now - 70000 }], "a", "u", now));
+});
+
+test("link unwrapping", () => {
+  assert.equal(L.unwrapLink("https://www.google.com/url?q=https://example.com/a&sa=D"), "https://example.com/a");
+  assert.equal(L.unwrapLink("https://l.facebook.com/l.php?u=https%3A%2F%2Fnews.site%2Fx"), "https://news.site/x");
+  assert.equal(L.unwrapLink("https://www.google.com/amp/s/example.com/story"), "https://example.com/story");
+  assert.equal(L.unwrapLink("https://www.google.com/url?q=javascript:alert(1)"), null);
+  assert.equal(L.unwrapLink("https://example.com/url?q=https://x.com"), null);
+  assert.equal(L.unwrapLink("not a url"), null);
+});

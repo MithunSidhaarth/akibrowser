@@ -302,3 +302,37 @@ aki-settings-media-pill = Show a now-playing pill in the address bar
 aki-settings-cursor-header = Cursor
 aki-settings-cursor-enabled = Use the Aki cursor
 aki-settings-cursor-pages = Use it on web pages too (a site's own cursor still wins)
+
+## Aki v2 (src/aki/v2)
+aki-settings-look-header = Look
+aki-settings-look = Browser look
+aki-settings-look-description = Every look keeps the dawn colours and your Launchpad.
+aki-settings-look-orbit = Night orbit
+aki-settings-look-crystal = Crystal day
+aki-settings-look-hairline = Hairline
+aki-settings-look-depth = Depth
+aki-settings-look-classic = Classic (v1)
+aki-settings-look-line-icons = Use thin line icons in the toolbars
+aki-settings-look-site-tint = Tint the sidebar with the current site's colour
+aki-settings-look-sounds = Play soft sounds for closing tabs, switching spaces and finished downloads
+aki-settings-v2-header = Aki tools and safety
+aki-settings-dark = Dark everywhere
+aki-settings-dark-description = Darken light pages that have no dark theme. Alt+Shift+D changes one site.
+aki-settings-dark-system = Follow my system theme
+aki-settings-dark-always = Always
+aki-settings-dark-off = Off
+aki-settings-perm = Camera, mic and location access lasts
+aki-settings-perm-description = When you let a site remember access, Aki takes it back after this long.
+aki-settings-perm-visit = Until I close Aki
+aki-settings-perm-hour = One hour
+aki-settings-perm-day = One day
+aki-settings-perm-never = Until I remove it
+aki-settings-v2-rewind = Keep Rewind pictures of pages for 7 days (Alt+Shift+Left)
+aki-settings-v2-undo-text = Keep what I type in long text boxes for an hour, encrypted, so I can get it back
+aki-settings-v2-snapshots = Take a snapshot of every space each evening
+aki-settings-v2-deadlink = Offer an archived copy when a page is gone
+aki-settings-v2-unwrap = Skip tracking redirects on links
+aki-settings-v2-risky = Warn me about downloads that can run programs
+aki-settings-v2-video-keys = Change video speed with S, D and R
+aki-settings-v2-shelf = Show the Shelf when I drag something
+

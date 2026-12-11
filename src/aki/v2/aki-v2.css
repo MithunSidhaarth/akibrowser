@@ -1,0 +1,606 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Aki v2 window UI: panels, toast, booster, media hub, shelf, side apps,
+ * lock card, Rewind strip, capture region picker, Beam. Colours come from
+ * Firefox panel variables so light and dark both work; the dawn gradient
+ * marks the one primary action. Needs a build to verify.
+ */
+
+:root {
+  --aki-dawn: linear-gradient(135deg, #ff9688, #ee7fc0 52%, #aa7de6);
+  --aki-v2-radius: 14px;
+  --aki-v2-line: color-mix(in srgb, currentColor 14%, transparent);
+  --aki-v2-soft: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+/* ---- panels ----------------------------------------------------------- */
+.aki-v2-panel {
+  --panel-padding: 0;
+  --panel-border-radius: var(--aki-v2-radius);
+}
+.aki-v2-wrap {
+  width: 380px;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  font: menu;
+  font-size: 13px;
+}
+.aki-v2-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+.aki-v2-title {
+  flex: 1;
+  font-weight: 600;
+  font-size: 14px;
+}
+.aki-v2-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 14px 14px;
+  overflow: auto;
+}
+.aki-v2-close {
+  appearance: none;
+  border: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  position: relative;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 11px;
+    width: 12px;
+    height: 1.5px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+  &::after {
+    transform: rotate(-45deg);
+  }
+  &:hover {
+    background: var(--aki-v2-soft);
+  }
+}
+.aki-v2-primary {
+  appearance: none;
+  border: 0;
+  min-height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--aki-dawn);
+  color: #1a0f1f;
+  font-weight: 600;
+}
+.aki-v2-iconbtn {
+  appearance: none;
+  border: 1px solid var(--aki-v2-line);
+  background: transparent;
+  color: inherit;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  &:hover {
+    background: var(--aki-v2-soft);
+  }
+  &[aria-pressed="true"] {
+    border-color: #ee7fc0;
+    background: color-mix(in srgb, #ee7fc0 18%, transparent);
+  }
+  &.wide {
+    min-height: 36px;
+    border-radius: 10px;
+    text-align: start;
+  }
+}
+.aki-v2-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.aki-v2-chip {
+  appearance: none;
+  border: 1px solid var(--aki-v2-line);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 5px 12px;
+  &[aria-pressed="true"] {
+    border-color: #ee7fc0;
+    background: color-mix(in srgb, #ee7fc0 18%, transparent);
+  }
+}
+.aki-v2-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--aki-v2-soft);
+}
+.aki-v2-grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aki-v2-empty,
+.aki-v2-note {
+  margin: 0;
+  opacity: 0.72;
+}
+.aki-v2-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.aki-v2-input {
+  font: inherit;
+  border-radius: 10px;
+  border: 1px solid var(--aki-v2-line);
+  background: transparent;
+  color: inherit;
+  padding: 8px;
+}
+.aki-v2-quote {
+  margin: 0;
+  padding: 8px 12px;
+  border-inline-start: 2px solid #ee7fc0;
+  opacity: 0.85;
+}
+
+/* ---- toast ------------------------------------------------------------ */
+.aki-v2-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(640px, 80vw);
+  padding: 9px 10px 9px 16px;
+  border-radius: 999px;
+  background: #1a1624;
+  color: #f4f1f8;
+  font: menu;
+  font-size: 13px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity var(--aki-dur-2, 180ms) ease, transform var(--aki-dur-2, 180ms) var(--aki-spring, ease);
+  &[open] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+}
+.aki-v2-toast-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font-weight: 600;
+  &:first-of-type {
+    background: var(--aki-dawn);
+    color: #1a0f1f;
+  }
+}
+
+/* ---- booster ---------------------------------------------------------- */
+.aki-boost-big {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.05;
+  background: var(--aki-dawn);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.aki-boost-range {
+  width: 100%;
+  accent-color: #ee7fc0;
+  &.small {
+    width: 110px;
+  }
+}
+.aki-boost-marks {
+  display: flex;
+  justify-content: space-between;
+}
+.aki-boost-mark {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  font-size: 11px;
+  &:hover {
+    opacity: 1;
+  }
+}
+.aki-boost-badge {
+  margin-inline-start: 4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  background: var(--aki-dawn);
+  color: #1a0f1f;
+  cursor: pointer;
+}
+.tabbrowser-tab[aki-boosted="down"] .aki-boost-badge {
+  background: var(--aki-v2-soft);
+  color: inherit;
+}
+
+/* ---- media hub -------------------------------------------------------- */
+.aki-hub-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--aki-v2-soft);
+}
+.aki-hub-title {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  padding: 0;
+  & b,
+  & span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & span {
+    opacity: 0.6;
+    font-size: 12px;
+  }
+}
+.aki-hub-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.aki-hub-pct {
+  min-width: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.aki-hub-speed {
+  font: inherit;
+  border-radius: 8px;
+}
+
+/* ---- lock card -------------------------------------------------------- */
+#aki-lock-card {
+  display: none;
+}
+:root[aki-space-locked] {
+  & #tabbrowser-tabpanels,
+  & #tabbrowser-arrowscrollbox {
+    filter: blur(18px) saturate(0.6);
+    pointer-events: none;
+  }
+  & #aki-lock-card {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, #0d0b12 35%, transparent);
+  }
+}
+.aki-lock-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 32px;
+  border-radius: 20px;
+  background: #1a1624;
+  color: #f4f1f8;
+  font: menu;
+  font-size: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  & b {
+    font-size: 18px;
+  }
+  & span {
+    opacity: 0.7;
+  }
+}
+.aki-lock-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--aki-dawn);
+  mask: url("chrome://browser/skin/zen-icons/selectable/lock-closed.svg") center / 24px no-repeat;
+}
+
+/* ---- shelf ------------------------------------------------------------ */
+.aki-shelf {
+  display: none;
+  margin: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--aki-v2-line);
+  background: var(--aki-v2-soft);
+  font-size: 12px;
+  &[open] {
+    display: block;
+  }
+  &[dropping] {
+    border-color: #ee7fc0;
+    background: color-mix(in srgb, #ee7fc0 12%, transparent);
+  }
+}
+.aki-shelf-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  & span {
+    flex: 1;
+    opacity: 0.6;
+  }
+}
+.aki-shelf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow: auto;
+}
+.aki-shelf-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  background: var(--aki-v2-soft);
+  cursor: grab;
+  & > span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & img {
+    max-height: 48px;
+    max-width: 100%;
+    border-radius: 6px;
+  }
+}
+.aki-shelf-pin {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  padding: 0 3px;
+  &:hover {
+    opacity: 1;
+  }
+}
+
+/* ---- side apps -------------------------------------------------------- */
+.aki-sideapps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 6px;
+}
+.aki-sideapp-btn {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: var(--aki-v2-soft);
+  color: inherit;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  & img {
+    width: 16px;
+    height: 16px;
+  }
+  &[aria-pressed="true"] {
+    border-color: #ee7fc0;
+  }
+  &.add {
+    opacity: 0.5;
+    background: transparent;
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+.aki-sideapp-host {
+  display: none;
+  &[open] {
+    display: block;
+    position: fixed;
+    top: 12px;
+    bottom: 12px;
+    inset-inline-start: calc(var(--zen-sidebar-width, 240px) + 8px);
+    width: 420px;
+    z-index: 9;
+  }
+}
+.aki-sideapp-frame {
+  display: none;
+  height: 100%;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--arrowpanel-background, #1a1624);
+  color: var(--arrowpanel-color, #f4f1f8);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  &[open] {
+    display: flex;
+  }
+}
+.aki-sideapp-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  & b {
+    flex: 1;
+  }
+}
+.aki-sideapp-browser {
+  flex: 1;
+}
+
+/* ---- rewind ----------------------------------------------------------- */
+.aki-rewind {
+  display: none;
+  &[open] {
+    display: block;
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 11;
+    padding: 12px;
+    border-radius: 18px;
+    background: #15121d;
+    color: #f4f1f8;
+    font: menu;
+    font-size: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+}
+.aki-rewind-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  & b {
+    font-size: 14px;
+  }
+  & span {
+    flex: 1;
+    opacity: 0.6;
+  }
+}
+.aki-rewind-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 4px;
+}
+.aki-rewind-frame {
+  appearance: none;
+  flex: none;
+  width: 168px;
+  border: 1px solid #2c2638;
+  border-radius: 10px;
+  background: #1a1624;
+  color: inherit;
+  padding: 4px;
+  scroll-snap-align: end;
+  & img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 7px;
+  }
+  & span {
+    display: block;
+    padding: 4px 2px 0;
+    opacity: 0.7;
+  }
+  &:hover,
+  &:focus-visible {
+    border-color: #ee7fc0;
+  }
+}
+
+/* ---- capture ---------------------------------------------------------- */
+.aki-capture-veil {
+  position: fixed;
+  z-index: 30;
+  cursor: crosshair;
+  background: rgba(13, 11, 18, 0.25);
+}
+.aki-capture-sel {
+  display: none;
+  position: absolute;
+  border: 2px solid #ee7fc0;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 9999px rgba(13, 11, 18, 0.35);
+}
+.aki-capture-hint {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #1a1624;
+  color: #fff;
+  font: menu;
+  font-size: 12px;
+}
+:root[aki-recording] #tabbrowser-tabpanels {
+  outline: 2px solid #ff9688;
+  outline-offset: -2px;
+}
+
+/* ---- beam ------------------------------------------------------------- */
+.aki-beam-qr {
+  width: 220px;
+  height: 220px;
+  align-self: center;
+}
+.aki-beam-what {
+  margin: 0;
+  font-weight: 600;
+}
+.aki-beam-url {
+  font-size: 11px;
+  opacity: 0.6;
+  overflow-wrap: anywhere;
+}
+.aki-beam-received {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aki-v2-toast {
+    transition: none;
+  }
+}

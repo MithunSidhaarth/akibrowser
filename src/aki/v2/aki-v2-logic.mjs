@@ -407,3 +407,113 @@ export function relockDue(unlockedAt, lastActiveAt, now, idleMin = 5) {
   }
   return now - Math.max(unlockedAt, lastActiveAt || 0) >= idleMin * 60 * 1000;
 }
+
+// ----------------------------------------------------------------- page watch
+
+/** First price-like number in a string ("₹1,299.00" → 1299). null if none. */
+export function parsePrice(text) {
+  const m = /(?:[$€£₹¥]|rs\.?|inr|usd|eur)\s*([\d][\d,.\s]*\d|\d)|([\d][\d,.]*\d|\d)\s*(?:[$€£₹¥]|rs\.?|inr|usd|eur)/i.exec(String(text || ""));
+  if (!m) {
+    return null;
+  }
+  let n = (m[1] || m[2]).replace(/\s/g, "");
+  // 1.299,00 (European) → 1299.00 ; 1,299.00 → 1299.00
+  if (/,\d{2}$/.test(n) && n.includes(".")) {
+    n = n.replace(/\./g, "").replace(",", ".");
+  } else if (/,\d{2}$/.test(n) && !n.includes(".")) {
+    n = n.replace(",", ".");
+  } else {
+    n = n.replace(/,/g, "");
+  }
+  const v = parseFloat(n);
+  return Number.isFinite(v) ? v : null;
+}
+
+/** Describe a change between two watched texts. */
+export function describeChange(before, after) {
+  if (before === after) {
+    return null;
+  }
+  const a = parsePrice(before);
+  const b = parsePrice(after);
+  if (a !== null && b !== null && a !== b) {
+    return { kind: b < a ? "drop" : "rise", text: `${b < a ? "Price dropped" : "Price went up"}: ${before.slice(0, 40)} → ${after.slice(0, 40)}` };
+  }
+  return { kind: "change", text: `Changed: ${after.slice(0, 120)}` };
+}
+
+// --------------------------------------------------------------------- rewind
+
+export const REWIND_DAYS = 7;
+export const REWIND_MAX = 3000;
+
+/** Split rewind items into kept and expired (by age and count). */
+export function pruneRewind(items, now) {
+  const sorted = [...(items || [])].sort((a, b) => b.t - a.t);
+  const keep = [];
+  const drop = [];
+  for (const it of sorted) {
+    if (now - it.t > REWIND_DAYS * 86400000 || keep.length >= REWIND_MAX) {
+      drop.push(it);
+    } else {
+      keep.push(it);
+    }
+  }
+  return { keep, drop };
+}
+
+/** Skip a rewind frame if the same URL was captured for this tab in the last minute. */
+export function rewindDuplicate(items, tabKey, url, now) {
+  return (items || []).some(it => it.tab === tabKey && it.url === url && now - it.t < 60000);
+}
+
+// ------------------------------------------------------------ link unwrapping
+
+const REDIRECTORS = [
+  [/^(www\.)?google\.[a-z.]+$/, /^\/url$/, ["q", "url"]],
+  [/^l\.facebook\.com$|^lm\.facebook\.com$/, /^\/l\.php$/, ["u"]],
+  [/^l\.instagram\.com$/, /^\/$/, ["u"]],
+  [/^out\.reddit\.com$/, /^\//, ["url"]],
+  [/^(www\.)?youtube\.com$/, /^\/redirect$/, ["q"]],
+  [/^(www\.)?linkedin\.com$/, /^\/redir\/redirect$/, ["url"]],
+  [/^slack-redir\.net$/, /^\/link$/, ["url"]],
+  [/^(www\.)?bing\.com$/, /^\/ck\/a$/, []],
+];
+
+/**
+ * If `href` is a known redirect hop or a Google AMP page, return the real
+ * destination (http/https only); otherwise null.
+ */
+export function unwrapLink(href) {
+  let u;
+  try {
+    u = new URL(href);
+  } catch (e) {
+    return null;
+  }
+  const host = u.hostname;
+  const amp = /^(www\.)?google\.[a-z.]+$/.test(host) && /^\/amp\/s\/(.+)$/.exec(u.pathname);
+  if (amp) {
+    return safeHttp("https://" + amp[1]);
+  }
+  for (const [h, p, keys] of REDIRECTORS) {
+    if (h.test(host) && p.test(u.pathname)) {
+      for (const k of keys) {
+        const v = u.searchParams.get(k);
+        if (v) {
+          return safeHttp(v);
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function safeHttp(s) {
+  try {
+    const u = new URL(s);
+    return /^https?:$/.test(u.protocol) ? u.toString() : null;
+  } catch (e) {
+    return null;
+  }
+}

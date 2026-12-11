@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: page-icon: data:; style-src chrome: 'unsafe-inline'">
+<title>Library</title>
+<link rel="stylesheet" href="chrome://browser/content/aki/aki-v2-pages.css">
+</head>
+<body>
+<main class="aki-lib">
+  <h1>Library</h1>
+  <p class="aki-empty">Your highlights, notes and watched pages. Everything here stays on this computer.</p>
+  <div class="line"></div>
+  <nav>
+    <button id="tab-hl" aria-pressed="true">Highlights</button>
+    <button id="tab-watch" aria-pressed="false">Page Watch</button>
+  </nav>
+  <section id="hl">
+    <input class="aki-search" id="q" type="search" placeholder="Search highlights and notes" aria-label="Search highlights and notes">
+    <div id="hl-list"></div>
+  </section>
+  <section id="watch" hidden>
+    <div id="watch-list"></div>
+  </section>
+</main>
+<script type="module" src="chrome://browser/content/aki/aki-library.js"></script>
+</body>
+</html>
