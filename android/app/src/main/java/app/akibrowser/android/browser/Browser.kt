@@ -51,7 +51,8 @@ class Browser(private val app: AkiApp) {
     private var nextId = 1L
 
     val tabs = mutableStateListOf<Tab>()
-    var current by mutableStateOf<Tab?>(null); private set
+    var current by mutableStateOf<Tab?>(null)
+        private set
     /** Link opened from a long-press, shown in the Peek sheet. */
     var peek by mutableStateOf<Peek?>(null)
     /** A short message for the toast line (blocked by Focus, moved to a space...). */

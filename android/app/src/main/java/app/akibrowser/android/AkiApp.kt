@@ -18,11 +18,16 @@ import org.mozilla.geckoview.GeckoRuntimeSettings
  * the slow part, so it is never recreated).
  */
 class AkiApp : Application() {
-    lateinit var runtime: GeckoRuntime; private set
-    lateinit var store: Store; private set
-    lateinit var history: HistoryStore; private set
-    lateinit var browser: Browser; private set
-    lateinit var handoff: Handoff; private set
+    lateinit var runtime: GeckoRuntime
+        private set
+    lateinit var store: Store
+        private set
+    lateinit var history: HistoryStore
+        private set
+    lateinit var browser: Browser
+        private set
+    lateinit var handoff: Handoff
+        private set
 
     /** "ready", "installing" or the reason the ad blocker could not start. */
     @Volatile var adBlockerStatus: String = "installing"
@@ -61,6 +66,7 @@ class AkiApp : Application() {
     companion object {
         const val TAG = "Aki"
         const val UBLOCK_ID = "uBlock0@raymondhill.net"
-        lateinit var instance: AkiApp; private set
+        lateinit var instance: AkiApp
+            private set
     }
 }

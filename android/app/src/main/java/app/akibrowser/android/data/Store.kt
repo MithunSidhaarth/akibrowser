@@ -46,21 +46,36 @@ object Spaces {
 class Store(context: Context) {
     private val p: SharedPreferences = context.getSharedPreferences("aki", Context.MODE_PRIVATE)
 
-    var welcomed by mutableStateOf(p.getBoolean("welcomed", false)); private set
-    var homeStyle by mutableStateOf(enumOr(p.getString("homeStyle", null), HomeStyle.LITE)); private set
-    var engine by mutableStateOf(enumOr(p.getString("engine", null), SearchEngine.GOOGLE)); private set
-    var suggestions by mutableStateOf(p.getBoolean("suggestions", true)); private set
-    var autoSpaces by mutableStateOf(p.getBoolean("autoSpaces", true)); private set
-    var workStart by mutableIntStateOf(p.getInt("workStart", 9)); private set
-    var workEnd by mutableIntStateOf(p.getInt("workEnd", 18)); private set
-    var workWeekdaysOnly by mutableStateOf(p.getBoolean("workWeekdaysOnly", true)); private set
-    var currentSpace by mutableStateOf(p.getString("space", Spaces.HOME) ?: Spaces.HOME); private set
-    var blockedTotal by mutableLongStateOf(p.getLong("blockedTotal", 0L)); private set
-    var focusEndsAt by mutableLongStateOf(p.getLong("focusEndsAt", 0L)); private set
-    var focusMinutes by mutableIntStateOf(p.getInt("focusMinutes", 25)); private set
-    var note by mutableStateOf(p.getString("note", "") ?: ""); private set
-    var handoffUrl by mutableStateOf(p.getString("handoffUrl", "") ?: ""); private set
-    var handoffCode by mutableStateOf(p.getString("handoffCode", "") ?: ""); private set
+    var welcomed by mutableStateOf(p.getBoolean("welcomed", false))
+        private set
+    var homeStyle by mutableStateOf(enumOr(p.getString("homeStyle", null), HomeStyle.LITE))
+        private set
+    var engine by mutableStateOf(enumOr(p.getString("engine", null), SearchEngine.GOOGLE))
+        private set
+    var suggestions by mutableStateOf(p.getBoolean("suggestions", true))
+        private set
+    var autoSpaces by mutableStateOf(p.getBoolean("autoSpaces", true))
+        private set
+    var workStart by mutableIntStateOf(p.getInt("workStart", 9))
+        private set
+    var workEnd by mutableIntStateOf(p.getInt("workEnd", 18))
+        private set
+    var workWeekdaysOnly by mutableStateOf(p.getBoolean("workWeekdaysOnly", true))
+        private set
+    var currentSpace by mutableStateOf(p.getString("space", Spaces.HOME) ?: Spaces.HOME)
+        private set
+    var blockedTotal by mutableLongStateOf(p.getLong("blockedTotal", 0L))
+        private set
+    var focusEndsAt by mutableLongStateOf(p.getLong("focusEndsAt", 0L))
+        private set
+    var focusMinutes by mutableIntStateOf(p.getInt("focusMinutes", 25))
+        private set
+    var note by mutableStateOf(p.getString("note", "") ?: "")
+        private set
+    var handoffUrl by mutableStateOf(p.getString("handoffUrl", "") ?: "")
+        private set
+    var handoffCode by mutableStateOf(p.getString("handoffCode", "") ?: "")
+        private set
 
     val siteRules = mutableStateListOf<SiteRule>().apply { addAll(loadRules()) }
     val distracting = mutableStateListOf<String>().apply { addAll(loadList("distracting", DEFAULT_DISTRACTING)) }
