@@ -110,6 +110,27 @@ let JSWINDOWACTORS = {
     safeForUntrustedWebProcess: true,
     enablePreference: "aki.ai.enabled",
   },
+  // Aki v2: volume booster, video tools, Dark everywhere, highlights, Page
+  // Watch picker, Rewind scroll and Universal undo text. See
+  // src/zen/aki-v2/actors/AkiPageChild.sys.mjs.
+  AkiPage: {
+    parent: {
+      esModuleURI: "resource:///actors/AkiPageParent.sys.mjs",
+    },
+    child: {
+      esModuleURI: "resource:///actors/AkiPageChild.sys.mjs",
+      events: {
+        pageshow: {},
+        play: { capture: true },
+        keydown: {},
+        input: { capture: true },
+      },
+    },
+    matches: ["http://*/*", "https://*/*"],
+    messageManagerGroups: ["browsers"],
+    safeForUntrustedWebProcess: true,
+    enablePreference: "aki.v2.enabled",
+  },
 };
 
 if (!Services.appinfo.inSafeMode) {
