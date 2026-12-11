@@ -3,8 +3,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 package app.akibrowser.android
 
+import android.app.ActivityManager
 import android.app.Application
+import android.content.Context
+import android.os.Build
+import android.os.Process
 import android.util.Log
+import java.io.File
 import app.akibrowser.android.browser.Browser
 import app.akibrowser.android.data.HistoryStore
 import app.akibrowser.android.data.Store
@@ -34,7 +39,13 @@ class AkiApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // GeckoView runs pages in child processes of this app, and Android
+        // starts this Application class in each of them too. Starting a second
+        // Gecko engine there crashes the page process and then the app, so
+        // only the main process sets anything up.
+        if (!isMainProcess()) return
         instance = this
+        installCrashLog()
         store = Store(this)
         history = HistoryStore(this)
 
@@ -62,6 +73,32 @@ class AkiApp : Application() {
         browser = Browser(this)
         handoff = Handoff(this)
     }
+
+    private fun isMainProcess(): Boolean {
+        val name = if (Build.VERSION.SDK_INT >= 28) Application.getProcessName()
+        else (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).runningAppProcesses
+            ?.firstOrNull { it.pid == Process.myPid() }?.processName
+        return name == null || name == packageName
+    }
+
+    /** Keeps the last crash so the app can show it (and you can copy it) on the next start. */
+    private fun installCrashLog() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, e ->
+            runCatching {
+                val text = buildString {
+                    append("Aki ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE).append(")\n")
+                    append("Android ").append(Build.VERSION.RELEASE).append(" · ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
+                    append(" · ").append(Build.SUPPORTED_ABIS.joinToString()).append("\n")
+                    append("Thread ").append(thread.name).append("\n\n").append(Log.getStackTraceString(e))
+                }
+                crashFile().writeText(text.take(16_000))
+            }
+            previous?.uncaughtException(thread, e)
+        }
+    }
+
+    fun crashFile() = File(filesDir, "last-crash.txt")
 
     companion object {
         const val TAG = "Aki"

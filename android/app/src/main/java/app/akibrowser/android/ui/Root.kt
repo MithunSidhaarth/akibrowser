@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,6 +43,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -126,6 +128,7 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
         Sheet(ui.overlay == Overlay.SHIELD, onDismiss = { ui.overlay = null }) { ShieldPanel(app) }
         browser.peek?.let { PeekSheet(app, it) }
         Toast(browser.toast, light) { browser.toast = null }
+        CrashNotice(app)
     }
 }
 
@@ -135,10 +138,19 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
 private fun BrowseLayer(app: AkiApp, ui: Ui, tab: Tab, onVoice: () -> Unit) {
     val context = LocalContext.current
     val view = remember { GeckoView(context) }
+    // A Gecko session can only be shown by one view at a time, so let go of
+    // it whenever this screen goes away (home, rotation, closing the app).
+    DisposableEffect(view) { onDispose { runCatching { view.releaseSession() } } }
+    val session = tab.session
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
         AndroidView(
             factory = { (view.parent as? ViewGroup)?.removeView(view); view },
-            update = { v -> if (v.session != tab.session) { v.releaseSession(); v.setSession(tab.session) } },
+            update = { v ->
+                if (v.session !== session) {
+                    runCatching { v.releaseSession() }
+                    if (session.isOpen) runCatching { v.setSession(session) }
+                }
+            },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
         PageBar(app, ui, tab)
@@ -248,6 +260,34 @@ private fun Toast(text: String?, light: Boolean, onGone: () -> Unit) {
                 text ?: "", color = Aki.Ink, fontSize = 13.sp,
                 modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xF01A1722)).border(1.dp, Aki.Line, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
             )
+        }
+    }
+}
+
+/** After a crash: a small card with Copy details / Dismiss (nothing is sent anywhere). */
+@Composable
+private fun CrashNotice(app: AkiApp) {
+    val file = remember { app.crashFile() }
+    var text by remember { mutableStateOf(runCatching { if (file.exists()) file.readText() else null }.getOrNull()) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val t = text ?: return
+    val done = { runCatching { file.delete() }; text = null }
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).padding(12.dp), contentAlignment = Alignment.TopCenter) {
+        Column(
+            Modifier.widthIn(max = 520.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0xF51A1722))
+                .border(1.dp, Aki.Line, RoundedCornerShape(20.dp)).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Aki closed unexpectedly last time", color = Aki.Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text("Copy the details and send them over so it can be fixed. Nothing is sent automatically.", color = Aki.Mute, fontSize = 13.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Copy details", color = Color(0xFF1B1020), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Aki.DawnH).clickable {
+                        clipboard.setText(androidx.compose.ui.text.AnnotatedString(t)); app.browser.toast = "Crash details copied"; done()
+                    }.padding(horizontal = 14.dp, vertical = 9.dp))
+                Text("Dismiss", color = Aki.Ink, fontSize = 13.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).glass(RoundedCornerShape(12.dp)).clickable { done() }.padding(horizontal = 14.dp, vertical = 9.dp))
+            }
         }
     }
 }

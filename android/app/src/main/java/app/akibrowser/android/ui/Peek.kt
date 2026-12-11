@@ -68,7 +68,7 @@ fun PeekSheet(app: AkiApp, p: Browser.Peek) {
     val drag = remember(p) { Animatable(1400f) }
     LaunchedEffect(p) { drag.animateTo(0f, spring(dampingRatio = 0.85f, stiffness = 380f)) }
     val view = remember(p) { GeckoView(context).also { it.setSession(p.session) } }
-    DisposableEffect(p) { onDispose { if (view.session != null) view.releaseSession() } }
+    DisposableEffect(p) { onDispose { runCatching { if (view.session != null) view.releaseSession() } } }
     val dismiss: () -> Unit = { scope.launch { drag.animateTo(1600f, tween(200)); app.browser.closePeek() } }
 
     Box(Modifier.fillMaxSize()) {
@@ -100,7 +100,7 @@ fun PeekSheet(app: AkiApp, p: Browser.Peek) {
                     }
                     IconBtn("share", Aki.Mute, "Copy link", 40.dp) { clipboard.setText(AnnotatedString(p.url)); app.browser.toast = "Link copied" }
                     Row(
-                        Modifier.height(36.dp).clip(RoundedCornerShape(12.dp)).background(Aki.DawnH).clickable { view.releaseSession(); app.browser.pinPeek() }.padding(horizontal = 14.dp),
+                        Modifier.height(36.dp).clip(RoundedCornerShape(12.dp)).background(Aki.DawnH).clickable { runCatching { view.releaseSession() }; app.browser.pinPeek() }.padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) { Text("Open as tab", color = Color(0xFF1B1020), fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                 }

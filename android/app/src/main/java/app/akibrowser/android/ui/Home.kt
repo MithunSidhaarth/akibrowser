@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -102,7 +103,15 @@ private val darkGlow = Modifier.drawBehind {
 
 @Composable
 private fun Screen(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) =
-    Box(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars), content = content)
+    // The background fills the screen; the content keeps a phone-like width
+    // so tablets and landscape don't stretch it into wide empty gaps.
+    Box(modifier.fillMaxSize()) {
+        Box(
+            Modifier.align(Alignment.TopCenter).widthIn(max = 560.dp).fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars),
+            content = content,
+        )
+    }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -173,7 +182,7 @@ private fun FocusPill(m: HomeModel, light: Boolean = false) {
 
 @Composable
 private fun HomeLite(m: HomeModel) = Screen(darkGlow) {
-    Column(Modifier.padding(horizontal = 22.dp).padding(top = 48.dp), verticalArrangement = Arrangement.spacedBy(40.dp)) {
+    Column(Modifier.padding(horizontal = 22.dp).padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             MonoLabel(m.date + " · " + m.clock)
             Text(m.greeting, color = Aki.Ink, fontSize = 32.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.8).sp)
@@ -191,7 +200,7 @@ private fun HomeLite(m: HomeModel) = Screen(darkGlow) {
 private fun HomeDock(m: HomeModel) = Screen(Modifier.drawBehind {
     drawRect(Brush.radialGradient(listOf(Color(0x29FF7EB0), Color.Transparent), Offset(size.width / 2, size.height * 0.3f), size.width * 0.75f))
 }) {
-    Column(Modifier.align(Alignment.TopCenter).padding(top = 150.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.align(Alignment.Center).padding(bottom = 180.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
             m.clock, fontSize = 96.sp, fontWeight = FontWeight.Light, letterSpacing = (-4).sp,
             style = TextStyle(brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFD9C9F0)))),
@@ -218,7 +227,8 @@ private fun HomeOrb(m: HomeModel) = Screen {
     val t = rememberInfiniteTransition(label = "orb")
     val breathe by t.animateFloat(1f, 1.045f, infiniteRepeatable(tween(4200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "b")
     val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(60000)), label = "s")
-    Canvas(Modifier.align(Alignment.TopCenter).padding(top = 70.dp).size(300.dp)) {
+    Column(Modifier.align(Alignment.Center).padding(bottom = 40.dp).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+    Canvas(Modifier.size(240.dp)) {
         val c = center
         drawCircle(Color(0x0DFFFFFF), size.minDimension / 2, c, style = Stroke(1.dp.toPx()))
         drawCircle(Color(0x14FFFFFF), size.minDimension * 0.367f, c, style = Stroke(1.dp.toPx()))
@@ -235,7 +245,6 @@ private fun HomeOrb(m: HomeModel) = Screen {
             ), orb, c,
         )
     }
-    Column(Modifier.align(Alignment.TopCenter).padding(top = 400.dp).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(28.dp)) {
         Box {
             Row(
                 Modifier.fillMaxWidth().height(56.dp).glass(RoundedCornerShape(28.dp)).clickable { m.ui.searchInPlace = false; m.ui.overlay = Overlay.SEARCH }.padding(start = 20.dp, end = 6.dp),
@@ -268,7 +277,7 @@ private fun HomeDaylight(m: HomeModel) = Screen(Modifier.background(Aki.LightBg)
     drawRect(Brush.radialGradient(listOf(Color(0xFFEBE3FF), Color.Transparent), Offset(0f, size.height), size.width * 1.1f))
 }) {
     val last = m.app.history.list(m.space).firstOrNull()
-    Column(Modifier.padding(horizontal = 22.dp).padding(top = 44.dp), verticalArrangement = Arrangement.spacedBy(36.dp)) {
+    Column(Modifier.padding(horizontal = 22.dp).padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
             Spaces.all.forEach { s ->
                 val on = s == m.space
@@ -301,7 +310,7 @@ private fun HomeDaylight(m: HomeModel) = Screen(Modifier.background(Aki.LightBg)
 
 @Composable
 private fun HomeSpaces(m: HomeModel) = Screen {
-    Column(Modifier.padding(horizontal = 16.dp).padding(top = 36.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.padding(horizontal = 6.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             MonoLabel("Spaces · ${m.app.browser.tabs.count { !it.private }} tabs", modifier = Modifier.weight(1f))
             FocusPill(m)
