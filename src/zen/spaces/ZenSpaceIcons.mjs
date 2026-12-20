@@ -12,6 +12,10 @@ class nsZenWorkspaceIcons extends MozXULElement {
 
     this.#hasConnected = true;
     window.addEventListener("ZenWorkspacesUIUpdate", this, true);
+    // Aki: the switcher is a tablist with one tab stop; Left/Right move,
+    // Home/End jump (spaces hand-off, accessibility).
+    this.setAttribute("role", "tablist");
+    this.addEventListener("keydown", e => this.#onKeyDown(e));
 
     this.initDragAndDrop();
     this.addEventListener("mouseover", e => {
@@ -108,6 +112,9 @@ class nsZenWorkspaceIcons extends MozXULElement {
     button.setAttribute("class", "subviewbutton toolbarbutton-1");
     button.setAttribute("zen-workspace-id", workspace.uuid);
     button.setAttribute("context", "zenWorkspaceMoreActions");
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", "false");
+    button.setAttribute("tabindex", "-1");
     button.addEventListener("command", this);
     this.#updateWorkspaceIcon(button, workspace);
     return button;
@@ -122,6 +129,7 @@ class nsZenWorkspaceIcons extends MozXULElement {
    */
   #updateWorkspaceIcon(button, workspace) {
     button.setAttribute("tooltiptext", workspace.name);
+    button.setAttribute("aria-label", workspace.name);
     // Aki: expose the space's primary colour so aki-sidebar.css can tint the
     // switcher pill. Gradient colours are stored as [r, g, b] or a CSS string.
     const primary =
@@ -276,6 +284,38 @@ class nsZenWorkspaceIcons extends MozXULElement {
       });
     });
     this.setAttribute("selected", selected);
+    // Aki: one highlight glides to translateX(index * 100%) (aki-sidebar.css),
+    // and only the active tab is in the tab order.
+    this.style.setProperty("--aki-space-index", selected);
+    this.style.setProperty("--aki-space-count", buttons.length);
+    buttons.forEach((b, n) => {
+      b.setAttribute("aria-selected", n == selected ? "true" : "false");
+      b.setAttribute("tabindex", n == selected ? "0" : "-1");
+    });
+  }
+
+  #onKeyDown(e) {
+    const buttons = [...this.querySelectorAll("toolbarbutton")];
+    const at = buttons.indexOf(document.activeElement);
+    if (at < 0) {
+      return;
+    }
+    const rtl = window.getComputedStyle(this).direction == "rtl";
+    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
+    let to = -1;
+    if (step) {
+      to = (at + step + buttons.length) % buttons.length;
+    } else if (e.key == "Home") {
+      to = 0;
+    } else if (e.key == "End") {
+      to = buttons.length - 1;
+    }
+    if (to < 0) {
+      return;
+    }
+    e.preventDefault();
+    buttons[to].focus();
+    buttons[to].doCommand();
   }
 
   get activeIndex() {
