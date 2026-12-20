@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.sp
 import app.akibrowser.android.AkiApp
 import app.akibrowser.android.adblock.label
 import app.akibrowser.android.adblock.trackerTotalLine
-import app.akibrowser.android.data.HomeStyle
 import app.akibrowser.android.data.SearchEngine
 import app.akibrowser.android.data.SiteRule
 import app.akibrowser.android.data.Spaces
@@ -65,12 +64,6 @@ fun SettingsScreen(app: AkiApp, ui: Ui) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Settings", color = Aki.Ink, fontSize = 26.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.5).sp, modifier = Modifier.weight(1f))
             Text("Done", color = Aki.D2, fontSize = 15.sp, modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { ui.overlay = null }.padding(12.dp))
-        }
-
-        Group("Home style") {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HomeStyle.entries.forEach { h -> StyleCard(h, h == s.homeStyle) { s.setHomeStyle(h) } }
-            }
         }
 
         Group("Search") {
@@ -199,35 +192,4 @@ private fun Field(value: String, placeholder: String, modifier: Modifier, single
         modifier = modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x40000000)).border(1.dp, Aki.Line, RoundedCornerShape(12.dp)).padding(12.dp),
         decorationBox = { inner -> if (value.isEmpty()) Text(placeholder, color = Aki.Faint, fontSize = 14.sp); inner() },
     )
-}
-
-/** A small preview of each home style. */
-@Composable
-private fun StyleCard(h: HomeStyle, on: Boolean, onClick: () -> Unit) {
-    val light = h == HomeStyle.DAYLIGHT
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)) {
-        Box(
-            Modifier.size(72.dp, 120.dp).clip(RoundedCornerShape(14.dp)).background(if (light) Aki.LightBg else Color(0xFF14121B))
-                .border(if (on) 2.dp else 1.dp, if (on) Aki.D2 else Aki.Line, RoundedCornerShape(14.dp)).padding(8.dp),
-        ) {
-            val dot = if (light) Color(0x33000000) else Color(0x33FFFFFF)
-            when (h) {
-                HomeStyle.LITE, HomeStyle.DAYLIGHT -> Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.padding(top = 14.dp)) {
-                    repeat(2) { Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { repeat(4) { Box(Modifier.size(10.dp).background(dot, RoundedCornerShape(3.dp))) } } }
-                }
-                HomeStyle.DOCK -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(Modifier.height(22.dp)); Text("21:22", color = Aki.Ink, fontSize = 13.sp, fontWeight = FontWeight.Light)
-                    Spacer(Modifier.weight(1f)); Box(Modifier.fillMaxWidth().height(12.dp).background(dot, RoundedCornerShape(4.dp)))
-                }
-                HomeStyle.ORB -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(26.dp).offset(y = (-14).dp).background(Aki.Dawn, CircleShape))
-                }
-                HomeStyle.SPACES -> Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.padding(top = 10.dp)) {
-                    listOf(Aki.D1, Aki.D2, Aki.D3).forEach { c -> Box(Modifier.fillMaxWidth().height(18.dp).background(c.copy(alpha = 0.25f), RoundedCornerShape(5.dp))) }
-                }
-            }
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(8.dp).border(1.dp, dot, RoundedCornerShape(4.dp)))
-        }
-        Text(h.label, color = if (on) Aki.Ink else Aki.Mute, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
-    }
 }
