@@ -47,6 +47,8 @@ object Spaces {
  */
 class Store(context: Context) {
     private val p: SharedPreferences = context.getSharedPreferences("aki", Context.MODE_PRIVATE)
+    private val main = Handler(Looper.getMainLooper())
+    private val blockedWrites = WriteCoalescer()
 
     var welcomed by mutableStateOf(p.getBoolean("welcomed", false))
         private set
@@ -99,19 +101,15 @@ class Store(context: Context) {
      */
     fun addBlocked(n: Int) {
         blockedTotal += n
-        if (blockedFlushPending) return
-        blockedFlushPending = true
-        main.postDelayed({ flushBlocked() }, BLOCKED_FLUSH_MS)
+        if (blockedWrites.onEvent()) main.postDelayed({ flushBlocked() }, BLOCKED_FLUSH_MS)
     }
 
     /** Writes the blocked count now. Also called when Aki leaves the screen. */
     fun flushBlocked() {
-        blockedFlushPending = false
+        blockedWrites.onFlush()
         p.edit().putLong("blockedTotal", blockedTotal).apply()
     }
 
-    private val main = Handler(Looper.getMainLooper())
-    private var blockedFlushPending = false
     fun setFocus(endsAt: Long, minutes: Int = focusMinutes) {
         focusEndsAt = endsAt; focusMinutes = minutes
         p.edit().putLong("focusEndsAt", endsAt).putInt("focusMinutes", minutes).apply()
