@@ -135,5 +135,3 @@
   value: true
 - name: aki.design.site-tint
   value: true
-- name: aki.sounds.enabled
-  value: false

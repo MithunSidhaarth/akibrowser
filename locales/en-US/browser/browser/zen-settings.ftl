@@ -311,7 +311,6 @@ aki-settings-look-depth = Depth
 aki-settings-look-classic = Classic (v1)
 aki-settings-look-line-icons = Use thin line icons in the toolbars
 aki-settings-look-site-tint = Tint the sidebar with the current site's colour
-aki-settings-look-sounds = Play soft sounds for closing tabs, switching spaces and finished downloads
 aki-settings-v2-header = Aki tools and safety
 aki-settings-dark = Dark everywhere
 aki-settings-dark-description = Darken light pages that have no dark theme. Alt+Shift+D changes one site.

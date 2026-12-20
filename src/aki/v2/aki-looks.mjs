@@ -17,11 +17,9 @@
  *     the current site's icon, pulled toward the nearest dawn colour.
  *  X3 motion: one spring and three durations as CSS variables; everything
  *     stops under reduced motion.
- *  X4 sounds (aki.sounds.enabled, off by default): soft synthesised clicks
- *     for tab close, space switch and download done. No audio files.
  */
 
-import { averageColor, siteTint, normaliseLook, soundRecipe } from "chrome://browser/content/aki/aki-v2-logic.mjs";
+import { averageColor, siteTint, normaliseLook } from "chrome://browser/content/aki/aki-v2-logic.mjs";
 
 export function initLooks(U, bus) {
   const { win, doc } = U;
@@ -74,33 +72,5 @@ export function initLooks(U, bus) {
   U.watchPref("aki.design.site-tint", tint);
   tint();
 
-  // ------------------------------------------------------------ X4 sounds
-
-  let ctx = null;
-  function play(kind) {
-    if (!U.pref("aki.sounds.enabled", false) || win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-    try {
-      ctx ??= new win.AudioContext();
-      const [f0, ms, g, f1] = soundRecipe(kind);
-      const o = ctx.createOscillator();
-      const v = ctx.createGain();
-      const t = ctx.currentTime;
-      o.type = "sine";
-      o.frequency.setValueAtTime(f0, t);
-      o.frequency.exponentialRampToValueAtTime(f1, t + ms / 1000);
-      v.gain.setValueAtTime(0.0001, t);
-      v.gain.exponentialRampToValueAtTime(g, t + 0.01);
-      v.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
-      o.connect(v).connect(ctx.destination);
-      o.start(t);
-      o.stop(t + ms / 1000 + 0.02);
-    } catch (e) {}
-  }
-  gBrowser.tabContainer.addEventListener("TabClose", () => play("close"));
-  win.addEventListener("ZenWorkspacesUIUpdate", () => play("space"));
-  bus.on("download-done", () => play("download"));
-
-  return { play };
+  return {};
 }
