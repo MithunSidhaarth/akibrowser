@@ -23,8 +23,6 @@ data class QuickTab(val name: String, val url: String)
 /** Self-switching rule: open [host] (and its subdomains) in [space]. */
 data class SiteRule(val host: String, val space: String)
 
-enum class HomeStyle(val label: String) { LITE("Lite"), DOCK("Dock"), ORB("Orb"), DAYLIGHT("Daylight"), SPACES("Spaces") }
-
 enum class SearchEngine(val label: String, val query: String, val suggest: String?) {
     GOOGLE("Google", "https://www.google.com/search?q=", "https://suggestqueries.google.com/complete/search?client=firefox&q="),
     DUCKDUCKGO("DuckDuckGo", "https://duckduckgo.com/?q=", "https://duckduckgo.com/ac/?type=list&q="),
@@ -51,8 +49,6 @@ class Store(context: Context) {
     private val blockedWrites = WriteCoalescer()
 
     var welcomed by mutableStateOf(p.getBoolean("welcomed", false))
-        private set
-    var homeStyle by mutableStateOf(enumOr(p.getString("homeStyle", null), HomeStyle.LITE))
         private set
     var engine by mutableStateOf(enumOr(p.getString("engine", null), SearchEngine.GOOGLE))
         private set
@@ -86,7 +82,6 @@ class Store(context: Context) {
     val quickTabs = mutableStateMapOf<String, List<QuickTab>>().apply { Spaces.all.forEach { put(it, loadQuick(it)) } }
 
     @JvmName("saveWelcomed") fun setWelcomed(v: Boolean) { welcomed = v; p.edit().putBoolean("welcomed", v).apply() }
-    @JvmName("saveHomeStyle") fun setHomeStyle(v: HomeStyle) { homeStyle = v; p.edit().putString("homeStyle", v.name).apply() }
     @JvmName("saveEngine") fun setEngine(v: SearchEngine) { engine = v; p.edit().putString("engine", v.name).apply() }
     @JvmName("saveSuggestions") fun setSuggestions(v: Boolean) { suggestions = v; p.edit().putBoolean("suggestions", v).apply() }
     @JvmName("saveAutoSpaces") fun setAutoSpaces(v: Boolean) { autoSpaces = v; p.edit().putBoolean("autoSpaces", v).apply() }
