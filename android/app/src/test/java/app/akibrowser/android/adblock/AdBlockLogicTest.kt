@@ -102,9 +102,9 @@ class AdBlockLogicTest {
 
     @Test
     fun theTrackerTotalNamesItsSourceAndPluralisesAndNeverClaimsRequests() {
-        assertEquals("Tracking protection has not blocked any trackers yet.", trackerTotalLine(0))
-        assertEquals("Tracking protection has blocked 1 tracker so far.", trackerTotalLine(1))
-        assertEquals("Tracking protection has blocked 1204 trackers so far.", trackerTotalLine(1204))
+        assertEquals("Aki's built-in protection has not blocked any trackers yet.", trackerTotalLine(0))
+        assertEquals("Aki's built-in protection has blocked 1 tracker so far.", trackerTotalLine(1))
+        assertEquals("Aki's built-in protection has blocked 1204 trackers so far.", trackerTotalLine(1204))
     }
 
     @Test
@@ -157,21 +157,21 @@ class AdBlockLogicTest {
     @Test
     fun anEmptyShieldNeverClaimsThePageWasClean() {
         // B15: uBO may have blocked 40 ads here; the app only sees Gecko's count.
-        val s = shieldSummary(trackingProtectionBlocked = 0, host = "news.example")
-        assertEquals("Tracking protection blocked no trackers on this page.", s)
+        val s = shieldSummary(blockedRequests = 0, host = "news.example")
+        assertEquals("Aki's built-in protection blocked no trackers on this page.", s)
         assertFalse(s.contains("nothing", ignoreCase = true))
         assertFalse(s.contains("follow you"))
     }
 
     @Test
     fun shieldCountsWithTheRightPlural() {
-        assertEquals("Tracking protection blocked 1 tracker on news.example.", shieldSummary(1, "news.example"))
-        assertEquals("Tracking protection blocked 12 trackers on news.example.", shieldSummary(12, "news.example"))
+        assertEquals("Aki's built-in protection blocked 1 tracker on news.example.", shieldSummary(1, "news.example"))
+        assertEquals("Aki's built-in protection blocked 12 trackers on news.example.", shieldSummary(12, "news.example"))
     }
 
     @Test
     fun shieldWithoutAHostSaysThisPage() {
-        assertEquals("Tracking protection blocked 3 trackers on this page.", shieldSummary(3, ""))
+        assertEquals("Aki's built-in protection blocked 3 trackers on this page.", shieldSummary(3, ""))
     }
 
     @Test
@@ -179,7 +179,7 @@ class AdBlockLogicTest {
         assertEquals("uBlock Origin 1.77.4 is on. The ads it blocks aren't counted above.", shieldAdNote(AdBlockStatus.On("1.77.4", privateTabs = true)))
         assertEquals("uBlock Origin is starting.", shieldAdNote(AdBlockStatus.Starting))
         assertEquals(
-            "uBlock Origin isn't running: couldn't turn on. Only tracking protection is on.",
+            "uBlock Origin isn't running: couldn't turn on. Only Aki's built-in protection is on.",
             shieldAdNote(AdBlockStatus.Off("couldn't turn on")),
         )
     }

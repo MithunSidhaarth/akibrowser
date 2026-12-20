@@ -75,10 +75,14 @@ fun Search(app: AkiApp, ui: Ui, onGo: (String) -> Unit, onVoice: () -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
+    // In a private tab, suggestions are off: a suggestion request would send every
+    // keystroke to the search engine, which a private tab must not do.
+    val inPrivate = app.browser.current?.private == true
     var suggestions by remember { mutableStateOf(emptyList<String>()) }
-    LaunchedEffect(q, app.store.engine, app.store.suggestions) {
+    LaunchedEffect(q, app.store.engine, app.store.suggestions, inPrivate) {
         val api = app.store.engine.suggest
-        if (q.length < 2 || !app.store.suggestions || api == null || q == start || looksLikeUrl(q)) { suggestions = emptyList(); return@LaunchedEffect }
+        val allowed = shouldFetchSuggestions(q, inPrivate, app.store.suggestions, api != null, q == start, looksLikeUrl(q))
+        if (!allowed || api == null) { suggestions = emptyList(); return@LaunchedEffect }
         delay(120) // wait for a pause in typing
         suggestions = withContext(Dispatchers.IO) { fetchSuggestions(api + Uri.encode(q)) }
     }
@@ -122,7 +126,13 @@ fun Search(app: AkiApp, ui: Ui, onGo: (String) -> Unit, onVoice: () -> Unit) {
         LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 16.dp, bottom = 16.dp)) {
             if (quick.isNotEmpty()) {
                 item { Section("Quick tabs") }
-                items(quick) { (s, t) -> QuickRow(t, q, s) { app.browser.open(t.url, s); ui.overlay = null } }
+                items(quick) { (s, t) ->
+                    // From a private tab, a quick tab opens privately too, not in a normal space.
+                    QuickRow(t, q, s) {
+                        if (inPrivate) app.browser.open(t.url, private = true) else app.browser.open(t.url, s)
+                        ui.overlay = null
+                    }
+                }
             }
             if (openTabs.isNotEmpty()) {
                 item { Section("Open tabs") }
