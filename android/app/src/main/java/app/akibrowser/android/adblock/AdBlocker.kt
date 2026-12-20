@@ -178,6 +178,14 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
     private fun live(ext: WebExtension, privateTabs: Boolean) {
         extension = ext
         status = AdBlockStatus.On(ext.metaData.version, privateTabs)
+        // TODO(device-verify): the gate opens here, once the private permission
+        // has settled (or on the GATE_TIMEOUT_MS backstop). F-verification.md
+        // section H Q4 says the sharper signal is AddonManagerDelegate.onReady —
+        // install()/enable() resolve before uBO's lists finish loading, so the
+        // first page can slip through unfiltered. We did NOT switch to onReady:
+        // that API path is unverified and a wrong signature would break the
+        // build. Confirm onReady on a real build, then move the gate open onto
+        // it. See docs/upgrade/review/android-p0-1-adblock.md.
         if (gate.blockerReady()) onLateReady?.invoke()
         // No maybeUpdate() here: updating reloads the extension and would drop
         // filtering on whatever page is loading right as the gate opens. The
