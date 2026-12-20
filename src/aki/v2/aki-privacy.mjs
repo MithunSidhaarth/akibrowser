@@ -113,6 +113,52 @@ function scheduleAdblockCheck() {
   win.requestIdleCallback(runAdblockCheck, { timeout: 5000 });
 }
 
+// ------------------------------------------ S5 permission expiry (singleton)
+//
+// Process-global so "permissions that expire" keeps working after the first
+// window closes (C-18): the observer used to be owned by the first window and
+// removed on its unload, which silently stopped camera/mic/location grants
+// from ever expiring once that window was gone. It touches no window (pure
+// perm bookkeeping), so it needs none; it reads the setting straight from the
+// pref and is torn down at quit.
+const S5 = { started: false };
+
+function permExpiryObserver(subject, _topic, data) {
+  if (data !== "added" && data !== "changed") {
+    return;
+  }
+  const perm = subject.QueryInterface(Ci.nsIPermission);
+  if (!EXPIRING_PERMS.includes(perm.type) || perm.capability !== Ci.nsIPermissionManager.ALLOW_ACTION) {
+    return;
+  }
+  if (perm.expireType !== Ci.nsIPermissionManager.EXPIRE_NEVER) {
+    return;
+  }
+  const ms = expiryMs(Services.prefs.getStringPref("aki.privacy.permission-expiry", "hour"));
+  if (ms < 0) {
+    return;
+  }
+  const pm = Services.perms;
+  if (ms === 0) {
+    pm.addFromPrincipal(perm.principal, perm.type, perm.capability, pm.EXPIRE_SESSION);
+  } else {
+    pm.addFromPrincipal(perm.principal, perm.type, perm.capability, pm.EXPIRE_TIME, Date.now() + ms);
+  }
+}
+
+function startPermExpiry() {
+  if (S5.started) {
+    return;
+  }
+  S5.started = true;
+  Services.obs.addObserver(permExpiryObserver, "perm-changed");
+  const onQuit = () => {
+    Services.obs.removeObserver(permExpiryObserver, "perm-changed");
+    Services.obs.removeObserver(onQuit, "quit-application-granted");
+  };
+  Services.obs.addObserver(onQuit, "quit-application-granted");
+}
+
 export function initPrivacy(U, bus, { firstWindow }) {
   const { win, doc, h } = U;
   const gBrowser = win.gBrowser;
@@ -157,33 +203,8 @@ export function initPrivacy(U, bus, { firstWindow }) {
 
   // ------------------------------------------------------ S5 permissions
 
-  const permObserver = (subject, _topic, data) => {
-    if (data !== "added" && data !== "changed") {
-      return;
-    }
-    const perm = subject.QueryInterface(Ci.nsIPermission);
-    if (!EXPIRING_PERMS.includes(perm.type) || perm.capability !== Ci.nsIPermissionManager.ALLOW_ACTION) {
-      return;
-    }
-    if (perm.expireType !== Ci.nsIPermissionManager.EXPIRE_NEVER) {
-      return;
-    }
-    const setting = U.pref("aki.privacy.permission-expiry", "hour");
-    const ms = expiryMs(setting);
-    if (ms < 0) {
-      return;
-    }
-    const pm = Services.perms;
-    if (ms === 0) {
-      pm.addFromPrincipal(perm.principal, perm.type, perm.capability, pm.EXPIRE_SESSION);
-    } else {
-      pm.addFromPrincipal(perm.principal, perm.type, perm.capability, pm.EXPIRE_TIME, Date.now() + ms);
-    }
-  };
-  if (firstWindow) {
-    Services.obs.addObserver(permObserver, "perm-changed");
-    win.addEventListener("unload", () => Services.obs.removeObserver(permObserver, "perm-changed"), { once: true });
-  }
+  // Process-global, once; survives this window closing (C-18).
+  startPermExpiry();
 
   function heldPermissions() {
     return Services.perms.all.filter(
