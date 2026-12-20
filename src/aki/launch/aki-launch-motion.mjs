@@ -166,165 +166,97 @@ export function markPathLengths() {
  * MAX_WAIT at the latest so a slow session restore never holds the user.
  */
 export const TIMING = {
-  // Never hold the window longer than 1.2 s (2026-12-20 cut list): the intro
-  // is played faster to fit, and a slow start no longer extends it.
-  introEnd: 1.2,
-  maxWait: 1.2,
-  exit: 0.7,
-  reducedHold: 0.45,
-  reducedExit: 0.25,
+  // Light and quick (2026-12-21 cut list): a short Dawn mark fade, no draw-on,
+  // no blur. The intro is played within introEnd; a slow start never extends
+  // the window past maxWait.
+  introEnd: 0.55,
+  maxWait: 0.8,
+  exit: 0.4,
+  reducedHold: 0.3,
+  reducedExit: 0.22,
 };
 
 /**
  * The intro as a list of tracks. Each track names a part of the overlay
- * (see AkiLaunchPlayer), its keyframes, when it starts, how long it runs
- * and which easing. Kept as data so tests can check the rubric.
+ * (see the player), its keyframes, when it starts, how long it runs and which
+ * easing. Kept as data so tests can check the rubric.
+ *
+ * Compositor-only: every keyframe animates opacity and/or transform, nothing
+ * that forces layout or paint (no stroke draw-on, no blur). The Dawn mark is
+ * rendered fully drawn; the motion is just a quick fade-and-settle.
  */
-export function introTracks(lengths = markPathLengths()) {
-  const L = lengths;
+export function introTracks() {
   const t = [
     // Dawn glow blooms behind the mark (motionspec endcard: glow first).
     {
       part: "glow",
       start: 0.0,
-      dur: 0.95,
-      ease: "outExpo",
+      dur: 0.4,
+      ease: "outCubic",
       keyframes: [
-        { opacity: 0, transform: "scale(0.55)" },
+        { opacity: 0, transform: "scale(0.9)" },
         { opacity: 1, transform: "scale(1)" },
       ],
     },
-    // The mark arrives on a spring (endcard: logo on spring(prog(t,.1,.9))).
+    // The mark fades in and settles on a soft spring (one small overshoot).
     {
       part: "mark",
-      start: 0.08,
-      dur: 0.95,
-      ease: "markSpring",
-      keyframes: [
-        { transform: "scale(0.86)" },
-        { transform: "scale(1)" },
-      ],
-    },
-    {
-      part: "mark",
-      start: 0.08,
+      start: 0.04,
       dur: 0.3,
       ease: "outCubic",
       keyframes: [{ opacity: 0 }, { opacity: 1 }],
     },
-    // Outer arc draws like the sun coming up (Dawn Line sweep curve).
     {
-      part: "outer",
-      start: 0.12,
-      dur: 0.9,
-      ease: "dawnSweep",
-      keyframes: [
-        { strokeDashoffset: `${L.outer}` },
-        { strokeDashoffset: "0" },
-      ],
-    },
-    // Inner arc follows, a beat later.
-    {
-      part: "inner",
-      start: 0.42,
-      dur: 0.58,
-      ease: "dawnSweep",
-      keyframes: [
-        { strokeDashoffset: `${L.inner}` },
-        { strokeDashoffset: "0" },
-      ],
-    },
-    // Stem is set down last, with a little spring.
-    {
-      part: "stem",
-      start: 0.7,
-      dur: 0.55,
-      ease: "stemSpring",
-      keyframes: [
-        { strokeDashoffset: `${L.stem}`, opacity: 0.2 },
-        { strokeDashoffset: "0", opacity: 1 },
-      ],
-    },
-    // The settle beat: one soft punch as the mark completes.
-    {
-      part: "mark-punch",
-      start: 1.02,
-      dur: 0.34,
-      ease: "linear",
-      keyframes: [
-        { transform: "scale(1)" },
-        { transform: "scale(1.045)", offset: 0.45, easing: "ease-out" },
-        { transform: "scale(1)" },
-      ],
-    },
-    // A light sheen sweeps across the finished mark (Dawn Line sweep).
-    {
-      part: "sheen",
-      start: 1.04,
-      dur: 0.62,
-      ease: "dawnSweep",
-      keyframes: [
-        { transform: "translateX(-120px)" },
-        { transform: "translateX(150px)" },
-      ],
-    },
-    // One sonar ring (endcard keeps a finished card alive with these).
-    {
-      part: "ring",
-      start: 1.06,
-      dur: 1.1,
-      ease: "outCubic",
-      keyframes: [
-        { opacity: 0, transform: "scale(0.7)" },
-        { opacity: 0.38, transform: "scale(0.78)", offset: 0.06 },
-        { opacity: 0, transform: "scale(2.1)" },
-      ],
+      part: "mark",
+      start: 0.04,
+      dur: 0.46,
+      ease: "markSpring",
+      keyframes: [{ transform: "scale(0.92)" }, { transform: "scale(1)" }],
     },
   ];
-  // Wordmark letters: motionspec stagger(start, step, dur, out_cubic),
-  // lifting out of a blur (Apple's text-in).
+  // Wordmark letters: a quick staggered fade-up (opacity + translateY only).
   ["a", "k", "i"].forEach((ch, i) => {
     t.push({
       part: `letter-${i}`,
-      start: 0.78 + i * 0.07,
-      dur: 0.62,
+      start: 0.16 + i * 0.06,
+      dur: 0.3,
       ease: "outCubic",
       keyframes: [
-        { opacity: 0, transform: "translateY(14px)", filter: "blur(8px)" },
-        { opacity: 1, transform: "translateY(0)", filter: "blur(0px)" },
+        { opacity: 0, transform: "translateY(8px)" },
+        { opacity: 1, transform: "translateY(0)" },
       ],
     });
   });
   return t;
 }
 
-/** The hand-off: mark lifts away, the window settles in behind it. */
+/** The hand-off: the overlay fades out as the window settles in behind it. */
 export function exitTracks() {
   return [
     {
       part: "stage",
       start: 0,
-      dur: 0.4,
+      dur: 0.3,
       ease: "inOutCubic",
       keyframes: [
-        { opacity: 1, transform: "scale(1)", filter: "blur(0px)" },
-        { opacity: 0, transform: "scale(0.92)", filter: "blur(6px)" },
+        { opacity: 1, transform: "scale(1)" },
+        { opacity: 0, transform: "scale(0.98)" },
       ],
     },
     {
       part: "veil",
-      start: 0.14,
-      dur: 0.5,
+      start: 0.08,
+      dur: 0.32,
       ease: "outCubic",
       keyframes: [{ opacity: 1 }, { opacity: 0 }],
     },
     {
       part: "window",
-      start: 0.1,
-      dur: 0.6,
+      start: 0.04,
+      dur: 0.36,
       ease: "settle",
       keyframes: [
-        { transform: "scale(0.975)", opacity: 0.6 },
+        { transform: "scale(0.985)", opacity: 0.7 },
         { transform: "scale(1)", opacity: 1 },
       ],
     },

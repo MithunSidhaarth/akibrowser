@@ -8,11 +8,12 @@
  * as possible (before the window's first paint), so the overlay is the
  * first thing the user sees instead of a half-built window.
  *
- *  1. Intro (played in 1.2 s): the Dawn Line "a" draws itself over a dawn glow, the
- *     stem settles on a spring, a sheen passes and "aki" lifts out of a blur.
+ *  1. Intro (~0.55 s): the Dawn Line "a" and "aki" fade and settle in over a
+ *     dawn glow — a quick, compositor-only reveal (opacity/transform, no
+ *     stroke draw-on, no blur), so the first frame never stutters.
  *  2. Hold until the window is ready (gZenStartup.promiseInitialized, i.e.
- *     layout + session restore done), capped at 1.2 s.
- *  3. Exit (0.7 s): the mark lifts away and the browser settles in behind it.
+ *     layout + session restore done), capped at 0.8 s.
+ *  3. Exit (~0.4 s): the overlay fades as the browser settles in behind it.
  *
  * Click or press any key to skip. Prefs (prefs/zen/aki-launch.yaml):
  *   aki.launch.enabled       on/off (default on)

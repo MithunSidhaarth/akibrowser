@@ -56,14 +56,31 @@ test("mark path lengths come from the arc geometry", () => {
   assert.ok(near(arcLength(10, [10, 0], [-10, 0], false), Math.PI * 10));
 });
 
-test("intro follows the motionspec rubric", () => {
+// The only properties a keyframe may animate: compositor-only (quality bar).
+const COMPOSITOR = new Set(["opacity", "transform", "offset"]);
+const noncompositorProps = tracks => {
+  const bad = new Set();
+  for (const tr of tracks) {
+    for (const k of tr.keyframes) {
+      for (const key of Object.keys(k)) {
+        if (key !== "offset" && key !== "easing" && !COMPOSITOR.has(key)) {
+          bad.add(key);
+        }
+      }
+    }
+  }
+  return [...bad];
+};
+
+test("intro is short, compositor-only, and follows the rubric", () => {
   const tracks = introTracks();
   const first = Math.min(...tracks.map(t => t.start));
   assert.ok(first <= 0.6, "first motion within 0.6 s");
-  assert.ok(tracksEnd(tracks) <= 2.5, "authored intro is short");
-  assert.ok(tracksEnd(tracks) / introSpeed(tracks) <= TIMING.introEnd + 1e-9, "plays within the 1.2 s cap");
-  assert.ok(TIMING.maxWait <= 1.2, "never holds the window past 1.2 s");
-  // no still stretch over 1.2 s: some track is running at every 0.1 s step
+  assert.ok(tracksEnd(tracks) / introSpeed(tracks) <= TIMING.introEnd + 1e-9, "plays within the intro cap");
+  assert.ok(TIMING.introEnd <= 0.8 && TIMING.maxWait <= 0.8, "light and quick: well under ~800 ms");
+  // No draw-on, no blur: every keyframe animates opacity/transform only.
+  assert.deepEqual(noncompositorProps(tracks), [], "intro animates compositor properties only");
+  // no still stretch: some track is running at every 0.1 s step
   for (let t = 0; t < tracksEnd(tracks); t += 0.1) {
     assert.ok(tracks.some(tr => t >= tr.start - 1e-9 && t <= tr.start + tr.dur), `motion at ${t}`);
   }
@@ -71,14 +88,14 @@ test("intro follows the motionspec rubric", () => {
     assert.ok(tr.ease in EASINGS, `${tr.part} uses a known easing`);
     assert.ok(tr.keyframes.length >= 2);
   }
-  // draw order: outer arc, inner arc, stem, then the word
+  // the wordmark letters still stagger in order
   const start = p => tracks.find(t => t.part === p).start;
-  assert.ok(start("outer") < start("inner") && start("inner") < start("stem"));
   assert.ok(start("letter-0") < start("letter-1") && start("letter-1") < start("letter-2"));
 });
 
-test("exit and reduced motion", () => {
+test("exit and reduced motion are compositor-only too", () => {
   assert.ok(tracksEnd(exitTracks()) <= TIMING.exit + 1e-9);
+  assert.deepEqual(noncompositorProps(exitTracks()), [], "exit animates compositor properties only");
   const r = reducedTracks();
   assert.equal(r.intro.length, 0);
   for (const tr of r.exit) {
@@ -86,9 +103,9 @@ test("exit and reduced motion", () => {
   }
 });
 
-test("revealAt waits for the intro, never past maxWait (1.2 s)", () => {
+test("revealAt waits for the intro, never past maxWait", () => {
   assert.equal(revealAt(0.3), TIMING.introEnd);
-  assert.equal(revealAt(1.0), TIMING.introEnd);
+  assert.equal(revealAt(TIMING.introEnd + 0.05), TIMING.introEnd + 0.05);
   assert.equal(revealAt(30), TIMING.maxWait);
   assert.equal(revealAt(null), TIMING.maxWait);
   assert.equal(revealAt(0.1, { reduced: true }), TIMING.reducedHold);

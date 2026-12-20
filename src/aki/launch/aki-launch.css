@@ -13,7 +13,6 @@
   --aki-launch-glow-a: rgba(255, 150, 136, 0.30);
   --aki-launch-glow-b: rgba(238, 127, 192, 0.26);
   --aki-launch-glow-c: rgba(170, 125, 230, 0.20);
-  --aki-launch-ring: rgba(238, 127, 192, 0.55);
 
   position: fixed;
   inset: 0;
@@ -37,7 +36,6 @@
     --aki-launch-glow-a: rgba(255, 150, 136, 0.22);
     --aki-launch-glow-b: rgba(238, 127, 192, 0.24);
     --aki-launch-glow-c: rgba(170, 125, 230, 0.26);
-    --aki-launch-ring: rgba(238, 127, 192, 0.45);
   }
 }
 
@@ -47,7 +45,6 @@
   --aki-launch-glow-a: rgba(255, 150, 136, 0.22);
   --aki-launch-glow-b: rgba(238, 127, 192, 0.24);
   --aki-launch-glow-c: rgba(170, 125, 230, 0.26);
-  --aki-launch-ring: rgba(238, 127, 192, 0.45);
 }
 
 .aki-launch-stage {
@@ -58,7 +55,7 @@
   gap: 18px;
   /* sit a touch above centre, like a product reveal */
   margin-top: -4vh;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .aki-launch-halo {
@@ -80,19 +77,6 @@
     radial-gradient(closest-side at 38% 40%, var(--aki-launch-glow-a), transparent 70%),
     radial-gradient(closest-side at 60% 46%, var(--aki-launch-glow-b), transparent 72%),
     radial-gradient(closest-side at 52% 64%, var(--aki-launch-glow-c), transparent 74%);
-  filter: blur(18px);
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-.aki-launch-ring {
-  position: absolute;
-  width: 132px;
-  height: 132px;
-  left: -66px;
-  top: -66px;
-  border-radius: 50%;
-  border: 2px solid var(--aki-launch-ring);
   opacity: 0;
   will-change: transform, opacity;
 }
@@ -105,7 +89,6 @@
   will-change: transform, opacity;
 }
 
-.aki-launch-punch,
 .aki-launch-svg {
   display: block;
   width: 100%;
@@ -126,7 +109,7 @@
 .aki-launch-letter {
   display: inline-block;
   opacity: 0;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 /* Reduced motion: the finished mark, no movement; only a crossfade out. */

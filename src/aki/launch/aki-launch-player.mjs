@@ -12,7 +12,6 @@
 import {
   EASINGS,
   MARK,
-  markPathLengths,
   toCssLinear,
 } from "./aki-launch-motion.mjs";
 
@@ -35,7 +34,6 @@ function el(doc, ns, tag, attrs = {}, parent = null) {
  * maps track names (see aki-launch-motion.mjs) to elements.
  */
 export function createLaunchOverlay(doc, { reduced = false } = {}) {
-  const L = markPathLengths();
   const parts = {};
   const root = el(doc, HTML, "div", {
     class: "aki-launch",
@@ -52,17 +50,16 @@ export function createLaunchOverlay(doc, { reduced = false } = {}) {
 
   const halo = el(doc, HTML, "div", { class: "aki-launch-halo" }, stage);
   parts.glow = el(doc, HTML, "div", { class: "aki-launch-glow" }, halo);
-  parts.ring = el(doc, HTML, "div", { class: "aki-launch-ring" }, halo);
 
   const mark = el(doc, HTML, "div", { class: "aki-launch-mark" }, stage);
   parts.mark = mark;
-  const punch = el(doc, HTML, "div", { class: "aki-launch-punch" }, mark);
-  parts["mark-punch"] = punch;
 
+  // The Dawn "a", rendered fully drawn (no stroke draw-on): a plain gradient
+  // stroke, which the compositor can fade/scale without repainting per frame.
   const svg = el(doc, SVG, "svg", {
     viewBox: MARK.viewBox,
     class: "aki-launch-svg",
-  }, punch);
+  }, mark);
   const defs = el(doc, SVG, "defs", {}, svg);
   const grad = el(doc, SVG, "linearGradient", {
     id: "aki-launch-grad",
@@ -78,40 +75,6 @@ export function createLaunchOverlay(doc, { reduced = false } = {}) {
       "stop-color": MARK.gradient[i],
     }, grad);
   });
-  const sheenGrad = el(doc, SVG, "linearGradient", {
-    id: "aki-launch-sheen-grad",
-    x1: "0",
-    y1: "0",
-    x2: "1",
-    y2: "0",
-  }, defs);
-  [
-    [0, 0],
-    [0.5, 0.75],
-    [1, 0],
-  ].forEach(([off, a]) => {
-    el(doc, SVG, "stop", {
-      offset: String(off),
-      "stop-color": "#ffffff",
-      "stop-opacity": String(a),
-    }, sheenGrad);
-  });
-  const mask = el(doc, SVG, "mask", {
-    id: "aki-launch-mask",
-    maskUnits: "userSpaceOnUse",
-    x: "0",
-    y: "0",
-    width: "128",
-    height: "128",
-  }, defs);
-  const maskG = el(doc, SVG, "g", {
-    fill: "none",
-    stroke: "#fff",
-    "stroke-width": String(MARK.stroke),
-    "stroke-linecap": "round",
-    "stroke-linejoin": "round",
-  }, mask);
-
   const strokes = el(doc, SVG, "g", {
     fill: "none",
     stroke: "url(#aki-launch-grad)",
@@ -120,32 +83,8 @@ export function createLaunchOverlay(doc, { reduced = false } = {}) {
     "stroke-linejoin": "round",
   }, svg);
   for (const name of ["outer", "inner", "stem"]) {
-    const len = L[name].toFixed(2);
-    const p = el(doc, SVG, "path", {
-      d: MARK.paths[name],
-      class: `aki-launch-${name}`,
-      "stroke-dasharray": `${len} ${len}`,
-      "stroke-dashoffset": reduced ? "0" : len,
-    }, strokes);
-    parts[name] = p;
-    el(doc, SVG, "path", { d: MARK.paths[name] }, maskG);
+    el(doc, SVG, "path", { d: MARK.paths[name] }, strokes);
   }
-  // Clip as well as mask so the sheen can never show outside the mark's box.
-  const clip = el(doc, SVG, "clipPath", { id: "aki-launch-clip" }, defs);
-  el(doc, SVG, "rect", { x: "0", y: "0", width: "128", height: "128" }, clip);
-  const sheenG = el(doc, SVG, "g", {
-    mask: "url(#aki-launch-mask)",
-    "clip-path": "url(#aki-launch-clip)",
-  }, svg);
-  parts.sheen = el(doc, SVG, "rect", {
-    class: "aki-launch-sheen",
-    x: "0",
-    y: "0",
-    width: "46",
-    height: "128",
-    fill: "url(#aki-launch-sheen-grad)",
-    transform: "translate(-120 0)",
-  }, sheenG);
 
   const word = el(doc, HTML, "div", { class: "aki-launch-word" }, stage);
   ["a", "k", "i"].forEach((ch, i) => {
