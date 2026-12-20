@@ -21,7 +21,7 @@
  *  AkiPage:Highlight {color}       wrap the selection, return its anchor
  *  AkiPage:ApplyHighlights {items} paint stored highlights
  *  AkiPage:Pick                    let the user click an element (Page Watch)
- *  AkiPage:Scroll {y?}             read or set scroll position (Rewind)
+ *  AkiPage:Scroll {y?}             read or set scroll position (snapshots)
  *  AkiPage:Dims                    page size for full-page capture
  *  AkiPage:Text {selector}         text of an element (Page Watch on visit)
  *  AkiPage:Fill {key, value}       put rescued text back (Universal undo)

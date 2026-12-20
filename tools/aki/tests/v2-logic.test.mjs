@@ -116,15 +116,6 @@ test("page watch prices", () => {
   assert.equal(L.describeChange("a", "a"), null);
 });
 
-test("rewind prune and duplicates", () => {
-  const now = 10 * 86400000;
-  const { keep, drop } = L.pruneRewind([{ t: now - 1 }, { t: now - 8 * 86400000 }], now);
-  assert.equal(keep.length, 1);
-  assert.equal(drop.length, 1);
-  assert.ok(L.rewindDuplicate([{ tab: "a", url: "u", t: now - 1000 }], "a", "u", now));
-  assert.ok(!L.rewindDuplicate([{ tab: "a", url: "u", t: now - 70000 }], "a", "u", now));
-});
-
 test("link unwrapping", () => {
   assert.equal(L.unwrapLink("https://www.google.com/url?q=https://example.com/a&sa=D"), "https://example.com/a");
   assert.equal(L.unwrapLink("https://l.facebook.com/l.php?u=https%3A%2F%2Fnews.site%2Fx"), "https://news.site/x");

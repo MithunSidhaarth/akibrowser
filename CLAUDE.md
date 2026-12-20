@@ -184,7 +184,7 @@ Branch for this environment if direct `main` push is blocked:
   strict shield, locked/Ghost spaces, expiring permissions, clean links, no
   cookie banners, safe downloads, password health, media hub, side apps,
   highlights, capture studio, shelf, dark everywhere, video tools, snapshots,
-  4 looks + line icons/tint/motion/sounds) and Rewind, Page Watch, Universal
+  4 looks + line icons/tint/motion/sounds) and Page Watch, Universal
   undo, Beam, Dead-link rescue. `src/aki/v2/`, `src/zen/aki-v2/`,
   `prefs/zen/aki-v2.yaml`. `docs/aki-features.md` §12.
 - Windows installer build has succeeded on CI (release, en-US only,

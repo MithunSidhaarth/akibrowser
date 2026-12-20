@@ -23,7 +23,6 @@ import { initPrivacy } from "chrome://browser/content/aki/aki-privacy.mjs";
 import { initSpaces } from "chrome://browser/content/aki/aki-spaces-plus.mjs";
 import { initTools } from "chrome://browser/content/aki/aki-tools.mjs";
 import { initCapture, takeCapture } from "chrome://browser/content/aki/aki-capture.mjs";
-import { initRewind } from "chrome://browser/content/aki/aki-rewind.mjs";
 import { initBeam } from "chrome://browser/content/aki/aki-beam.mjs";
 import { initLooks } from "chrome://browser/content/aki/aki-looks.mjs";
 
@@ -83,7 +82,6 @@ async function start() {
     ["spaces", () => initSpaces(U, bus, ctx)],
     ["tools", () => initTools(U, bus, ctx)],
     ["capture", () => initCapture(U, bus)],
-    ["rewind", () => initRewind(U, bus, ctx)],
     ["beam", () => initBeam(U, bus)],
   ];
   for (const [name, fn] of steps) {
