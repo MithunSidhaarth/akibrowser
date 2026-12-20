@@ -59,6 +59,8 @@ fun classifyExternal(url: String): ExternalLink {
     val scheme = u.substring(0, colon).lowercase()
 
     if (scheme in INTERNAL_SCHEMES) return ExternalLink.Internal
+    // Never offer to launch these directly either, not only inside an intent: link.
+    if (scheme in INTENT_TARGET_DENY) return ExternalLink.Refuse("$scheme link")
 
     // YouTube's own app scheme → the watch page, kept in Aki.
     if (scheme == "vnd.youtube") {

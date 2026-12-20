@@ -164,6 +164,8 @@ class Browser(private val app: AkiApp) {
             app.startActivity(intent)
         } catch (e: ActivityNotFoundException) {
             toast = "No app can open that link"
+        } catch (e: RuntimeException) {
+            toast = "Couldn't open that link" // e.g. SecurityException from a crafted link
         }
     }
 

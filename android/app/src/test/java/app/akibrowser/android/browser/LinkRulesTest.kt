@@ -98,4 +98,12 @@ class LinkRulesTest {
             classifyExternal("intent://scan/#Intent;scheme=zxing;package=com.google.zxing.client.android;end"),
         )
     }
+
+    @Test
+    fun directLinksToFilesAndContentAreRefusedNotOffered() {
+        for (u in listOf("file:///sdcard/a.pdf", "content://com.x/y", "jar:file:///a.jar!/b", "fido:/x")) {
+            val r = classifyExternal(u)
+            assertTrue("$r", r is ExternalLink.Refuse)
+        }
+    }
 }
