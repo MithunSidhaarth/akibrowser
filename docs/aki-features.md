@@ -402,7 +402,7 @@ Picked by the user on 2026-12-11 from the v2 ideas page: all 25 items plus
 five "standout" ones. Window code in `src/aki/v2/` (entry `AkiV2.mjs`, loaded
 from `ZenPreloadedScripts.js`), page side in
 `src/zen/aki-v2/actors/AkiPage{Child,Parent}.sys.mjs` (registered in
-`ZenActorsManager.sys.mjs`), profile stores and Beam server in
+`ZenActorsManager.sys.mjs`), profile stores in
 `src/zen/aki-v2/`, prefs in `prefs/zen/aki-v2.yaml`, Settings in
 Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
 `tools/aki/tests/v2-logic.test.mjs`.
@@ -417,14 +417,12 @@ Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
 | S8 Safe downloads | automatic | `aki-privacy.mjs` | Sheet for files that can run code (source host, Show/Delete). Defender scan = Gecko's Attachment Services call. Remote Safe Browsing download lookups off. |
 | S9 Password health | weekly | `aki-privacy.mjs` | `LoginBreaches` check → toast to about:logins; breach + vulnerable-password prefs on. |
 | F1 Media hub | Alt+Shift+M | `aki-boost.mjs` | Play/pause, mute, per-tab volume, Only this, speed, Skip silence. |
-| F2 Side apps | strip above sidebar foot buttons | `aki-tools.mjs` | Remote `<browser>` in a floating panel, `messagemanagergroup=aki-sideapps`, per-space option. |
 | F3 Highlights & notes | Alt+Shift+H, right-click; Library Alt+Shift+J | `aki-tools.mjs`, `aki-library.*` | Text-quote anchors re-applied on visit; Markdown export. |
 | F5 Shelf | drag anything, Alt+Shift+B | `aki-tools.mjs` | Above sidebar foot; unpinned items expire after 24 h; last 3 downloads draggable as files. |
 | F6 Dark everywhere | Settings, Alt+Shift+D per site | child `#dark` | Invert filter only on light pages without their own dark scheme. |
 | F7 Video tools | S/D/R on page; Media hub | child | Speed 0.25–4×, Skip silence (RMS on an AnalyserNode), auto picture-in-picture on tab switch (pip.yaml). |
 | F8 Space snapshots | Alt+Shift+Y, space menu | `aki-spaces-plus.mjs` | Add / Roll back; evening auto snapshot after 7 pm. |
 | R3 Typed-text rescue | opt-in (Settings) | `aki-spaces-plus.mjs` | Off by default. Text typed into long fields is encrypted with OSKeyStore, kept 1 h, offered by a bar when the page returns. Never password/card/OTP fields. |
-| R4 Beam | Alt+Shift+E, tab menu, space menu | `aki-beam.mjs`, `AkiBeamServer.sys.mjs` | Local `nsIServerSocket` HTTP server, 128-bit one-time token in a QR, 10 min; phone gets links/file and can send link/text/file back. Plain HTTP on the LAN (not end-to-end encrypted); Windows firewall may ask once. QR: vendored qrcode-generator 1.4.4 (MIT) in `src/zen/vendor/aki-qrcode.mjs`. |
 | R7 Dead-link rescue | automatic | `aki-privacy.mjs` | 404/410/5xx or DNS/refused/timeout → bar → `web.archive.org/web/2/<url>`. |
 | Looks | Settings → Look | `aki-looks.mjs/.css` | orbit (default), crystal, hairline, depth, classic. |
 | X1–X4 | Settings | `aki-looks.*` | Line icons, site tint from favicon, motion tokens, synthesised UI sounds (off by default). |

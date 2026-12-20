@@ -3,8 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Aki v2 window UI: panels, toast, booster, media hub, shelf, side apps,
- * Beam. Colours come from
+ * Aki v2 window UI: panels, toast, booster, media hub, shelf,
+ * Colours come from
  * Firefox panel variables so light and dark both work; the dawn gradient
  * marks the one primary action. Needs a build to verify.
  */
@@ -360,98 +360,6 @@
   &:hover {
     opacity: 1;
   }
-}
-
-/* ---- side apps -------------------------------------------------------- */
-.aki-sideapps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px 6px;
-}
-.aki-sideapp-btn {
-  appearance: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  border: 1px solid transparent;
-  background: var(--aki-v2-soft);
-  color: inherit;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  & img {
-    width: 16px;
-    height: 16px;
-  }
-  &[aria-pressed="true"] {
-    border-color: #ee7fc0;
-  }
-  &.add {
-    opacity: 0.5;
-    background: transparent;
-    &:hover {
-      opacity: 1;
-    }
-  }
-}
-.aki-sideapp-host {
-  display: none;
-  &[open] {
-    display: block;
-    position: fixed;
-    top: 12px;
-    bottom: 12px;
-    inset-inline-start: calc(var(--zen-sidebar-width, 240px) + 8px);
-    width: 420px;
-    z-index: 9;
-  }
-}
-.aki-sideapp-frame {
-  display: none;
-  height: 100%;
-  flex-direction: column;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--arrowpanel-background, #1a1624);
-  color: var(--arrowpanel-color, #f4f1f8);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-  &[open] {
-    display: flex;
-  }
-}
-.aki-sideapp-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  & b {
-    flex: 1;
-  }
-}
-.aki-sideapp-browser {
-  flex: 1;
-}
-
-/* ---- beam ------------------------------------------------------------- */
-.aki-beam-qr {
-  width: 220px;
-  height: 220px;
-  align-self: center;
-}
-.aki-beam-what {
-  margin: 0;
-  font-weight: 600;
-}
-.aki-beam-url {
-  font-size: 11px;
-  opacity: 0.6;
-  overflow-wrap: anywhere;
-}
-.aki-beam-received {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

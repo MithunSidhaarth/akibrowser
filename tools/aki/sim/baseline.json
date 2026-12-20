@@ -38,8 +38,6 @@
  "anim-noncompositor|src/aki/window-controls/aki-window-controls.css|transition on background-color | transition: background-color 60ms ease",
  "anim-noncompositor|src/zen/welcome/ZenWelcome.mjs|transition on PlacesUtils.history.TRANSITIONS.TYPED | transition: PlacesUtils.history.TRANSITIONS.TYPED",
  "anim-noncompositor|src/zen/welcome/zen-welcome.css|transition on grid-template-rows | transition: grid-template-rows 0.3s cubic-bezier(0.34, 1.2, 0.64, 1)",
- "cleartext-http|src/zen/aki-v2/AkiBeamServer.sys.mjs|* session. The QR code holds http://<this-PC's LAN address>:<port>/b/<token>,",
- "cleartext-http|src/zen/aki-v2/AkiBeamServer.sys.mjs|this.url = `http://${ip}:${this.socket.port}/b/${this.token}`;",
  "infinite-animation|src/aki/design/aki-design.css|animation: aki-splash-drift 48s ease-in-out infinite alternate;",
  "infinite-animation|src/aki/media/aki-media.css|animation: aki-wave-bounce 0.8s ease-in-out infinite alternate;",
  "infinite-animation|src/aki/newtab/aki-live.css|body.lv-edit .lv-tile { animation: lv-wobble .28s ease-in-out infinite alternate; }",
@@ -55,7 +53,6 @@
  "invented-mb|src/aki/newtab/aki-start-data.js|memoryRested: st.savedLabel ?? \"0 MB\",",
  "invented-mb|src/aki/newtab/aki-start-data.js|return { sample: true, trackersBlocked: 142, memoryRested: \"1.2 GB\" };",
  "invented-mb|src/aki/newtab/themes/launchpad.js|$(\"rested\").textContent = st.memoryRested && st.memoryRested !== \"0 MB\" ? st.memoryRested + \" freed by sleeping tabs\" : \"\";",
- "sync-io|src/zen/aki-v2/AkiBeamServer.sys.mjs|const fis = Cc[\"@mozilla.org/network/file-input-stream;1\"].createInstance(Ci.nsIFileInputStream);",
  "timers|src/aki/newtab/aki-live.js|setInterval(() => {",
  "timers|src/aki/sleep-saver/AkiSleepSaver.mjs|this.#trackerTimer = setInterval(() => this.#refreshTrackers(), 5 * 60 * 1000);",
  "timers|src/aki/v2/aki-spaces-plus.mjs|win.setInterval(async () => {"

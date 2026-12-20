@@ -182,10 +182,10 @@ Branch for this environment if direct `main` push is blocked:
   `docs/aki-features.md` §11.
 - **Aki v2 (2026-12-11, written, needs a build)**: 25 v2 items (booster,
   strict shield, expiring permissions, clean links, no
-  cookie banners, safe downloads, password health, media hub, side apps,
+  cookie banners, safe downloads, password health, media hub,
   highlights, shelf, dark everywhere, video tools, snapshots,
   4 looks + line icons/tint/motion/sounds) and
-  Beam, Dead-link rescue. `src/aki/v2/`, `src/zen/aki-v2/`,
+  Dead-link rescue. `src/aki/v2/`, `src/zen/aki-v2/`,
   `prefs/zen/aki-v2.yaml`. `docs/aki-features.md` §12.
 - Windows installer build has succeeded on CI (release, en-US only,
   debug-symbols disabled). Last known-good sha at that time: `6ffdf20`; latest green build: `d628691`

@@ -22,7 +22,6 @@ import { initBoost } from "chrome://browser/content/aki/aki-boost.mjs";
 import { initPrivacy } from "chrome://browser/content/aki/aki-privacy.mjs";
 import { initSpaces } from "chrome://browser/content/aki/aki-spaces-plus.mjs";
 import { initTools } from "chrome://browser/content/aki/aki-tools.mjs";
-import { initBeam } from "chrome://browser/content/aki/aki-beam.mjs";
 import { initLooks } from "chrome://browser/content/aki/aki-looks.mjs";
 
 function makeBus() {
@@ -79,7 +78,6 @@ async function start() {
     ["boost", () => initBoost(U, bus)],
     ["spaces", () => initSpaces(U, bus, ctx)],
     ["tools", () => initTools(U, bus, ctx)],
-    ["beam", () => initBeam(U, bus)],
   ];
   for (const [name, fn] of steps) {
     try {

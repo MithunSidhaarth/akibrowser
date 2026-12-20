@@ -30,7 +30,7 @@
         content/browser/aki/aki-launch-state.mjs                                (../../aki/launch/aki-launch-state.mjs)
         content/browser/aki/aki-launch.css                                      (../../aki/launch/aki-launch.css)
 # Aki v2 (src/aki/v2): booster, privacy, spaces, tools,
-# beam, looks, and the Library page.
+# looks, and the Library page.
         content/browser/aki/AkiV2.mjs                                                       (../../aki/v2/AkiV2.mjs)
         content/browser/aki/aki-v2-ui.mjs                                                   (../../aki/v2/aki-v2-ui.mjs)
         content/browser/aki/aki-v2-logic.mjs                                                (../../aki/v2/aki-v2-logic.mjs)
@@ -38,7 +38,6 @@
         content/browser/aki/aki-privacy.mjs                                                 (../../aki/v2/aki-privacy.mjs)
         content/browser/aki/aki-spaces-plus.mjs                                             (../../aki/v2/aki-spaces-plus.mjs)
         content/browser/aki/aki-tools.mjs                                                   (../../aki/v2/aki-tools.mjs)
-        content/browser/aki/aki-beam.mjs                                                    (../../aki/v2/aki-beam.mjs)
         content/browser/aki/aki-looks.mjs                                                   (../../aki/v2/aki-looks.mjs)
         content/browser/aki/aki-v2.css                                                      (../../aki/v2/aki-v2.css)
         content/browser/aki/aki-looks.css                                                   (../../aki/v2/aki-looks.css)
