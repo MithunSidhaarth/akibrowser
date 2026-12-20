@@ -4,7 +4,7 @@
 
 /*
  * Aki v2 window UI: panels, toast, booster, media hub, shelf, side apps,
- * lock card, Rewind strip, capture region picker, Beam. Colours come from
+ * lock card, capture region picker, Beam. Colours come from
  * Firefox panel variables so light and dark both work; the dawn gradient
  * marks the one primary action. Needs a build to verify.
  */
@@ -477,74 +477,6 @@
 }
 .aki-sideapp-browser {
   flex: 1;
-}
-
-/* ---- rewind ----------------------------------------------------------- */
-.aki-rewind {
-  display: none;
-  &[open] {
-    display: block;
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
-    z-index: 11;
-    padding: 12px;
-    border-radius: 18px;
-    background: #15121d;
-    color: #f4f1f8;
-    font: menu;
-    font-size: 12px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  }
-}
-.aki-rewind-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  & b {
-    font-size: 14px;
-  }
-  & span {
-    flex: 1;
-    opacity: 0.6;
-  }
-}
-.aki-rewind-row {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  padding-bottom: 4px;
-}
-.aki-rewind-frame {
-  appearance: none;
-  flex: none;
-  width: 168px;
-  border: 1px solid #2c2638;
-  border-radius: 10px;
-  background: #1a1624;
-  color: inherit;
-  padding: 4px;
-  scroll-snap-align: end;
-  & img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: top;
-    border-radius: 7px;
-  }
-  & span {
-    display: block;
-    padding: 4px 2px 0;
-    opacity: 0.7;
-  }
-  &:hover,
-  &:focus-visible {
-    border-color: #ee7fc0;
-  }
 }
 
 /* ---- capture ---------------------------------------------------------- */

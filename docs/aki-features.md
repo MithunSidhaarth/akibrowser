@@ -427,7 +427,6 @@ Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
 | F6 Dark everywhere | Settings, Alt+Shift+D per site | child `#dark` | Invert filter only on light pages without their own dark scheme. |
 | F7 Video tools | S/D/R on page; Media hub | child | Speed 0.25–4×, Skip silence (RMS on an AnalyserNode), auto picture-in-picture on tab switch (pip.yaml). |
 | F8 Space snapshots | Alt+Shift+Y, space menu | `aki-spaces-plus.mjs` | Add / Roll back; evening auto snapshot after 7 pm. |
-| R1 Rewind | Alt+Shift+Left | `aki-rewind.mjs` | 320 px JPEG + URL + scroll per page/tab switch in `<profile>/aki-rewind/`; 7 days; not for private/Ghost/locked. |
 | R2 Page Watch | Alt+Shift+W, right-click | `aki-tools.mjs` | Pick an element; re-fetched every 30 min, re-read on visit; price drop alerts via the OS. Script-built parts only update on visit. |
 | R3 Universal undo | Alt+Shift+Z | `aki-spaces-plus.mjs` | Closed tab, tab move, deleted space. Typed-text rescue: encrypted with OSKeyStore, 1 h, offered by a bar when the page returns. Never password/card/OTP fields. |
 | R4 Beam | Alt+Shift+E, tab menu, space menu | `aki-beam.mjs`, `AkiBeamServer.sys.mjs` | Local `nsIServerSocket` HTTP server, 128-bit one-time token in a QR, 10 min; phone gets links/file and can send link/text/file back. Plain HTTP on the LAN (not end-to-end encrypted); Windows firewall may ask once. QR: vendored qrcode-generator 1.4.4 (MIT) in `src/zen/vendor/aki-qrcode.mjs`. |

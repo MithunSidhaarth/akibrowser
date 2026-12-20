@@ -442,31 +442,6 @@ export function describeChange(before, after) {
   return { kind: "change", text: `Changed: ${after.slice(0, 120)}` };
 }
 
-// --------------------------------------------------------------------- rewind
-
-export const REWIND_DAYS = 7;
-export const REWIND_MAX = 3000;
-
-/** Split rewind items into kept and expired (by age and count). */
-export function pruneRewind(items, now) {
-  const sorted = [...(items || [])].sort((a, b) => b.t - a.t);
-  const keep = [];
-  const drop = [];
-  for (const it of sorted) {
-    if (now - it.t > REWIND_DAYS * 86400000 || keep.length >= REWIND_MAX) {
-      drop.push(it);
-    } else {
-      keep.push(it);
-    }
-  }
-  return { keep, drop };
-}
-
-/** Skip a rewind frame if the same URL was captured for this tab in the last minute. */
-export function rewindDuplicate(items, tabKey, url, now) {
-  return (items || []).some(it => it.tab === tabKey && it.url === url && now - it.t < 60000);
-}
-
 // ------------------------------------------------------------ link unwrapping
 
 const REDIRECTORS = [

@@ -327,7 +327,6 @@ aki-settings-perm-visit = Until I close Aki
 aki-settings-perm-hour = One hour
 aki-settings-perm-day = One day
 aki-settings-perm-never = Until I remove it
-aki-settings-v2-rewind = Keep Rewind pictures of pages for 7 days (Alt+Shift+Left)
 aki-settings-v2-undo-text = Keep what I type in long text boxes for an hour, encrypted, so I can get it back
 aki-settings-v2-snapshots = Take a snapshot of every space each evening
 aki-settings-v2-deadlink = Offer an archived copy when a page is gone
