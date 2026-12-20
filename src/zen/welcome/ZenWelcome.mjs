@@ -53,11 +53,12 @@
     return _adBlocker;
   }
 
-  // The shipped policy (force_installed) does not allow turning uBlock Origin
-  // off, and asking a question whose answer does nothing would be dishonest.
-  // So the page only appears when the add-on really can be turned off (for
-  // example if policies.json did not load). Gecko clears PERM_CAN_DISABLE
-  // when a policy forbids disabling (XPIDatabase.sys.mjs, permissions()).
+  // The shipped policy is normal_installed: uBlock Origin installs by default
+  // but the user CAN turn it off, so this question has a real effect. The page
+  // is skipped only if the add-on cannot be turned off (for example a
+  // different policy forbids disabling it): asking a question whose answer
+  // does nothing would be dishonest. Gecko clears PERM_CAN_DISABLE then
+  // (XPIDatabase.sys.mjs, permissions()).
   function canToggleAdBlocker() {
     return !!(
       _adBlocker &&
