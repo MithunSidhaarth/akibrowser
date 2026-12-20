@@ -24,9 +24,12 @@
   .grp{padding:var(--s-3) var(--s-3) 0}
   .grp h2{margin:0;padding:var(--s-3) var(--s-4) var(--s-2);font:var(--w-medium) var(--t-xs)/var(--lh-ui) var(--font-ui);color:var(--text-muted)}
   .grp ul{list-style:none;margin:0;padding:0}
-  .grp li{display:flex;align-items:center;gap:var(--s-4);height:44px;padding:0 var(--s-4);border-radius:var(--r-sm);font-size:var(--t-sm)}
-  .grp li.sel{background:var(--surface-2)}
-  .grp li:hover{background:var(--hover)}
+  .grp li{position:relative;display:flex;align-items:center;gap:var(--s-4);height:44px;padding:0 var(--s-4);border-radius:var(--r-sm);font-size:var(--t-sm)}
+  /* 80 ms highlight: opacity on a pseudo-element, compositor-only (no background transition). */
+  .grp li::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--surface-2);opacity:0;transition:opacity var(--dur-instant);pointer-events:none}
+  .grp li.sel::before{opacity:1}
+  .grp li>*{position:relative}
+  .grp li:hover:not(.sel){background:var(--hover)}
   .grp li .lt{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--r-sm);background:var(--surface-2);color:var(--text-muted);font-size:var(--t-xs);font-weight:var(--w-medium)}
   .grp li.sel .lt{background:var(--surface)}
   .grp li code{flex:none;width:64px;text-align:center;font:var(--t-xs) var(--font-mono);background:var(--surface-2);padding:2px 6px;border-radius:var(--r-sm)}
