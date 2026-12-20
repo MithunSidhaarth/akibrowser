@@ -5,6 +5,7 @@ package app.akibrowser.android.ui
 
 import android.content.Intent
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
@@ -45,6 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -106,6 +108,8 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
 
     val tab = browser.current
     val light = store.homeStyle == HomeStyle.DAYLIGHT && tab == null
+
+    SecureWindow(app, ui, activity)
 
     BackHandler(enabled = ui.overlay != null || browser.peek != null || tab != null) {
         when {
@@ -190,6 +194,32 @@ private fun PageBar(app: AkiApp, ui: Ui, tab: Tab) {
             TabCount(app.browser.tabs.size, Aki.Ink) { ui.overlay = Overlay.TABS }
             IconBtn("dots", Aki.Ink, "Menu") { ui.overlay = Overlay.MENU }
         }
+    }
+}
+
+/**
+ * Marks the window secure (FLAG_SECURE) whenever anything private is on screen,
+ * so private tabs stay out of screenshots, screen recording and the Recents
+ * thumbnail. Toggled live as the user moves in and out of private content; the
+ * flag covers GeckoView's SurfaceView too. (S2; matches Firefox for Android.)
+ */
+@Composable
+private fun SecureWindow(app: AkiApp, ui: Ui, activity: MainActivity) {
+    val secure by remember {
+        derivedStateOf {
+            secureWindowNeeded(
+                currentPrivate = app.browser.current?.private == true,
+                peekPrivate = app.browser.peek?.private == true,
+                tabsOverlayOpen = ui.overlay == Overlay.TABS,
+                anyPrivateTab = app.browser.tabs.any { it.private },
+            )
+        }
+    }
+    DisposableEffect(secure) {
+        val window = activity.window
+        if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
 }
 
