@@ -138,6 +138,7 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
         browser.peek?.let { PeekSheet(app, it) }
         Toast(browser.toast, light) { browser.toast = null }
         CrashNotice(app)
+        ExternalLinkNotice(app)
     }
 }
 
@@ -350,6 +351,49 @@ private fun CrashNotice(app: AkiApp) {
                     }.padding(horizontal = 14.dp, vertical = 9.dp))
                 Text("Dismiss", color = Aki.Ink, fontSize = 13.sp,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).glass(RoundedCornerShape(12.dp)).clickable { done() }.padding(horizontal = 14.dp, vertical = 9.dp))
+            }
+        }
+    }
+}
+
+/**
+ * The "open in another app?" confirmation (B12). It names the real target —
+ * scheme and host — so a page can't disguise where a tap would go, and Aki
+ * never launches another app until the person taps Open.
+ */
+@Composable
+private fun ExternalLinkNotice(app: AkiApp) {
+    val p = app.browser.externalPrompt ?: return
+    Box(
+        Modifier.fillMaxSize().background(Color(0x99000000))
+            .clickable(remember { MutableInteractionSource() }, null) { app.browser.dismissExternal() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(24.dp)
+                .clip(RoundedCornerShape(20.dp)).background(Color(0xF51A1722))
+                .border(1.dp, Aki.Line, RoundedCornerShape(20.dp))
+                .clickable(remember { MutableInteractionSource() }, null) {}
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Open this link in another app?", color = Aki.Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text("${p.scheme} · ${p.host}", color = Aki.Mute, fontSize = 13.sp, fontFamily = Aki.Mono)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Open", color = Color(0xFF1B1020), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Aki.DawnH)
+                        .clickable { app.browser.launchExternal(p.uri) }
+                        .semantics { contentDescription = "Open this link in another app" }
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                )
+                Text(
+                    "Cancel", color = Aki.Ink, fontSize = 13.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).glass(RoundedCornerShape(12.dp))
+                        .clickable { app.browser.dismissExternal() }
+                        .semantics { contentDescription = "Cancel opening another app" }
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                )
             }
         }
     }

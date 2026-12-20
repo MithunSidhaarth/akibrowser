@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 package app.akibrowser.android.browser
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,5 +46,56 @@ class LinkRulesTest {
         // Look-alikes of http are not http.
         assertFalse(isLoadable("httpx://example.com"))
         assertFalse(isLoadable("https-evil://example.com"))
+    }
+
+    // ---------- classifyExternal (B12) ----------
+
+    @Test
+    fun geckoInternalSchemesAreLeftToGecko() {
+        listOf("about:config", "data:text/html,x", "blob:https://x/y", "javascript:alert(1)", "view-source:https://x")
+            .forEach { assertEquals("<$it>", ExternalLink.Internal, classifyExternal(it)) }
+    }
+
+    @Test
+    fun youtubeStaysInAki() {
+        // Both the app scheme and a youtube intent with a web fallback resolve to an https page in Aki.
+        assertEquals(
+            ExternalLink.StayInAki("https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+            classifyExternal("vnd.youtube:dQw4w9WgXcQ"),
+        )
+        assertEquals(
+            ExternalLink.StayInAki("https://www.youtube.com/watch?v=abc123"),
+            classifyExternal(
+                "intent://www.youtube.com/watch?v=abc123#Intent;scheme=https;" +
+                    "package=com.google.android.youtube;" +
+                    "S.browser_fallback_url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dabc123;end",
+            ),
+        )
+    }
+
+    @Test
+    fun intentWithANonWebFallbackIsRefused() {
+        // A fallback that is itself another app link must never be opened.
+        val r = classifyExternal(
+            "intent://x/#Intent;scheme=evil;S.browser_fallback_url=whatsapp%3A%2F%2Fsend;end",
+        )
+        assertTrue("$r", r is ExternalLink.Refuse)
+    }
+
+    @Test
+    fun intentTargetingADangerousSchemeIsRefused() {
+        val r = classifyExternal("intent://x/#Intent;scheme=file;package=com.evil;end")
+        assertTrue("$r", r is ExternalLink.Refuse)
+    }
+
+    @Test
+    fun realAppLinksAskFirstNamingTheScheme() {
+        assertEquals(ExternalLink.Confirm("tel", "+911234"), classifyExternal("tel:+911234"))
+        assertEquals(ExternalLink.Confirm("mailto", "a@b.com"), classifyExternal("mailto:a@b.com"))
+        // An intent without a fallback confirms, showing its real target scheme and host.
+        assertEquals(
+            ExternalLink.Confirm("zxing", "scan"),
+            classifyExternal("intent://scan/#Intent;scheme=zxing;package=com.google.zxing.client.android;end"),
+        )
     }
 }

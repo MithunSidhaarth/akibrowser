@@ -3,7 +3,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 package app.akibrowser.android.browser
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -71,6 +73,12 @@ class Browser(private val app: AkiApp) {
     /** A short message for the toast line (blocked by Focus, moved to a space...). */
     var toast by mutableStateOf<String?>(null)
 
+    /** A pending "open in another app?" confirmation (B12); null when nothing is waiting. */
+    var externalPrompt by mutableStateOf<ExternalPrompt?>(null)
+
+    /** A link to another app that Aki will open only after the user says yes. */
+    class ExternalPrompt(val uri: String, val scheme: String, val host: String)
+
     class Peek(val url: String, val space: String, val private: Boolean, val session: GeckoSession) {
         var title by mutableStateOf("")
         var progress by mutableIntStateOf(0)
@@ -106,6 +114,50 @@ class Browser(private val app: AkiApp) {
         if (!isLoadable(url)) { toast = NOT_A_WEB_PAGE; return }
         app.adBlocker.gate.whenOpen { if (tab in tabs) tab.session.loadUri(url) }
     }
+
+    /**
+     * Decides what happens when a page navigates to a non-web scheme (B12).
+     * Returns the answer for `onLoadRequest`: null lets Gecko handle an internal
+     * scheme, DENY means Aki dealt with it (loaded a web fallback, asked before
+     * leaving, or refused an unsafe link). Aki never silently launches an app.
+     */
+    private fun handleExternal(uri: String, tab: Tab): GeckoResult<AllowOrDeny>? = when (val link = classifyExternal(uri)) {
+        is ExternalLink.Internal -> null
+        is ExternalLink.StayInAki -> { loadHere(tab, link.httpsUrl); GeckoResult.fromValue(AllowOrDeny.DENY) }
+        is ExternalLink.Confirm -> { externalPrompt = ExternalPrompt(uri, link.scheme, link.host); GeckoResult.fromValue(AllowOrDeny.DENY) }
+        // Refuse silently, like a blocked pop-up: the dangerous nav just doesn't happen.
+        is ExternalLink.Refuse -> GeckoResult.fromValue(AllowOrDeny.DENY)
+    }
+
+    /**
+     * Opens [uri] in another app after the user confirmed. The intent is stripped
+     * to the minimum so a crafted link can't reach a private Activity or carry a
+     * URI grant: no explicit component or selector, only the BROWSABLE category,
+     * and plain NEW_TASK flags. A self-targeting intent is dropped. If no app can
+     * handle it, a toast says so. (B12 / R2-1 / R3-3.)
+     */
+    fun launchExternal(uri: String) {
+        externalPrompt = null
+        val intent = runCatching {
+            if (uri.startsWith("intent:", ignoreCase = true)) Intent.parseUri(uri, Intent.URI_INTENT_SCHEME)
+            else Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+        }.getOrNull() ?: run { toast = "Couldn't open that link"; return }
+        if (intent.`package` == app.packageName || intent.component?.packageName == app.packageName) {
+            toast = "Couldn't open that link"; return
+        }
+        intent.component = null
+        intent.selector = null
+        intent.addCategory(Intent.CATEGORY_BROWSABLE)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        try {
+            app.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            toast = "No app can open that link"
+        }
+    }
+
+    /** Drops the pending external-app confirmation (the user said no). */
+    fun dismissExternal() { externalPrompt = null }
 
     fun select(tab: Tab?) {
         current?.session?.setActive(false)
@@ -319,7 +371,7 @@ class Browser(private val app: AkiApp) {
             override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) { tab.canGoForward = canGoForward }
             override fun onLoadRequest(session: GeckoSession, request: GeckoSession.NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny>? {
                 val uri = request.uri
-                if (!uri.startsWith("http")) return null
+                if (!uri.startsWith("http")) return handleExternal(uri, tab)
                 // Focus lock: feed sites wait until the timer ends.
                 if (focusActive && isDistracting(uri)) {
                     val left = ((store.focusEndsAt - System.currentTimeMillis()) / 60_000L) + 1
