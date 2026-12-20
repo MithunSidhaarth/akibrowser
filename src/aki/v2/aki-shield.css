@@ -14,13 +14,19 @@
 
 :root {
   --aki-shield-dawn: #ff7eb0;
-  --aki-shield-warn: #b7791f;
-  --aki-shield-danger: #c8402b;
+  /* Status colours track the design tokens (tokens-chrome.css --aki-warn /
+     --aki-danger); fallbacks hold until that token file ships. */
+  --aki-shield-warn: var(--aki-warn, #8f5400);
+  --aki-shield-danger: var(--aki-danger, #b3261e);
 }
 [data-theme="dark"]:root,
 :root[data-theme="dark"] {
-  --aki-shield-warn: #e0b250;
-  --aki-shield-danger: #ef6a55;
+  --aki-shield-warn: var(--aki-warn, #ffcf5a);
+  --aki-shield-danger: var(--aki-danger, #ff8a80);
+}
+[data-theme="dark"]:root .aki-shield-lnk,
+:root[data-theme="dark"] .aki-shield-lnk {
+  color: var(--aki-accent-text-violet, #a99cff);
 }
 
 /* ---- the shield button in the address field -------------------------- */
@@ -33,7 +39,7 @@
   padding: 0 7px;
   margin: 0 1px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 10px; /* --aki-r-md */
   background: transparent;
   color: inherit;
   cursor: default;
@@ -68,7 +74,7 @@
   color: var(--aki-shield-danger);
 }
 .aki-shield-n {
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: inherit;
 }
@@ -189,7 +195,9 @@
   appearance: none;
   border: 0;
   background: transparent;
-  color: color-mix(in srgb, #8d7bff 85%, currentColor);
+  /* Contrast-tuned link ink (tokens-chrome.css --aki-accent-text-violet):
+     #5b46e0 light, #a99cff dark; the old 85% mix fell under AA. */
+  color: var(--aki-accent-text-violet, #5b46e0);
   font: inherit;
   cursor: default;
   padding: 4px;
