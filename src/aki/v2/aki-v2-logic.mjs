@@ -414,6 +414,45 @@ export function parseColor(s) {
   return null;
 }
 
+/** WCAG contrast ratio between two opaque [r,g,b] colours (>= 1). */
+export function contrastRatio(a, b) {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** Mix two sRGB [r,g,b] colours bg*(1-p) + space*p, matching color-mix(in srgb). */
+function mixSrgb(bg, space, p) {
+  return [0, 1, 2].map(i => Math.round(bg[i] * (1 - p) + space[i] * p));
+}
+
+/**
+ * Space-light wash percentage with the safety clamp (design spaces hand-off).
+ *
+ * The sidebar is tinted by the active space's colour: color-mix(in srgb, bg
+ * `100-p`%, space `p`%). Too strong a tint can push muted/faint text under
+ * 4.5:1, so this picks the largest of `start` (0.07 light / 0.06 dark), then
+ * 0.03, then 0 whose wash still keeps contrastRatio(textFaint, wash) >= 4.5.
+ *
+ * Any unparseable or fully transparent colour yields 0 (no tint) — the tint is
+ * decoration, so when in doubt it is dropped, never guessed. Returns a number
+ * in [0, start]; multiply by 100 for the color-mix percentage.
+ */
+export function spaceLightPercent({ space, bg, textFaint, start = 0.07 } = {}) {
+  const sp = parseColor(space);
+  const bgc = parseColor(bg);
+  const tf = parseColor(textFaint);
+  if (!sp || !bgc || !tf || sp[3] === 0) {
+    return 0;
+  }
+  for (const p of [start, 0.03]) {
+    if (contrastRatio(tf, mixSrgb(bgc, sp, p)) >= 4.5) {
+      return p;
+    }
+  }
+  return 0;
+}
+
 /**
  * Should "Dark everywhere" darken this page? Only when the page is light and
  * does not already offer its own dark scheme.
