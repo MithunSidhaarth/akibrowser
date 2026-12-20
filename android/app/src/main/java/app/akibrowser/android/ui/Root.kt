@@ -69,7 +69,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.akibrowser.android.AkiApp
 import app.akibrowser.android.MainActivity
-import app.akibrowser.android.adblock.label
+import app.akibrowser.android.adblock.shieldAdNote
+import app.akibrowser.android.adblock.shieldSummary
 import app.akibrowser.android.browser.Tab
 import app.akibrowser.android.data.HomeStyle
 import app.akibrowser.android.data.QuickTab
@@ -402,8 +403,7 @@ private fun ShieldPanel(app: AkiApp) {
     }
     Spacer(Modifier.height(6.dp))
     Text(
-        if (tab == null || tab.blocked.isEmpty()) "Nothing tried to follow you on this page."
-        else "${tab.blocked.size} trackers tried to follow you on ${tab.host}. All blocked.",
+        shieldSummary(tab?.blocked?.size ?: 0, tab?.host ?: ""),
         color = Aki.Mute, fontSize = 14.sp,
     )
     Spacer(Modifier.height(12.dp))
@@ -418,5 +418,5 @@ private fun ShieldPanel(app: AkiApp) {
         }
     }
     Spacer(Modifier.height(8.dp))
-    MonoLabel(app.adBlocker.status.label())
+    MonoLabel(shieldAdNote(app.adBlocker.status))
 }

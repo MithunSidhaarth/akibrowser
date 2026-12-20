@@ -26,6 +26,30 @@ fun AdBlockStatus.label(): String = when (this) {
     is AdBlockStatus.Off -> "uBlock Origin isn't running: $reason"
 }
 
+/**
+ * The tracker shield's sentence for the current page (B15).
+ *
+ * It only counts what Gecko's tracking protection reports. uBlock Origin's
+ * blocks happen inside the extension and the app can't see them, so this
+ * never says a page was clean ("nothing tried to follow you"): it says what
+ * tracking protection did, by name.
+ */
+fun shieldSummary(trackingProtectionBlocked: Int, host: String): String {
+    val where = host.ifBlank { "this page" }
+    return when {
+        trackingProtectionBlocked <= 0 -> "Tracking protection blocked no trackers on this page."
+        trackingProtectionBlocked == 1 -> "Tracking protection blocked 1 tracker on $where."
+        else -> "Tracking protection blocked $trackingProtectionBlocked trackers on $where."
+    }
+}
+
+/** The shield's last line: what uBlock Origin is doing, and that its blocks aren't in the count above. */
+fun shieldAdNote(status: AdBlockStatus): String = when (status) {
+    AdBlockStatus.Starting -> status.label() + "."
+    is AdBlockStatus.On -> status.label() + ". The ads it blocks aren't counted above."
+    is AdBlockStatus.Off -> status.label() + ". Only tracking protection is on."
+}
+
 /** How long the first page after a cold start waits for uBlock Origin before loading anyway. */
 const val GATE_TIMEOUT_MS = 6_000L
 

@@ -78,4 +78,34 @@ class AdBlockLogicTest {
         assertEquals("uBlock Origin 1.77.4 is on", AdBlockStatus.On("1.77.4").label())
         assertEquals("uBlock Origin isn't running: couldn't install", AdBlockStatus.Off("couldn't install").label())
     }
+
+    @Test
+    fun anEmptyShieldNeverClaimsThePageWasClean() {
+        // B15: uBO may have blocked 40 ads here; the app only sees Gecko's count.
+        val s = shieldSummary(trackingProtectionBlocked = 0, host = "news.example")
+        assertEquals("Tracking protection blocked no trackers on this page.", s)
+        assertFalse(s.contains("nothing", ignoreCase = true))
+        assertFalse(s.contains("follow you"))
+    }
+
+    @Test
+    fun shieldCountsWithTheRightPlural() {
+        assertEquals("Tracking protection blocked 1 tracker on news.example.", shieldSummary(1, "news.example"))
+        assertEquals("Tracking protection blocked 12 trackers on news.example.", shieldSummary(12, "news.example"))
+    }
+
+    @Test
+    fun shieldWithoutAHostSaysThisPage() {
+        assertEquals("Tracking protection blocked 3 trackers on this page.", shieldSummary(3, ""))
+    }
+
+    @Test
+    fun adNoteSaysUboBlocksArentInTheCount() {
+        assertEquals("uBlock Origin 1.77.4 is on. The ads it blocks aren't counted above.", shieldAdNote(AdBlockStatus.On("1.77.4")))
+        assertEquals("uBlock Origin is starting.", shieldAdNote(AdBlockStatus.Starting))
+        assertEquals(
+            "uBlock Origin isn't running: couldn't turn on. Only tracking protection is on.",
+            shieldAdNote(AdBlockStatus.Off("couldn't turn on")),
+        )
+    }
 }
