@@ -211,6 +211,20 @@ function unbounded() {
   return [res("static:unbounded-heuristic", notes.length ? "WARN" : "PASS", notes.length ? `${notes.length} to read by hand: ${notes.slice(0, 4).join("; ")}${notes.length > 4 ? "; ..." : ""}` : "no growing Map/Set or unremoved listeners found")];
 }
 
+// A pref read WITHOUT a default value throws if nothing defines the pref. So: every
+// get*Pref("aki.x") with a single argument must name a pref defined in prefs/**/*.yaml.
+function prefsDefined() {
+  const defined = new Set();
+  for (const f of walk(resolve(ROOT, "prefs")).filter((p) => p.endsWith(".yaml")))
+    for (const m of readFileSync(f, "utf8").matchAll(/name:\s*([\w.-]+)/g)) defined.add(m[1]);
+  const bad = [];
+  for (const f of shippedFiles().filter((p) => /\.(m?js|xhtml|html)$/.test(p))) {
+    for (const m of readFileSync(f, "utf8").matchAll(/get(?:Bool|Int|String|Char|Float)Pref\(\s*["'](aki\.[\w.-]+)["']\s*\)/g))
+      if (!defined.has(m[1])) bad.push(`${m[1]} (${rel(f)})`);
+  }
+  return [res("static:prefs-defined", bad.length ? "FAIL" : "PASS", bad.length ? `${bad.length} read(s) with no default of an undefined pref: ${bad.slice(0, 3).join("; ")}` : `${defined.size} prefs defined; no default-less read of an undefined aki.* pref`)];
+}
+
 function mplHeaders() {
   const missing = shippedFiles()
     .filter((p) => /\.(m?js|css|html|xhtml|mn)$/.test(p))
@@ -237,5 +251,5 @@ export const notSimulated = [
 ];
 
 export async function run() {
-  return [...selfTest(), ...unitTests(), ...prefYaml(), ...packagedPaths(), ...syntax(), ...greps(), ...policies(), ...unbounded(), ...mplHeaders(), ...invariants()];
+  return [...selfTest(), ...unitTests(), ...prefYaml(), ...packagedPaths(), ...syntax(), ...greps(), ...policies(), ...prefsDefined(), ...unbounded(), ...mplHeaders(), ...invariants()];
 }
