@@ -2,80 +2,75 @@
 <!-- This Source Code Form is subject to the terms of the Mozilla Public
    - License, v. 2.0. If a copy of the MPL was not distributed with this
    - file, You can obtain one at http://mozilla.org/MPL/2.0/.
-   - Theme: quiet ("Quiet line"). Launchpad design F (2026-12-06): a white
-   - page with one bar, small round quick tabs (add one inline) and a single
-   - status line at the bottom; click a part of the line to open its drawer
-   - (GitHub, mail, focus, playing, resting, weather). -->
+   - Theme: Quiet (default). Wordmark, one search field, up to 8 quick tabs, one
+   - status line. Dawn horizon on top. No network requests, nothing animates. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src chrome:; style-src chrome: 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src chrome: page-icon: moz-icon: data: blob: https:; connect-src https://api.github.com https://geocoding-api.open-meteo.com https://api.open-meteo.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src chrome:; style-src chrome: 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src chrome: page-icon: moz-icon: data:; connect-src 'none'">
 <title>Aki</title>
-<link rel="stylesheet" href="../aki-newtab-common.css">
-<link rel="stylesheet" href="../aki-live.css">
-<link rel="stylesheet" href="../aki-live-widgets.css">
+<link rel="stylesheet" href="../aki-tokens.css">
 <style>
-  :root{--ink:#16202c;--dim:rgba(30,45,65,.55);--w-chip:rgba(40,80,130,.05);--w-chip-hover:rgba(40,80,130,.09)}
-  body{display:block;overflow:hidden;height:100%;background:#fff;color:var(--ink)}
-  .top{position:fixed;left:0;right:0;top:0;height:2px;background:var(--aki-dawn)}
-  .haze{position:fixed;left:50%;top:18vh;width:400px;height:120px;margin-left:-200px;border-radius:50%;background:rgba(160,205,245,.35);filter:blur(60px);pointer-events:none}
-  main{position:relative;padding-top:22vh;display:flex;flex-direction:column;align-items:center}
-  .bar{position:relative;width:min(680px,calc(100vw - 48px))}
-  .bar input{width:100%;box-sizing:border-box;height:60px;border:0;outline:0;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(40,80,130,.1),0 18px 40px rgba(40,80,130,.08);padding:0 22px 0 52px;font:16px var(--aki-sans);color:var(--ink)}
-  .bar input:focus{box-shadow:0 0 0 1.5px rgba(170,125,230,.6),0 18px 40px rgba(40,80,130,.1)}
-  .bar input::placeholder{color:rgba(30,45,65,.45)}
-  .bar svg{position:absolute;left:22px;top:21px;width:18px;height:18px;color:rgba(30,45,65,.45);pointer-events:none}
-  .bar .lv-sugs{position:absolute;left:0;right:0;top:66px;z-index:5}
-  #dots{margin-top:34px;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;justify-content:center;max-width:min(900px,calc(100vw - 48px))}
-  .d{display:flex;flex-direction:column;align-items:center;gap:8px;width:60px;position:relative}
-  .dot{all:unset;cursor:pointer;position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#fff,#eaf2fb 60%,#f0eaf9);box-shadow:inset 0 2px 0 #fff,0 0 0 1px rgba(76,147,214,.18),0 8px 18px rgba(40,80,130,.12);font:600 17px var(--aki-sans);transition:transform .3s var(--aki-spring),background .3s}
-  .d:hover .dot{transform:translateY(-4px)}
-  .dot:focus-visible{outline:2px solid #aa7de6;outline-offset:3px}
-  .dot .lw-face img{width:24px;height:24px;border-radius:6px;display:block}
-  .dot .new{position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#ee7fc0;box-shadow:0 0 0 2px #fff}
-  .dot .on{position:absolute;bottom:-1px;width:4px;height:4px;border-radius:50%;background:#4c93d6}
-  .d span.n{font-size:11px;color:rgba(30,45,65,.6);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .d .rm{position:absolute;left:0;top:-4px;width:20px;height:20px;border-radius:50%;background:#e0566b;color:#fff;border:0;padding:0;font-size:12px;line-height:20px;z-index:2}
-  .plus{border:1.5px dashed rgba(76,147,214,.45);background:none;box-shadow:none;font-size:22px;font-weight:300;color:rgba(30,45,65,.55)}
-  .addf{display:flex;gap:6px;height:52px;align-items:center;animation:fd .25s ease}
-  .addf input{width:160px;height:44px;border-radius:999px;border:0;outline:0;padding:0 16px;box-shadow:0 0 0 1px rgba(76,147,214,.35);font:14px var(--aki-sans);color:var(--ink)}
-  .addf input:focus{box-shadow:0 0 0 2px rgba(170,125,230,.55)}
-  .addf button{all:unset;cursor:pointer;height:44px;padding:0 16px;border-radius:999px;background:#16202c;color:#fff;font-size:13px;font-weight:600}
-  .addf button.c{background:none;color:var(--dim);padding:0 8px}
-  #msg{height:20px;margin-top:10px;font-size:12px;color:var(--dim)}
-  @keyframes fd{from{opacity:0;transform:translateY(6px)}}
-  .foot{position:fixed;left:0;right:0;bottom:44px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 24px}
-  #drawer{width:min(560px,100%);box-sizing:border-box;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(40,80,130,.1),0 24px 50px rgba(40,80,130,.14);padding:16px 18px;animation:fd .25s ease;max-height:52vh;overflow:auto}
-  #drawer[hidden]{display:none}
-  #line{display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(40,80,130,.04);box-shadow:0 0 0 1px rgba(40,80,130,.07);flex-wrap:wrap;justify-content:center}
-  #line button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:12.5px}
-  #line button:hover{background:rgba(255,255,255,.7)}
-  #line button[aria-expanded=true]{background:#fff;box-shadow:0 0 0 1px rgba(40,80,130,.1),0 4px 10px rgba(40,80,130,.08)}
-  #line i{width:7px;height:7px;border-radius:50%;flex:none}
-  #line b{font-weight:600}
-  #line span{color:var(--dim)}
-  .hint{font:10.5px var(--aki-mono);letter-spacing:.14em;color:rgba(30,45,65,.45);text-transform:uppercase}
+  html,body{height:100%;margin:0}
+  body{background:var(--surface);overflow-x:hidden}
+  /* Dawn horizon: a 2px gradient line and a soft glow from the top edge. */
+  .horizon{position:fixed;left:0;right:0;top:0;height:min(46vh,380px);pointer-events:none;background:radial-gradient(ellipse 55% 100% at 50% 0,color-mix(in srgb,var(--dawn-coral) 13%,transparent),color-mix(in srgb,var(--dawn-pink) 6%,transparent) 48%,transparent 74%)}
+  .horizon::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--dawn-gradient);opacity:.85}
+  main{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:18vh var(--s-6) var(--s-7)}
+  main>form,main>.qt{width:min(640px,100%)}
+  .wm{height:28px;width:auto;display:block;margin:0 auto var(--s-7)}
+  [data-theme=light] .wm.d,[data-theme=dark] .wm.l{display:none}
+  .sb{position:relative}
+  .sb input{width:100%;height:56px;border:0;border-radius:var(--r-md);background:var(--surface-2);color:var(--text);padding:0 var(--s-5) 0 calc(var(--s-5) + 32px);font:var(--w-regular) var(--t-lg)/1 var(--font-ui)}
+  .sb input::placeholder{color:var(--text-muted)}
+  .sb input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .sb svg{position:absolute;left:var(--s-5);top:18px;width:var(--icon-lg);height:var(--icon-lg);color:var(--text-muted);pointer-events:none}
+  .lv-sugs{position:absolute;left:0;right:0;top:60px;z-index:5;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow-2);overflow:hidden}
+  .lv-sugs[hidden]{display:none}
+  .lv-sug{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:var(--s-4);width:100%;height:var(--row);padding:0 var(--s-5);align-items:center;font-size:var(--t-sm);cursor:default}
+  .lv-sug.lv-sel,.lv-sug:hover{background:var(--hover)}
+  .lv-sug-sub{color:var(--text-muted);font-size:var(--t-xs)}
+  .qt{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-3);margin-top:var(--s-7)}
+  .tile{all:unset;box-sizing:border-box;position:relative;display:grid;justify-items:center;gap:var(--s-3);padding:var(--s-4) var(--s-2);border-radius:var(--r-md);font-size:var(--t-xs);color:var(--text-muted);text-align:center;cursor:default}
+  .tile:hover{background:var(--hover)}
+  .tile:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .tile .lt{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--r-md);background:var(--surface-2);color:var(--text-muted);font-size:var(--t-xl);font-weight:var(--w-medium)}
+  .tile .lt img{width:28px;height:28px;border-radius:var(--r-sm)}
+  .tile .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tile .k{position:absolute;top:var(--s-3);left:var(--s-4);font-size:var(--t-2xs);color:var(--text-faint)}
+  .none{width:min(640px,100%);margin-top:var(--s-7);text-align:center;color:var(--text-muted)}
+  .none p{margin:0 auto var(--s-4);max-width:44ch}
+  .btn{height:36px;padding:0 var(--s-5);border:0;border-radius:var(--r-md);background:var(--accent-fill);color:var(--on-accent-fill);font:var(--w-medium) var(--t-sm) var(--font-ui)}
+  .add{display:flex;gap:var(--s-3);justify-content:center}
+  .add input{height:36px;width:220px;border:0;border-radius:var(--r-md);background:var(--surface-2);color:var(--text);padding:0 var(--s-4);font:var(--t-sm) var(--font-ui)}
+  .add input:focus-visible,.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  #msg{min-height:20px;margin-top:var(--s-4);font-size:var(--t-xs);color:var(--text-muted)}
+  .status{margin-top:auto;padding-top:var(--s-7);display:flex;align-items:center;gap:var(--s-3);font-size:var(--t-sm);color:var(--text-muted)}
+  .status[hidden]{display:none}
+  .status svg{width:var(--icon-sm);height:var(--icon-sm)}
 </style>
 </head>
 <body>
-<div class="top" aria-hidden="true"></div><div class="haze" aria-hidden="true"></div>
+<div class="horizon" aria-hidden="true"></div>
 <main>
-  <form class="bar" id="barform" role="search" autocomplete="off">
-    <input id="q" placeholder="Where to?" aria-label="Search, address or tab">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+  <img class="wm l" src="../aki-wordmark.svg" alt="aki"><img class="wm d" src="../aki-wordmark-white.svg" alt="aki">
+  <form class="sb" id="barform" role="search" autocomplete="off">
+    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.2"/><path d="m12 12 3.4 3.4"/></svg>
+    <input id="q" placeholder="Search or enter address" aria-label="Search or enter address">
     <div class="lv-sugs" id="sugs" role="listbox"></div>
   </form>
-  <div id="dots" role="list" aria-label="Quick tabs"></div>
+  <div class="qt" id="qt" role="list" aria-label="Quick tabs"></div>
+  <div class="none" id="none" hidden>
+    <p>Quick tabs you add, and sites you visit often, appear here.</p>
+    <button class="btn" id="addbtn" type="button">Add quick tab</button>
+  </div>
+  <form class="add" id="addform" hidden autocomplete="off"><input id="addin" placeholder="site.com" aria-label="New quick tab address"><button class="btn" type="submit">Add</button></form>
   <div id="msg" aria-live="polite"></div>
+  <p class="status" id="status" hidden><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.6 14 4.5v4c0 3.2-2.1 5.4-5 6.9-2.9-1.5-5-3.7-5-6.9v-4z"/></svg><span id="stext"></span></p>
 </main>
-<div class="foot">
-  <section id="drawer" hidden></section>
-  <nav id="line" aria-label="Status"></nav>
-  <div class="hint" id="hint">One line of status · click to expand · Esc closes</div>
-</div>
+<script src="../aki-theme-init.js"></script>
 <script src="../aki-start-data.js"></script>
 <script src="../aki-live.js"></script>
-<script src="../aki-live-widgets.js"></script>
 <script src="quiet.js"></script>
 </body>
 </html>

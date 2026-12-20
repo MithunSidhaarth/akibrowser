@@ -49,8 +49,11 @@ export class ZenSettingsAppearance {
     const options = [...group.querySelectorAll(".aki-startpage-option")];
     const box = document.getElementById("aki-startpage-preview");
     const frame = document.getElementById("aki-startpage-preview-frame");
-    const current = () =>
-      Services.prefs.getStringPref(kAkiStartPagePref, "launchpad");
+    // An unknown stored id (e.g. a removed theme) shows as Quiet, like the page.
+    const current = () => {
+      const v = Services.prefs.getStringPref(kAkiStartPagePref, "quiet");
+      return options.some(o => o.dataset.theme == v) ? v : "quiet";
+    };
     const preview = theme => {
       const src = kAkiStartPageURL + "?theme=" + encodeURIComponent(theme);
       if (frame.getAttribute("src") !== src) {

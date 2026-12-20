@@ -371,7 +371,7 @@
   try {
     document.documentElement.setAttribute(
       "aki-newtab-theme",
-      Services.prefs.getStringPref(THEME_PREF, "launchpad")
+      Services.prefs.getStringPref(THEME_PREF, "quiet")
     );
   } catch (e) {}
 
@@ -452,7 +452,7 @@
   // Live theme switching from Settings: reload the stage when the pref changes.
   const onPref = () => {
     try {
-      document.documentElement.setAttribute("aki-newtab-theme", Services.prefs.getStringPref(THEME_PREF, "launchpad"));
+      document.documentElement.setAttribute("aki-newtab-theme", Services.prefs.getStringPref(THEME_PREF, "quiet"));
       if (typeof window.akiNewtabLoadTheme === "function") window.akiNewtabLoadTheme();
     } catch (e) {}
   };

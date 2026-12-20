@@ -3,9 +3,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 (function () {
   var THEMES = [
-    "launchpad", "quiet", "columns", "board",
+    "quiet", "launchpad", "columns", "board",
   ];
-  var DEFAULT = "launchpad";
+  var DEFAULT = "quiet";
 
   function pick() {
     var fromChrome = document.documentElement.getAttribute("aki-newtab-theme");
