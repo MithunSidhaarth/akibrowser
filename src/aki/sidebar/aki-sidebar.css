@@ -25,21 +25,50 @@
     box-shadow: inset -3px 0 0 0 var(--aki-active-space-color, var(--zen-primary-color));
   }
 
-  /* Sleeping tabs: dimmed, icon desaturated. Clicking wakes them as usual. */
-  .tabbrowser-tab:is([pending], [aki-resting="true"]):not([visuallyselected]) > .tab-stack > .tab-content {
-    opacity: 0.5;
-    transition: opacity 0.6s ease;
+  /* Resting tabs (design: features/resting.html, the "breathe-out"). The title
+   * goes muted, the favicon settles to .6 opacity at .86 scale and a 14 px moon
+   * arrives where the close button was (the button returns on hover). 360 ms,
+   * opacity and transform only; row height never changes. Clicking wakes the
+   * tab as usual. Needs a build to verify. */
+  .tabbrowser-tab .tab-icon-image,
+  .tabbrowser-tab .tab-label {
+    transition: opacity 360ms cubic-bezier(.16, 1, .3, 1), transform 360ms cubic-bezier(.16, 1, .3, 1);
   }
-
   .tabbrowser-tab:is([pending], [aki-resting="true"]):not([visuallyselected]) .tab-icon-image {
-    filter: saturate(0.3);
+    opacity: 0.6;
+    transform: scale(0.86);
   }
-
-  /* Sleep Saver marks a tab with [aki-unload="setting"] for 600ms while it
-   * goes to sleep, so the dim plays as a fade rather than a jump. */
-  .tabbrowser-tab[aki-unload="setting"] > .tab-stack > .tab-content {
-    opacity: 0.5;
-    transition: opacity 0.6s ease;
+  .tabbrowser-tab:is([pending], [aki-resting="true"]):not([visuallyselected]) .tab-label {
+    opacity: 0.68;
+  }
+  .tabbrowser-tab[aki-resting="true"]:not([visuallyselected]) > .tab-stack > .tab-content::after {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-inline: 4px;
+    background: currentColor;
+    opacity: 0.55;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 10.6A6 6 0 0 1 7.4 3.5a6 6 0 1 0 7.1 7.1z'/%3E%3C/svg%3E") center / contain no-repeat;
+    animation: aki-moon-in 360ms cubic-bezier(.16, 1, .3, 1);
+  }
+  .tabbrowser-tab[aki-resting="true"]:not([visuallyselected]):not(:hover) .tab-close-button {
+    display: none;
+  }
+  .tabbrowser-tab[aki-resting="true"]:hover > .tab-stack > .tab-content::after {
+    display: none;
+  }
+  @keyframes aki-moon-in {
+    from { opacity: 0; transform: translateY(-3px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tabbrowser-tab .tab-icon-image,
+    .tabbrowser-tab .tab-label {
+      transition: none;
+    }
+    .tabbrowser-tab[aki-resting="true"] > .tab-stack > .tab-content::after {
+      animation: none;
+    }
   }
 
   /* Space switcher: every space is a small dot in its colour; the active one

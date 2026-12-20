@@ -10,10 +10,11 @@
  * Aki already unloads background tabs under memory pressure
  * (browser.tabs.unloadOnLowMemory, prefs/zen/aki-features.yaml). This makes
  * that visible:
- *   Awake → Setting (600 ms violet wash, aki-unload="setting")
- *         → Resting (greyed icon, italic title, dusk arc, aki-resting="true").
- *   A quiet note at the bottom of the sidebar, once per batch, gone after 4 s:
- *   "3 tabs resting  Undo". Undo reloads (wakes) that batch.
+ *   Awake → Resting (aki-resting="true"): the icon shrinks, the title settles
+ *   and a small moon arrives over 360 ms (CSS in aki-sidebar.css; the
+ *   "breathe-out"). Never set on a selected or playing tab.
+ *   A quiet note at the bottom of the sidebar, once per batch, gone after 6 s:
+ *   "3 tabs are resting.  Undo". Undo reloads (wakes) that batch.
  *
  * It also publishes window.AkiStats.summary() for the start page: how many
  * tabs have rested today and trackers blocked today.
@@ -26,13 +27,12 @@
  * helpers in aki-sleep-stats.mjs are still there to format it honestly.
  */
 
-import { accumulate, sumTrackerRows, utcDayStart } from "chrome://browser/content/aki/aki-sleep-stats.mjs";
+import { accumulate, restingNote, sumTrackerRows, utcDayStart } from "chrome://browser/content/aki/aki-sleep-stats.mjs";
 
 const PREF_ENABLED = "aki.sleep-saver.enabled";
 const PREF_STATE = "aki.sleep-saver.state"; // JSON {dayKey, mb, count}
-const SETTING_MS = 600;
 const BATCH_MS = 1500;
-const NOTE_MS = 4000;
+const NOTE_MS = 6000;
 
 function todayKey() {
   const d = new Date();
@@ -85,16 +85,13 @@ class AkiSleepSaverController {
     this.#state = accumulate(this.#state, 0, todayKey());
     this.#save();
 
-    // Awake → Setting → Resting.
-    tab.setAttribute("aki-unload", "setting");
-    setTimeout(() => {
-      if (tab.getAttribute("aki-unload") !== "setting") {
-        return;
-      }
-      tab.removeAttribute("aki-unload");
-      tab.setAttribute("aki-resting", "true");
-      tab.querySelector(".tab-label")?.setAttribute("aki-saved-label", "Resting");
-    }, SETTING_MS);
+    // A selected or playing tab is never shown as resting.
+    if (tab.selected || tab.hasAttribute("soundplaying")) {
+      return;
+    }
+    tab.setAttribute("aki-resting", "true");
+    // Screen readers hear "<title>, resting".
+    tab.setAttribute("aria-description", "resting");
 
     this.#batch.push({ tab });
     clearTimeout(this.#batchTimer);
@@ -102,12 +99,11 @@ class AkiSleepSaverController {
   }
 
   #onWoke(tab) {
-    if (!tab || !(tab.hasAttribute("aki-resting") || tab.hasAttribute("aki-unload"))) {
+    if (!tab?.hasAttribute("aki-resting")) {
       return;
     }
     tab.removeAttribute("aki-resting");
-    tab.removeAttribute("aki-unload");
-    tab.querySelector(".tab-label")?.removeAttribute("aki-saved-label");
+    tab.removeAttribute("aria-description");
   }
 
   // Quiet note at the bottom of the sidebar, once per batch.
@@ -138,7 +134,7 @@ class AkiSleepSaverController {
     }
     note.querySelector(".aki-sleep-note-text").setAttribute(
       "value",
-      batch.length + (batch.length === 1 ? " tab" : " tabs") + " resting"
+      restingNote(batch.length)
     );
     note.querySelector(".aki-sleep-note-undo").onclick = () => {
       const tabs = batch.map(b => b.tab).filter(t => t.isConnected);

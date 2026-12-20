@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { estimateSavedMB, accumulate, formatSaved, utcDayStart, sumTrackerRows } from "../aki-sleep-stats.mjs";
+import { restingNote, estimateSavedMB, accumulate, formatSaved, utcDayStart, sumTrackerRows } from "../aki-sleep-stats.mjs";
 
 test("estimateSavedMB converts bytes to MB and guards bad input", () => {
   assert.equal(estimateSavedMB(120 * 1024 * 1024), 120);
@@ -37,4 +37,10 @@ test("sumTrackerRows counts only the wanted types", () => {
   const rows = [row(1, 10), row(2, 500), row(4, 3)];
   assert.equal(sumTrackerRows(rows, [1, 3, 4, 5]), 13);
   assert.equal(sumTrackerRows(null, [1]), 0);
+});
+
+test("resting note is plural-aware and never mentions memory", () => {
+  assert.equal(restingNote(1), "1 tab is resting.");
+  assert.equal(restingNote(3), "3 tabs are resting.");
+  assert.doesNotMatch(restingNote(3), /MB|GB|freed/);
 });

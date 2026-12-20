@@ -2,13 +2,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* Aki Sleep Saver — "a tab that sets like the sun" (design feature 5).
+/* Resting tabs (design: features/resting.html).
  * States set by AkiSleepSaver.mjs. Needs a build to verify. */
 
-/* The tab-row visuals for these states (Setting wash, Resting dim/italic/arc,
- * hover "Resting · saved ~N MB" from .tab-label[aki-saved-label]) are styled
- * by the sidebar work in src/aki/sidebar/, keyed off the attributes
- * AkiSleepSaver sets: tab[aki-unload="setting"] and tab[aki-resting="true"]. */
+/* The tab-row look (muted title, small favicon, moon) is in
+ * src/aki/sidebar/aki-sidebar.css, keyed off tab[aki-resting="true"]. */
 
 /* The batch note at the bottom of the sidebar. */
 #aki-sleep-note {
