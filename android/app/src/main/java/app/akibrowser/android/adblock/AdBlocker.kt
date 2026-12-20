@@ -43,6 +43,14 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
     private val controller get() = runtime.webExtensionController
     private var extension: WebExtension? = null
 
+    /**
+     * True when the bundled, pinned uBlock Origin could not be installed and Aki
+     * fell back to the current version on addons.mozilla.org. Shown in Settings
+     * so a broken bundled copy is not silent. Remembered across restarts.
+     */
+    var fromFallback by mutableStateOf(prefs.getString(KEY_SOURCE, null) == SOURCE_AMO)
+        private set
+
     fun start() {
         controller.setPromptDelegate(object : WebExtensionController.PromptDelegate {
             override fun onInstallPromptRequest(
@@ -96,14 +104,28 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
 
     private fun install(uri: String, fallback: Boolean) {
         controller.install(uri).accept(
-            { ext -> if (ext != null) ready(ext) else installFailed(uri, fallback, null) },
+            { ext ->
+                if (ext != null) { recordSource(uri); ready(ext) } else installFailed(uri, fallback, null)
+            },
             { e -> installFailed(uri, fallback, e) },
         )
     }
 
     private fun installFailed(uri: String, fallback: Boolean, e: Throwable?) {
         Log.w(TAG, "uBlock Origin install from $uri failed", e)
-        if (fallback) install(AMO_LATEST_XPI, fallback = false) else stop("couldn't install")
+        if (fallback) {
+            Log.i(TAG, "Falling back to uBlock Origin on addons.mozilla.org")
+            install(AMO_LATEST_XPI, fallback = false)
+        } else {
+            stop("couldn't install")
+        }
+    }
+
+    /** Remembers whether uBlock Origin came from the bundled, pinned copy or the AMO fallback. */
+    private fun recordSource(uri: String) {
+        val amo = uri == AMO_LATEST_XPI
+        prefs.edit().putString(KEY_SOURCE, if (amo) SOURCE_AMO else SOURCE_BUNDLED).apply()
+        fromFallback = amo
     }
 
     private fun ready(ext: WebExtension) {
@@ -177,5 +199,8 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
         private const val BUNDLED_XPI = "resource://android/assets/extensions/ublock.xpi"
         private const val AMO_LATEST_XPI = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
         private const val KEY_LAST_UPDATE_CHECK = "ublockLastUpdateCheck"
+        private const val KEY_SOURCE = "ublockSource"
+        private const val SOURCE_BUNDLED = "bundled"
+        private const val SOURCE_AMO = "amo"
     }
 }

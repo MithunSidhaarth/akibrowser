@@ -126,6 +126,7 @@ fun SettingsScreen(app: AkiApp, ui: Ui) {
             }
             // Says what is running, not what it catches: the count is Gecko's tracking protection only.
             Hint(app.adBlocker.status.label() + ". Tracking protection has blocked ${s.blockedTotal} trackers so far.")
+            if (app.adBlocker.fromFallback) Hint("Installed from addons.mozilla.org, not the bundled copy.")
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Spaces.all.forEach { sp -> Chip("Clear $sp history", false) { app.history.clear(sp); app.browser.toast = "$sp history cleared" } }

@@ -63,14 +63,28 @@ jobs:
 
       # The signed .xpi ships as-is; the app installs it as a normal extension
       # on first start (GeckoView rejects uBlock Origin as a "built-in" one).
-      - name: Bundle uBlock Origin (signed .xpi)
+      # Pinned in configs/distribution/ublock.json, the same file the Windows
+      # installer uses, so both platforms ship the identical verified build.
+      - name: Bundle uBlock Origin (pinned, signed .xpi)
         run: |
-          url=$(curl -fsSL https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/ | python3 -c 'import json,sys; print(json.load(sys.stdin)["current_version"]["file"]["url"])')
+          set -euo pipefail
+          pin=../configs/distribution/ublock.json
+          ver=$(python3 -c 'import json; print(json.load(open("'"$pin"'"))["version"])')
+          url=$(python3 -c 'import json; print(json.load(open("'"$pin"'"))["url"])')
+          want=$(python3 -c 'import json; print(json.load(open("'"$pin"'"))["sha256"])')
           dest=app/src/main/assets/extensions
           rm -rf "$dest" && mkdir -p "$dest"
           curl -fsSL "$url" -o "$dest/ublock.xpi"
-          unzip -p "$dest/ublock.xpi" manifest.json | python3 -c 'import json,sys; m=json.load(sys.stdin); print("uBlock Origin", m["version"])'
-          unzip -l "$dest/ublock.xpi" | grep -q "META-INF/mozilla.rsa" && echo "Mozilla signature present"
+          got=$(sha256sum "$dest/ublock.xpi" | cut -d' ' -f1)
+          test "$got" = "$want" || { echo "uBlock Origin SHA-256 mismatch: got $got, pinned $want"; exit 1; }
+          # List to a file first: `unzip -l | grep -q` can fail on a match under
+          # pipefail (grep exits early, unzip gets SIGPIPE) — Dev 1 hit this.
+          unzip -l "$dest/ublock.xpi" > ubo-list.txt
+          grep -q "META-INF/mozilla.rsa" ubo-list.txt || { echo "uBlock Origin .xpi is not Mozilla-signed"; exit 1; }
+          unzip -p "$dest/ublock.xpi" manifest.json > ubo-manifest.json
+          mver=$(python3 -c 'import json; print(json.load(open("ubo-manifest.json"))["version"])')
+          test "$mver" = "$ver" || { echo "uBlock Origin version mismatch: manifest $mver, pinned $ver"; exit 1; }
+          echo "uBlock Origin $ver pinned, SHA-256 verified, Mozilla-signed"
 
       - name: Build release APKs
         env:
@@ -85,6 +99,25 @@ jobs:
           ls -la app/build/outputs/apk/release/
           echo "Largest entries in the arm64 APK:"
           unzip -lv app/build/outputs/apk/release/app-arm64-v8a-release.apk | sort -k1 -n -r | head -12
+
+      # The ad blocker is the headline feature, so a release that shipped without
+      # it, or with a test hook that weakens it, must fail the build, not ship.
+      - name: Verify the release APKs (uBlock Origin present, no test hooks)
+        run: |
+          set -euo pipefail
+          want=$(python3 -c 'import json; print(json.load(open("../configs/distribution/ublock.json"))["sha256"])')
+          for apk in app/build/outputs/apk/release/app-arm64-v8a-release.apk \
+                     app/build/outputs/apk/release/app-x86_64-release.apk \
+                     app/build/outputs/apk/release/app-armeabi-v7a-release.apk; do
+            unzip -p "$apk" assets/extensions/ublock.xpi > in-apk.xpi
+            got=$(sha256sum in-apk.xpi | cut -d' ' -f1)
+            test "$got" = "$want" || { echo "$apk: bundled uBlock Origin missing or not the pinned file (got $got)"; exit 1; }
+          done
+          # The debug-only gate knob must never reach a release build.
+          bc=$(find app/build/generated -path '*buildConfig/release/*' -name BuildConfig.java | head -1)
+          test -n "$bc" || { echo "release BuildConfig.java not found; cannot verify the test hook is absent"; exit 1; }
+          ! grep -q GATE_TIMEOUT_MS_OVERRIDE "$bc" || { echo "GATE_TIMEOUT_MS_OVERRIDE leaked into the release build"; exit 1; }
+          echo "Pinned uBlock Origin in all release APKs; no test hooks in release"
 
       - name: Play Store bundle (only with an upload key)
         if: ${{ github.event_name != 'pull_request' }}
