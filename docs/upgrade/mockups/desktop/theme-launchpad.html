@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aki start - Launchpad (mockup)</title>
+<link rel="stylesheet" href="tokens.css"><script src="common.js"></script>
+<style>
+  /* Launchpad: the power default. Command bar + 1-9 quick tabs + spaces + focus.
+     Fixes from research D section 3: flat 56px tiles (no glossy 5-layer shadow),
+     solid accent button instead of white-on-gradient, green glow dot removed,
+     light mode added (absorbs the old "board" theme), sample data labelled. */
+  .wrap{max-width:960px;margin:0 auto;padding:var(--s-8) var(--s-6)}
+  .hl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s-6)}
+  .hl h1{margin:0;font:500 var(--t-2xl)/var(--lh-tight) var(--font-ui)}
+  .hl .meta{color:var(--text-muted);font-size:var(--t-sm)}
+  .search{display:flex;align-items:center;gap:var(--s-4);height:56px;padding:0 var(--s-5);border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-1);color:var(--text-muted)}
+  .search:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 25%,transparent)}
+  .search input{flex:1;border:0;outline:0;background:none;font:400 var(--t-lg) var(--font-ui);color:var(--text)}
+  .search input::placeholder{color:var(--text-muted)}
+  h2{margin:var(--s-7) 0 var(--s-4);font:500 var(--t-sm)/1 var(--font-ui);color:var(--text-muted)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--s-4)}
+  .tile{display:flex;align-items:center;gap:var(--s-4);height:56px;padding:0 var(--s-4);border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);text-decoration:none;color:var(--text);box-shadow:var(--shadow-1)}
+  .tile:hover{background:var(--surface-2)}
+  .fav{width:28px;height:28px;flex:none;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;font-size:var(--t-sm);font-weight:500;color:var(--text-muted)}
+  .tile .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-sm)}
+  .tile .key{margin-left:auto;font:400 var(--t-xs) var(--font-mono);color:var(--text-faint)}
+  .cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s-8);align-items:start}
+  .sp{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:var(--s-4);align-items:center;height:var(--row);padding:0 var(--s-2);border-bottom:1px solid var(--border)}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .sp.on .n{font-weight:500}.sp .c{color:var(--text-muted);font-size:var(--t-xs)}
+  .focus{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);padding:var(--s-5);box-shadow:var(--shadow-1)}
+  .focus p{margin:0 0 var(--s-4);color:var(--text-muted);font-size:var(--t-sm);line-height:var(--lh-body)}
+  .btn{display:inline-flex;align-items:center;gap:var(--s-3);height:var(--hit);padding:0 var(--s-5);border:0;border-radius:var(--r-pill);background:var(--accent-fill);color:var(--on-accent-fill);font-size:var(--t-sm);font-weight:500;cursor:pointer}
+  .empty{display:none;color:var(--text-muted);font-size:var(--t-sm);line-height:var(--lh-body);padding:var(--s-4) 0}
+  .is-empty .tiles,.is-empty .sp.extra{display:none}
+  .is-empty .empty{display:block}
+  @media (max-width:760px){.cols{grid-template-columns:1fr;gap:var(--s-7)}}
+</style></head><body>
+<main class="wrap">
+  <div class="hl"><h1>Launchpad</h1><span class="meta">Sunday 20 December &middot; 37 trackers blocked (sample)</span></div>
+  <form class="search" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search, run a command, or type an address" aria-label="Search or command"></form>
+
+  <h2>Quick tabs</h2>
+  <div class="tiles">
+    <a class="tile" href="#"><span class="fav">G</span><span class="n">GitHub</span><span class="key">1</span></a>
+    <a class="tile" href="#"><span class="fav">L</span><span class="n">Linear</span><span class="key">2</span></a>
+    <a class="tile" href="#"><span class="fav">M</span><span class="n">MDN</span><span class="key">3</span></a>
+    <a class="tile" href="#"><span class="fav">C</span><span class="n">Calendar</span><span class="key">4</span></a>
+    <a class="tile" href="#"><span class="fav">D</span><span class="n">Drive</span><span class="key">5</span></a>
+    <a class="tile" href="#"><span class="fav">+</span><span class="n">Add</span></a>
+  </div>
+  <div class="empty">No quick tabs yet. Add a site, or pick from your most visited once you have some history.</div>
+
+  <div class="cols">
+    <div><h2>Spaces</h2>
+      <div class="sp on"><i class="dot" style="background:var(--dawn-coral)"></i><span class="n">Work</span><span class="c">5 tabs &middot; here</span></div>
+      <div class="sp extra"><i class="dot" style="background:var(--dawn-violet)"></i><span class="n">Study</span><span class="c">3 tabs &middot; resting</span></div>
+      <div class="sp extra"><i class="dot" style="background:var(--dawn-cyan)"></i><span class="n">Personal</span><span class="c">2 tabs</span></div>
+    </div>
+    <div><h2>Focus</h2>
+      <div class="focus"><p>Start a focus and Aki rests your other spaces to free memory. Tabs stay where they are.</p><button class="btn">Start 25 min focus</button></div>
+    </div>
+  </div>
+</main>
+<div class="sketch-tag">Sketch &middot; sample content, not live data</div>
+</body></html>

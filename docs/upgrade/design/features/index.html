@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aki feature pages</title>
+<link rel="stylesheet" href="../tokens.css"><style>
+*{margin:0}
+.ic{display:block;flex:none}
+.win{position:relative;display:grid;grid-template-columns:264px 1fr;width:1280px;height:760px;background:var(--bg);color:var(--text);border:1px solid var(--border-strong);border-radius:8px;box-shadow:var(--shadow-2);overflow:hidden;font:var(--w-regular) var(--t-md)/var(--lh-ui) var(--font-ui)}
+.win.compact{height:auto}
+/* icon button: 32 px target, 16 px glyph at 70%, 100% on hover */
+.ib{display:grid;place-items:center;width:var(--hit);height:var(--hit);border:0;background:none;border-radius:var(--r-sm);color:var(--text);cursor:default;padding:0}
+.ib .ic{opacity:.7;transition:opacity var(--dur-instant) var(--ease-out)}
+.ib:hover{background:var(--hover)} .ib:hover .ic,.ib.on .ic{opacity:1}
+.ib.dis .ic{opacity:.35}
+.ib:active{background:var(--pressed)}
+.ib.focus{outline:2px solid var(--focus);outline-offset:1px}
+/* sidebar */
+.side{display:flex;flex-direction:column;min-width:0;padding:0 var(--s-3) var(--s-3)}
+.side-top{display:flex;align-items:center;gap:var(--s-1);height:44px;padding:0 var(--s-1)}
+.side-top .grow{flex:1}
+.urlbar{display:flex;align-items:center;gap:var(--s-2);height:36px;padding:0 var(--s-2) 0 var(--s-3);margin:var(--s-1) 0 var(--s-4);background:var(--surface-2);border-radius:var(--r-md);font-size:var(--t-sm);min-width:0}
+.urlbar .host{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-muted)} .urlbar .host b{color:var(--text);font-weight:var(--w-medium)}
+.urlbar .ib{width:28px;height:28px}
+.urlbar .ib .ic{opacity:.7}
+.urlbar .shield{display:flex;align-items:center;gap:var(--s-1);height:28px;min-width:28px;padding:0 var(--s-2);border:0;background:none;font:inherit;border-radius:var(--r-sm);color:var(--text);cursor:default}
+.urlbar .shield.focus,.urlbar .shield:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.urlbar .shield:hover{background:var(--hover)}
+.urlbar .shield .n{font-size:var(--t-xs);color:var(--text-muted)}
+.urlbar .reveal{opacity:0;transition:opacity var(--dur-fast) var(--ease-out)} .urlbar:is(:hover,:focus-within) .reveal,.urlbar.hot .reveal{opacity:1}
+.urlbar.focus{outline:2px solid var(--focus);outline-offset:0}
+.spaces{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:var(--s-4)}
+.spaces .hl{position:absolute;left:0;top:0;width:33.333%;height:100%;background:var(--surface-2);border-radius:var(--r-md);transform:translateX(var(--at,0%))}
+.spaces .sp{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-3) 0 var(--s-2);font-size:var(--t-xs);color:var(--text-muted)}
+.spaces .sp.on{color:var(--text);font-weight:var(--w-medium)}
+.spaces .sp .ic{opacity:.7} .spaces .sp.on .ic{opacity:1}
+.spaces .sp .dot{position:absolute;top:var(--s-3);right:calc(50% - 15px);width:6px;height:6px;border-radius:50%;background:var(--c)}
+.sec{display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 var(--s-3);font-size:var(--t-xs);color:var(--text-muted)}
+.tabs{flex:1;display:flex;flex-direction:column;gap:var(--s-1);min-height:0}
+.tab{display:flex;align-items:center;gap:var(--s-3);height:36px;padding:0 var(--s-2) 0 var(--s-3);border-radius:var(--r-sm);font-size:var(--t-sm);color:var(--text)}
+.tab:hover{background:var(--hover)} .tab.on{background:var(--surface);box-shadow:var(--shadow-1),inset 2px 0 0 var(--text);font-weight:var(--w-medium)}
+.tab .fav{width:16px;height:16px;border-radius:4px;background:var(--surface-2);flex:none;display:grid;place-items:center;color:var(--text-muted)}
+.tab.on .fav{background:var(--surface-2)}
+.tab .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .x{opacity:0;width:24px;height:24px;border-radius:var(--r-sm);display:grid;place-items:center;transition:opacity var(--dur-fast) var(--ease-out)}
+.tab:hover .x,.tab.on .x{opacity:.7} .tab .x:hover{background:var(--hover);opacity:1}
+.tab.rest .t{color:var(--text-muted)} .tab.rest .fav{opacity:.6}
+.tab .rest-i{color:var(--text-faint)}
+.tab .play{display:flex;align-items:flex-end;justify-content:center;gap:2px;box-sizing:border-box;width:24px;height:24px;padding:6px 0;border:0;background:none;border-radius:var(--r-sm);cursor:default} .tab .play:hover{background:var(--hover)}
+.tab .play i{display:block;width:2px;height:12px;background:var(--accent-text-cyan);border-radius:1px;transform-origin:bottom}
+.foot{display:flex;align-items:center;gap:var(--s-1);height:44px;padding:0 var(--s-1);border-top:1px solid var(--border)}
+.foot .grow{flex:1}
+/* main: caption strip + floating canvas */
+.main{display:flex;flex-direction:column;min-width:0;padding:0 var(--s-3) var(--s-3) 0}
+.strip{display:flex;align-items:center;height:32px;margin-right:calc(var(--s-3) * -1)}
+.strip .grow{flex:1}
+.canvas{position:relative;flex:1;min-height:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-1);overflow:hidden}
+.skel{position:absolute;inset:0;padding:var(--s-8) var(--s-9);display:flex;flex-direction:column;gap:var(--s-4)}
+.skel i{display:block;height:12px;border-radius:var(--r-sm);background:var(--surface-2)} .skel i.h{height:28px;width:38%}
+.skel .blk{height:200px;width:72%;border-radius:var(--r-md);background:var(--surface-2);margin-top:var(--s-4)}
+/* native Windows caption controls: 46 x 32, Segoe-style 10 px glyphs */
+.caps{display:flex;height:32px}
+.caps .cb{width:46px;height:32px;display:grid;place-items:center;color:var(--text-muted);border:0;background:none;padding:0;transition:background-color var(--dur-instant) var(--ease-out),color var(--dur-instant) var(--ease-out)}
+.caps .cb:hover,.caps .cb.hov{background:var(--hover);color:var(--text)} .caps .cb:active,.caps .cb.prs{background:var(--pressed);color:var(--text)}
+.caps .cb.x:hover,.caps .cb.x.hov,.caps .cb.x.prs{background:var(--danger-fill);color:var(--on-danger-fill)} .caps .cb.x.prs{filter:brightness(.88)}
+.caps .cb.foc{outline:2px solid var(--focus);outline-offset:-2px;color:var(--text)}
+.caps .cb svg{display:block}
+.caps.hc .cb{color:CanvasText;background:Canvas} .caps.hc .cb.x.hov{background:Highlight;color:HighlightText}
+.note-tag{font-size:var(--t-xs);color:var(--text-faint)}
+
+body{margin:0;background:var(--surface-2)}
+.sheet{max-width:1400px;margin:0 auto;padding:var(--s-8) var(--s-6) var(--s-9)}
+.sheet h1{font:var(--w-medium) var(--t-3xl)/var(--lh-tight) var(--font-ui);letter-spacing:var(--track-display);margin:0 0 var(--s-4)}
+.sheet h2{font:var(--w-medium) var(--t-xl)/var(--lh-tight) var(--font-ui);margin:var(--s-9) 0 var(--s-3)}
+.sheet h3{font:var(--w-medium) var(--t-md)/var(--lh-ui) var(--font-ui);margin:0 0 var(--s-2)}
+.sheet p{margin:0 0 var(--s-4);max-width:70ch;color:var(--text-muted);line-height:var(--lh-body)}
+.sheet .lede{font-size:var(--t-lg);color:var(--text);max-width:62ch}
+.sheet .cap{font-size:var(--t-xs);color:var(--text-faint);margin-top:var(--s-3)}
+.sheet code{font:var(--t-xs) var(--font-mono);background:var(--surface-2);padding:1px 5px;border-radius:var(--r-sm)}
+.sheet table{border-collapse:collapse;font-size:var(--t-sm);width:100%} .sheet th,.sheet td{text-align:left;padding:var(--s-3) var(--s-4) var(--s-3) 0;border-bottom:1px solid var(--border);vertical-align:top} .sheet th{font-weight:var(--w-medium);color:var(--text-muted)}
+
+.opt{margin-top:var(--s-9)} .oh{display:flex;gap:var(--s-5);align-items:flex-start;margin-bottom:var(--s-5)} .oh p{margin:0}
+.oh .id{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);font-weight:var(--w-medium)}
+.verdict{font-weight:var(--w-regular);color:var(--text-muted);font-size:var(--t-sm);margin-left:var(--s-3)}
+.sh{margin:0} .sh img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)} .sh figcaption{font-size:var(--t-xs);color:var(--text-faint);margin-top:var(--s-2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)} .g3{display:grid;grid-template-columns:664fr 190fr 190fr 190fr;gap:var(--s-4);margin-top:var(--s-4)} .g1{display:grid;gap:var(--s-4)}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);margin-top:var(--s-5)} .spec>div{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-5)} .spec ul{margin:0;padding-left:var(--s-5);color:var(--text-muted);font-size:var(--t-sm);line-height:var(--lh-body)} .spec li+li{margin-top:var(--s-2)}
+.win-wrap{display:grid;gap:var(--s-5);justify-items:start} .win-wrap .win{max-width:100%}
+.sheet ul.plain{margin:0 0 var(--s-4);padding-left:var(--s-5);color:var(--text-muted);max-width:70ch;line-height:var(--lh-body)} .sheet ul.plain li+li{margin-top:var(--s-2)}
+.back{display:inline-block;margin-bottom:var(--s-5);font-size:var(--t-sm);color:var(--accent-text-violet);text-decoration:none} .back:hover{text-decoration:underline}
+.reco{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-5) var(--s-6);margin-top:var(--s-5)} .reco p{max-width:none} .reco p:last-child{margin-bottom:0}
+</style></head><body><div class="sheet"><a class="back" href="index.html">All feature pages</a><h1>Feature pages</h1>
+  <p class="lede">One page per feature, in the same format as the window controls: what it is today, a safe option, a distinctive one and a bold one, in light and dark, with a recommendation, its cost and where honesty is at stake.</p>
+  <p>These are for the CEO to choose from. Nothing here is built. Anything that depends on Gecko is marked &ldquo;needs a build to verify&rdquo;.</p>
+  <table><tr><th style="width:28%">Page</th><th style="width:56%">What it decides</th><th style="width:16%">Status</th></tr><tr><td><a href="start.html"><b>Start page</b></a></td><td>Final four: Quiet, Launchpad, Columns, Workbench (Ledger cut), with empty states and phone sizes.</td><td>Ready for review</td></tr><tr><td><b>Spaces</b></td><td>The switcher, space light and how a space is created.</td><td>To come</td></tr><tr><td><b>Resting tabs</b></td><td>What a tab looks like when it sleeps, and the batch note.</td><td>To come</td></tr><tr><td><b>Ad blocking</b></td><td>The urlbar shield, the panel and the Settings page.</td><td>To come</td></tr><tr><td><b>Command bar</b></td><td>Ctrl+K: find an open tab before opening a new one.</td><td>To come</td></tr><tr><td><b>First run and launch</b></td><td>The first six seconds, and the launch mark.</td><td>To come</td></tr><tr><td><b>Private mode</b></td><td>What changes, what must not.</td><td>To come</td></tr><tr><td><b>Media</b></td><td>The tab waveform, and the pill when media plays.</td><td>To come</td></tr><tr><td><b>Android home and tab switcher</b></td><td>Two home styles and the switcher.</td><td>To come</td></tr></table>
+  <h2>Already decided</h2>
+  <p><a href="../desktop/window-controls.html">Window controls</a> (Dawn dots by default, Windows style in Settings). <a href="../desktop/signature.html">Signature details</a>. The design index will link everything when it is built.</p></div></body></html>

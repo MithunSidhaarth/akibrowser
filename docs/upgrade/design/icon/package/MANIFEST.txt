@@ -1,0 +1,42 @@
+configs/branding/release/logo16.png	16 x 16, small plate
+configs/branding/release/logo22.png	22 x 22, small plate
+configs/branding/release/logo24.png	24 x 24, small plate
+configs/branding/release/logo32.png	32 x 32, plate
+configs/branding/release/logo48.png	48 x 48, plate
+configs/branding/release/logo64.png	64 x 64, plate
+configs/branding/release/logo128.png	128 x 128, plate
+configs/branding/release/logo256.png	256 x 256, plate
+configs/branding/release/logo512.png	512 x 512, plate
+configs/branding/release/logo1024.png	1024 x 1024, plate
+configs/branding/release/logo.png	1024 x 1024, plate
+configs/branding/release/logo-mac.png	1024 x 1024, plate (unused on Windows)
+configs/branding/release/firefox.ico	14 frames 16 to 256, PNG-compressed
+configs/branding/release/firefox64.ico	14 frames 16 to 256, PNG-compressed
+configs/branding/release/pbmode.ico	14 frames 16 to 256, ink private plate
+configs/branding/release/VisualElements_70.png	126 x 126, mark only, transparent (same size as today's PrivateBrowsing_70)
+configs/branding/release/VisualElements_150.png	270 x 270, mark only, transparent
+configs/branding/release/PrivateBrowsing_70.png	126 x 126, violet mark only, transparent
+configs/branding/release/PrivateBrowsing_150.png	270 x 270, violet mark only, transparent
+configs/branding/release/content/about-logo.svg	mark, gradient
+configs/branding/release/content/about-logo.png	512 x 512
+configs/branding/release/content/about-logo@2x.png	1024 x 1024
+configs/branding/release/content/about-logo-private.svg	mark, violet
+configs/branding/release/content/about-logo-private.png	192 x 192
+configs/branding/release/content/about-logo-private@2x.png	384 x 384
+configs/branding/release/content/about-wordmark.svg	wordmark, white, 106 x 60 (today's is white: check the About dialog background on a build)
+configs/branding/release/content/firefox-wordmark.svg	same file
+tools/aki-setup/ui/aki-icon.png	112 x 112, plate
+configs/branding/release/wizWatermark.bmp	164 x 314, 24-bit BMP, ink field, gradient mark, white wordmark
+android/app/src/main/res/drawable/ic_launcher_fg.xml	foreground, gradient mark, 108 dp canvas
+android/app/src/main/res/drawable/ic_launcher_mono.xml	monochrome layer: one opaque colour, the system tints it
+android/app/src/main/res/drawable/ic_launcher_bg.xml	background, flat ink #17131F
+android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml	points the monochrome layer at its own drawable
+branding-src/aki-mark.svg	master
+branding-src/aki-mark-white.svg	master
+branding-src/aki-mark-ink.svg	master
+branding-src/aki-plate.svg	master
+branding-src/aki-plate-small.svg	master
+branding-src/aki-private.svg	master
+branding-src/aki-private-small.svg	master
+branding-src/aki-wordmark.svg	master
+branding-src/aki-wordmark-white.svg	master

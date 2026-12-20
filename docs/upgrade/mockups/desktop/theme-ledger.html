@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concept 1 - Ledger (sketch)</title>
+<link rel="stylesheet" href="tokens.css"><script src="common.js"></script>
+<style>
+  .wrap{max-width:1040px;margin:0 auto;padding:var(--s-8) var(--s-6) var(--s-8)}
+  .top{display:flex;justify-content:space-between;align-items:baseline;color:var(--text-muted);font-size:var(--t-sm)}
+  .top b{font-weight:500;color:var(--text);font-size:var(--t-md)}
+  .rule{height:2px;background:var(--dawn-gradient);width:48px;border-radius:2px;margin:var(--s-5) 0 var(--s-6)}
+  .search{display:flex;align-items:center;gap:var(--s-4);height:56px;padding:0 var(--s-5);border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-1);color:var(--text-muted)}
+  .search:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 25%,transparent)}
+  .search input{flex:1;border:0;outline:0;background:none;font:400 var(--t-lg) var(--font-ui);color:var(--text)}
+  .search input::placeholder{color:var(--text-muted)}
+  .search kbd{font:400 var(--t-xs) var(--font-mono);color:var(--text-muted);border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 6px}
+  .grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:var(--s-8);margin-top:var(--s-8)}
+  h2{margin:0 0 var(--s-3);font:500 var(--t-sm)/1 var(--font-ui);color:var(--text-muted)}
+  .rows{border-top:1px solid var(--border)}
+  .row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 24px;align-items:center;gap:var(--s-4);height:var(--row);padding:0 var(--s-2);border-bottom:1px solid var(--border);text-decoration:none;border-radius:0}
+  .row:hover{background:var(--surface-2)}
+  .fav{width:20px;height:20px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;font-size:var(--t-2xs);font-weight:500;color:var(--text-muted)}
+  .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .t small{color:var(--text-muted);font-size:var(--t-xs);margin-left:var(--s-3)}
+  .age{color:var(--text-muted);font-size:var(--t-xs);font-variant-numeric:tabular-nums}
+  .key{font:400 var(--t-xs) var(--font-mono);color:var(--text-faint);text-align:right}
+  .sp{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:var(--s-4);align-items:center;height:var(--row);padding:0 var(--s-2);border-bottom:1px solid var(--border)}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .sp.on .n{font-weight:500}.sp .c{color:var(--text-muted);font-size:var(--t-xs)}
+  .facts{margin-top:var(--s-7);display:grid;gap:var(--s-3);font-size:var(--t-sm);color:var(--text-muted)}
+  .facts b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+  .often{margin-top:0;display:flex;flex-wrap:wrap;gap:var(--s-3)}
+  .chip{display:flex;align-items:center;gap:var(--s-3);height:var(--hit);padding:0 var(--s-4) 0 var(--s-3);border:1px solid var(--border);border-radius:var(--r-pill);background:var(--surface);text-decoration:none;font-size:var(--t-sm)}
+  .empty{display:none;padding:var(--s-6) var(--s-2);color:var(--text-muted);font-size:var(--t-sm);border-bottom:1px solid var(--border)}
+  .is-empty .row,.is-empty .sp.extra,.is-empty .facts,.is-empty .often .chip{display:none}
+  .is-empty .empty{display:block}
+  @media (max-width:760px){.grid{grid-template-columns:1fr;gap:var(--s-7)}.wrap{padding:var(--s-6) var(--s-5)}.key{display:none}.row{grid-template-columns:28px minmax(0,1fr) auto}.search kbd{display:none}}
+</style></head><body>
+<main class="wrap">
+  <div class="top"><b>Sunday 20 December</b><span>37 trackers blocked today</span></div>
+  <div class="rule" aria-hidden="true"></div>
+  <form class="search" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search, or type an address" aria-label="Search or address"><kbd>/</kbd></form>
+  <div class="grid">
+    <section aria-labelledby="h-pick"><h2 id="h-pick">Pick up where you left off</h2>
+      <div class="rows">
+        <a class="row" href="#"><span class="fav">L</span><span class="t">Sprint board<small>linear.app · Work</small></span><span class="age">2 min ago</span><span class="key">1</span></a>
+        <a class="row" href="#"><span class="fav">I</span><span class="t">Inbox (3)<small>mail.example.com · Work</small></span><span class="age">9 min ago</span><span class="key">2</span></a>
+        <a class="row" href="#"><span class="fav">R</span><span class="t">The Rust Book, ch. 8<small>doc.rust-lang.org · Study · resting</small></span><span class="age">1 h ago</span><span class="key">3</span></a>
+        <a class="row" href="#"><span class="fav">D</span><span class="t">Dormitory fee notice<small>college.example.edu · Personal</small></span><span class="age">2 h ago</span><span class="key">4</span></a>
+        <a class="row" href="#"><span class="fav">G</span><span class="t">aki / pull request #14<small>github.com · Work</small></span><span class="age">yesterday</span><span class="key">5</span></a>
+        <div class="empty">Nothing to pick up yet. Tabs you open will show here, newest first.</div>
+      </div></section>
+    <aside><h2>Spaces</h2>
+      <div class="rows">
+        <div class="sp on"><i class="dot" style="background:var(--dawn-coral)"></i><span class="n">Work</span><span class="c">5 tabs · here</span></div>
+        <div class="sp extra"><i class="dot" style="background:var(--dawn-violet)"></i><span class="n">Study</span><span class="c">3 tabs · resting</span></div>
+        <div class="sp extra"><i class="dot" style="background:var(--dawn-cyan)"></i><span class="n">Personal</span><span class="c">2 tabs</span></div>
+        <div class="empty" style="display:none"></div>
+      </div>
+      <div class="facts"><div><b>4</b> tabs resting, about <b>0.4 GB</b> freed (estimate)</div><div><b>25 min</b> focus available · rests other spaces</div></div>
+    </aside>
+  </div>
+  <h2 style="margin-top:var(--s-8)">Often</h2>
+  <div class="often"><a class="chip" href="#"><span class="fav">G</span>github.com</a><a class="chip" href="#"><span class="fav">L</span>linear.app</a><a class="chip" href="#"><span class="fav">M</span>developer.mozilla.org</a><a class="chip" href="#"><span class="fav">Y</span>youtube.com</a>
+  <span class="empty" style="display:none"></span></div>
+</main>
+<div class="sketch-tag">Sketch · sample content, not live data</div>
+</body></html>

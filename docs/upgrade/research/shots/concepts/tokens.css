@@ -1,0 +1,48 @@
+/* Aki design tokens v2 (research proposal, slice D). Plain CSS, system fonts only.
+   Contrast ratios for every text/background role are computed in ../harness/contrast.mjs */
+:root {
+  /* type: system stacks, weight floor 400 (no 300). Indic + CJK fall back to OS fonts. */
+  --font-ui: system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --t-2xs: 11px; --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 16px; --t-xl: 20px; --t-2xl: 28px; --t-3xl: 40px; --t-display: 56px;
+  --lh-tight: 1.15; --lh-ui: 1.4; --lh-body: 1.55;
+  /* space (4pt) */
+  --s-1: 2px; --s-2: 4px; --s-3: 8px; --s-4: 12px; --s-5: 16px; --s-6: 24px; --s-7: 32px; --s-8: 48px; --s-9: 64px;
+  /* radius: max two per screen */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px; --r-pill: 999px;
+  /* motion */
+  --ease-standard: cubic-bezier(.2, 0, 0, 1); --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --dur-instant: 80ms; --dur-fast: 140ms; --dur-base: 220ms; --dur-slow: 360ms;
+  /* density */
+  --row: 40px; --hit: 32px;
+  /* brand (not roles): Dawn */
+  --dawn-coral: #ff9e7a; --dawn-pink: #ff7eb0; --dawn-violet: #8d7bff; --dawn-cyan: #59d0ff;
+  --dawn-gradient: linear-gradient(135deg, #ff9e7a, #ff7eb0 50%, #8d7bff);
+}
+@media (pointer: coarse) { :root { --hit: 44px; --row: 48px; } }
+:root, [data-theme="light"] {
+  --bg: #f7f5fa; --surface: #ffffff; --surface-2: #f0edf5; --border: rgba(23,19,31,.10); --border-strong: #8a8499;
+  --text: #17131f; --text-muted: #5a5568; --text-faint: #857f94;
+  --accent-text-violet: #5b46e0; --accent-text-pink: #c2347a; --accent-text-coral: #b4471f; --accent-text-cyan: #0b6fa1;
+  --accent-fill: #17131f; --on-accent-fill: #ffffff;      /* primary button: ink fill in light */
+  --focus: #5b46e0; --ok: #1f7a4d; --warn: #9a5b00; --danger: #b3261e;
+  --shadow-1: 0 1px 2px rgba(23,19,31,.06), 0 4px 12px rgba(23,19,31,.05);
+  --shadow-2: 0 2px 6px rgba(23,19,31,.08), 0 16px 40px rgba(23,19,31,.12);
+}
+[data-theme="dark"] {
+  --bg: #0e0c14; --surface: #16131e; --surface-2: #1d1a27; --border: rgba(255,255,255,.09); --border-strong: #6b6580;
+  --text: #f4f1fa; --text-muted: #a9a3b8; --text-faint: #7f7a8f;
+  --accent-text-violet: #a99cff; --accent-text-pink: #ff7eb0; --accent-text-coral: #ff9e7a; --accent-text-cyan: #59d0ff;
+  --accent-fill: #ff9e7a; --on-accent-fill: #17131f;      /* primary button: coral fill, dark ink in dark */
+  --focus: #a99cff; --ok: #5fd38d; --warn: #ffcf5a; --danger: #ff8a80;
+  --shadow-1: 0 0 0 1px rgba(255,255,255,.04), 0 6px 16px rgba(0,0,0,.35);
+  --shadow-2: 0 0 0 1px rgba(255,255,255,.06), 0 24px 60px rgba(0,0,0,.55);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--text); font: 400 var(--t-md)/var(--lh-ui) var(--font-ui); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+.sketch-tag { position: fixed; right: 12px; bottom: 10px; font: 400 var(--t-2xs)/1 var(--font-ui); color: var(--text-faint); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

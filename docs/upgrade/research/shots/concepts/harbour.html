@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concept 2 - Harbour (sketch)</title>
+<link rel="stylesheet" href="tokens.css"><script src="common.js"></script>
+<style>
+  /* Space tint: --space is the space's own colour (from workspace theme), applied as a flat 7% wash. No orbs. */
+  :root{--space:#8d7bff}
+  body{background:color-mix(in srgb,var(--space) var(--tint,5%),var(--bg));min-height:100vh}
+  .band{position:fixed;left:0;right:0;top:0;height:3px;background:var(--dawn-gradient);opacity:.9}
+  .wrap{max-width:1040px;margin:0 auto;padding:var(--s-9) var(--s-6) var(--s-8);display:grid;gap:var(--s-8)}
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-6);align-items:end}
+  .eyebrow{color:var(--text-muted);font-size:var(--t-sm);margin-bottom:var(--s-3)}
+  h1{margin:0;font:400 var(--t-display)/var(--lh-tight) var(--font-ui);letter-spacing:-.02em}
+  .meta{margin-top:var(--s-4);color:var(--text-muted);font-size:var(--t-md)}
+  .btn{display:inline-flex;align-items:center;gap:var(--s-3);height:44px;padding:0 var(--s-6);border:0;border-radius:var(--r-md);background:var(--accent-fill);color:var(--on-accent-fill);font:500 var(--t-md) var(--font-ui);cursor:pointer;transition:transform var(--dur-fast) var(--ease-out)}
+  .btn:hover{transform:translateY(-1px)}
+  .search{display:flex;align-items:center;gap:var(--s-4);height:52px;padding:0 var(--s-5);border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-1);color:var(--text-muted)}
+  .search input{flex:1;border:0;outline:0;background:none;font:400 var(--t-lg) var(--font-ui);color:var(--text)}
+  .search input::placeholder{color:var(--text-muted)}
+  h2{margin:0 0 var(--s-4);font:500 var(--t-sm)/1 var(--font-ui);color:var(--text-muted)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--s-4)}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-5) var(--s-3) var(--s-4);border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);text-decoration:none;font-size:var(--t-sm);transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast)}
+  .tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-1)}
+  .tile .f{width:36px;height:36px;border-radius:var(--r-md);background:var(--surface-2);display:grid;place-items:center;font-weight:500;color:var(--text-muted)}
+  .tile .badge{font-size:var(--t-xs);color:var(--accent-text-pink);font-weight:500;min-height:1em}
+  .switch{display:flex;gap:var(--s-3);flex-wrap:wrap}
+  .pill{display:flex;align-items:center;gap:var(--s-3);height:var(--hit);padding:0 var(--s-5);border:1px solid var(--border);border-radius:var(--r-pill);background:var(--surface);font-size:var(--t-sm);cursor:pointer}
+  .pill[aria-current=true]{border-color:var(--text);font-weight:500}
+  .pill i{width:8px;height:8px;border-radius:50%}
+  .empty{display:none;color:var(--text-muted);font-size:var(--t-sm)}
+  .is-empty .tile,.is-empty .hero .btn{display:none}.is-empty .empty{display:block}
+  .addtile{border-style:dashed;background:none;color:var(--text-muted)}
+  @media (max-width:760px){.hero{grid-template-columns:1fr}h1{font-size:var(--t-3xl)}.wrap{padding:var(--s-7) var(--s-5)}.tiles{grid-template-columns:repeat(3,1fr)}}
+  [data-theme=dark]{--tint:10%}
+</style></head><body>
+<div class="band" aria-hidden="true"></div>
+<main class="wrap">
+  <header class="hero"><div><div class="eyebrow">Space</div><h1>Work</h1><div class="meta">5 tabs · last on Sprint board, 2 min ago</div></div>
+    <button class="btn">Continue &rarr;</button></header>
+  <form class="search" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search, or type an address" aria-label="Search or address"></form>
+  <section><h2>Quick tabs <span style="font-weight:400;color:var(--text-faint)">&nbsp;1 to 9 to open</span></h2>
+    <div class="tiles">
+      <a class="tile" href="#"><span class="f">L</span>Linear<span class="badge">&nbsp;</span></a>
+      <a class="tile" href="#"><span class="f">M</span>Mail<span class="badge">3 unread</span></a>
+      <a class="tile" href="#"><span class="f">G</span>GitHub<span class="badge">&nbsp;</span></a>
+      <a class="tile" href="#"><span class="f">D</span>Docs<span class="badge">&nbsp;</span></a>
+      <a class="tile" href="#"><span class="f">Y</span>YouTube<span class="badge">&nbsp;</span></a>
+      <a class="tile addtile" href="#"><span class="f" style="background:none;border:1px dashed var(--border-strong)">+</span>Add<span class="badge">&nbsp;</span></a>
+    </div><p class="empty">No quick tabs yet. Add a site, or use one of your most visited once you have some history.</p></section>
+  <nav aria-label="Spaces"><h2>Switch space</h2>
+    <div class="switch"><button class="pill" aria-current="true"><i style="background:var(--dawn-violet)"></i>Work · 5</button><button class="pill"><i style="background:var(--dawn-coral)"></i>Study · 3</button><button class="pill"><i style="background:var(--dawn-cyan)"></i>Personal · 2</button></div></nav>
+</main>
+<div class="sketch-tag">Sketch · sample content, not live data</div>
+</body></html>

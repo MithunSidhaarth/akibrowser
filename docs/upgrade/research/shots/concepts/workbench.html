@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concept 3 - Workbench (sketch)</title>
+<link rel="stylesheet" href="tokens.css"><script src="common.js"></script>
+<style>
+  body{min-height:100vh;display:grid;place-items:start center}
+  .pal{width:min(680px,calc(100vw - 32px));margin-top:14vh;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow-2);overflow:hidden}
+  .in{display:flex;align-items:center;gap:var(--s-4);height:60px;padding:0 var(--s-6);border-bottom:1px solid var(--border);color:var(--text-muted)}
+  .in input{flex:1;border:0;outline:0;background:none;font:400 var(--t-lg) var(--font-ui);color:var(--text)}
+  .in input::placeholder{color:var(--text-muted)}
+  .grp{padding:var(--s-4) var(--s-3) var(--s-2)}
+  .grp h2{margin:0;padding:var(--s-2) var(--s-4);font:500 var(--t-xs)/1 var(--font-ui);color:var(--text-muted)}
+  .it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:var(--s-4);align-items:center;height:var(--row);padding:0 var(--s-4);border-radius:var(--r-md);text-decoration:none;font-size:var(--t-md)}
+  .it[aria-selected=true]{background:var(--surface-2)}
+  .ic{width:24px;height:24px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;font-size:var(--t-xs);color:var(--text-muted);font-weight:500}
+  .it[aria-selected=true] .ic{background:var(--surface)}
+  .it small{color:var(--text-muted);margin-left:var(--s-3);font-size:var(--t-xs)}
+  .k{font:400 var(--t-xs) var(--font-mono);color:var(--text-muted);display:flex;gap:var(--s-2)}
+  .k kbd{font:inherit;border:1px solid var(--border);border-radius:var(--r-sm);padding:1px 6px;background:var(--surface)}
+  .foot{display:flex;justify-content:space-between;gap:var(--s-4);padding:var(--s-4) var(--s-6);border-top:1px solid var(--border);font-size:var(--t-xs);color:var(--text-muted)}
+  .live{display:inline-flex;align-items:center;gap:var(--s-3)}.live i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+  .empty{display:none;padding:var(--s-3) var(--s-4) var(--s-4);color:var(--text-muted);font-size:var(--t-sm)}
+  .is-empty .recent .it,.is-empty .dev{display:none}.is-empty .recent .empty{display:block}
+  @media (max-width:760px){.pal{margin-top:6vh}.k{display:none}.foot span:last-child{display:none}}
+</style></head><body>
+<div class="pal" role="dialog" aria-label="Aki start">
+  <div class="in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search or run a command" aria-label="Command"></div>
+  <div role="listbox">
+    <div class="grp"><h2>Favorites</h2>
+      <a class="it" role="option" aria-selected="true" href="#"><span class="ic">G</span><span>GitHub</span><span class="k"><kbd>1</kbd></span></a>
+      <a class="it" role="option" href="#"><span class="ic">L</span><span>Linear</span><span class="k"><kbd>2</kbd></span></a>
+      <a class="it" role="option" href="#"><span class="ic">M</span><span>MDN Web Docs</span><span class="k"><kbd>3</kbd></span></a></div>
+    <div class="grp recent"><h2>Recent tabs</h2>
+      <a class="it" role="option" href="#"><span class="ic">L</span><span>Sprint board<small>Work · 2 min ago</small></span><span class="k"></span></a>
+      <a class="it" role="option" href="#"><span class="ic">R</span><span>The Rust Book, ch. 8<small>Study · resting</small></span><span class="k"></span></a>
+      <div class="empty">No other tabs open. Recent tabs will show here.</div></div>
+    <div class="grp"><h2>Commands</h2>
+      <a class="it" role="option" href="#"><span class="ic">&rarr;</span><span>Switch space<small>Work, Study, Personal</small></span><span class="k"><kbd>/space</kbd></span></a>
+      <a class="it" role="option" href="#"><span class="ic">z</span><span>Rest tabs in other spaces<small>frees memory, tabs stay in place</small></span><span class="k"><kbd>/rest</kbd></span></a>
+      <a class="it" role="option" href="#"><span class="ic">25</span><span>Start a 25 minute focus</span><span class="k"><kbd>/focus</kbd></span></a>
+      <a class="it dev" role="option" href="#"><span class="ic">:</span><span>Open localhost:5173<small>Vite App</small></span><span class="k"><span class="live"><i></i>detected</span></span></a></div>
+  </div>
+  <div class="foot"><span><kbd style="font:inherit">&uarr;&darr;</kbd> move &nbsp; <kbd style="font:inherit">&crarr;</kbd> open &nbsp; <kbd style="font:inherit">Tab</kbd> search the web</span><span>Every shortcut shown here works</span></div>
+</div>
+<div class="sketch-tag">Sketch · sample content, not live data</div>
+</body></html>

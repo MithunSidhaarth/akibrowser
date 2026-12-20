@@ -1,0 +1,143 @@
+/* Aki design tokens v3. Single source for desktop chrome, start pages and Android.
+   System fonts only. Every text/background pair is checked by _tools/contrast.mjs (output: contrast.md).
+   Names are final: Dev 1 and Dev 2 implement from these. In browser chrome CSS use tokens-chrome.css
+   (same values, every name prefixed --aki-) so we never collide with Firefox or Zen variables. */
+
+:root {
+  /* ---- type ---- */
+  --font-ui: system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --t-2xs: 11px;  /* floor. Meta only: timestamps, key hints */
+  --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 16px;
+  --t-xl: 20px; --t-2xl: 28px; --t-3xl: 40px; --t-display: 56px;
+  --w-regular: 400; --w-medium: 500; --w-semibold: 600;    /* weight floor 400, ceiling 600 */
+  --lh-tight: 1.15; --lh-ui: 1.4; --lh-body: 1.55;
+  --track-display: -0.02em;                                /* only at 28px and up */
+
+  /* ---- space (4pt) ---- */
+  --s-1: 2px; --s-2: 4px; --s-3: 8px; --s-4: 12px; --s-5: 16px; --s-6: 24px; --s-7: 32px; --s-8: 48px; --s-9: 64px;
+
+  /* ---- radius: at most two per screen ---- */
+  --r-sm: 6px;    /* chips, tab rows, kbd */
+  --r-md: 10px;   /* buttons, fields, menu items */
+  --r-lg: 14px;   /* cards, panels */
+  --r-xl: 20px;   /* sheets, palettes, the window plate */
+  --r-pill: 999px;
+
+  /* ---- icons: one grid, one stroke ---- */
+  --icon-xs: 12px; --icon-sm: 14px; --icon-md: 16px; --icon-lg: 20px;   /* the only four sizes */
+  --icon-stroke: 1.5;                                                     /* on the 18 grid; round caps and joins */
+
+  /* ---- chrome density ---- */
+  --row: 40px; --row-compact: 32px; --row-comfortable: 48px;
+  --hit: 32px;                                      /* min target, mouse */
+
+  /* ---- motion: one easing family (expo out, and its mirror for exits). transform and opacity only ---- */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);          /* enter, move, settle */
+  --ease-in: cubic-bezier(.7, 0, .84, 0);           /* exit: 70% of the enter duration */
+  --ease-standard: var(--ease-out);                 /* kept so earlier mockups resolve */
+  --dur-instant: 80ms;                              /* press, selection, icon opacity */
+  --dur-fast: 140ms;                                /* hover, tooltip, pill, tab close */
+  --dur-base: 220ms;                                /* tab open, panel in, state change */
+  --dur-slow: 360ms;                                /* space switch, sidebar fold, sheet */
+  --stagger: 30ms;                                  /* max 6 items */
+
+  /* ---- brand constants (not roles). Dawn lives in the mark, one 2px rule, and nowhere else ---- */
+  --dawn-coral: #ff9e7a; --dawn-pink: #ff7eb0; --dawn-violet: #8d7bff; --dawn-cyan: #59d0ff;
+  --dawn-gradient: linear-gradient(135deg, #ff9e7a, #ff7eb0 52%, #8d7bff);
+  --ink: #17131f;
+  --danger-fill: #c8402b; --on-danger-fill: #ffffff;   /* close-window hover: a Dawn coral-red, 4.97:1 with white */
+  /* icon plate only: one step deeper than the brand gradient so the plate edge holds on a light taskbar. Never use in UI. */
+  --plate-a: #f2784f; --plate-b: #ee5a96; --plate-c: #7f6cf0; --plate-small: #ee5a96;
+  --plate-gradient: linear-gradient(135deg, #f2784f, #ee5a96 55%, #7f6cf0);
+}
+@media (pointer: coarse) { :root { --hit: 44px; --row: 48px; --row-compact: 44px; } }
+
+/* ============ LIGHT (default) ============ */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f2ee;            /* paper */
+  --surface: #ffffff;
+  --surface-2: #ebe8e2;
+  --hover: rgba(23,19,31,.05);
+  --pressed: rgba(23,19,31,.09);
+  --scrim: rgba(23,19,31,.40);
+  --border: rgba(23,19,31,.10);
+  --border-strong: #85807a;                   /* form controls, 3:1 on bg and surface */
+  --text: #17131f;
+  --text-muted: #57525c;
+  --text-faint: #6b6670;                      /* meta only: timestamps, hints. still AA */
+  --text-disabled: #a9a5ad;                   /* never carries information */
+  --accent-text-violet: #5b46e0; --accent-text-pink: #b82c72; --accent-text-coral: #a8411a; --accent-text-cyan: #0b6a9a;
+  --accent-fill: #17131f; --on-accent-fill: #ffffff;       /* primary button: ink fill */
+  --focus: #5b46e0;
+  --ok: #1d7448; --warn: #8f5400; --danger: #b3261e;
+  --shadow-1: 0 1px 2px rgba(23,19,31,.06), 0 4px 12px rgba(23,19,31,.05);
+  --shadow-2: 0 2px 6px rgba(23,19,31,.08), 0 16px 40px rgba(23,19,31,.12);
+}
+
+/* ============ DARK ============ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #100f14;
+  --surface: #17151c;
+  --surface-2: #201d28;
+  --hover: rgba(255,255,255,.06);
+  --pressed: rgba(255,255,255,.10);
+  --scrim: rgba(0,0,0,.55);
+  --border: rgba(255,255,255,.09);
+  --border-strong: #77718a;
+  --text: #f2eff6;
+  --text-muted: #aaa4b6;
+  --text-faint: #958fa2;
+  --text-disabled: #5d586a;
+  --accent-text-violet: #a99cff; --accent-text-pink: #ff7eb0; --accent-text-coral: #ff9e7a; --accent-text-cyan: #59d0ff;
+  --accent-fill: #ff9e7a; --on-accent-fill: #17131f;       /* primary button: coral, ink label */
+  --focus: #a99cff;
+  --ok: #5fd38d; --warn: #ffcf5a; --danger: #ff8a80;
+  --shadow-1: 0 0 0 1px rgba(255,255,255,.04), 0 6px 16px rgba(0,0,0,.35);
+  --shadow-2: 0 0 0 1px rgba(255,255,255,.06), 0 24px 60px rgba(0,0,0,.55);
+}
+
+/* ============ PRIVATE (dark, one violet cue; never a different layout) ============ */
+[data-theme="private"] {
+  color-scheme: dark;
+  --bg: #0a090e;
+  --surface: #121018;
+  --surface-2: #1a1722;
+  --hover: rgba(255,255,255,.06);
+  --pressed: rgba(255,255,255,.10);
+  --scrim: rgba(0,0,0,.62);
+  --border: rgba(255,255,255,.09);
+  --border-strong: #77718a;
+  --text: #f2eff6;
+  --text-muted: #aaa4b6;
+  --text-faint: #958fa2;
+  --text-disabled: #5d586a;
+  --accent-text-violet: #b4a9ff; --accent-text-pink: #ff7eb0; --accent-text-coral: #ff9e7a; --accent-text-cyan: #59d0ff;
+  --accent-fill: #b4a9ff; --on-accent-fill: #17131f;       /* violet replaces coral: the cue that this window is private */
+  --focus: #b4a9ff;
+  --ok: #5fd38d; --warn: #ffcf5a; --danger: #ff8a80;
+  --shadow-1: 0 0 0 1px rgba(255,255,255,.04), 0 6px 16px rgba(0,0,0,.45);
+  --shadow-2: 0 0 0 1px rgba(255,255,255,.06), 0 24px 60px rgba(0,0,0,.65);
+}
+
+/* ============ base ============ */
+*, *::before, *::after { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font: var(--w-regular) var(--t-md)/var(--lh-ui) var(--font-ui); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+/* forced-colors (Windows high contrast): map every role to a system colour, so anything built on tokens adapts.
+   Controls that are told apart by fill alone (switch, segmented control, radio, selected tab) must also carry a border or a mark: see the control rules in the specs. */
+@media (forced-colors: active) {
+  :root, [data-theme] {
+    --bg: Canvas; --surface: Canvas; --surface-2: Canvas; --hover: Canvas; --pressed: Canvas;
+    --border: CanvasText; --border-strong: CanvasText;
+    --text: CanvasText; --text-muted: CanvasText; --text-faint: GrayText; --text-disabled: GrayText;
+    --accent-text-violet: LinkText; --accent-text-pink: LinkText; --accent-text-coral: LinkText; --accent-text-cyan: LinkText;
+    --accent-fill: Highlight; --on-accent-fill: HighlightText; --focus: Highlight;
+    --ok: CanvasText; --warn: CanvasText; --danger: CanvasText; --danger-fill: Highlight; --on-danger-fill: HighlightText;
+    --shadow-1: none; --shadow-2: none;
+  }
+  :focus-visible { outline: 2px solid Highlight; }
+}
