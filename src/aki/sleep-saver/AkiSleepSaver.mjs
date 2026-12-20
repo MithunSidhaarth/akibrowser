@@ -162,6 +162,9 @@ class AkiSleepSaverController {
       // at UTC midnight (05:30 in India). A local-midnight start pulled in
       // yesterday's bucket for anyone east of UTC.
       const rows = await db.getEventsByDateRange(utcDayStart(Date.now()), Date.now());
+      // IDs and the "type"/"count" columns checked against
+      // toolkit/components/antitracking/nsITrackingDBService.idl and
+      // TrackingDBService.sys.mjs (SELECT * FROM events).
       // Count trackers, fingerprinters, cryptominers and social trackers.
       // Tracking cookies are left out: they are a different, much larger count.
       const T = Ci.nsITrackingDBService;
