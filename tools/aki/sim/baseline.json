@@ -59,7 +59,6 @@
  "sync-io|src/zen/aki-v2/AkiBeamServer.sys.mjs|const fis = Cc[\"@mozilla.org/network/file-input-stream;1\"].createInstance(Ci.nsIFileInputStream);",
  "timers|src/aki/newtab/aki-live.js|setInterval(() => {",
  "timers|src/aki/sleep-saver/AkiSleepSaver.mjs|this.#trackerTimer = setInterval(() => this.#refreshTrackers(), 5 * 60 * 1000);",
- "timers|src/aki/v2/aki-spaces-plus.mjs|win.setInterval(() => {",
  "timers|src/aki/v2/aki-spaces-plus.mjs|win.setInterval(async () => {",
  "timers|src/aki/v2/aki-tools.mjs|win.setInterval(checkAll, 5 * 60000);"
 ]
