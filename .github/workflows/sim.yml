@@ -1,0 +1,85 @@
+# Aki simulation harness (tools/aki/sim). See docs/upgrade/review/ for what it checks.
+#
+# Two jobs:
+#   static-logic  layers 1 + 3 (static + unit tests + logic sim). Fast, no browser.
+#                 MEANT TO BE THE REQUIRED CHECK on PRs — add "Simulation / static-logic"
+#                 to branch protection. Fails on any NEW fault (the ratchet; faults
+#                 already on main are KNOWN and do not fail).
+#   render        layer 2 (Playwright theme matrix). Informational for now: it runs
+#                 and reports, but do not make it a required check until it reliably
+#                 finishes under 5 minutes with zero flakes.
+#
+# Aki-only: no Zen upstream gate (this harness never runs on zen-browser infra anyway).
+name: Simulation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/**"
+      - "prefs/**"
+      - "tools/aki/**"
+      - "tools/chrome-compat/**"
+      - ".github/workflows/sim.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "prefs/**"
+      - "tools/aki/**"
+      - "tools/chrome-compat/**"
+      - ".github/workflows/sim.yml"
+
+concurrency:
+  group: sim-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  static-logic:
+    name: static-logic
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      # The pref-YAML check parses prefs/**/*.yaml with PyYAML; without it that
+      # one check reports SKIP instead of failing.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pyyaml==6.0.2"
+
+      - name: Layers 1 + 3 (static, unit, logic)
+        run: node tools/aki/sim/run.mjs --layer=1,3
+
+  render:
+    name: render (informational)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      # Playwright is not a repo dependency; install it here only. The harness
+      # resolves it from the repo root (cwd), so no SIM_PW_DIR is needed.
+      - run: npm install --no-save playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+
+      - name: Layer 2 (theme render matrix)
+        run: node tools/aki/sim/run.mjs --layer=2 --json=sim-render.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-render-results
+          path: sim-render.json
