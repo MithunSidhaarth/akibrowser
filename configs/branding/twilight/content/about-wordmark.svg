@@ -1,3 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- AkiBrowser "Dawn arc" mark. MPL 2.0 (http://mozilla.org/MPL/2.0/). -->
-<svg xmlns="http://www.w3.org/2000/svg" width="260" height="56" viewBox="0 0 260 56"><g transform="scale(0.4667)"><circle cx="54" cy="66" r="30" stroke="#ffffff" stroke-width="12" fill="none"/><path d="M84 36 L84 96" stroke="#ffffff" stroke-width="12" stroke-linecap="round" fill="none"/></g><text x="59" y="37" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="26" font-weight="700" fill="#ffffff">AkiBrowser</text></svg>
+<svg width="106" height="60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190.5 108"><g fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="40.5" cy="66.5" r="26"/><path d="M74 40.5V92.5"/>
+<path d="M110 12V92.5"/><path d="M114.5 70.5L141 40.5"/><path d="M123.5 61.5L143 92.5"/>
+<path d="M176 40.5V92.5"/></g><circle cx="176" cy="18.5" r="8.5" fill="#FFFFFF"/></svg>
