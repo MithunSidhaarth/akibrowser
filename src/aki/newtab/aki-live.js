@@ -98,14 +98,9 @@
   function mmss(s) { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60); return (m < 10 ? "0" : "") + m + ":" + String(s % 60).padStart(2, "0"); }
 
   // ------------------------------------------------------------ quick tabs
-  const DEFAULTS = [
-    { url: "https://mail.google.com/", name: "Mail" },
-    { url: "https://calendar.google.com/", name: "Calendar" },
-    { url: "https://github.com/", name: "GitHub" },
-    { url: "https://www.youtube.com/", name: "YouTube" },
-    { url: "https://web.whatsapp.com/", name: "WhatsApp" },
-    { url: "https://chatgpt.com/", name: "Chat" },
-  ];
+  // No vendor-seeded quick tabs: the list starts from your most-visited sites,
+  // or empty, and the user adds their own.
+  const DEFAULTS = [];
   function rawQuick() {
     let list = LS.get(K.quick, null);
     if (Array.isArray(list)) return list;

@@ -91,7 +91,7 @@ toggle) and asked for quick tabs, shortcuts and interactive features.
 - **Quick tabs**: 3D glass tiles that tilt toward the pointer; add (+), remove
   (Edit), drag to reorder, keys 1–9 open them. Stored in localStorage
   `aki.launchpad.shortcuts`; first run seeds from most-visited sites (bridge
-  `tiles`) or a short default list. Favicons via `page-icon:` on a build.
+  `tiles`) or starts empty (no vendor-seeded defaults). Favicons via `page-icon:` on a build.
 - **Spaces**: each space with the tab it was last on; click to switch.
 - **Focus**: 15/25/50-minute timer ring and a scratch note (localStorage).
 - Header: greeting + trackers blocked / memory freed (Sleep Saver stats).
