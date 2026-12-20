@@ -36,7 +36,6 @@
  "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on color, box-shadow | transition: translate 0.4s cubic-bezier(0.3, 1.4, 0.4, 1), color 0.3s,",
  "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on width | transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1)",
  "anim-noncompositor|src/aki/window-controls/aki-window-controls.css|transition on background-color | transition: background-color 60ms ease",
- "anim-noncompositor|src/zen/aki-v2/actors/AkiPageChild.sys.mjs|transition on all | transition:all .08s\"",
  "anim-noncompositor|src/zen/welcome/ZenWelcome.mjs|transition on PlacesUtils.history.TRANSITIONS.TYPED | transition: PlacesUtils.history.TRANSITIONS.TYPED",
  "anim-noncompositor|src/zen/welcome/zen-welcome.css|transition on grid-template-rows | transition: grid-template-rows 0.3s cubic-bezier(0.34, 1.2, 0.64, 1)",
  "cleartext-http|src/zen/aki-v2/AkiBeamServer.sys.mjs|* session. The QR code holds http://<this-PC's LAN address>:<port>/b/<token>,",
@@ -59,6 +58,5 @@
  "sync-io|src/zen/aki-v2/AkiBeamServer.sys.mjs|const fis = Cc[\"@mozilla.org/network/file-input-stream;1\"].createInstance(Ci.nsIFileInputStream);",
  "timers|src/aki/newtab/aki-live.js|setInterval(() => {",
  "timers|src/aki/sleep-saver/AkiSleepSaver.mjs|this.#trackerTimer = setInterval(() => this.#refreshTrackers(), 5 * 60 * 1000);",
- "timers|src/aki/v2/aki-spaces-plus.mjs|win.setInterval(async () => {",
- "timers|src/aki/v2/aki-tools.mjs|win.setInterval(checkAll, 5 * 60000);"
+ "timers|src/aki/v2/aki-spaces-plus.mjs|win.setInterval(async () => {"
 ]
