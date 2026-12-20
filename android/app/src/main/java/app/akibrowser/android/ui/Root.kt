@@ -83,7 +83,6 @@ import app.akibrowser.android.adblock.trackerTotalLine
 import app.akibrowser.android.adblock.uboMissingInPrivateTabs
 import app.akibrowser.android.browser.Tab
 import app.akibrowser.android.browser.fileChooserMimeSpec
-import app.akibrowser.android.data.HomeStyle
 import app.akibrowser.android.data.QuickTab
 import app.akibrowser.android.widget.AkiWidget
 import kotlinx.coroutines.delay
@@ -115,7 +114,6 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
     }
 
     val tab = browser.current
-    val light = store.homeStyle == HomeStyle.DAYLIGHT && tab == null
 
     SecureWindow(app, ui, activity)
     FullscreenWindow(app, activity)
@@ -131,7 +129,7 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(if (light) Aki.LightBg else Aki.Bg)) {
+    Box(Modifier.fillMaxSize().background(Aki.Bg)) {
         if (tab != null) BrowseLayer(app, ui, tab, onVoice)
         else Home(app, ui, onVoice)
 
@@ -147,7 +145,7 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
         Sheet(ui.overlay == Overlay.MENU, onDismiss = { ui.overlay = null }) { Menu(app, ui) }
         Sheet(ui.overlay == Overlay.SHIELD, onDismiss = { ui.overlay = null }) { ShieldPanel(app) }
         browser.peek?.let { PeekSheet(app, it) }
-        Toast(browser.toast, light) { browser.toast = null }
+        Toast(browser.toast, false) { browser.toast = null }
         CrashNotice(app)
         ExternalLinkNotice(app)
     }
