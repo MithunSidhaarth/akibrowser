@@ -60,8 +60,8 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
         })
         // A blocker that never comes up must not stop browsing. After the
         // timeout pages load anyway, and the status line still says "starting"
-        // or why it failed.
-        main.postDelayed({ gate.open() }, GATE_TIMEOUT_MS)
+        // or why it failed. A debug build's smoke test can shorten the wait.
+        main.postDelayed({ gate.open() }, AdBlockTestHooks.gateTimeoutMsOverride ?: GATE_TIMEOUT_MS)
         controller.list().accept(
             { list ->
                 val existing = list?.firstOrNull { it.id == UBLOCK_ID }
@@ -87,7 +87,7 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
                 // null means there was no newer version.
                 if (updated != null) {
                     extension = updated
-                    status = AdBlockStatus.On(updated.metaData.version)
+                    status = AdBlockStatus.On(updated.metaData.version, updated.metaData.allowedInPrivateBrowsing)
                 }
             },
             { e -> Log.w(TAG, "uBlock Origin update check failed", e) },
@@ -110,18 +110,59 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
         val enabled = if (ext.metaData.enabled) GeckoResult.fromValue(ext)
         else controller.enable(ext, WebExtensionController.EnableSource.USER)
         enabled.accept(
-            { e ->
-                val x = e ?: ext
-                if (!x.metaData.allowedInPrivateBrowsing) controller.setAllowedInPrivateBrowsing(x, true)
-                extension = x
-                status = AdBlockStatus.On(x.metaData.version)
-                if (gate.blockerReady()) onLateReady?.invoke()
-                maybeUpdate()
-            },
+            { e -> allowInPrivate(e ?: ext) },
             { e ->
                 Log.w(TAG, "uBlock Origin could not be turned on", e)
                 stop("couldn't turn on")
             },
+        )
+    }
+
+    /**
+     * Turns uBlock Origin on in private tabs, then marks it ready. The gate is
+     * not opened until this settles, so a private tab can't load before we know
+     * whether it is filtered. If Gecko refuses, we don't brick browsing: the
+     * gate opens, the status says "not in private tabs", and [retryPrivate]
+     * tries again on the next start and resume.
+     */
+    private fun allowInPrivate(ext: WebExtension) {
+        if (ext.metaData.allowedInPrivateBrowsing) { live(ext, privateTabs = true); return }
+        controller.setAllowedInPrivateBrowsing(ext, true).accept(
+            { updated ->
+                val x = updated ?: ext
+                live(x, privateTabs = x.metaData.allowedInPrivateBrowsing)
+            },
+            { e ->
+                Log.w(TAG, "uBlock Origin could not be allowed in private tabs", e)
+                live(ext, privateTabs = false)
+            },
+        )
+    }
+
+    /** uBlock Origin is running. [privateTabs] says whether it runs in private tabs too. */
+    private fun live(ext: WebExtension, privateTabs: Boolean) {
+        extension = ext
+        status = AdBlockStatus.On(ext.metaData.version, privateTabs)
+        if (gate.blockerReady()) onLateReady?.invoke()
+        maybeUpdate()
+    }
+
+    /**
+     * If uBlock Origin is on but Gecko refused it in private tabs, ask once more.
+     * Called on each start and resume; clears the private-tab warning on success.
+     */
+    fun retryPrivate() {
+        val ext = extension ?: return
+        if (!uboMissingInPrivateTabs(status)) return
+        controller.setAllowedInPrivateBrowsing(ext, true).accept(
+            { updated ->
+                val x = updated ?: ext
+                if (x.metaData.allowedInPrivateBrowsing) {
+                    extension = x
+                    status = AdBlockStatus.On(x.metaData.version, privateTabs = true)
+                }
+            },
+            { e -> Log.w(TAG, "uBlock Origin private-tab retry failed", e) },
         )
     }
 

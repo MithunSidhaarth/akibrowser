@@ -12,8 +12,11 @@ sealed interface AdBlockStatus {
     /** Installing or turning on. Pages wait for it, up to [GATE_TIMEOUT_MS]. */
     data object Starting : AdBlockStatus
 
-    /** Installed and turned on. This says it is running, not that it catches every ad. */
-    data class On(val version: String) : AdBlockStatus
+    /**
+     * Installed and turned on. This says it is running, not that it catches every ad.
+     * [privateTabs] is false when Gecko refused to let it run in private tabs.
+     */
+    data class On(val version: String, val privateTabs: Boolean) : AdBlockStatus
 
     /** Not running. [reason] is short and plain, written for people, not a stack trace. */
     data class Off(val reason: String) : AdBlockStatus
@@ -22,7 +25,9 @@ sealed interface AdBlockStatus {
 /** One honest line for Settings and the tracker shield. */
 fun AdBlockStatus.label(): String = when (this) {
     AdBlockStatus.Starting -> "uBlock Origin is starting"
-    is AdBlockStatus.On -> "uBlock Origin $version is on"
+    is AdBlockStatus.On ->
+        if (privateTabs) "uBlock Origin $version is on"
+        else "uBlock Origin $version is on, but not in private tabs"
     is AdBlockStatus.Off -> "uBlock Origin isn't running: $reason"
 }
 
@@ -49,6 +54,22 @@ fun shieldAdNote(status: AdBlockStatus): String = when (status) {
     is AdBlockStatus.On -> status.label() + ". The ads it blocks aren't counted above."
     is AdBlockStatus.Off -> status.label() + ". Only tracking protection is on."
 }
+
+/**
+ * True when uBlock Origin is running but Gecko refused to let it run in private
+ * tabs. Drives the private-tab warning banner and the automatic retry.
+ */
+fun uboMissingInPrivateTabs(status: AdBlockStatus): Boolean =
+    status is AdBlockStatus.On && !status.privateTabs
+
+/**
+ * Whether a page open at the time uBlock Origin came up late should be loaded
+ * again, now filtered. Only real web pages: a tab still on about:blank or with
+ * no URL yet has nothing to re-filter, and reloading it would cancel a load in
+ * flight that uBlock Origin now covers anyway.
+ */
+fun needsLateReload(url: String): Boolean =
+    url.startsWith("http://") || url.startsWith("https://")
 
 /** How long the first page after a cold start waits for uBlock Origin before loading anyway. */
 const val GATE_TIMEOUT_MS = 6_000L

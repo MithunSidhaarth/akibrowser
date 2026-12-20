@@ -71,6 +71,7 @@ import app.akibrowser.android.AkiApp
 import app.akibrowser.android.MainActivity
 import app.akibrowser.android.adblock.shieldAdNote
 import app.akibrowser.android.adblock.shieldSummary
+import app.akibrowser.android.adblock.uboMissingInPrivateTabs
 import app.akibrowser.android.browser.Tab
 import app.akibrowser.android.data.HomeStyle
 import app.akibrowser.android.data.QuickTab
@@ -147,6 +148,7 @@ private fun BrowseLayer(app: AkiApp, ui: Ui, tab: Tab, onVoice: () -> Unit) {
     val session = tab.session
     // imePadding: the page shrinks above the keyboard instead of hiding under it.
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).imePadding()) {
+        if (tab.private && uboMissingInPrivateTabs(app.adBlocker.status)) PrivateAdBlockBanner(app)
         AndroidView(
             factory = { (view.parent as? ViewGroup)?.removeView(view); view },
             update = { v ->
@@ -187,6 +189,31 @@ private fun PageBar(app: AkiApp, ui: Ui, tab: Tab) {
             TabCount(app.browser.tabs.size, Aki.Ink) { ui.overlay = Overlay.TABS }
             IconBtn("dots", Aki.Ink, "Menu") { ui.overlay = Overlay.MENU }
         }
+    }
+}
+
+/**
+ * A quiet one-line warning in private tabs when uBlock Origin is running but
+ * Gecko refused it there, with a Try again button. [AdBlocker.retryPrivate]
+ * also runs on every resume, so this usually clears itself. Wording pending the
+ * Designer's final confirmation.
+ */
+@Composable
+private fun PrivateAdBlockBanner(app: AkiApp) {
+    Row(
+        Modifier.fillMaxWidth().background(Color(0xFF2A2030)).padding(horizontal = 16.dp, vertical = 10.dp)
+            .semantics { contentDescription = "Ad blocker not running in private tabs" },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LineIcon("mask", Aki.D2, 18.dp)
+        Text(
+            "uBlock Origin is not running in private tabs.",
+            color = Aki.Ink, fontSize = 13.sp, modifier = Modifier.weight(1f).padding(start = 10.dp),
+        )
+        Text(
+            "Try again", color = Aki.D2, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { app.adBlocker.retryPrivate() }.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
     }
 }
 

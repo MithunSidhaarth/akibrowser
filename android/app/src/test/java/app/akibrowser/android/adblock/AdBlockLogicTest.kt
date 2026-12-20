@@ -112,8 +112,31 @@ class AdBlockLogicTest {
     @Test
     fun labelsSayOnlyWhatIsTrue() {
         assertEquals("uBlock Origin is starting", AdBlockStatus.Starting.label())
-        assertEquals("uBlock Origin 1.77.4 is on", AdBlockStatus.On("1.77.4").label())
+        assertEquals("uBlock Origin 1.77.4 is on", AdBlockStatus.On("1.77.4", privateTabs = true).label())
         assertEquals("uBlock Origin isn't running: couldn't install", AdBlockStatus.Off("couldn't install").label())
+    }
+
+    @Test
+    fun theLabelSaysSoWhenItIsNotOnInPrivateTabs() {
+        assertEquals("uBlock Origin 1.77.4 is on, but not in private tabs", AdBlockStatus.On("1.77.4", privateTabs = false).label())
+    }
+
+    @Test
+    fun missingInPrivateIsOnlyTrueWhenOnButNotPrivate() {
+        assertTrue(uboMissingInPrivateTabs(AdBlockStatus.On("1.77.4", privateTabs = false)))
+        assertFalse(uboMissingInPrivateTabs(AdBlockStatus.On("1.77.4", privateTabs = true)))
+        assertFalse(uboMissingInPrivateTabs(AdBlockStatus.Starting))
+        assertFalse(uboMissingInPrivateTabs(AdBlockStatus.Off("couldn't install")))
+    }
+
+    @Test
+    fun onlyRealWebPagesAreReloadedLate() {
+        assertTrue(needsLateReload("http://example.com"))
+        assertTrue(needsLateReload("https://example.com/path"))
+        assertFalse(needsLateReload(""))
+        assertFalse(needsLateReload("about:blank"))
+        assertFalse(needsLateReload("data:text/html,x"))
+        assertFalse(needsLateReload("httpx://example.com"))
     }
 
     @Test
@@ -138,7 +161,7 @@ class AdBlockLogicTest {
 
     @Test
     fun adNoteSaysUboBlocksArentInTheCount() {
-        assertEquals("uBlock Origin 1.77.4 is on. The ads it blocks aren't counted above.", shieldAdNote(AdBlockStatus.On("1.77.4")))
+        assertEquals("uBlock Origin 1.77.4 is on. The ads it blocks aren't counted above.", shieldAdNote(AdBlockStatus.On("1.77.4", privateTabs = true)))
         assertEquals("uBlock Origin is starting.", shieldAdNote(AdBlockStatus.Starting))
         assertEquals(
             "uBlock Origin isn't running: couldn't turn on. Only tracking protection is on.",

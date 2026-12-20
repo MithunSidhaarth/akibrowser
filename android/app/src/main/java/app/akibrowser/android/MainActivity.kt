@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
         app.browser.applySchedule(this)
         app.handoff.refresh()
         app.adBlocker.maybeUpdate()
+        app.adBlocker.retryPrivate()
     }
 
     override fun onStop() {
