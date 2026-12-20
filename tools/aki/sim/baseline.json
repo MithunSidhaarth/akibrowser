@@ -22,8 +22,6 @@
  "anim-noncompositor|src/aki/newtab/themes/spatial-orb.html|@keyframes morph animates border-radius",
  "anim-noncompositor|src/aki/newtab/themes/spatial-sheets.html|transition on filter | transition:transform 1s var(--aki-spring),opacity 1s,filter 1s",
  "anim-noncompositor|src/aki/v2/aki-looks.css|transition on background-image | transition: background-image var(--aki-dur-3) ease",
- "anim-noncompositor|src/aki/v2/aki-looks.css|transition on ease) | transition: transform var(--aki-dur-2) var(--aki-spring, ease), opacit",
- "anim-noncompositor|src/aki/v2/aki-looks.css|transition on max-height, ease) | transition: max-height var(--aki-dur-3) var(--aki-spring, ease), opaci",
  "anim-noncompositor|src/aki/v2/aki-v2.css|transition on ease) | transition: opacity var(--aki-dur-2, 180ms) ease, transform var(--aki-",
  "anim-noncompositor|src/aki/welcome/aki-welcome.css|@keyframes aki-cta-shine animates background-position",
  "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on background-color | transition: rotate 0.45s cubic-bezier(0.3, 1.5, 0.4, 1), background-co",

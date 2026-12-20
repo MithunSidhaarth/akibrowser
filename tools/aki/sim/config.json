@@ -9,7 +9,7 @@
     "workbench",
     "harbour"
   ],
-  "testFloor": 64,
+  "testFloor": 59,
   "viewports": [
     [
       1440,
@@ -32,5 +32,5 @@
   "fcpBudgetMs": 100,
   "idleMs": 1500,
   "idleRafMax": 15,
-  "_testFloorNote": "72 -> 64 on 2026-12-20 (RC1): tests of deleted code went with it (Chrome UA fallback -5, Rewind -1, Page Watch -1, Compare tabs -1). Raise it when tests are added; never lower it for any other reason."
+  "_testFloorNote": "72 -> 59 on 2026-12-20 (RC1): tests of deleted code went with it (Chrome UA fallback -5, Rewind -1, Page Watch -1, Compare tabs -1, Aki cursor -5). Raise it when tests are added; never lower it for any other reason."
 }
