@@ -238,18 +238,18 @@
     async search(q) {
       q = String(q || "").trim();
       if (!q) return;
-      // The start-page bar always searches Google (user's choice, 2026-12-11),
-      // whatever the browser's default engine is. Use the built-in Google
-      // engine when it is installed so its usual params are kept.
-      let sub = null;
+      // Use the browser's default search engine, whatever the user chose — a
+      // privacy-first browser must not quietly send every start-page query to
+      // Google (C-32). getSubmission keeps the engine's normal params. The
+      // caller awaits nothing (it only checks that the returned promise is
+      // truthy), so this does its own navigation.
       try {
-        const engine = await Services.search.getEngineByName("Google");
-        sub = engine && engine.getSubmission(q);
+        const engine = await Services.search.getDefault();
+        const sub = engine && engine.getSubmission(q);
+        if (sub) navigate(sub.uri.spec, sub.postData);
       } catch (e) {
-        console.error("aki-newtab: google engine", e);
+        console.error("aki-newtab: default search engine", e);
       }
-      if (sub) navigate(sub.uri.spec, sub.postData);
-      else navigate("https://www.google.com/search?q=" + encodeURIComponent(q));
     },
   };
 
