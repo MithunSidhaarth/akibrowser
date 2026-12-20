@@ -102,6 +102,71 @@ export function isRiskyDownload(name) {
   return RISKY.has(extOf(n));
 }
 
+// --------------------------------------------------------- ad-block health (N1)
+
+/** The bundled ad blocker's add-on ID (distribution/extensions file name). */
+export const UBO_ID = "uBlock0@raymondhill.net";
+
+/**
+ * The permission string Gecko stores when an add-on is allowed to run in
+ * private windows (Extension.sys.mjs:177, PRIVATE_ALLOWED_PERMISSION). We
+ * read it rather than hard-code a boolean so the check reflects the real
+ * grant, which the force_installed + private_browsing policy re-applies on
+ * every startup (Extension.sys.mjs:4360-4381).
+ */
+export const PRIVATE_PERMISSION = "internal:privateBrowsingAllowed";
+
+/**
+ * Fold the two Gecko objects we can read for uBlock Origin into a plain
+ * snapshot the health check can reason about without any Gecko APIs.
+ *
+ * @param {object|null} addon  AddonManager.getAddonByID result (null if absent)
+ * @param {object|null} perms  ExtensionPermissions.get result, or null
+ * @returns {object|null} null when the add-on is missing
+ */
+export function adblockSnapshot(addon, perms) {
+  if (!addon) {
+    return null;
+  }
+  return {
+    active: !!addon.isActive,
+    userDisabled: !!addon.userDisabled,
+    privateAllowed: !!perms && (perms.permissions || []).includes(PRIVATE_PERMISSION),
+  };
+}
+
+/**
+ * Decide whether ads are actually being blocked, from a snapshot.
+ *
+ *  missing — not installed (shipping bundle failed to land): offer install.
+ *  off     — the user turned it off on purpose: their choice, no warning.
+ *  broken  — installed but not running (blocklisted, broke on update): ads
+ *            are back without the user choosing it, so warn and open add-ons.
+ *  ok      — running.
+ *
+ * `privateWindows` says whether it is allowed to run in private windows, so
+ * the start page / Settings can show it; we do not toast on it (the policy
+ * keeps it true, and disabling under the policy throws).
+ */
+export function adblockHealth(s) {
+  if (!s) {
+    return { state: "missing", fix: "install", privateWindows: false };
+  }
+  if (s.userDisabled) {
+    return { state: "off", fix: null, privateWindows: s.privateAllowed };
+  }
+  if (!s.active) {
+    return { state: "broken", fix: "open-addons", privateWindows: s.privateAllowed };
+  }
+  return { state: "ok", fix: null, privateWindows: s.privateAllowed };
+}
+
+/** User-facing copy for the states that mean ads are not being blocked. */
+export const ADBLOCK_WARNINGS = {
+  missing: "uBlock Origin isn't installed, so ads aren't blocked.",
+  broken: "uBlock Origin is installed but can't run, so ads aren't blocked.",
+};
+
 // ---------------------------------------------------------------- permissions
 
 export const EXPIRING_PERMS = ["camera", "microphone", "geo", "desktop-notification", "screen", "xr"];

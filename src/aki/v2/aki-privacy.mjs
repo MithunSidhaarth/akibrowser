@@ -23,12 +23,23 @@
  *     the Archive unless you click.
  */
 
-import { EXPIRING_PERMS, expiryMs, isRiskyDownload, sweepDue } from "chrome://browser/content/aki/aki-v2-logic.mjs";
+import {
+  ADBLOCK_WARNINGS,
+  EXPIRING_PERMS,
+  UBO_ID,
+  adblockHealth,
+  adblockSnapshot,
+  expiryMs,
+  isRiskyDownload,
+  sweepDue,
+} from "chrome://browser/content/aki/aki-v2-logic.mjs";
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   ContentBlockingAllowList: "resource://gre/modules/ContentBlockingAllowList.sys.mjs",
   Downloads: "resource://gre/modules/Downloads.sys.mjs",
+  ExtensionPermissions: "resource://gre/modules/ExtensionPermissions.sys.mjs",
   LoginBreaches: "resource:///modules/LoginBreaches.sys.mjs",
 });
 
@@ -299,6 +310,91 @@ export function initPrivacy(U, bus, { firstWindow }) {
     } catch (e) {
       console.error("Aki: dead-link bar", e);
     }
+  }
+
+  // ------------------------------------------------ N1 ad-block health
+
+  // uBlock Origin ships inside the installer (distribution/, see
+  // src/zen/distribution/moz.build). This check does NOT install or repair
+  // anything on its own: if ads have silently come back (the add-on is
+  // blocklisted, broke on an update, or the bundle failed to land) it shows
+  // one toast with the one action that fixes it. Turning it off stays the
+  // user's choice and is never warned about.
+  //
+  // Event-driven, never polled: it runs once at startup and again only when
+  // AddonManager reports uBO changing. Each run waits for an idle slot so it
+  // adds no work to window load (quality-bar performance budget).
+
+  async function readAdblockHealth() {
+    let addon = null;
+    let perms = null;
+    try {
+      addon = await lazy.AddonManager.getAddonByID(UBO_ID);
+      if (addon) {
+        perms = await lazy.ExtensionPermissions.get(UBO_ID);
+      }
+    } catch (e) {
+      console.error("Aki: ad-block health read", e);
+    }
+    return adblockHealth(adblockSnapshot(addon, perms));
+  }
+
+  function installUbo() {
+    (async () => {
+      try {
+        const install = await lazy.AddonManager.getInstallForURL(
+          "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
+          { telemetryInfo: { source: "aki" } }
+        );
+        await install.install();
+      } catch (e) {
+        console.error("Aki: uBO install", e);
+        U.toast("Couldn't install uBlock Origin. Open Add-ons to add it.", [
+          ["Open add-ons", () => win.openTrustedLinkIn("about:addons", "tab")],
+        ]);
+      }
+    })();
+  }
+
+  let checkPending = false;
+  function scheduleAdblockCheck() {
+    if (checkPending) {
+      return;
+    }
+    checkPending = true;
+    win.requestIdleCallback(async () => {
+      checkPending = false;
+      // One window shows the toast, not every open window.
+      if (Services.wm.getMostRecentBrowserWindow() !== win) {
+        return;
+      }
+      const health = await readAdblockHealth();
+      const text = ADBLOCK_WARNINGS[health.state];
+      if (!text) {
+        return;
+      }
+      const action =
+        health.fix === "install"
+          ? ["Install", installUbo]
+          : ["Open add-ons", () => win.openTrustedLinkIn("about:addons", "tab")];
+      U.toast(text, [action], 12000);
+    });
+  }
+
+  // The start page and Settings read the live state; always fresh.
+  bus.expose("adblockHealth", () => readAdblockHealth());
+
+  // Safe mode disables all add-ons, so uBO being off is expected, not a fault.
+  if (firstWindow && !Services.appinfo.inSafeMode) {
+    const addonListener = {
+      onEnabled: a => a.id === UBO_ID && scheduleAdblockCheck(),
+      onDisabled: a => a.id === UBO_ID && scheduleAdblockCheck(),
+      onInstalled: a => a.id === UBO_ID && scheduleAdblockCheck(),
+      onUninstalled: a => a.id === UBO_ID && scheduleAdblockCheck(),
+    };
+    lazy.AddonManager.addAddonListener(addonListener);
+    win.addEventListener("unload", () => lazy.AddonManager.removeAddonListener(addonListener), { once: true });
+    scheduleAdblockCheck();
   }
 
   return { toggleShield, openSweep };
