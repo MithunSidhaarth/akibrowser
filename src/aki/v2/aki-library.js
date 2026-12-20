@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// Library page: highlights (F3) and Page Watch (R2). Reads the same
+// Library page: highlights (F3). Reads the same
 // profile stores the window modules write (AkiStore), so edits here show up
 // everywhere. Page text is shown with textContent only.
 
@@ -23,7 +23,6 @@ const el = (tag, cls, text) => {
 const when = t => new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 const hl = await AkiStore.open("highlights", { pages: {} });
-const watch = await AkiStore.open("watch", { items: [] });
 
 function openUrl(url) {
   const w = Services.wm.getMostRecentWindow("navigator:browser");
@@ -89,46 +88,6 @@ function renderHighlights() {
   }
 }
 
-function renderWatch() {
-  const list = $("watch-list");
-  list.replaceChildren();
-  for (const it of [...watch.data.items].sort((a, b) => (b.changes[0]?.t || b.t) - (a.changes[0]?.t || a.t))) {
-    const card = el("article", "aki-card");
-    const head = el("header");
-    const stop = el("button", "", "Stop watching");
-    stop.addEventListener("click", () => {
-      watch.data.items = watch.data.items.filter(x => x !== it);
-      watch.save();
-      renderWatch();
-    });
-    head.append(link(it.url, it.title || it.url), stop);
-    card.append(head, el("p", "meta", `Watching: “${it.text.slice(0, 120)}” · checked ${when(it.checked || it.t)}${it.needsVisit ? " · re-checked when you open the page" : ""}`));
-    for (const c of it.changes.slice(0, 5)) {
-      const p = el("p", "chg");
-      const tag = el("span", c.kind === "drop" ? "drop" : "", c.kind === "drop" ? "Price drop · " : c.kind === "rise" ? "Price up · " : "Changed · ");
-      p.append(tag, document.createTextNode(`${c.from.slice(0, 60)} → ${c.to.slice(0, 60)} · ${when(c.t)}`));
-      card.appendChild(p);
-    }
-    it.unread = false;
-    list.appendChild(card);
-  }
-  watch.save();
-  if (!list.children.length) {
-    list.appendChild(el("p", "aki-empty", "Nothing watched yet. Right-click a page and choose “Watch part of this page…”."));
-  }
-}
-
-function show(which) {
-  $("hl").hidden = which !== "hl";
-  $("watch").hidden = which !== "watch";
-  $("tab-hl").setAttribute("aria-pressed", String(which === "hl"));
-  $("tab-watch").setAttribute("aria-pressed", String(which === "watch"));
-  if (which === "watch") {
-    renderWatch();
-  }
-}
-$("tab-hl").addEventListener("click", () => show("hl"));
-$("tab-watch").addEventListener("click", () => show("watch"));
 $("q").addEventListener("input", renderHighlights);
 hl.onChange(renderHighlights);
 renderHighlights();

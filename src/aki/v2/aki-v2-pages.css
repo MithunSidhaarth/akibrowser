@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* Shared styles for Aki's own pages: Library and Capture editor. */
+/* Shared styles for Aki's own pages: the Library. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#ffffff, #0d0b12);
@@ -69,11 +69,6 @@ button:focus-visible {
   background: var(--dawn);
   margin: 14px 0 24px;
 }
-.aki-lib nav {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 24px;
-}
 .aki-lib h2 {
   font-size: 20px;
   margin: 28px 0 12px;
@@ -111,14 +106,6 @@ button:focus-visible {
   color: var(--mute);
   font-size: 13px;
 }
-.aki-card .chg {
-  margin-top: 8px;
-  font-size: 14px;
-}
-.aki-card .drop {
-  color: #1f9d55;
-  font-weight: 600;
-}
 .aki-empty {
   color: var(--mute);
 }
@@ -130,61 +117,4 @@ button:focus-visible {
   border: 1px solid var(--line);
   background: var(--card);
   font-size: 16px;
-}
-
-/* Capture editor */
-.aki-capture-page {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-.aki-bar {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
-}
-.aki-tools,
-.aki-actions {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.aki-tools input[type="color"] {
-  width: 36px;
-  height: 36px;
-  border: 0;
-  background: none;
-}
-.aki-stage {
-  flex: 1;
-  overflow: auto;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: var(--card);
-}
-.aki-stage canvas {
-  max-width: 100%;
-  height: auto;
-  border-radius: 10px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
-  cursor: crosshair;
-}
-.aki-status {
-  margin: 0;
-  padding: 8px 16px;
-  color: var(--mute);
-  min-height: 1.5em;
-}
-.aki-text-input {
-  position: fixed;
-  z-index: 5;
-  min-width: 160px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  border: 1px solid #ee7fc0;
-  background: var(--bg);
 }

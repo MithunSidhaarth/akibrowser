@@ -324,7 +324,6 @@ AI is a verb you choose; nothing runs or is sent until you ask.
 | TL;DR | Alt+Shift+S | on device (extractive, 5 sentences in page order) |
 | Recall | Alt+Shift+R | on device; `<profile>/aki-recall.json`, newest 3000 pages, title + first ~2500 chars; never private windows or AI sites; cleared with history, when turned off, or Settings → Clear Recall |
 | Tidy tabs | right-click a tab, or the card | on device; preview → Apply makes Zen folders → Undo unpacks and unpins; can close duplicates (Undo reopens) |
-| Compare tabs | select 2–6 tabs → right-click → Compare | on device (price, rating, weight, battery, screen, storage, memory; best per row) |
 | Ask about selection / Rewrite | right-click selected text / a text box | sends the text to your AI with the instruction pre-filled |
 
 Files: `src/aki/ai/AkiAI.mjs` (window: menus, keys, card, toast),
@@ -420,13 +419,11 @@ Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
 | F1 Media hub | Alt+Shift+M | `aki-boost.mjs` | Play/pause, mute, per-tab volume, Only this, speed, Skip silence. |
 | F2 Side apps | strip above sidebar foot buttons | `aki-tools.mjs` | Remote `<browser>` in a floating panel, `messagemanagergroup=aki-sideapps`, per-space option. |
 | F3 Highlights & notes | Alt+Shift+H, right-click; Library Alt+Shift+J | `aki-tools.mjs`, `aki-library.*` | Text-quote anchors re-applied on visit; Markdown export. |
-| F4 Capture studio | Alt+Shift+C, right-click "Capture…" | `aki-capture.mjs`, `aki-capture.*` | Visible / full page (≤20k px) / region / 5–10 s WebM clip; editor with arrow, box, text, pixelate, undo, copy, save. |
 | F5 Shelf | drag anything, Alt+Shift+B | `aki-tools.mjs` | Above sidebar foot; unpinned items expire after 24 h; last 3 downloads draggable as files. |
 | F6 Dark everywhere | Settings, Alt+Shift+D per site | child `#dark` | Invert filter only on light pages without their own dark scheme. |
 | F7 Video tools | S/D/R on page; Media hub | child | Speed 0.25–4×, Skip silence (RMS on an AnalyserNode), auto picture-in-picture on tab switch (pip.yaml). |
 | F8 Space snapshots | Alt+Shift+Y, space menu | `aki-spaces-plus.mjs` | Add / Roll back; evening auto snapshot after 7 pm. |
-| R2 Page Watch | Alt+Shift+W, right-click | `aki-tools.mjs` | Pick an element; re-fetched every 30 min, re-read on visit; price drop alerts via the OS. Script-built parts only update on visit. |
-| R3 Universal undo | Alt+Shift+Z | `aki-spaces-plus.mjs` | Closed tab, tab move, deleted space. Typed-text rescue: encrypted with OSKeyStore, 1 h, offered by a bar when the page returns. Never password/card/OTP fields. |
+| R3 Typed-text rescue | opt-in (Settings) | `aki-spaces-plus.mjs` | Off by default. Text typed into long fields is encrypted with OSKeyStore, kept 1 h, offered by a bar when the page returns. Never password/card/OTP fields. |
 | R4 Beam | Alt+Shift+E, tab menu, space menu | `aki-beam.mjs`, `AkiBeamServer.sys.mjs` | Local `nsIServerSocket` HTTP server, 128-bit one-time token in a QR, 10 min; phone gets links/file and can send link/text/file back. Plain HTTP on the LAN (not end-to-end encrypted); Windows firewall may ask once. QR: vendored qrcode-generator 1.4.4 (MIT) in `src/zen/vendor/aki-qrcode.mjs`. |
 | R7 Dead-link rescue | automatic | `aki-privacy.mjs` | 404/410/5xx or DNS/refused/timeout → bar → `web.archive.org/web/2/<url>`. |
 | Looks | Settings → Look | `aki-looks.mjs/.css` | orbit (default), crystal, hairline, depth, classic. |

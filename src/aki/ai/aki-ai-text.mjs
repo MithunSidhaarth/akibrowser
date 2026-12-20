@@ -3,8 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /**
- * Aki AI — the on-device text helpers behind Ask this page, TL;DR, Recall,
- * Tidy tabs and Compare tabs. Pure functions with no browser APIs, so they
+ * Aki AI — the on-device text helpers behind Ask this page, TL;DR, Recall
+ * and Tidy tabs. Pure functions with no browser APIs, so they
  * are unit-tested in tools/aki/tests/ai-text.test.mjs and shared by the
  * window module (chrome://browser/content/aki/aki-ai-text.mjs) and the
  * Recall store (resource:///modules/aki/aki-ai-text.mjs).
@@ -521,134 +521,6 @@ function groupName(members) {
     return common.slice(0, 2).map(titleCase).join(" ");
   }
   return [...hosts].slice(0, 2).map(siteName).join(" + ") || "Group";
-}
-
-// ----------------------------------------------------------- Compare tabs
-
-const SPEC_RULES = [
-  {
-    key: "price",
-    label: "Price",
-    better: "low",
-    re: /(?:[$€£₹¥]\s?\d{1,3}(?:[,\s]\d{3})*(?:\.\d{1,2})?|\d{1,3}(?:[,\s]\d{3})*(?:\.\d{1,2})?\s?(?:USD|EUR|GBP|INR|Rs\.?))/i,
-    num: s => parseFloat(s.replace(/[^\d.]/g, "")),
-  },
-  {
-    key: "rating",
-    label: "Rating",
-    better: "high",
-    re: /\b([0-4](?:\.\d)?|5(?:\.0)?)\s?(?:\/\s?5|out of 5|stars?)\b/i,
-    num: s => parseFloat(s),
-  },
-  { key: "weight", label: "Weight", better: "low", re: /\b\d+(?:\.\d+)?\s?(?:kg|g|lbs?|oz)\b/i, num: weightGrams },
-  {
-    key: "battery",
-    label: "Battery",
-    better: "high",
-    re: /\b\d+(?:\.\d+)?\s?(?:hours?|hrs?|h|Wh|mAh)\b/i,
-    num: s => parseFloat(s),
-    near: /batter/i,
-  },
-  { key: "screen", label: "Screen", better: null, re: /\b\d{1,2}(?:\.\d)?\s?(?:-?inch(?:es)?|in\b|″|")/i, num: s => parseFloat(s) },
-  { key: "storage", label: "Storage", better: "high", re: /\b\d+\s?(?:TB|GB)\s?(?:SSD|storage|NVMe|HDD)\b/i, num: storageGB },
-  { key: "memory", label: "Memory", better: "high", re: /\b\d+\s?GB\s?(?:RAM|memory|unified memory|LPDDR\d?x?|DDR\d)\b/i, num: s => parseFloat(s) },
-];
-
-function weightGrams(s) {
-  const n = parseFloat(s);
-  if (/kg/i.test(s)) return n * 1000;
-  if (/lb/i.test(s)) return n * 453.6;
-  if (/oz/i.test(s)) return n * 28.35;
-  return n;
-}
-function storageGB(s) {
-  const n = parseFloat(s);
-  return /TB/i.test(s) ? n * 1024 : n;
-}
-
-/** Pull price, rating, weight, battery, screen, storage, memory out of page text. */
-export function extractSpecs(text) {
-  const t = String(text || "").replace(/\s+/g, " ");
-  const out = {};
-  for (const r of SPEC_RULES) {
-    let m = null;
-    if (r.near) {
-      // Prefer a match within 60 chars of the hint word ("battery").
-      const re = new RegExp(r.re.source, "gi");
-      let x;
-      while ((x = re.exec(t))) {
-        const around = t.slice(Math.max(0, x.index - 60), x.index + x[0].length + 60);
-        if (r.near.test(around)) {
-          m = x;
-          break;
-        }
-      }
-    } else {
-      m = t.match(r.re);
-    }
-    if (m) {
-      const value = m[0].trim();
-      const n = r.num(value);
-      if (Number.isFinite(n) && n > 0) {
-        out[r.key] = { value, n };
-      }
-    }
-  }
-  return out;
-}
-
-/**
- * Build compare rows across pages. Each row marks the best page when the
- * spec has an obvious direction (cheaper, lighter, longer battery…).
- * @param {{title:string, specs:object}[]} items
- * @returns {{key:string,label:string,cells:(string|null)[],best:number}[]}
- *   only rows at least two pages have; best = -1 when there is no winner.
- */
-export function compareRows(items) {
-  const rows = [];
-  for (const r of SPEC_RULES) {
-    const cells = items.map(it => (it.specs && it.specs[r.key]) || null);
-    if (cells.filter(Boolean).length < 2) {
-      continue;
-    }
-    let best = -1;
-    if (r.better) {
-      let bv = null;
-      cells.forEach((c, i) => {
-        if (!c) return;
-        if (bv === null || (r.better === "low" ? c.n < bv : c.n > bv)) {
-          bv = c.n;
-          best = i;
-        }
-      });
-      // No winner if they tie.
-      if (cells.filter(c => c && c.n === bv).length > 1) {
-        best = -1;
-      }
-    }
-    rows.push({ key: r.key, label: r.label, cells: cells.map(c => (c ? c.value : null)), best });
-  }
-  return rows;
-}
-
-/** One-line verdict from compare rows: which page wins the most rows. */
-export function compareVerdict(items, rows) {
-  const wins = items.map(() => []);
-  for (const r of rows) {
-    if (r.best >= 0) {
-      wins[r.best].push(r.label.toLowerCase());
-    }
-  }
-  let top = -1;
-  wins.forEach((w, i) => {
-    if (w.length && (top < 0 || w.length > wins[top].length)) {
-      top = i;
-    }
-  });
-  if (top < 0) {
-    return "";
-  }
-  return `${clip(items[top].title, 48)} leads on ${wins[top].join(", ")}.`;
 }
 
 // ------------------------------------------------------------- providers

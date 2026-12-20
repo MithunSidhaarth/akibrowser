@@ -73,7 +73,7 @@ let JSWINDOWACTORS = {
     safeForUntrustedWebProcess: true,
     enablePreference: "zen.view.drag-window-from-content",
   },
-  // Aki AI: reads the page for Ask / TL;DR / Compare / Recall (on-device),
+  // Aki AI: reads the page for Ask / TL;DR / Recall (on-device),
   // and fills the message box on the user's chosen AI site. See
   // src/zen/aki-ai/actors/AkiAIChild.sys.mjs.
   AkiAI: {
@@ -92,7 +92,7 @@ let JSWINDOWACTORS = {
     enablePreference: "aki.ai.enabled",
   },
   // Aki v2: volume booster, video tools, Dark everywhere, highlights, Page
-  // Watch picker, snapshot scroll and Universal undo text. See
+  // Watch picker, snapshot scroll and typed-text rescue. See
   // src/zen/aki-v2/actors/AkiPageChild.sys.mjs.
   AkiPage: {
     parent: {

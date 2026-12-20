@@ -7,7 +7,7 @@
  * top-level http(s) page; it does nothing until asked, except:
  *  - video keys (S slower, D faster, R reset) when aki.video.keys is on and
  *    focus is not in a text field;
- *  - remembering what you type in long text fields for Universal undo
+ *  - remembering what you type in long text fields for typed-text rescue
  *    (never password, card or one-time-code fields; never in private windows);
  *  - re-applying your highlights and the darkening when a page loads;
  *  - clean links: a click on a Google/Facebook/Reddit/YouTube redirect hop
@@ -20,11 +20,8 @@
  *  AkiPage:Dark {on, strength}     Dark everywhere
  *  AkiPage:Highlight {color}       wrap the selection, return its anchor
  *  AkiPage:ApplyHighlights {items} paint stored highlights
- *  AkiPage:Pick                    let the user click an element (Page Watch)
  *  AkiPage:Scroll {y?}             read or set scroll position (snapshots)
- *  AkiPage:Dims                    page size for full-page capture
- *  AkiPage:Text {selector}         text of an element (Page Watch on visit)
- *  AkiPage:Fill {key, value}       put rescued text back (Universal undo)
+ *  AkiPage:Fill {key, value}       put rescued text back (typed-text rescue)
  *
  * STATUS: written against Gecko's JSWindowActor/Xray APIs; needs a build to
  * verify (CLAUDE.md §6).
@@ -46,7 +43,6 @@ export class AkiPageChild extends JSWindowActorChild {
   #skipState = new WeakMap();
   #darkSheet = null;
   #typedTimer = 0;
-  #picker = null;
 
   // ------------------------------------------------------------ events
 
@@ -93,31 +89,11 @@ export class AkiPageChild extends JSWindowActorChild {
         return this.#highlightSelection(d.color);
       case "AkiPage:ApplyHighlights":
         return this.#applyHighlights(d.items || []);
-      case "AkiPage:Pick":
-        return this.#pick();
       case "AkiPage:Scroll":
         if (typeof d.y === "number") {
           this.contentWindow.scrollTo(0, d.y);
         }
         return { y: this.contentWindow.scrollY, h: this.document.documentElement?.scrollHeight || 0 };
-      case "AkiPage:Dims": {
-        const el = this.document.documentElement;
-        return {
-          w: Math.max(el?.scrollWidth || 0, this.contentWindow.innerWidth),
-          h: Math.min(Math.max(el?.scrollHeight || 0, this.contentWindow.innerHeight), 20000),
-          x: this.contentWindow.scrollX,
-          y: this.contentWindow.scrollY,
-          vw: this.contentWindow.innerWidth,
-          vh: this.contentWindow.innerHeight,
-        };
-      }
-      case "AkiPage:Text": {
-        let el = null;
-        try {
-          el = this.document.querySelector(d.selector);
-        } catch (e) {}
-        return el ? String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 2000) : null;
-      }
       case "AkiPage:Fill":
         return this.#fill(d.key, d.value);
     }
@@ -403,59 +379,6 @@ export class AkiPageChild extends JSWindowActorChild {
     return n;
   }
 
-  // ------------------------------------------------------ Page Watch picker
-
-  #pick() {
-    if (this.#picker) {
-      return this.#picker.promise;
-    }
-    const doc = this.document;
-    const win = this.contentWindow;
-    const box = doc.createElement("div");
-    box.style.cssText =
-      "position:fixed;pointer-events:none;z-index:2147483647;border:2px solid #EE7FC0;border-radius:6px;" +
-      "background:rgba(238,127,192,.12);transition:all .08s";
-    const tip = doc.createElement("div");
-    tip.textContent = "Click the part of the page to watch · Esc to cancel";
-    tip.style.cssText =
-      "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483647;background:#1a1624;color:#fff;" +
-      "font:600 13px system-ui;padding:8px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3)";
-    doc.documentElement.append(box, tip);
-    let target = null;
-    const { promise, resolve } = Promise.withResolvers();
-    const move = e => {
-      target = e.target;
-      const r = target.getBoundingClientRect();
-      Object.assign(box.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
-    };
-    const done = result => {
-      win.removeEventListener("mousemove", move, true);
-      win.removeEventListener("click", click, true);
-      win.removeEventListener("keydown", key, true);
-      box.remove();
-      tip.remove();
-      this.#picker = null;
-      resolve(result);
-    };
-    const click = e => {
-      e.preventDefault();
-      e.stopPropagation();
-      const el = e.target;
-      done({ selector: this.#selectorFor(el), text: String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 2000) });
-    };
-    const key = e => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        done(null);
-      }
-    };
-    win.addEventListener("mousemove", move, true);
-    win.addEventListener("click", click, true);
-    win.addEventListener("keydown", key, true);
-    this.#picker = { promise };
-    return promise;
-  }
-
   #selectorFor(el) {
     const parts = [];
     for (let n = el; n && n.nodeType === 1 && n !== this.document.documentElement; n = n.parentElement) {
@@ -491,7 +414,7 @@ export class AkiPageChild extends JSWindowActorChild {
     }
   }
 
-  // --------------------------------------------------- Universal undo: text
+  // --------------------------------------------------- typed-text rescue
 
   #fieldKey(el) {
     return [el.localName, el.name || "", el.id || "", el.form?.action || ""].join("|");
@@ -520,7 +443,7 @@ export class AkiPageChild extends JSWindowActorChild {
   }
 
   #typed(el) {
-    if (!Services.prefs.getBoolPref("aki.undo.text", true) || !this.#rescuable(el)) {
+    if (!Services.prefs.getBoolPref("aki.undo.text", false) || !this.#rescuable(el)) {
       return;
     }
     this.contentWindow.clearTimeout(this.#typedTimer);

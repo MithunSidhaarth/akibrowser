@@ -6,8 +6,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   tokenize, stem, splitSentences, readingTime, clip, askPassages, summarize,
-  timeWindow, recallSearch, snippet, clusterTabs, normalUrl, extractSpecs,
-  compareRows, compareVerdict, PROVIDERS, providerFor, isProviderUrl,
+  timeWindow, recallSearch, snippet, clusterTabs, normalUrl,
+  PROVIDERS, providerFor, isProviderUrl,
   rewritePrompt, pagePrompt,
 } from "../../../src/aki/ai/aki-ai-text.mjs";
 
@@ -125,25 +125,6 @@ test("normalUrl strips hash and trailing slash", () => {
   assert.equal(normalUrl("https://a.com/x/#y"), "https://a.com/x");
   assert.equal(normalUrl("https://a.com/"), "https://a.com/");
   assert.equal(normalUrl("not a url"), "not a url");
-});
-
-test("extractSpecs + compareRows + verdict", () => {
-  const a = extractSpecs("Laptop A. $1,299. Weight 1.24 kg. Battery life up to 18 hours. 16GB RAM, 512GB SSD. 4.5 out of 5");
-  const b = extractSpecs("Laptop B costs $999 and weighs 1.6kg. The battery gives 12 hours. 8GB RAM. 256GB SSD. 4.7 stars");
-  assert.equal(a.price.n, 1299);
-  assert.equal(b.weight.n, 1600);
-  assert.equal(a.battery.n, 18);
-  assert.equal(a.storage.n, 512);
-  const items = [{ title: "Laptop A", specs: a }, { title: "Laptop B", specs: b }];
-  const rows = compareRows(items);
-  const row = k => rows.find(r => r.key === k);
-  assert.equal(row("price").best, 1);
-  assert.equal(row("weight").best, 0);
-  assert.equal(row("battery").best, 0);
-  assert.equal(row("rating").best, 1);
-  assert.match(compareVerdict(items, rows), /^Laptop A leads on/);
-  assert.deepEqual(compareRows([{ title: "x", specs: {} }, { title: "y", specs: {} }]), []);
-  assert.equal(compareVerdict([], []), "");
 });
 
 test("providers and prompts", () => {

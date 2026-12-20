@@ -173,7 +173,7 @@ Branch for this environment if direct `main` push is blocked:
 - **Aki AI + design polish (v1, 2026-12-07, written, needs a build)**:
   right-click "Screenshot & ask <AI>" (user-chosen ChatGPT/Claude/Gemini/
   Perplexity, never auto-sends), Ask this page, TL;DR, Recall (on-device
-  index), Tidy tabs, Compare tabs, Rewrite; and six polish items behind
+  index), Tidy tabs, Rewrite; and six polish items behind
   `aki.design.polish`. `docs/aki-features.md` §9–10.
 - **Launch animation** (2026-12-07, written, needs a build): Apple-style
   Dawn Line mark reveal on the first window, built from the user's motion kits
@@ -183,9 +183,9 @@ Branch for this environment if direct `main` push is blocked:
 - **Aki v2 (2026-12-11, written, needs a build)**: 25 v2 items (booster,
   strict shield, expiring permissions, clean links, no
   cookie banners, safe downloads, password health, media hub, side apps,
-  highlights, capture studio, shelf, dark everywhere, video tools, snapshots,
-  4 looks + line icons/tint/motion/sounds) and Page Watch, Universal
-  undo, Beam, Dead-link rescue. `src/aki/v2/`, `src/zen/aki-v2/`,
+  highlights, shelf, dark everywhere, video tools, snapshots,
+  4 looks + line icons/tint/motion/sounds) and
+  Beam, Dead-link rescue. `src/aki/v2/`, `src/zen/aki-v2/`,
   `prefs/zen/aki-v2.yaml`. `docs/aki-features.md` §12.
 - Windows installer build has succeeded on CI (release, en-US only,
   debug-symbols disabled). Last known-good sha at that time: `6ffdf20`; latest green build: `d628691`

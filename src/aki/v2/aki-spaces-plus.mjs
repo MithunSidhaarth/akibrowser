@@ -8,8 +8,7 @@
  *  F8 Space snapshots — Alt+Shift+Y saves the tabs (order, pinned, scroll)
  *     of the current space; the same panel lists snapshots to restore. One
  *     automatic snapshot of every space each evening after 7 pm.
- *  R3 Universal undo — Alt+Shift+Z undoes the last browser action: closed
- *     tab, tab moved, space deleted. Separately, text you typed into a long
+ *  Typed-text rescue (opt-in, aki.undo.text) — text you typed into a long
  *     field is kept encrypted for an hour; if the page comes back (crash,
  *     wrong click, reload) a bar offers to put it back.
  */
@@ -17,10 +16,6 @@
 import { makeSnapshot, pruneSnapshots, eveningDue } from "chrome://browser/content/aki/aki-v2-logic.mjs";
 
 const { AkiStore } = ChromeUtils.importESModule("resource:///modules/aki/AkiStore.sys.mjs");
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
-  SessionStore: "resource:///modules/sessionstore/SessionStore.sys.mjs",
-});
 
 const TEXT_TTL = 60 * 60 * 1000;
 
@@ -137,79 +132,6 @@ export async function initSpaces(U, bus, { firstWindow }) {
     }, 10 * 60 * 1000);
   }
 
-  // ====================================================== R3 universal undo
-
-  const stack = [];
-  let replaying = false;
-  const push = (label, undo) => {
-    if (replaying) {
-      return;
-    }
-    stack.push({ label, undo, t: Date.now() });
-    if (stack.length > 50) {
-      stack.shift();
-    }
-  };
-
-  gBrowser.tabContainer.addEventListener("TabClose", e => {
-    const title = e.target.label;
-    push(`Reopen “${title}”`, () => lazy.SessionStore.undoCloseTab(win, 0));
-  });
-  gBrowser.tabContainer.addEventListener("TabMove", e => {
-    const tab = e.target;
-    const from = e.detail;
-    if (typeof from !== "number") {
-      return;
-    }
-    push("Put the tab back", () => gBrowser.moveTabTo(tab, { tabIndex: from }));
-  });
-
-  // Space deletion: wrap Zen's removeWorkspace to remember what was there.
-  const zen = ws();
-  if (zen && !zen._akiWrapped) {
-    const orig = zen.removeWorkspace.bind(zen);
-    zen.removeWorkspace = (id, ...rest) => {
-      const s = spaceById(id);
-      if (s && !replaying) {
-        const urls = spaceTabs(id).map(t => ({ url: t.linkedBrowser.currentURI.spec, pinned: t.pinned }));
-        const copy = { name: s.name, icon: s.icon, container: s.containerTabId || 0 };
-        push(`Bring back space “${s.name}”`, async () => {
-          const ns = await zen.createAndSaveWorkspace(copy.name, copy.icon, false, copy.container);
-          if (ns) {
-            await zen.changeWorkspace(ns);
-          }
-          for (const u of urls) {
-            const tab = gBrowser.addTrustedTab(u.url, { inBackground: true });
-            if (u.pinned) {
-              gBrowser.pinTab(tab);
-            }
-          }
-        });
-      }
-      return orig(id, ...rest);
-    };
-    zen._akiWrapped = true;
-  }
-
-  async function undo() {
-    const top = stack.pop();
-    if (!top) {
-      U.toast("Nothing to undo");
-      return;
-    }
-    replaying = true;
-    try {
-      await top.undo();
-      U.toast(top.label.replace(/^(\w)/, c => c.toUpperCase()) + " · done");
-    } catch (e) {
-      console.error("Aki undo", e);
-      U.toast("Couldn't undo that");
-    } finally {
-      replaying = false;
-    }
-  }
-  U.key("undo", "Z", "alt,shift", undo);
-
   // Typed text rescue.
   const pruneTexts = () => {
     const now = Date.now();
@@ -283,5 +205,5 @@ export async function initSpaces(U, bus, { firstWindow }) {
     menu.append(sep, snap);
   }
 
-  return { openSnapshots, undo };
+  return { openSnapshots };
 }

@@ -3,7 +3,7 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
 # Aki v2 (src/aki/v2, src/zen/aki-v2). User picked all 25 v2 items plus
-# Page Watch, Universal undo, Beam and Dead-link rescue (2026-12-11).
+# typed-text rescue, Beam and Dead-link rescue (2026-12-11).
 # Every Aki feature has its own pref so it can be switched off on its own.
 
 - name: aki.v2.enabled
@@ -113,7 +113,7 @@
 - name: aki.snapshots.evening
   value: true
 - name: aki.undo.text
-  value: true
+  value: false
 
 ## ------------------------------------------------------------ features
 - name: aki.dark.mode
@@ -124,8 +124,6 @@
   value: true
 - name: aki.shelf.enabled
   value: true
-- name: aki.watch.minutes
-  value: 30
 - name: aki.deadlink.enabled
   value: true
 
