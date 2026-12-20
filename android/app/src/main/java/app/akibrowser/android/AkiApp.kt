@@ -65,6 +65,14 @@ class AkiApp : Application() {
             .build()
         val settings = GeckoRuntimeSettings.Builder()
             .contentBlocking(blocking)
+            // S4: HTTPS-only in private tabs (a private tab never falls back to
+            // plain http). Normal tabs keep Gecko's https-first default — upgrade
+            // to https, fall back to http only if that fails — so no everyday
+            // site breaks. ponytail: a private tab hitting an http-only site gets
+            // Gecko's ERROR_HTTPS_ONLY with no custom "load anyway" page yet;
+            // open it in a normal tab. Add the error page (document.reloadWith
+            // HttpsOnlyException) when HTTPS_ONLY is turned on everywhere.
+            .allowInsecureConnections(GeckoRuntimeSettings.HTTPS_ONLY_PRIVATE)
             .aboutConfigEnabled(false)
             .consoleOutput(false)
             .build()

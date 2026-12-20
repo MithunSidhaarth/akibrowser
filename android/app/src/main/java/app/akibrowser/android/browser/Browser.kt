@@ -3,8 +3,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 package app.akibrowser.android.browser
 
+import android.content.ActivityNotFoundException
+import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -21,9 +27,13 @@ import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.WebResponse
 import android.os.Handler
 import android.os.Looper
+import java.io.File
+import java.io.InputStream
 import java.util.Calendar
+import java.util.concurrent.Executors
 
 /** One open tab: a Gecko session living in one space's cookie jar. */
 class Tab(val id: Long, val space: String, val private: Boolean, session: GeckoSession) {
@@ -71,6 +81,15 @@ class Browser(private val app: AkiApp) {
     /** A short message for the toast line (blocked by Focus, moved to a space...). */
     var toast by mutableStateOf<String?>(null)
 
+    /** A pending "open in another app?" confirmation (B12); null when nothing is waiting. */
+    var externalPrompt by mutableStateOf<ExternalPrompt?>(null)
+
+    /** True while a page (a video, usually) is showing full-screen; the UI goes immersive. */
+    var fullscreen by mutableStateOf(false)
+
+    /** A link to another app that Aki will open only after the user says yes. */
+    class ExternalPrompt(val uri: String, val scheme: String, val host: String)
+
     class Peek(val url: String, val space: String, val private: Boolean, val session: GeckoSession) {
         var title by mutableStateOf("")
         var progress by mutableIntStateOf(0)
@@ -105,6 +124,105 @@ class Browser(private val app: AkiApp) {
     fun loadHere(tab: Tab, url: String) {
         if (!isLoadable(url)) { toast = NOT_A_WEB_PAGE; return }
         app.adBlocker.gate.whenOpen { if (tab in tabs) tab.session.loadUri(url) }
+    }
+
+    /**
+     * Decides what happens when a page navigates to a non-web scheme (B12).
+     * Returns the answer for `onLoadRequest`: null lets Gecko handle an internal
+     * scheme, DENY means Aki dealt with it (loaded a web fallback, asked before
+     * leaving, or refused an unsafe link). Aki never silently launches an app.
+     */
+    private fun handleExternal(uri: String, tab: Tab): GeckoResult<AllowOrDeny>? = when (val link = classifyExternal(uri)) {
+        is ExternalLink.Internal -> null
+        is ExternalLink.StayInAki -> { loadHere(tab, link.httpsUrl); GeckoResult.fromValue(AllowOrDeny.DENY) }
+        is ExternalLink.Confirm -> { externalPrompt = ExternalPrompt(uri, link.scheme, link.host); GeckoResult.fromValue(AllowOrDeny.DENY) }
+        // Refuse silently, like a blocked pop-up: the dangerous nav just doesn't happen.
+        is ExternalLink.Refuse -> GeckoResult.fromValue(AllowOrDeny.DENY)
+    }
+
+    /**
+     * Opens [uri] in another app after the user confirmed. The intent is stripped
+     * to the minimum so a crafted link can't reach a private Activity or carry a
+     * URI grant: no explicit component or selector, only the BROWSABLE category,
+     * and plain NEW_TASK flags. A self-targeting intent is dropped. If no app can
+     * handle it, a toast says so. (B12 / R2-1 / R3-3.)
+     */
+    fun launchExternal(uri: String) {
+        externalPrompt = null
+        val intent = runCatching {
+            if (uri.startsWith("intent:", ignoreCase = true)) Intent.parseUri(uri, Intent.URI_INTENT_SCHEME)
+            else Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+        }.getOrNull() ?: run { toast = "Couldn't open that link"; return }
+        if (intent.`package` == app.packageName || intent.component?.packageName == app.packageName) {
+            toast = "Couldn't open that link"; return
+        }
+        intent.component = null
+        intent.selector = null
+        intent.addCategory(Intent.CATEGORY_BROWSABLE)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        try {
+            app.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            toast = "No app can open that link"
+        }
+    }
+
+    /** Drops the pending external-app confirmation (the user said no). */
+    fun dismissExternal() { externalPrompt = null }
+
+    // ---------- downloads (item 3) ----------
+
+    private val downloadIo = Executors.newSingleThreadExecutor()
+
+    /**
+     * Saves a file Gecko handed back instead of rendering (a .pdf, .zip, a
+     * download link). The body is streamed on a background thread — downloads can
+     * be large — straight into the public Downloads folder on Android 10+ (no
+     * permission needed with scoped storage) or, on older phones, into Aki's own
+     * external files folder (also permission-free). The name comes from the
+     * tested [downloadFileName]. A toast reports the start and the result.
+     */
+    private fun saveDownload(response: WebResponse) {
+        val name = downloadFileName(response.headers["Content-Disposition"], response.uri)
+        val mime = response.headers["Content-Type"]?.substringBefore(';')?.trim()?.ifBlank { null }
+        val body = response.body ?: run { toast = "Couldn't download $name"; return }
+        toast = "Downloading $name…"
+        downloadIo.execute {
+            val ok = runCatching { writeDownload(name, mime, body) }.getOrDefault(false)
+            main.post { toast = if (ok) "Saved $name" else "Couldn't download $name" }
+        }
+    }
+
+    /** Writes [body] to the Downloads folder (API 29+) or Aki's files (older). Closes [body]. */
+    private fun writeDownload(name: String, mime: String?, body: InputStream): Boolean = body.use { input ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, name)
+                mime?.let { put(MediaStore.Downloads.MIME_TYPE, it) }
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val resolver = app.contentResolver
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
+            resolver.openOutputStream(uri)?.use { input.copyTo(it) } ?: return false
+            resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
+            true
+        } else {
+            val dir = app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return false
+            uniqueFile(dir, name).outputStream().use { input.copyTo(it) }
+            true
+        }
+    }
+
+    /** A File that doesn't exist yet, adding " (1)", " (2)"… before the extension if needed. */
+    private fun uniqueFile(dir: File, name: String): File {
+        var file = File(dir, name)
+        if (!file.exists()) return file
+        val dot = name.lastIndexOf('.')
+        val base = if (dot > 0) name.substring(0, dot) else name
+        val ext = if (dot > 0) name.substring(dot) else ""
+        var i = 1
+        while (file.exists()) { file = File(dir, "$base ($i)$ext"); i++ }
+        return file
     }
 
     fun select(tab: Tab?) {
@@ -296,11 +414,18 @@ class Browser(private val app: AkiApp) {
                 if (link != null) openPeek(link, tab.space, tab.private)
             }
             override fun onCloseRequest(session: GeckoSession) { close(tab) }
+            // Only the current tab drives the window; a background tab leaving
+            // full screen must not steal the current page's immersive state.
+            override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
+                if (current == tab) fullscreen = fullScreen
+            }
             // Android may stop a page's process to free memory (common on
             // phones with little RAM), or the page may crash. Give the tab a
             // fresh session and reload it instead of leaving it dead.
             override fun onCrash(session: GeckoSession) = revive(tab, session)
             override fun onKill(session: GeckoSession) = revive(tab, session)
+            // A link Gecko won't render itself (a .pdf, .zip, a download link).
+            override fun onExternalResponse(session: GeckoSession, response: WebResponse) = saveDownload(response)
         }
         s.contentBlockingDelegate = blockingDelegate(tab)
         s.historyDelegate = object : GeckoSession.HistoryDelegate {
@@ -319,7 +444,7 @@ class Browser(private val app: AkiApp) {
             override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) { tab.canGoForward = canGoForward }
             override fun onLoadRequest(session: GeckoSession, request: GeckoSession.NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny>? {
                 val uri = request.uri
-                if (!uri.startsWith("http")) return null
+                if (!uri.startsWith("http")) return handleExternal(uri, tab)
                 // Focus lock: feed sites wait until the timer ends.
                 if (focusActive && isDistracting(uri)) {
                     val left = ((store.focusEndsAt - System.currentTimeMillis()) / 60_000L) + 1

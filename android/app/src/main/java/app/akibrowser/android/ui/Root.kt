@@ -69,6 +69,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import app.akibrowser.android.AkiApp
 import app.akibrowser.android.MainActivity
 import app.akibrowser.android.adblock.shieldAdNote
@@ -110,9 +112,11 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
     val light = store.homeStyle == HomeStyle.DAYLIGHT && tab == null
 
     SecureWindow(app, ui, activity)
+    FullscreenWindow(app, activity)
 
-    BackHandler(enabled = ui.overlay != null || browser.peek != null || tab != null) {
+    BackHandler(enabled = ui.overlay != null || browser.peek != null || tab != null || browser.fullscreen) {
         when {
+            browser.fullscreen -> tab?.session?.exitFullScreen()
             browser.peek != null -> browser.closePeek()
             ui.overlay != null -> ui.overlay = null
             tab != null && tab.canGoBack -> tab.session.goBack()
@@ -138,6 +142,7 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
         browser.peek?.let { PeekSheet(app, it) }
         Toast(browser.toast, light) { browser.toast = null }
         CrashNotice(app)
+        ExternalLinkNotice(app)
     }
 }
 
@@ -151,9 +156,11 @@ private fun BrowseLayer(app: AkiApp, ui: Ui, tab: Tab, onVoice: () -> Unit) {
     // it whenever this screen goes away (home, rotation, closing the app).
     DisposableEffect(view) { onDispose { runCatching { view.releaseSession() } } }
     val session = tab.session
-    // imePadding: the page shrinks above the keyboard instead of hiding under it.
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).imePadding()) {
-        if (tab.private && uboMissingInPrivateTabs(app.adBlocker.status)) PrivateAdBlockBanner(app)
+    val full = app.browser.fullscreen
+    // Full screen (video): the page fills the window with no insets, bar or banner.
+    // imePadding: otherwise the page shrinks above the keyboard instead of hiding under it.
+    Column(Modifier.fillMaxSize().then(if (full) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars).imePadding())) {
+        if (!full && tab.private && uboMissingInPrivateTabs(app.adBlocker.status)) PrivateAdBlockBanner(app)
         AndroidView(
             factory = { (view.parent as? ViewGroup)?.removeView(view); view },
             update = { v ->
@@ -164,7 +171,7 @@ private fun BrowseLayer(app: AkiApp, ui: Ui, tab: Tab, onVoice: () -> Unit) {
             },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
-        PageBar(app, ui, tab)
+        if (!full) PageBar(app, ui, tab)
     }
 }
 
@@ -220,6 +227,33 @@ private fun SecureWindow(app: AkiApp, ui: Ui, activity: MainActivity) {
         if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+    }
+}
+
+/**
+ * Immersive full-screen for video (item 3): while a page is full-screen, hide
+ * the status and navigation bars and keep the screen on; restore both when it
+ * ends or the screen goes away. A swipe from the edge brings the bars back
+ * without leaving full screen.
+ */
+@Composable
+private fun FullscreenWindow(app: AkiApp, activity: MainActivity) {
+    val full = app.browser.fullscreen
+    DisposableEffect(full) {
+        val window = activity.window
+        val bars = WindowInsetsControllerCompat(window, window.decorView)
+        if (full) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            bars.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            bars.show(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            bars.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 }
 
@@ -350,6 +384,49 @@ private fun CrashNotice(app: AkiApp) {
                     }.padding(horizontal = 14.dp, vertical = 9.dp))
                 Text("Dismiss", color = Aki.Ink, fontSize = 13.sp,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).glass(RoundedCornerShape(12.dp)).clickable { done() }.padding(horizontal = 14.dp, vertical = 9.dp))
+            }
+        }
+    }
+}
+
+/**
+ * The "open in another app?" confirmation (B12). It names the real target —
+ * scheme and host — so a page can't disguise where a tap would go, and Aki
+ * never launches another app until the person taps Open.
+ */
+@Composable
+private fun ExternalLinkNotice(app: AkiApp) {
+    val p = app.browser.externalPrompt ?: return
+    Box(
+        Modifier.fillMaxSize().background(Color(0x99000000))
+            .clickable(remember { MutableInteractionSource() }, null) { app.browser.dismissExternal() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(24.dp)
+                .clip(RoundedCornerShape(20.dp)).background(Color(0xF51A1722))
+                .border(1.dp, Aki.Line, RoundedCornerShape(20.dp))
+                .clickable(remember { MutableInteractionSource() }, null) {}
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Open this link in another app?", color = Aki.Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text("${p.scheme} · ${p.host}", color = Aki.Mute, fontSize = 13.sp, fontFamily = Aki.Mono)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Open", color = Color(0xFF1B1020), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Aki.DawnH)
+                        .clickable { app.browser.launchExternal(p.uri) }
+                        .semantics { contentDescription = "Open this link in another app" }
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                )
+                Text(
+                    "Cancel", color = Aki.Ink, fontSize = 13.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).glass(RoundedCornerShape(12.dp))
+                        .clickable { app.browser.dismissExternal() }
+                        .semantics { contentDescription = "Cancel opening another app" }
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                )
             }
         }
     }
