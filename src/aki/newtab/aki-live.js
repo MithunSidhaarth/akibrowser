@@ -44,7 +44,11 @@
   function emit() {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => { queued = false; for (const fn of subs) { try { fn(); } catch (e) { console.error(e); } } });
+    requestAnimationFrame(() => {
+      queued = false;
+      for (const fn of subs) { try { fn(); } catch (e) { console.error(e); } }
+      evaluateClock(); // any state change may start or stop the once-a-second clock
+    });
   }
   window.addEventListener("aki-newtab-data", emit);
   // Another start page changed shared data (quick tabs, focus, note...).
@@ -196,17 +200,33 @@
     setMinutes(m) { LS.set(K.focus, { minutes: m, endAt: 0, left: m * 60 }); emit(); },
     toggle(opts) { return focus.running() ? (focus.pause(), 0) : focus.start(opts); },
   };
-  // One clock for every design: re-render each second while focus runs, and
-  // once when it ends (finished timers go back to full length).
-  setInterval(() => {
+  // One clock for every design, re-rendering each second — but ONLY while a
+  // focus timer is running or media is playing AND the page is visible. When
+  // nothing is running (or the tab is hidden) the interval is cleared, so an
+  // open start page does not wake every second for nothing (quality-bar idle
+  // budget). evaluateClock() is re-run on every data change (see emit) and on
+  // visibility changes; it starts or stops the one timer. State machine mirrored
+  // in tools/aki/tests/newtab-ticker.test.mjs.
+  let clockTimer = 0;
+  function shouldClockRun() {
+    return !document.hidden && (focus.running() || media().some((m) => m.playing && m.duration));
+  }
+  function clockTick() {
     const f = focus.get();
-    if (f.endAt) {
-      if (f.endAt <= Date.now()) { LS.set(K.focus, { minutes: f.minutes, endAt: 0, left: 0 }); AkiLive.ui.toast("Focus done. Nice work."); }
-      emit();
-    } else if (media().some((m) => m.playing && m.duration)) {
-      emit();
+    if (f.endAt && f.endAt <= Date.now()) {
+      LS.set(K.focus, { minutes: f.minutes, endAt: 0, left: 0 });
+      AkiLive.ui.toast("Focus done. Nice work.");
     }
-  }, 1000);
+    emit(); // refresh the countdown / media progress (emit re-evaluates the clock)
+  }
+  function evaluateClock() {
+    if (shouldClockRun()) {
+      if (!clockTimer) { clockTimer = setInterval(clockTick, 1000); }
+    } else if (clockTimer) {
+      clearInterval(clockTimer);
+      clockTimer = 0;
+    }
+  }
 
   // ------------------------------------------------------------ note & todo
   const note = { get() { return LS.get(K.note, ""); }, set(v) { LS.set(K.note, String(v)); } };
@@ -573,9 +593,12 @@
   if (gh.config()) gh.load(false);
   if (wx.config()) wx.load(false);
   document.addEventListener("visibilitychange", () => {
+    evaluateClock(); // stop the clock when hidden, (re)start it when visible
     if (document.visibilityState !== "visible") return;
     if (gh.config()) gh.load(false);
     if (wx.config()) wx.load(false);
     emit();
   });
+  // Start the clock now if a focus timer or media is already running on load.
+  evaluateClock();
 })();
