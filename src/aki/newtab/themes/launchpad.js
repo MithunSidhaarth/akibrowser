@@ -13,7 +13,6 @@
   const KEY = "aki.launchpad.shortcuts";
   const NOTE = "aki.launchpad.note";
   const $ = (id) => document.getElementById(id);
-  const reduce = d.reducedMotion;
 
   // ---------- storage ----------
   function load(key, fallback) {
@@ -57,14 +56,6 @@
     const h = host(s).split(".")[0] || s;
     return h.charAt(0).toUpperCase() + h.slice(1);
   }
-  // A stable colour pair per site, picked from a dawn-leaning palette.
-  const PAIRS = [["#ff9e7a", "#e0566b"], ["#ff7eb0", "#c2408a"], ["#8d7bff", "#5440d6"], ["#59d0ff", "#2b7fd6"],
-    ["#5fd38d", "#1f9a5c"], ["#ffcf5a", "#e08a1f"], ["#c38bff", "#7a3fd1"], ["#ff8a65", "#c73f3f"]];
-  function pairFor(url) {
-    let h = 0;
-    for (const c of host(url)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    return PAIRS[h % PAIRS.length];
-  }
   function open(url) { d.open(url); }
 
   // ---------- dock ----------
@@ -78,11 +69,8 @@
     b.draggable = true;
     b.dataset.i = i;
     b.title = s.name + " · " + host(s.url);
-    const [c1, c2] = pairFor(s.url);
     const ico = document.createElement("div");
     ico.className = "ico";
-    ico.style.setProperty("--c1", c1);
-    ico.style.setProperty("--c2", c2);
     const letter = document.createElement("span");
     letter.textContent = (s.name || host(s.url)).charAt(0).toUpperCase();
     ico.appendChild(letter);
@@ -116,15 +104,6 @@
       }
       open(s.url);
     });
-    b.addEventListener("pointermove", (e) => {
-      if (reduce) return;
-      const r = ico.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5;
-      const py = (e.clientY - r.top) / r.height - 0.5;
-      ico.style.setProperty("--ry", (px * 22).toFixed(1) + "deg");
-      ico.style.setProperty("--rx", (-py * 22).toFixed(1) + "deg");
-    });
-    b.addEventListener("pointerleave", () => { ico.style.removeProperty("--rx"); ico.style.removeProperty("--ry"); });
     b.addEventListener("dragstart", (e) => { dragFrom = i; b.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; });
     b.addEventListener("dragend", () => { b.classList.remove("dragging"); dock.querySelectorAll(".over").forEach((t) => t.classList.remove("over")); });
     b.addEventListener("dragover", (e) => { e.preventDefault(); b.classList.add("over"); });
