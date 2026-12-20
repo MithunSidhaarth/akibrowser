@@ -7,7 +7,8 @@
   const L = window.AkiLive, W = window.AkiWidgets;
   const $ = (id) => document.getElementById(id);
   const PINS = "aki.columns.pins"; // { [space uuid or name]: [{url, name}] }
-  const TINTS = ["#4c93d6", "#ee7fc0", "#3ba776", "#aa7de6", "#ff9688", "#59d0ff"];
+  // Space tints come from the Dawn palette tokens, so they follow the theme.
+  const TINTS = ["var(--dawn-coral)", "var(--dawn-pink)", "var(--dawn-violet)", "var(--dawn-cyan)"];
 
   const readPins = () => { try { return JSON.parse(localStorage.getItem(PINS)) || {}; } catch (e) { return {}; } };
   const writePins = (p) => { try { localStorage.setItem(PINS, JSON.stringify(p)); } catch (e) {} L.emit(); };
@@ -48,7 +49,7 @@
     box.textContent = "";
     for (const q of L.quick.list()) {
       const b = W.el("button", "qt lv-tile", null, { type: "button" });
-      const f = W.face(q); f.style.background = "linear-gradient(135deg," + q.c1 + "," + q.c2 + ")";
+      const f = W.face(q); 
       b.append(f, W.el("span", null, q.name));
       if (q.badge) b.appendChild(W.el("span", "b", q.badge));
       if (q.key) b.appendChild(W.el("kbd", null, q.key));
@@ -81,10 +82,8 @@
       const own = tabs.filter((t) => s.uuid && t.space === s.uuid);
       const c = W.el("section", "col" + (s.active ? " on" : ""), null, { role: "listitem", "aria-label": s.name });
       const h = W.el("button", "ch", null, { type: "button", title: s.active ? "Current space" : "Switch to " + s.name });
-      const tx = W.el("span");
-      tx.append(W.el("span", "mono", (s.active ? "Here · " : "") + (s.meta || "")), W.el("h2", null, s.name));
-      const dot = W.el("i"); dot.style.background = TINTS[idx % TINTS.length];
-      h.append(tx, dot);
+      c.style.setProperty("--c", TINTS[idx % TINTS.length]);
+      h.append(W.el("i"), W.el("h2", null, s.name), W.el("span", "meta", s.active ? "Here" : (s.meta || "")));
       h.addEventListener("click", () => { if (!s.sample && !s.active) L.switchSpace(s); });
       c.appendChild(h);
 
@@ -138,15 +137,9 @@
     box.scrollLeft = keep;
   }
 
-  function renderTop() {
-    const c = L.clock(), active = L.spaces().find((s) => s.active);
-    $("crumb").textContent = "AKI · ALL SPACES · " + c.dateLine.toUpperCase() + " " + c.hhmm + (active ? " · IN " + active.name.toUpperCase() : "");
-  }
-
   L.wireBar($("q"), $("sugs"));
   L.wireKeys($("q"));
   $("barform").addEventListener("submit", (e) => e.preventDefault());
-  renderTop(); renderQuick(); renderCols();
-  L.onChange(() => { renderTop(); renderQuick(); renderCols(); });
-  setInterval(renderTop, 30000);
+  renderQuick(); renderCols();
+  L.onChange(() => { renderQuick(); renderCols(); });
 })();
