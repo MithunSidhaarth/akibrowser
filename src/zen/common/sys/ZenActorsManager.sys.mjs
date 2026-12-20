@@ -92,7 +92,7 @@ let JSWINDOWACTORS = {
     enablePreference: "aki.ai.enabled",
   },
   // Aki v2: volume booster, video tools, Dark everywhere, highlights, Page
-  // Watch picker, snapshot scroll and Universal undo text. See
+  // Watch picker, snapshot scroll and typed-text rescue. See
   // src/zen/aki-v2/actors/AkiPageChild.sys.mjs.
   AkiPage: {
     parent: {

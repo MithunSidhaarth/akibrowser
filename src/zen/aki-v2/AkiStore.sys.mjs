@@ -8,7 +8,7 @@
  * Clearing history (browser:purge-session-history) empties the stores that
  * hold browsing traces (undo-text, watch history), not your own notes.
  *
- * Text you typed (Universal undo) is encrypted with the OS key store before
+ * Text you typed (typed-text rescue) is encrypted with the OS key store before
  * it touches disk and kept for one hour at most.
  */
 

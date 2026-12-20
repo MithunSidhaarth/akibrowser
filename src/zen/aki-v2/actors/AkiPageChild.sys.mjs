@@ -7,7 +7,7 @@
  * top-level http(s) page; it does nothing until asked, except:
  *  - video keys (S slower, D faster, R reset) when aki.video.keys is on and
  *    focus is not in a text field;
- *  - remembering what you type in long text fields for Universal undo
+ *  - remembering what you type in long text fields for typed-text rescue
  *    (never password, card or one-time-code fields; never in private windows);
  *  - re-applying your highlights and the darkening when a page loads;
  *  - clean links: a click on a Google/Facebook/Reddit/YouTube redirect hop
@@ -24,7 +24,7 @@
  *  AkiPage:Scroll {y?}             read or set scroll position (snapshots)
  *  AkiPage:Dims                    page size for full-page capture
  *  AkiPage:Text {selector}         text of an element (Page Watch on visit)
- *  AkiPage:Fill {key, value}       put rescued text back (Universal undo)
+ *  AkiPage:Fill {key, value}       put rescued text back (typed-text rescue)
  *
  * STATUS: written against Gecko's JSWindowActor/Xray APIs; needs a build to
  * verify (CLAUDE.md §6).
@@ -491,7 +491,7 @@ export class AkiPageChild extends JSWindowActorChild {
     }
   }
 
-  // --------------------------------------------------- Universal undo: text
+  // --------------------------------------------------- typed-text rescue
 
   #fieldKey(el) {
     return [el.localName, el.name || "", el.id || "", el.form?.action || ""].join("|");
@@ -520,7 +520,7 @@ export class AkiPageChild extends JSWindowActorChild {
   }
 
   #typed(el) {
-    if (!Services.prefs.getBoolPref("aki.undo.text", true) || !this.#rescuable(el)) {
+    if (!Services.prefs.getBoolPref("aki.undo.text", false) || !this.#rescuable(el)) {
       return;
     }
     this.contentWindow.clearTimeout(this.#typedTimer);
