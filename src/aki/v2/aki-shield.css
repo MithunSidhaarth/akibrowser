@@ -1,0 +1,206 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/*
+ * Ad-blocking shield in the address field + its panel
+ * (docs/upgrade/design/features/adblock.html). Matches the other Aki v2
+ * panels (aki-v2.css): currentColor-derived lines, font: menu, --aki-dawn.
+ * The Dawn fill is a flat colour for now; the gradient is a later polish the
+ * hand-off marks as optional and easy to add.
+ */
+
+:root {
+  --aki-shield-dawn: #ff7eb0;
+  --aki-shield-warn: #b7791f;
+  --aki-shield-danger: #c8402b;
+}
+[data-theme="dark"]:root,
+:root[data-theme="dark"] {
+  --aki-shield-warn: #e0b250;
+  --aki-shield-danger: #ef6a55;
+}
+
+/* ---- the shield button in the address field -------------------------- */
+#aki-shield-button.aki-shield {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 7px;
+  margin: 0 1px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: default;
+  -moz-context-properties: fill, stroke;
+}
+#aki-shield-button.aki-shield:hover {
+  background: var(--aki-v2-soft);
+}
+#aki-shield-button.aki-shield:focus-visible {
+  outline: 2px solid var(--focus-outline-color, AccentColor);
+  outline-offset: 1px;
+}
+.aki-shield-glyph {
+  display: grid;
+  place-items: center;
+}
+.aki-shield-glyph svg {
+  display: block;
+}
+/* Dawn fill once the page has loaded and something was blocked. On a light
+   field the fill is low-contrast, so the outline keeps a crisp edge. */
+#aki-shield-button.filled .aki-shield-body {
+  fill: var(--aki-shield-dawn);
+  stroke: color-mix(in srgb, currentColor 65%, transparent);
+  stroke-width: 1.25;
+}
+/* The inner glyph colour follows the state. */
+#aki-shield-button[data-state="lists-stale"] {
+  color: var(--aki-shield-warn);
+}
+#aki-shield-button[data-state="not-running"] {
+  color: var(--aki-shield-danger);
+}
+.aki-shield-n {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+.aki-shield-n[hidden] {
+  display: none;
+}
+
+/* ---- the panel ------------------------------------------------------- */
+.aki-shield-panel {
+  --panel-padding: 0;
+  --panel-border-radius: var(--aki-v2-radius);
+}
+.aki-shield-wrap {
+  width: 312px;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  font: menu;
+  font-size: 13px;
+}
+.aki-shield-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 8px;
+}
+.aki-shield-head b {
+  font-weight: 600;
+  font-size: 14px;
+}
+.aki-shield-head-ic {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--aki-v2-soft);
+}
+.aki-shield-head-ic svg {
+  display: block;
+}
+.aki-shield-head-ic.ok .aki-shield-body {
+  fill: var(--aki-shield-dawn);
+  stroke: color-mix(in srgb, currentColor 55%, transparent);
+  stroke-width: 1.25;
+}
+.aki-shield-head-ic.warn {
+  color: var(--aki-shield-warn);
+}
+.aki-shield-head-ic.danger {
+  color: var(--aki-shield-danger);
+}
+.aki-shield-body {
+  padding: 0 16px 8px;
+}
+.aki-shield-big {
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.aki-shield-lbl {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+.aki-shield-rows {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--aki-v2-line);
+  display: grid;
+  gap: 8px;
+}
+.aki-shield-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.aki-shield-rows dt {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.aki-shield-rows dd {
+  margin: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.aki-shield-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px 14px;
+}
+.aki-shield-btn {
+  appearance: none;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--aki-v2-line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: default;
+}
+.aki-shield-btn:hover {
+  background: var(--aki-v2-soft);
+}
+.aki-shield-btn.primary {
+  border-color: transparent;
+  background: var(--aki-dawn);
+  color: #fff;
+}
+.aki-shield-lnk {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, #8d7bff 85%, currentColor);
+  font: inherit;
+  cursor: default;
+  padding: 4px;
+}
+.aki-shield-lnk:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #aki-shield-button.aki-shield,
+  .aki-shield-head-ic {
+    transition: none;
+  }
+}

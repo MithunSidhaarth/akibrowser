@@ -212,6 +212,160 @@ export const ADBLOCK_WARNINGS = {
   unknown: "Could not check whether ads are being blocked. Aki will try again.",
 };
 
+// ----------------------------------------------- ad-block shield + panel (design)
+//
+// Pure view model for the address-field shield and its panel
+// (docs/upgrade/design/features/adblock.html). The health state machine above
+// owns whether ads are being blocked; this layer only turns that — plus the
+// per-site pause flag and the stale-lists flag — into the five panel states
+// and the exact words from docs/upgrade/design/strings-rc1.md section 2.
+//
+// Honesty (strings-rc1 house rules): the per-page count is uBlock Origin's own.
+// When Aki cannot read it (blocked === null) the number is hidden, never
+// estimated and never shown as 0-blocked-so-clean. The same goes for the
+// 7-day figure and the filter-list time: a row is dropped when its value is
+// null rather than invented.
+
+/** The five panel states, chosen from the health check + two extra flags. */
+export function adblockPanelState(health, { paused = false, listsStale = false } = {}) {
+  const s = health && health.state;
+  // A fault wins over everything: if the blocker is not installed or not
+  // running, nothing is being blocked, so pause/stale do not apply.
+  if (s === "missing" || s === "broken") {
+    return "not-running";
+  }
+  if (s === "off") {
+    return "turned-off";
+  }
+  if (s === "unknown") {
+    // Transient read failure: do not claim "on" (which would imply a clean
+    // page we have not confirmed) nor "not running" (a fault we have not seen).
+    return "unknown";
+  }
+  // From here health is "ok" or "private-off": the blocker is running.
+  if (paused) {
+    return "paused";
+  }
+  if (listsStale) {
+    return "lists-stale";
+  }
+  return "on";
+}
+
+function requestsBlockedLine(n) {
+  return (n === 1 ? "1 request" : `${n} requests`) + " blocked on this page by uBlock Origin";
+}
+
+/**
+ * Full view model for the shield button and the panel.
+ *
+ * @param {object} input
+ *   health        {state,...} from adblockHealth/readHealth
+ *   host          current site host (plain text)
+ *   paused        true if the user paused uBO on this site (build-read; default false)
+ *   listsStale    true if the filter lists are out of date (build-read; default false)
+ *   blocked        per-page blocked count, or null when Aki cannot read it
+ *   trackers7d     tracking-protection 7-day count, or null
+ *   filterUpdated  preformatted "today, 08:14"-style time, or null
+ *   staleDays      whole days since the last filter update (for lists-stale), or null
+ *   privateWindows true if uBO is allowed in private windows
+ *   fmt            number formatter for grouped figures (default String)
+ */
+export function adblockView(input = {}) {
+  const {
+    health = { state: "unknown" },
+    host = "",
+    paused = false,
+    listsStale = false,
+    blocked = null,
+    trackers7d = null,
+    filterUpdated = null,
+    staleDays = null,
+    privateWindows = false,
+    fmt = String,
+  } = input;
+
+  const state = adblockPanelState(health, { paused, listsStale });
+  const running = state === "on" || state === "paused" || state === "lists-stale";
+  const hasCount = Number.isFinite(blocked);
+
+  // Shield glyph + label. "filled" (Dawn fill) only when running and the page
+  // had something blocked; the count rides along only when readable.
+  const shield = { state, filled: state === "on" && hasCount && blocked > 0, count: hasCount ? blocked : null };
+  if (state === "paused") {
+    shield.label = "Ad blocking is paused on this site.";
+  } else if (state === "on" || state === "lists-stale") {
+    shield.label = hasCount
+      ? `Ad blocking is on. uBlock Origin blocked ${blocked} requests on this page.`
+      : "Ad blocking is on.";
+  } else if (state === "turned-off") {
+    shield.label = "Ad blocking is off.";
+  } else if (state === "not-running") {
+    shield.label = "Ad blocking is not running.";
+  } else {
+    shield.label = "Ad blocking: checking.";
+  }
+
+  // Panel. Link reads "Blocker settings" while uBO runs, "Settings" otherwise.
+  const link = running ? "Blocker settings" : "Settings";
+  const rows = [];
+  let header;
+  let body;
+  let button;
+
+  switch (state) {
+    case "on":
+    case "unknown": {
+      header = "Ad blocking is on";
+      body = hasCount ? requestsBlockedLine(blocked) : null;
+      if (Number.isFinite(trackers7d)) {
+        rows.push(["Trackers stopped, last 7 days", fmt(trackers7d)]);
+      }
+      if (filterUpdated) {
+        rows.push(["Filter lists", `Updated ${filterUpdated}`]);
+      }
+      // Only claim private-window cover when it is really granted; never claim
+      // "Included" when it is not (no designer string for "not included" yet).
+      if (privateWindows) {
+        rows.push(["Private windows", "Included"]);
+      }
+      button = "Pause on this site";
+      break;
+    }
+    case "paused":
+      header = `Paused on ${host}`;
+      body = "Ads and trackers can load on this site until you resume.";
+      rows.push(["Other sites", "Still protected"]);
+      button = "Resume on this site";
+      break;
+    case "turned-off":
+      header = "Ad blocking is off";
+      body = "You turned it off. Ads and trackers can load on every site. Tracking protection is still on.";
+      rows.push(["Tracking protection", "Still on"]);
+      button = "Turn on";
+      break;
+    case "lists-stale":
+      header = "Filter lists are out of date";
+      body = hasCount ? requestsBlockedLine(blocked) : null;
+      if (Number.isFinite(staleDays)) {
+        rows.push(["Last update", `${staleDays} days ago`]);
+      }
+      rows.push(["Blocking", "Still on, using the last good lists"]);
+      button = "Update now";
+      break;
+    case "not-running":
+    default:
+      header = "uBlock Origin is not running";
+      body = "Ads may load on this page. Tracking protection is still on.";
+      rows.push(["Cause", "The blocker did not start"]);
+      rows.push(["Tracking protection", "Still on"]);
+      button = "Repair";
+      break;
+  }
+
+  return { state, shield, header, body, rows, button, link };
+}
+
 // ---------------------------------------------------------------- permissions
 
 export const EXPIRING_PERMS = ["camera", "microphone", "geo", "desktop-notification", "screen", "xr"];
