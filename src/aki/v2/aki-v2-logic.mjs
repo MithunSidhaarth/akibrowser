@@ -398,40 +398,6 @@ export function soundRecipe(kind) {
   }
 }
 
-// ----------------------------------------------------------------- page watch
-
-/** First price-like number in a string ("₹1,299.00" → 1299). null if none. */
-export function parsePrice(text) {
-  const m = /(?:[$€£₹¥]|rs\.?|inr|usd|eur)\s*([\d][\d,.\s]*\d|\d)|([\d][\d,.]*\d|\d)\s*(?:[$€£₹¥]|rs\.?|inr|usd|eur)/i.exec(String(text || ""));
-  if (!m) {
-    return null;
-  }
-  let n = (m[1] || m[2]).replace(/\s/g, "");
-  // 1.299,00 (European) → 1299.00 ; 1,299.00 → 1299.00
-  if (/,\d{2}$/.test(n) && n.includes(".")) {
-    n = n.replace(/\./g, "").replace(",", ".");
-  } else if (/,\d{2}$/.test(n) && !n.includes(".")) {
-    n = n.replace(",", ".");
-  } else {
-    n = n.replace(/,/g, "");
-  }
-  const v = parseFloat(n);
-  return Number.isFinite(v) ? v : null;
-}
-
-/** Describe a change between two watched texts. */
-export function describeChange(before, after) {
-  if (before === after) {
-    return null;
-  }
-  const a = parsePrice(before);
-  const b = parsePrice(after);
-  if (a !== null && b !== null && a !== b) {
-    return { kind: b < a ? "drop" : "rise", text: `${b < a ? "Price dropped" : "Price went up"}: ${before.slice(0, 40)} → ${after.slice(0, 40)}` };
-  }
-  return { kind: "change", text: `Changed: ${after.slice(0, 120)}` };
-}
-
 // ------------------------------------------------------------ link unwrapping
 
 const REDIRECTORS = [

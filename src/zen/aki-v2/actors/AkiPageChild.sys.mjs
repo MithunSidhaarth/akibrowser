@@ -20,10 +20,8 @@
  *  AkiPage:Dark {on, strength}     Dark everywhere
  *  AkiPage:Highlight {color}       wrap the selection, return its anchor
  *  AkiPage:ApplyHighlights {items} paint stored highlights
- *  AkiPage:Pick                    let the user click an element (Page Watch)
  *  AkiPage:Scroll {y?}             read or set scroll position (snapshots)
  *  AkiPage:Dims                    page size for full-page capture
- *  AkiPage:Text {selector}         text of an element (Page Watch on visit)
  *  AkiPage:Fill {key, value}       put rescued text back (typed-text rescue)
  *
  * STATUS: written against Gecko's JSWindowActor/Xray APIs; needs a build to
@@ -46,7 +44,6 @@ export class AkiPageChild extends JSWindowActorChild {
   #skipState = new WeakMap();
   #darkSheet = null;
   #typedTimer = 0;
-  #picker = null;
 
   // ------------------------------------------------------------ events
 
@@ -93,8 +90,6 @@ export class AkiPageChild extends JSWindowActorChild {
         return this.#highlightSelection(d.color);
       case "AkiPage:ApplyHighlights":
         return this.#applyHighlights(d.items || []);
-      case "AkiPage:Pick":
-        return this.#pick();
       case "AkiPage:Scroll":
         if (typeof d.y === "number") {
           this.contentWindow.scrollTo(0, d.y);
@@ -110,13 +105,6 @@ export class AkiPageChild extends JSWindowActorChild {
           vw: this.contentWindow.innerWidth,
           vh: this.contentWindow.innerHeight,
         };
-      }
-      case "AkiPage:Text": {
-        let el = null;
-        try {
-          el = this.document.querySelector(d.selector);
-        } catch (e) {}
-        return el ? String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 2000) : null;
       }
       case "AkiPage:Fill":
         return this.#fill(d.key, d.value);
@@ -401,59 +389,6 @@ export class AkiPageChild extends JSWindowActorChild {
       }
     }
     return n;
-  }
-
-  // ------------------------------------------------------ Page Watch picker
-
-  #pick() {
-    if (this.#picker) {
-      return this.#picker.promise;
-    }
-    const doc = this.document;
-    const win = this.contentWindow;
-    const box = doc.createElement("div");
-    box.style.cssText =
-      "position:fixed;pointer-events:none;z-index:2147483647;border:2px solid #EE7FC0;border-radius:6px;" +
-      "background:rgba(238,127,192,.12);transition:all .08s";
-    const tip = doc.createElement("div");
-    tip.textContent = "Click the part of the page to watch · Esc to cancel";
-    tip.style.cssText =
-      "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483647;background:#1a1624;color:#fff;" +
-      "font:600 13px system-ui;padding:8px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3)";
-    doc.documentElement.append(box, tip);
-    let target = null;
-    const { promise, resolve } = Promise.withResolvers();
-    const move = e => {
-      target = e.target;
-      const r = target.getBoundingClientRect();
-      Object.assign(box.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
-    };
-    const done = result => {
-      win.removeEventListener("mousemove", move, true);
-      win.removeEventListener("click", click, true);
-      win.removeEventListener("keydown", key, true);
-      box.remove();
-      tip.remove();
-      this.#picker = null;
-      resolve(result);
-    };
-    const click = e => {
-      e.preventDefault();
-      e.stopPropagation();
-      const el = e.target;
-      done({ selector: this.#selectorFor(el), text: String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 2000) });
-    };
-    const key = e => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        done(null);
-      }
-    };
-    win.addEventListener("mousemove", move, true);
-    win.addEventListener("click", click, true);
-    win.addEventListener("keydown", key, true);
-    this.#picker = { promise };
-    return promise;
   }
 
   #selectorFor(el) {

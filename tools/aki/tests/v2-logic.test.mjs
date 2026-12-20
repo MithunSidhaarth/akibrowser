@@ -103,17 +103,6 @@ test("dark and tint", () => {
   assert.equal(L.normaliseLook("x"), "orbit");
 });
 
-test("page watch prices", () => {
-  assert.equal(L.parsePrice("₹1,299.00"), 1299);
-  assert.equal(L.parsePrice("Now 1.299,50 €"), 1299.5);
-  assert.equal(L.parsePrice("$5"), 5);
-  assert.equal(L.parsePrice("In stock"), null);
-  assert.equal(L.describeChange("$20", "$15").kind, "drop");
-  assert.equal(L.describeChange("$20", "$25").kind, "rise");
-  assert.equal(L.describeChange("a", "b").kind, "change");
-  assert.equal(L.describeChange("a", "a"), null);
-});
-
 test("link unwrapping", () => {
   assert.equal(L.unwrapLink("https://www.google.com/url?q=https://example.com/a&sa=D"), "https://example.com/a");
   assert.equal(L.unwrapLink("https://l.facebook.com/l.php?u=https%3A%2F%2Fnews.site%2Fx"), "https://news.site/x");

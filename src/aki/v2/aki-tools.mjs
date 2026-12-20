@@ -10,11 +10,6 @@
  *  F6 Dark everywhere — aki.dark.mode off/system/always darkens light pages
  *     that have no dark theme of their own; Alt+Shift+D turns it off or on
  *     for one site; aki.dark.strength sets how dark.
- *  R2 Page Watch — right-click → "Watch part of this page…", click the part
- *     (a price, a stock count, a list). Aki re-checks it every
- *     aki.watch.minutes and tells you when it changes; price drops get their
- *     own alert. Pages that build that part with scripts are re-checked
- *     each time you open them instead.
  *  F5 Shelf — drag text, links or images anywhere and a tray appears at the
  *     bottom of the sidebar; drop to keep, drag out to use. Alt+Shift+B
  *     opens it. Unpinned items clear after a day. Recent downloads sit at
@@ -29,7 +24,6 @@ import {
   pageKey,
   pruneShelf,
   shelfItem,
-  describeChange,
 } from "chrome://browser/content/aki/aki-v2-logic.mjs";
 
 const { AkiStore } = ChromeUtils.importESModule("resource:///modules/aki/AkiStore.sys.mjs");
@@ -143,96 +137,6 @@ export async function initTools(U, bus, { firstWindow }) {
   U.watchPref("aki.dark.mode", reDark);
   U.watchPref("aki.dark.strength", reDark);
   win.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", reDark);
-
-  // ======================================================== page watch
-
-  const watch = await AkiStore.open("watch", { items: [] });
-
-  async function addWatch() {
-    const b = gBrowser.selectedBrowser;
-    if (!/^https?:/.test(b.currentURI.spec)) {
-      return;
-    }
-    U.toast("Click the part of the page to watch. Esc cancels.", [], 4000);
-    const pick = await U.ask(b, "AkiPage:Pick", {});
-    if (!pick || !pick.selector) {
-      return;
-    }
-    watch.data.items.push({
-      id: String(Date.now()),
-      url: b.currentURI.spec,
-      title: gBrowser.selectedTab.label,
-      selector: pick.selector,
-      text: pick.text,
-      t: Date.now(),
-      checked: Date.now(),
-      changes: [],
-    });
-    watch.save();
-    U.toast(`Watching “${pick.text.slice(0, 40) || "that part"}”. Aki will tell you when it changes.`, [["Library", openLibrary]]);
-  }
-  U.key("watch", "W", "alt,shift", addWatch);
-  U.menuItem("contentAreaContextMenu", "aki-watch", "Watch part of this page…", addWatch, () => !win.gContextMenu?.onTextInput);
-
-  function recordChange(item, text) {
-    const c = describeChange(item.text, text);
-    item.checked = Date.now();
-    if (!c) {
-      return;
-    }
-    item.changes.unshift({ t: Date.now(), from: item.text, to: text, kind: c.kind });
-    item.changes = item.changes.slice(0, 20);
-    item.text = text;
-    item.unread = true;
-    watch.save();
-    const title = c.kind === "drop" ? "Price drop" : "Page changed";
-    try {
-      Cc["@mozilla.org/alerts-service;1"].getService(Ci.nsIAlertsService).showAlertNotification(
-        "chrome://branding/content/icon64.png",
-        `${title} · ${item.title.slice(0, 50)}`,
-        c.text,
-        true,
-        item.url,
-        {
-          observe: (_s, topic) => {
-            if (topic === "alertclickcallback") {
-              win.focus();
-              gBrowser.selectedTab = gBrowser.addTrustedTab(item.url);
-            }
-          },
-        }
-      );
-    } catch (e) {}
-    U.toast(`${title}: ${item.title.slice(0, 40)}`, [["Open", () => (gBrowser.selectedTab = gBrowser.addTrustedTab(item.url))]], 9000);
-  }
-
-  async function checkAll() {
-    const mins = U.pref("aki.watch.minutes", 30);
-    for (const item of watch.data.items) {
-      if (Date.now() - (item.checked || 0) < mins * 60000) {
-        continue;
-      }
-      try {
-        const res = await win.fetch(item.url, { credentials: "include", cache: "no-store" });
-        const html = await res.text();
-        const dom = new win.DOMParser().parseFromString(html, "text/html");
-        const el = dom.querySelector(item.selector);
-        if (!el) {
-          item.checked = Date.now();
-          item.needsVisit = true;
-          continue;
-        }
-        recordChange(item, String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 2000));
-      } catch (e) {
-        item.checked = Date.now();
-      }
-    }
-    watch.save();
-  }
-  if (firstWindow) {
-    win.setTimeout(checkAll, 60000);
-    win.setInterval(checkAll, 5 * 60000);
-  }
 
   // =============================================================== shelf
 
@@ -572,19 +476,8 @@ export async function initTools(U, bus, { firstWindow }) {
     if (page?.items?.length) {
       win.setTimeout(() => U.ask(browser, "AkiPage:ApplyHighlights", { items: page.items }), 500);
     }
-    for (const item of watch.data.items) {
-      if (item.url === d.url || pageKey(item.url) === pageKey(d.url)) {
-        win.setTimeout(async () => {
-          const text = await U.ask(browser, "AkiPage:Text", { selector: item.selector });
-          if (typeof text === "string" && text) {
-            item.needsVisit = false;
-            recordChange(item, text);
-          }
-        }, 2500);
-      }
-    }
   });
 
   bus.expose("openLibrary", openLibrary);
-  return { highlight, toggleDarkSite, addWatch, toggleShelf, openLibrary };
+  return { highlight, toggleDarkSite, toggleShelf, openLibrary };
 }
