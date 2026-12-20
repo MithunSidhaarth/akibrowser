@@ -4,10 +4,11 @@
 
 /*
  * Shared search-submit helper for the start-page themes. On submit, a value
- * that looks like a URL is opened directly; anything else goes to Google
- * search. The themes run inside the start-page iframe, so we
- * navigate the top-level tab (window.top). Searches go to Google, through
- * AkiData.search on a build and directly in a preview.
+ * that looks like a URL is opened directly; anything else is a search. The
+ * themes run inside the start-page iframe, so we navigate the top-level tab
+ * (window.top). On a build the search goes through AkiData.search, which uses
+ * the browser's default engine (C-32). The bare Google URL below is only the
+ * static-preview fallback, where there is no browser and no engine to ask.
  */
 function akiWireSearch(form, input) {
   if (!form || !input) return;
@@ -16,7 +17,7 @@ function akiWireSearch(form, input) {
     var v = (input.value || "").trim();
     if (!v) return;
     var looksUrlFirst = /^https?:\/\//i.test(v) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v);
-    // On a build, non-URLs go to Google through the browser.
+    // On a build, non-URLs go through the browser's default search engine.
     if (!looksUrlFirst && window.AkiData && window.AkiData.search(v)) return;
     var looksUrl = /^https?:\/\//i.test(v) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v);
     var dest = looksUrl

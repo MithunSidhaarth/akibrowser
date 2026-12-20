@@ -13,20 +13,23 @@
  *   Awake → Setting (600 ms violet wash, aki-unload="setting")
  *         → Resting (greyed icon, italic title, dusk arc, aki-resting="true").
  *   A quiet note at the bottom of the sidebar, once per batch, gone after 4 s:
- *   "3 tabs resting · 312 MB freed  Undo". Undo reloads (wakes) that batch.
+ *   "3 tabs resting  Undo". Undo reloads (wakes) that batch.
  *
- * It also publishes window.AkiStats.summary() for the start page: memory
- * rested today and trackers blocked today.
+ * It also publishes window.AkiStats.summary() for the start page: how many
+ * tabs have rested today and trackers blocked today.
  *
- * Memory per tab is an ESTIMATE (the tab's process is gone by the time the
- * discard event fires); see ESTIMATED_MB_PER_TAB. Needs a build to verify.
+ * We deliberately do NOT report "MB freed": the tab's process is already gone
+ * by the time the discard event fires, so any figure would be a guess dressed
+ * up as a measurement (C-22). The real memory win still happens — we just
+ * count tabs, which is a number we can stand behind. If someone later wires
+ * ChromeUtils.requestProcInfo() to read RSS *before* the discard, the MB
+ * helpers in aki-sleep-stats.mjs are still there to format it honestly.
  */
 
-import { accumulate, formatSaved, sumTrackerRows, utcDayStart } from "chrome://browser/content/aki/aki-sleep-stats.mjs";
+import { accumulate, sumTrackerRows, utcDayStart } from "chrome://browser/content/aki/aki-sleep-stats.mjs";
 
 const PREF_ENABLED = "aki.sleep-saver.enabled";
 const PREF_STATE = "aki.sleep-saver.state"; // JSON {dayKey, mb, count}
-const ESTIMATED_MB_PER_TAB = 100;
 const SETTING_MS = 600;
 const BATCH_MS = 1500;
 const NOTE_MS = 4000;
@@ -67,11 +70,9 @@ class AkiSleepSaverController {
       this.#trackersAt = Date.now();
       this.#refreshTrackers();
     }
-    const s = this.#state && this.#state.dayKey === todayKey() ? this.#state : { mb: 0, count: 0 };
+    const s = this.#state && this.#state.dayKey === todayKey() ? this.#state : { count: 0 };
     return {
-      megabytesSavedBySleep: s.mb,
-      savedLabel: formatSaved(s.mb),
-      tabsSlept: s.count,
+      tabsRestedToday: s.count,
       trackersBlocked: this.#trackersToday,
     };
   }
@@ -80,8 +81,8 @@ class AkiSleepSaverController {
     if (!Services.prefs.getBoolPref(PREF_ENABLED, true) || !tab) {
       return;
     }
-    const mb = ESTIMATED_MB_PER_TAB;
-    this.#state = accumulate(this.#state, mb, todayKey());
+    // Count the tab (honest), but store no MB figure — see the header note.
+    this.#state = accumulate(this.#state, 0, todayKey());
     this.#save();
 
     // Awake → Setting → Resting.
@@ -92,10 +93,10 @@ class AkiSleepSaverController {
       }
       tab.removeAttribute("aki-unload");
       tab.setAttribute("aki-resting", "true");
-      tab.querySelector(".tab-label")?.setAttribute("aki-saved-label", "Resting · saved ~" + mb + " MB");
+      tab.querySelector(".tab-label")?.setAttribute("aki-saved-label", "Resting");
     }, SETTING_MS);
 
-    this.#batch.push({ tab, mb });
+    this.#batch.push({ tab });
     clearTimeout(this.#batchTimer);
     this.#batchTimer = setTimeout(() => this.#showNote(), BATCH_MS);
   }
@@ -115,7 +116,6 @@ class AkiSleepSaverController {
     if (!batch.length) {
       return;
     }
-    const total = batch.reduce((a, b) => a + b.mb, 0);
     let note = document.getElementById("aki-sleep-note");
     if (!note) {
       note = document.createXULElement("hbox");
@@ -138,7 +138,7 @@ class AkiSleepSaverController {
     }
     note.querySelector(".aki-sleep-note-text").setAttribute(
       "value",
-      batch.length + (batch.length === 1 ? " tab" : " tabs") + " resting · ~" + formatSaved(total) + " freed"
+      batch.length + (batch.length === 1 ? " tab" : " tabs") + " resting"
     );
     note.querySelector(".aki-sleep-note-undo").onclick = () => {
       const tabs = batch.map(b => b.tab).filter(t => t.isConnected);

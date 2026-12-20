@@ -284,7 +284,7 @@
     const r = el("div", "lw-big");
     r.append(el("b", null, String(resting)), el("span", "lw-mute", resting === 1 ? "tab resting" : "tabs resting"));
     box.appendChild(r);
-    box.appendChild(el("div", "lw-mute lw-small", (st.sample ? "" : st.memoryRested + " freed today · " + st.trackersBlocked + " trackers blocked")));
+    box.appendChild(el("div", "lw-mute lw-small", (st.sample ? "" : st.tabsRested + " rested today · " + st.trackersBlocked + " trackers blocked")));
   };
 
   // A quick tab's face: its site icon, or its letter until the icon loads.
