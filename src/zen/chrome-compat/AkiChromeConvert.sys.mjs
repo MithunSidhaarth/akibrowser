@@ -7,9 +7,10 @@
  * the service worker (AkiBrowser).
  *
  * Pure JS with no Gecko or Node globals, so the browser
- * (resource:///modules/aki/AkiChromeConvert.sys.mjs, used by
- * AkiWebStoreInstall) and the Node tools/tests (tools/chrome-compat/) share
- * one copy.
+ * (resource:///modules/aki/AkiChromeConvert.sys.mjs) and the Node tools/tests
+ * (tools/chrome-compat/) share one copy. The in-browser Chrome Web Store
+ * install flow that used to consume it was removed; the CRX converter tool
+ * (tools/chrome-compat/convert-crx.mjs) still does.
  *
  * What it adds on top of convert-crx.mjs:
  *   - side_panel.default_path → sidebar_action.default_panel, so a Chrome side

@@ -7,10 +7,12 @@ work on Gecko at all. This page explains what works, how to install a Chrome
 extension, and what will not work.
 
 > **Status.** The command-line tools in `tools/chrome-compat/` are built and
-> tested. The in-browser **"Add from Chrome Web Store"** flow is now built as
-> code (CRX download + convert + sideload, plus the Web Store UA so the store
-> stops blocking Aki) but **needs a real Aki build to verify** — see
-> "Add from the Chrome Web Store" below.
+> tested. There is **no in-browser "Add from Chrome Web Store" button**: a
+> one-click Web Store flow would require turning off add-on signature
+> enforcement, which would let any site drop an unsigned add-on on a user, so
+> it was removed. Aki keeps `xpinstall.signatures.required = true`. Install a
+> Chrome extension with the steps below; a safe, signed Web Store flow is a
+> backlog item (see the end of this page).
 
 ## The short version
 
@@ -69,9 +71,8 @@ extension, and what will not work.
 
 ## Aki's shim: `chrome.sidePanel` and `chrome.offscreen`
 
-`src/zen/chrome-compat/AkiChromeConvert.sys.mjs` (shared by the Web Store
-installer and `convert-crx.mjs`; tested in
-`tools/chrome-compat/tests/shim.test.mjs`) does this at convert time:
+`src/zen/chrome-compat/AkiChromeConvert.sys.mjs` (used by `convert-crx.mjs`;
+tested in `tools/chrome-compat/tests/shim.test.mjs`) does this at convert time:
 
 - `side_panel.default_path` → `sidebar_action.default_panel`, so the panel
   opens in Aki's sidebar.
@@ -124,85 +125,22 @@ Full reference: MDN
 and the
 [porting guide](https://extensionworkshop.com/documentation/develop/porting-a-google-chrome-extension/).
 
-## Add from the Chrome Web Store
+## Chrome Web Store: a one-click button (backlog, not built)
 
-**Status: built as code, needs a real Aki build to verify.** This is why Aki can
-install extensions where stock Firefox can't — Aki is its own Gecko build, so it
-turns off AMO signature enforcement (`xpinstall.signatures.required = false`,
-set in `prefs/zen/chrome-webstore.yaml`) and can install the converted add-on.
+A one-click **"Add from the Chrome Web Store"** button used to be written in
+the tree (`AkiWebStoreInstall` + an `AkiWebStore` actor + a per-site Chrome
+user-agent). It was **removed** because the only way it could install the
+converted extension was to turn off add-on signature enforcement
+(`xpinstall.signatures.required = false`) browser-wide, which would also let
+any web page drop an unsigned add-on on the user. That trade is not worth a
+convenience button, so Aki keeps signature enforcement **on**.
 
-### Why the store blocks Aki, and what we do about it
+The reusable, safe parts stayed: the `tools/chrome-compat/` converter and
+checker, the CRX-format helpers (`crx-format.mjs`), and the API shim
+(`AkiChromeConvert.sys.mjs`). Use the manual steps in
+["Installing a Chrome extension today"](#installing-a-chrome-extension-today).
 
-The Chrome Web Store checks the user-agent and shows non-Chrome browsers a
-"Switch to Chrome to install extensions and themes" banner instead of the
-install UI. When `aki.chrome-compat.webstore-install.enabled` is on, Aki sends a
-Chrome user-agent **only** on `chromewebstore.google.com`
-(`AkiWebStoreInstall._sync` sets `general.useragent.override.…`), so the store
-serves its normal listing and install UI.
-
-### What the user does
-
-1. Open any extension page on `chromewebstore.google.com` in Aki.
-2. The store now shows the listing normally (no "Switch to Chrome" banner).
-   Aki adds an **"Add to Aki"** button next to the store's own install button.
-3. Click **Add to Aki**. Aki downloads the extension, converts it for Gecko, and
-   shows the normal add-on install prompt. Confirm it.
-4. The extension appears in `about:addons` like any other.
-
-That's it — no `about:debugging`, no manual CRX download, no signing step.
-
-### How it works under the hood
-
-- **Download.** `buildCrxDownloadUrl(id)` builds the Web Store "ondemand"
-  endpoint (`clients2.google.com/service/update2/crx?…`), the same one Chrome
-  uses; it 302-redirects to the raw `.crx`.
-- **Unwrap.** A `.crx` is a short header followed by a ZIP. `stripCrxHeader`
-  (CRX2 and CRX3) returns the ZIP. Both live in
-  `tools/chrome-compat/crx-format.mjs` and are unit-tested
-  (`tools/chrome-compat/tests/crx.test.mjs`); `AkiWebStoreInstall.sys.mjs`
-  mirrors them.
-- **Convert.** `convertManifest` (from `convert-crx.mjs`) adds a stable Gecko
-  add-on id, rewrites an MV3 `service_worker` into `background.scripts`, and
-  drops the Chrome-only `key`. The ZIP is repackaged as an `.xpi`.
-- **Install.** The `.xpi` is handed to `AddonManager`, which prompts the user.
-  Installing an unsigned add-on is only possible because of the signing pref
-  above.
-
-The repackaging step (unzip → convert → rezip with `nsIZipReader`/`nsIZipWriter`)
-is written in `src/zen/chrome-compat/AkiWebStoreInstall.sys.mjs`, and the module
-is registered (`resource:///modules/aki/`, `src/zen/chrome-compat/moz.build`) and
-started from `ZenPreloadedScripts.js`. It can only run inside a build, so it is
-not yet verified.
-
-The **"Add to Aki" button** is the `AkiWebStore` JSWindowActor
-(`src/zen/chrome-compat/actors/AkiWebStoreChild.sys.mjs` + `…Parent.sys.mjs`,
-shipped to `resource:///actors/`, registered in
-`src/zen/common/sys/ZenActorsManager.sys.mjs` on
-`https://chromewebstore.google.com/*`, enabled by
-`aki.chrome-compat.webstore-install.enabled`). On a `/detail/…/<id>` page the
-child finds the store's own "Add to Chrome" button by its text, relabels it
-"Add to Aki" and takes over its click; if there is none it adds a floating
-dawn-gradient button. It re-checks as the store navigates (it is a single-page
-app). The click sends the id to the parent, which checks the id and that the
-page is the store, then runs `installFromId`. Errors show on the button.
-Written, not yet run in a build.
-
-### What still won't work
-
-Installing succeeds, but Chrome-only behaviour inside an extension still fails on
-Gecko — exactly what `check-manifest.mjs` flags. Run it on anything important
-before relying on it. The common blockers:
-
-- **Chrome-only APIs** — `chrome.gcm`, `chrome.debugger`,
-  `chrome.declarativeNetRequest` beyond Gecko's rule limits,
-  `chrome.identity` getAuthToken (Google-account tied), and
-  others. Features using them silently break.
-- **MV3 service workers** that depend on Chrome-specific lifecycle details may
-  not survive the rewrite to an event page.
-- **Themes.** The store banner also mentions themes; Chrome themes are a
-  different packaging and are out of scope for this flow.
-- **Enterprise/policy-pinned or paid/licensed extensions** that phone home to
-  Google for a licence check.
-
-Fetching from the Chrome Web Store is subject to Google's terms; the download is
-always started by an explicit user click, never in the background.
+A future Web Store flow that keeps signatures on — for example, convert then
+submit to AMO for signing (self-distribution), or a user-scoped install that
+does not relax the global pref — is a backlog item. Until it exists, there is
+no in-browser Web Store button.
