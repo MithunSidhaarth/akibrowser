@@ -1,0 +1,12 @@
+diff --git a/browser/components/urlbar/unitconverters/UnitConverterTimezone.sys.mjs b/browser/components/urlbar/unitconverters/UnitConverterTimezone.sys.mjs
+--- a/browser/components/urlbar/unitconverters/UnitConverterTimezone.sys.mjs
++++ b/browser/components/urlbar/unitconverters/UnitConverterTimezone.sys.mjs
+@@ -27,7 +27,7 @@
+   WEST: 1,
+   CET: 1,
+   BST: 1,
+-  IST: 1,
++  IST: 5.5,
+   CEST: 2,
+   EET: 2,
+   EEST: 3,
