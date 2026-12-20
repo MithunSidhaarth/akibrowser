@@ -5,11 +5,14 @@
 # Ad blocking ships with Aki. policies.json goes to distribution/ at the install
 # root (next to aki.exe), where Gecko reads enterprise policies: XREAppDist is
 # the GRE dir + "distribution" (toolkit/xre/nsXREDirProvider.cpp). The policy
-# keeps uBlock Origin installed and on (force_installed: it cannot be removed or
-# turned off; per-site pausing stays in uBlock Origin's own popup), allowed in
-# private windows (private_browsing is a separate key) and auto-updating (the
-# default for force-installed extensions since Firefox 152). If the bundled copy
-# is missing, Firefox 153+ installs it from addons.mozilla.org by its id.
+# keeps uBlock Origin installed and on by default (normal_installed: it installs
+# automatically and cannot be removed, but the user CAN turn it off in Settings
+# or about:addons — a privacy browser must not trap the user; per-site pausing
+# stays in uBlock Origin's own popup), allowed in private windows
+# (private_browsing is a separate key, re-granted on every startup) and
+# auto-updating (the default for policy-installed extensions since Firefox 152).
+# If the bundled copy is missing, Firefox 153+ installs it from
+# addons.mozilla.org by its id.
 #
 # The bundled .xpi itself is added to distribution/extensions/ by CI
 # (.github/workflows/windows-installer.yml); Gecko installs it, enabled, into

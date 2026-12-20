@@ -9,36 +9,40 @@ import {
   PRIVATE_PERMISSION,
   adblockHealth,
   adblockSnapshot,
+  readHealth,
 } from "../../../src/aki/v2/aki-v2-logic.mjs";
+
+const addon = (over = {}) => ({ isActive: true, userDisabled: false, ...over });
+const perms = (allowed) => ({ permissions: allowed ? [PRIVATE_PERMISSION] : [] });
 
 test("snapshot is null when the add-on is missing", () => {
   assert.equal(adblockSnapshot(null, null), null);
-  assert.equal(adblockSnapshot(undefined, { permissions: [] }), null);
+  assert.equal(adblockSnapshot(undefined, perms(true)), null);
 });
 
 test("snapshot reads active, userDisabled and the private-window grant", () => {
-  const addon = { isActive: true, userDisabled: false };
-  const yes = adblockSnapshot(addon, { permissions: [PRIVATE_PERMISSION] });
-  assert.deepEqual(yes, { active: true, userDisabled: false, privateAllowed: true });
-
-  const no = adblockSnapshot(addon, { permissions: [] });
-  assert.equal(no.privateAllowed, false);
+  assert.deepEqual(adblockSnapshot(addon(), perms(true)), {
+    active: true,
+    userDisabled: false,
+    privateAllowed: true,
+  });
+  assert.equal(adblockSnapshot(addon(), perms(false)).privateAllowed, false);
   // Missing perms object is treated as "not allowed", not a crash.
-  assert.equal(adblockSnapshot(addon, null).privateAllowed, false);
+  assert.equal(adblockSnapshot(addon(), null).privateAllowed, false);
 });
 
-test("missing add-on means ads are not blocked: offer install", () => {
+test("missing add-on: ads are not blocked, open add-ons", () => {
   const h = adblockHealth(null);
   assert.equal(h.state, "missing");
-  assert.equal(h.fix, "install");
+  assert.equal(h.fix, "open-addons");
   assert.equal(h.privateWindows, false);
 });
 
-test("user turned it off: their choice, no warning, no fix", () => {
+test("user turned it off: a choice, surfaced with turn-on, no warning toast", () => {
   const h = adblockHealth({ active: false, userDisabled: true, privateAllowed: true });
   assert.equal(h.state, "off");
-  assert.equal(h.fix, null);
-  assert.equal(ADBLOCK_WARNINGS.off, undefined); // no toast copy for a choice
+  assert.equal(h.fix, "turn-on"); // UI offers one-click turn-on
+  assert.equal(ADBLOCK_WARNINGS.off, undefined); // but no nag toast
 });
 
 test("installed but not running is broken: open add-ons", () => {
@@ -47,21 +51,58 @@ test("installed but not running is broken: open add-ons", () => {
   assert.equal(h.fix, "open-addons");
 });
 
-test("running is ok", () => {
+test("running but not in private windows is private-off, never ok (BLOCKER)", () => {
+  const h = adblockHealth({ active: true, userDisabled: false, privateAllowed: false });
+  assert.equal(h.state, "private-off");
+  assert.equal(h.fix, "grant-private");
+  assert.equal(h.privateWindows, false);
+});
+
+test("running and allowed in private windows is ok", () => {
   const h = adblockHealth({ active: true, userDisabled: false, privateAllowed: true });
   assert.equal(h.state, "ok");
   assert.equal(h.fix, null);
+  assert.equal(h.privateWindows, true);
 });
 
-test("privateWindows is carried through from the snapshot", () => {
-  assert.equal(adblockHealth({ active: true, userDisabled: false, privateAllowed: false }).privateWindows, false);
-  assert.equal(adblockHealth({ active: true, userDisabled: false, privateAllowed: true }).privateWindows, true);
+test("readHealth: happy path reflects the injected readers", async () => {
+  const ok = await readHealth(async () => addon(), async () => perms(true));
+  assert.equal(ok.state, "ok");
+  const priv = await readHealth(async () => addon(), async () => perms(false));
+  assert.equal(priv.state, "private-off");
+  const gone = await readHealth(async () => null, async () => perms(true));
+  assert.equal(gone.state, "missing");
 });
 
-test("every warned state has user-facing copy", () => {
-  for (const snap of [null, { active: false, userDisabled: false, privateAllowed: true }]) {
-    const h = adblockHealth(snap);
-    assert.equal(typeof ADBLOCK_WARNINGS[h.state], "string", `copy for ${h.state}`);
-    assert.ok(ADBLOCK_WARNINGS[h.state].length > 0);
+test("readHealth: a failed add-on read is unknown, never missing (MEDIUM)", async () => {
+  const h = await readHealth(async () => {
+    throw new Error("transient");
+  }, async () => perms(true));
+  assert.equal(h.state, "unknown");
+  assert.equal(h.fix, null);
+  assert.equal(ADBLOCK_WARNINGS.unknown !== undefined, true); // "will try again" copy
+});
+
+test("readHealth: a failed perms read is not mistaken for private-off (MEDIUM)", async () => {
+  const h = await readHealth(async () => addon(), async () => {
+    throw new Error("perms unavailable");
+  });
+  assert.equal(h.state, "ok"); // treated as allowed, not a false private-off
+});
+
+test("warned states have copy; choice/ok states do not", () => {
+  for (const state of ["missing", "broken", "private-off", "unknown"]) {
+    assert.equal(typeof ADBLOCK_WARNINGS[state], "string", `copy for ${state}`);
+    assert.ok(ADBLOCK_WARNINGS[state].length > 0);
+  }
+  assert.equal(ADBLOCK_WARNINGS.off, undefined);
+  assert.equal(ADBLOCK_WARNINGS.ok, undefined);
+});
+
+test("warning copy follows the house rules (no contractions, tracking protection noted)", () => {
+  for (const state of ["missing", "broken"]) {
+    const s = ADBLOCK_WARNINGS[state];
+    assert.doesNotMatch(s, /n't\b/, `${state} must not use contractions`);
+    assert.match(s, /tracking protection is still on/i, `${state} must say tracking protection stays on`);
   }
 });

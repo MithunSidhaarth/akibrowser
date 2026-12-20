@@ -1152,6 +1152,20 @@
               checked: !gChoices.blockAds,
             })
           );
+          // Shown only after choosing No: tracking protection still runs, so
+          // "No" does not leave the user unprotected (honesty, strings-rc1).
+          const noNote = document.createElement("p");
+          noNote.className = "zen-welcome-note";
+          document.l10n.setAttributes(noNote, "zen-welcome-block-ads-no-note");
+          const yes = content.querySelector("#zen-welcome-block-ads-yes");
+          const no = content.querySelector("#zen-welcome-block-ads-no");
+          const syncNote = () => {
+            noNote.hidden = !no.checked;
+          };
+          yes.addEventListener("change", syncNote);
+          no.addEventListener("change", syncNote);
+          syncNote();
+          content.appendChild(noNote);
           // The lookup is warmed at startup, so this usually settled long ago.
           await fetchAdBlocker();
           if (!canToggleAdBlocker() && content.isConnected) {
