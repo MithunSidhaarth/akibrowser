@@ -5,6 +5,7 @@ package app.akibrowser.android.adblock
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,13 +55,49 @@ class AdBlockLogicTest {
 
     @Test
     fun openingTwiceRunsNothingTwice() {
-        // The timeout and a late "uBlock Origin is on" both open the gate.
+        // The timeout opens the gate, then a late "uBlock Origin is on" opens it again.
         val gate = ReadyGate()
         var runs = 0
         gate.whenOpen { runs++ }
         gate.open()
-        gate.open()
+        gate.blockerReady()
         assertEquals(1, runs)
+    }
+
+    @Test
+    fun blockerReadyInTimeNeedsNoReload() {
+        val gate = ReadyGate()
+        var runs = 0
+        gate.whenOpen { runs++ }
+        assertFalse(gate.blockerReady())
+        assertEquals(1, runs)
+        assertTrue(gate.isOpen)
+    }
+
+    @Test
+    fun blockerReadyAfterTheTimeoutAsksForOneReload() {
+        val gate = ReadyGate()
+        gate.open() // gave up waiting: pages may load unfiltered from here
+        assertTrue(gate.blockerReady())
+        assertFalse(gate.blockerReady()) // only once
+    }
+
+    @Test
+    fun aTimeoutAfterTheBlockerIsReadyChangesNothing() {
+        val gate = ReadyGate()
+        var runs = 0
+        gate.whenOpen { runs++ }
+        assertFalse(gate.blockerReady())
+        gate.open() // the 6 s timer still fires later
+        assertEquals(1, runs)
+        assertFalse(gate.blockerReady())
+    }
+
+    @Test
+    fun lateReloadNoteSaysWhatHappened() {
+        assertNull(lateReloadNote(0))
+        assertEquals("Ad blocker was still starting; page reloaded", lateReloadNote(1))
+        assertEquals("Ad blocker was still starting; 3 pages reloaded", lateReloadNote(3))
     }
 
     @Test

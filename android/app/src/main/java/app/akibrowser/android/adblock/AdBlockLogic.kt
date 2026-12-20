@@ -68,15 +68,17 @@ fun updateDue(lastCheck: Long, now: Long, every: Long = UPDATE_EVERY_MS): Boolea
  * Holds page loads until uBlock Origin is ready, so the first page after a
  * cold start is not loaded unfiltered.
  *
- * [open] is called once the blocker is on, once it has failed, or after
- * [GATE_TIMEOUT_MS], whichever comes first. So a broken blocker can never stop
- * browsing, and the status line says what happened.
+ * [blockerReady] is called once the blocker is on. [open] is called if it
+ * fails or takes longer than [GATE_TIMEOUT_MS], so a broken blocker can never
+ * stop browsing; the status line then says what happened. If the blocker comes
+ * up after that, [blockerReady] reports it so those pages can be loaded again.
  *
  * Main thread only: page loads and Gecko's callbacks both run there.
  */
 class ReadyGate {
     var isOpen = false
         private set
+    private var blockerIsReady = false
     private val waiting = ArrayList<() -> Unit>()
 
     /**
@@ -88,8 +90,9 @@ class ReadyGate {
     }
 
     /**
-     * Opens the gate and runs everything that was waiting, oldest first.
-     * Calling it again runs nothing: the queue is emptied before anything runs.
+     * Opens the gate without the blocker (it failed or took too long) and runs
+     * everything that was waiting, oldest first. Calling it again runs nothing:
+     * the queue is emptied before anything runs.
      */
     fun open() {
         isOpen = true
@@ -97,4 +100,29 @@ class ReadyGate {
         waiting.clear()
         queued.forEach { it() }
     }
+
+    /**
+     * The blocker is on. Opens the gate if it was still closed.
+     *
+     * Returns true when the gate had already opened without the blocker, so
+     * pages may have loaded unfiltered and should be loaded again, once.
+     * Later calls return false.
+     */
+    fun blockerReady(): Boolean {
+        if (blockerIsReady) return false
+        blockerIsReady = true
+        val openedWithoutBlocker = isOpen
+        open()
+        return openedWithoutBlocker
+    }
+}
+
+/**
+ * The toast after pages were loaded again because uBlock Origin came up late,
+ * or null when nothing was reloaded.
+ */
+fun lateReloadNote(pagesReloaded: Int): String? = when {
+    pagesReloaded <= 0 -> null
+    pagesReloaded == 1 -> "Ad blocker was still starting; page reloaded"
+    else -> "Ad blocker was still starting; $pagesReloaded pages reloaded"
 }

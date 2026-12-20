@@ -32,6 +32,12 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
     /** Every page load goes through this. See [ReadyGate]. */
     val gate = ReadyGate()
 
+    /**
+     * Called once if uBlock Origin comes up after the gate stopped waiting for
+     * it, so pages that loaded in the meantime can be loaded again, filtered.
+     */
+    var onLateReady: (() -> Unit)? = null
+
     private val prefs = context.getSharedPreferences("aki", Context.MODE_PRIVATE)
     private val main = Handler(Looper.getMainLooper())
     private val controller get() = runtime.webExtensionController
@@ -109,7 +115,7 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
                 if (!x.metaData.allowedInPrivateBrowsing) controller.setAllowedInPrivateBrowsing(x, true)
                 extension = x
                 status = AdBlockStatus.On(x.metaData.version)
-                gate.open()
+                if (gate.blockerReady()) onLateReady?.invoke()
                 maybeUpdate()
             },
             { e ->

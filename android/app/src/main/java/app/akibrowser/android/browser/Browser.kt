@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.akibrowser.android.AkiApp
+import app.akibrowser.android.adblock.lateReloadNote
 import app.akibrowser.android.data.Spaces
 import app.akibrowser.android.widget.AkiWidget
 import org.mozilla.geckoview.AllowOrDeny
@@ -149,6 +150,21 @@ class Browser(private val app: AkiApp) {
     }
 
     fun closePeek() { peek?.session?.let { closeLater(it) }; peek = null }
+
+    // ---------- ad blocker came up late ----------
+
+    /**
+     * uBlock Origin came up after the gate had stopped waiting for it, so the
+     * open pages loaded without it. Load each one again, once, now filtered.
+     * Tabs still loading their first page (no URL yet) are left alone: a
+     * reload there would cancel that load, and uBO now filters the rest of it.
+     */
+    fun reloadUnfiltered() {
+        val pages = tabs.filter { it.url.startsWith("http") }
+        pages.forEach { it.session.reload() }
+        val peeked = peek?.also { it.session.reload() }
+        lateReloadNote(pages.size + (if (peeked != null) 1 else 0))?.let { toast = it }
+    }
 
     // ---------- self-switching spaces ----------
 
