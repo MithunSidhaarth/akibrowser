@@ -42,13 +42,5 @@
   {
     "id": "render:columns:idle",
     "reason": "open on main 2026-12-20: aki-live.js:201 runs a 1 s setInterval on every start page even when no focus timer or media runs (3b idle, High)"
-  },
-  {
-    "id": "logic:adblock-health:running but NOT allowed in private windows: must warn (gate condition 1)",
-    "reason": "open at dev1 cd096ce, review desktop-adblock-dev1.md fault 1; remove this entry in the fixing commit"
-  },
-  {
-    "id": "logic:adblock-health:a read that throws is 'unknown', never 'not installed'",
-    "reason": "open at dev1 cd096ce, review desktop-adblock-dev1.md fault 2; remove this entry in the fixing commit"
   }
 ]

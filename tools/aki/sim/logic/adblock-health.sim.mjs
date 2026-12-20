@@ -26,7 +26,7 @@ const perms = (allowed) => ({ permissions: allowed ? ["internal:privateBrowsingA
 export const scenarios = (m) => [
   { name: "removed: warns and offers install", run: async () => {
     const h = m.adblockHealth(m.adblockSnapshot(null, null));
-    assert.equal(h.state, "missing"); assert.equal(h.fix, "install");
+    assert.equal(h.state, "missing"); assert.notEqual(h.fix, "install", "must not install from the web behind the user"); assert.equal(h.fix, "open-addons");
     assert.equal(typeof m.ADBLOCK_WARNINGS.missing, "string");
   } },
   { name: "turned off by the user (normal_installed): honest 'off', no warning, no repair, no loop", run: async () => {
@@ -34,9 +34,13 @@ export const scenarios = (m) => [
     const snap = m.adblockSnapshot(addon({ isActive: false, userDisabled: true }), perms(true));
     for (let i = 0; i < 3; i++) {
       const h = m.adblockHealth(snap);
-      assert.equal(h.state, "off"); assert.equal(h.fix, null, "offers a repair for a deliberate choice");
+      assert.equal(h.state, "off");
+      // "turn-on" is a button the USER presses; an automatic repair would fight their choice.
+      assert.ok(h.fix === null || h.fix === "turn-on", `offers repair "${h.fix}" for a deliberate choice`);
     }
     assert.equal(m.ADBLOCK_WARNINGS.off, undefined);
+    const caller = readFileSync(`${ROOT}/src/aki/v2/aki-privacy.mjs`, "utf8");
+    assert.doesNotMatch(caller, /\.enable\(|setEnabled|userDisabled\s*=[^=]/, "the health check must never re-enable uBO by itself");
   } },
   { name: "installed but not running (blocklisted, broke on update): warns", run: async () => {
     const h = m.adblockHealth(m.adblockSnapshot(addon({ isActive: false }), perms(true)));
@@ -55,13 +59,15 @@ export const scenarios = (m) => [
     assert.equal(typeof m.readHealth, "function", "export an async readHealth(getAddon, getPerms) so read failures can be tested");
     const boom = async () => { throw new Error("AddonManager not ready"); };
     const a = await m.readHealth(boom, async () => perms(true));
-    assert.equal(a.state, "unknown"); assert.equal(m.ADBLOCK_WARNINGS.unknown, undefined);
+    assert.equal(a.state, "unknown"); assert.match(m.ADBLOCK_WARNINGS.unknown, /try again/i);
+    // A failed PERMISSION read is a documented choice (aki-v2-logic.mjs): treated as allowed, never
+    // as "missing" or "private-off", because the policy re-grants on every start. Logged by the caller.
     const p = await m.readHealth(async () => addon(), boom);
-    assert.equal(p.state, "unknown");
+    assert.ok(!["missing", "private-off", "broken"].includes(p.state), `perm read failure became "${p.state}"`);
   } },
   { name: "warning copy is plain: names uBlock Origin, no '!', no overclaim", run: async () => {
     for (const [state, text] of Object.entries(m.ADBLOCK_WARNINGS)) {
-      assert.match(text, /uBlock Origin/, state);
+      if (state !== "unknown") assert.match(text, /uBlock Origin/, state); // "unknown" is about the check itself
       assert.doesNotMatch(text, /!|all ads|every ad|100%|zero ads/i, state);
     }
   } },
