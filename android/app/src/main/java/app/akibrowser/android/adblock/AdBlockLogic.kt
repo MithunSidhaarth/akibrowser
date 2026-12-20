@@ -34,37 +34,40 @@ fun AdBlockStatus.label(): String = when (this) {
 /**
  * The tracker shield's sentence for the current page (B15).
  *
- * It counts what Gecko's tracking protection reports, not uBlock Origin's own
- * blocks: Aki does not read uBlock Origin's per-tab badge count yet. So this
- * never says a page was clean ("nothing tried to follow you"): it says what
- * tracking protection did, and names it.
+ * It counts Gecko's built-in protection only, not uBlock Origin's own blocks
+ * (uBO blocks through webRequest, which this never sees; its per-tab badge
+ * could be read later). Under Aki's settings (strict ETP, cookieBehavior 5) an
+ * onContentBlocked event means the URL classifier cancelled a network request —
+ * a tracker, fingerprinter, cryptominer or email-tracker; cookie-only blocks go
+ * to onContentLoaded, not here (F-verification.md section H, Q5). So the count
+ * is honest as blocked requests, and this never claims a page was clean.
  */
-fun shieldSummary(trackingProtectionBlocked: Int, host: String): String {
+fun shieldSummary(blockedRequests: Int, host: String): String {
     val where = host.ifBlank { "this page" }
     return when {
-        trackingProtectionBlocked <= 0 -> "Tracking protection blocked no trackers on this page."
-        trackingProtectionBlocked == 1 -> "Tracking protection blocked 1 tracker on $where."
-        else -> "Tracking protection blocked $trackingProtectionBlocked trackers on $where."
+        blockedRequests <= 0 -> "Aki's built-in protection blocked no trackers on this page."
+        blockedRequests == 1 -> "Aki's built-in protection blocked 1 tracker on $where."
+        else -> "Aki's built-in protection blocked $blockedRequests trackers on $where."
     }
 }
 
 /**
- * The cumulative line for Settings: how many trackers tracking protection has
- * blocked since install. Same unit and source as [shieldSummary] (trackers,
+ * The cumulative line for Settings: how many requests Aki's built-in protection
+ * has blocked since install. Same unit and source as [shieldSummary] (trackers,
  * named), so the two counts cannot be read as the same number in different
  * words. "So far", not "all time": the tally resets if app data is cleared.
  */
 fun trackerTotalLine(total: Long): String = when {
-    total <= 0L -> "Tracking protection has not blocked any trackers yet."
-    total == 1L -> "Tracking protection has blocked 1 tracker so far."
-    else -> "Tracking protection has blocked $total trackers so far."
+    total <= 0L -> "Aki's built-in protection has not blocked any trackers yet."
+    total == 1L -> "Aki's built-in protection has blocked 1 tracker so far."
+    else -> "Aki's built-in protection has blocked $total trackers so far."
 }
 
 /** The shield's last line: what uBlock Origin is doing, and that its blocks aren't in the count above. */
 fun shieldAdNote(status: AdBlockStatus): String = when (status) {
     AdBlockStatus.Starting -> status.label() + "."
     is AdBlockStatus.On -> status.label() + ". The ads it blocks aren't counted above."
-    is AdBlockStatus.Off -> status.label() + ". Only tracking protection is on."
+    is AdBlockStatus.Off -> status.label() + ". Only Aki's built-in protection is on."
 }
 
 /**

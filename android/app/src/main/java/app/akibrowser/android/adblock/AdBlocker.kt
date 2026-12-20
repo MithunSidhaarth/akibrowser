@@ -89,10 +89,10 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
 
     /**
      * Asks addons.mozilla.org for a newer uBlock Origin, at most every
-     * [UPDATE_EVERY_MS]. Called when the blocker comes up and each time Aki
-     * comes back to the screen.
+     * [UPDATE_EVERY_MS]. Called on resume (idle), never while a page is loading
+     * — updating reloads the extension, which drops in-flight filtering.
      */
-    // ponytail: checked on start and on resume, not by a background job. Add WorkManager if people keep Aki on screen for days without leaving it.
+    // ponytail: checked on resume, not by a background job. Add WorkManager if people keep Aki on screen for days without leaving it.
     fun maybeUpdate(now: Long = System.currentTimeMillis()) {
         val ext = extension ?: return
         if (!updateDue(prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L), now)) return
@@ -100,7 +100,12 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
         prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, now).apply()
         controller.update(ext).accept(
             { updated ->
-                // null means there was no newer version.
+                // A non-null result is an update that installed now. null means
+                // nothing happened — up to date, offline, the check errored, OR
+                // (uBO registers runtime.onUpdateAvailable) a found update was
+                // staged and installs at the next cold start. None of those is a
+                // failure (F-verification.md section H, Q1), so there is nothing
+                // to report; the staged version shows up as On(version) next run.
                 if (updated != null) {
                     extension = updated
                     status = AdBlockStatus.On(updated.metaData.version, updated.metaData.allowedInPrivateBrowsing)
@@ -174,7 +179,9 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
         extension = ext
         status = AdBlockStatus.On(ext.metaData.version, privateTabs)
         if (gate.blockerReady()) onLateReady?.invoke()
-        maybeUpdate()
+        // No maybeUpdate() here: updating reloads the extension and would drop
+        // filtering on whatever page is loading right as the gate opens. The
+        // update check runs on the next resume instead (F-verification.md H, Q4).
     }
 
     /**
