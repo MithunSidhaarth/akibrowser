@@ -299,9 +299,6 @@ aki-settings-ai-recall-cleared = Cleared
 aki-settings-media-header = Now playing
 aki-settings-media-waveform = Show a moving bar graph and controls on tabs playing audio or video
 aki-settings-media-pill = Show a now-playing pill in the address bar
-aki-settings-cursor-header = Cursor
-aki-settings-cursor-enabled = Use the Aki cursor
-aki-settings-cursor-pages = Use it on web pages too (a site's own cursor still wins)
 
 ## Aki v2 (src/aki/v2)
 aki-settings-look-header = Look

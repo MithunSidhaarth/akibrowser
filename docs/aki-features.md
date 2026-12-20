@@ -304,15 +304,6 @@ Eight extra start-page themes, picked in Settings → Appearance → Start page:
 - Click-tested in Chromium off-build (add/remove quick tab on all 8, deck
   commands, quiet drawers, board tray). Not run in a real build.
 
-## 8. Aki cursor — *Written (unverified in build)*
-
-`src/aki/cursor/`: dawn arrow, dawn ring on links/buttons, ink I-beam
-(`aki-cursor-css.mjs`, tested in `tools/aki/tests/cursor-css.test.mjs`).
-`AkiCursor.mjs` (per window) loads the UI sheet gated on `:root[aki-cursor]`
-and registers a *user* sheet for web pages, so a site's own cursor wins.
-Start pages get it from the bridge (`cursorCss`). Prefs `aki.cursor.enabled`,
-`aki.cursor.pages`; Settings → Appearance → Cursor.
-
 ## 9. Aki AI — *Written (unverified in build)*
 
 AI is a verb you choose; nothing runs or is sent until you ask.
