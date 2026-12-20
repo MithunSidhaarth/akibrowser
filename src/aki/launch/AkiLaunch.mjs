@@ -8,10 +8,10 @@
  * as possible (before the window's first paint), so the overlay is the
  * first thing the user sees instead of a half-built window.
  *
- *  1. Intro (~1.75 s): the Dawn Line "a" draws itself over a dawn glow, the
+ *  1. Intro (played in 1.2 s): the Dawn Line "a" draws itself over a dawn glow, the
  *     stem settles on a spring, a sheen passes and "aki" lifts out of a blur.
  *  2. Hold until the window is ready (gZenStartup.promiseInitialized, i.e.
- *     layout + session restore done), capped at 4.5 s.
+ *     layout + session restore done), capped at 1.2 s.
  *  3. Exit (0.7 s): the mark lifts away and the browser settles in behind it.
  *
  * Click or press any key to skip. Prefs (prefs/zen/aki-launch.yaml):
@@ -34,6 +34,7 @@ import {
 import {
   TIMING,
   exitTracks,
+  introSpeed,
   introTracks,
   reducedTracks,
   revealAt,
@@ -176,7 +177,9 @@ class AkiLaunchController {
     document.documentElement.setAttribute("aki-launching", "true");
 
     const started = performance.now();
-    this.#intro = playTracks(overlay.parts, tracks.intro);
+    this.#intro = playTracks(overlay.parts, tracks.intro, {
+      speed: introSpeed(tracks.intro),
+    });
 
     // Skip on any click or key.
     const skipped = new Promise(resolve => {

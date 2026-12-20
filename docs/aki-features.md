@@ -355,8 +355,8 @@ Built from the user's motion kits:
 Each easing is turned into a CSS `linear()` string and run with the Web
 Animations API, so it is compositor-driven (no rAF loop).
 
-Timing: intro 1.75 s; the overlay stays until `gZenStartup.promiseInitialized`
-(layout + session restore) or 4.5 s at most; exit 0.7 s. Click or any key
+Timing: intro played in 1.2 s; the overlay stays until `gZenStartup.promiseInitialized`
+(layout + session restore) or 1.2 s at most; exit 0.7 s. Click or any key
 skips. Only the first window of a session plays it (a shared-global flag in
 `aki-launch-state.mjs`); not for the first-run welcome (it has its own intro),
 popups, little windows, kiosk, headless or automation. Reduced motion: the
