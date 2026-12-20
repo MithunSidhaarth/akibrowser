@@ -685,7 +685,9 @@ class AkiAIController {
   // -------------------------------------------------------------- recall
 
   async #renderRecall() {
-    if (!Services.prefs.getBoolPref(PREF_RECALL, true)) {
+    // Opt-in (C-08): default off, so an undefined pref shows the "Turn Recall
+    // on" consent prompt below rather than silently searching an index.
+    if (!Services.prefs.getBoolPref(PREF_RECALL, false)) {
       const on = h("button", "aki-ai-send", { type: "button" }, "Turn Recall on");
       on.addEventListener("click", () => {
         Services.prefs.setBoolPref(PREF_RECALL, true);
