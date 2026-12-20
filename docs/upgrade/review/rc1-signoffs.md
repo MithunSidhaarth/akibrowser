@@ -34,3 +34,14 @@ Integration branch `release/v1.1.0-preview.1`. Harness: `node tools/aki/sim/run.
 - Android: `loadUri(url)` is passed the untrimmed string after `isLoadable` trims it; pass `url.trim()`.
 - Android: some labels still use contractions ("isn't", "couldn't"), against the en-GB house rule.
 - Update URL is still the dead `updates.akibrowser.invalid`.
+
+## Added after the first push
+- dev1/c-bundle: C-32 default search engine, C-22 no invented MB numbers, C-08/C-09 Recall opt-in + parent-derived URL, C-17 page-message whitelist, C-18 permission-expiry singleton.
+- dev1/dawn-dots: darker rest dots (option B) in one CSS file.
+- android/p0-2-private-links tip dc6ca9f: B12 confirm-before-other-app, S4 HTTPS-only in private tabs, item 4 versionName + 16 KB check, adaptive icon, full-screen video, downloads. Reviewer fix cd4c9c2: direct file:/content:/jar:/fido: links refused, launch errors caught (NOT compiled here; CI unit tests must confirm).
+
+## Deferred past RC1 (known limitations)
+- Android: file upload, permission prompts, session persistence.
+- Desktop: risky-download sheet, weekly permission sweep and password-health check are scheduled from the first window only; dots moved into the sidebar plus style pref and Snap-Layouts/keyboard work.
+- Android count noun stays "trackers" until confirmed on a device; onReady gate not implemented (6 s timeout + private-permission settle ships); 16 KB alignment check is a new CI gate and may fail on the engine libraries.
+- Private-tab downloads go to the public Downloads folder like any other; a failed write can leave an unfinished MediaStore entry.
