@@ -95,6 +95,7 @@ function keyFor(label) {
 }
 
 export const notSimulated = [
+  "The start-page CSP (meta tag, chrome: only): the sim loads from file:// with CSP bypassed; tools/aki/tests/newtab-csp.test.mjs checks the policy text, only a Gecko build proves chrome:// accepts it",
   "Contrast over gradients, images, blurred or overlapping layers is marked 'indeterminate' and not measured",
   "Real data states: the 'empty' state is a stub bridge, not the real chrome newtab actor",
   "Real fonts, GPU, and Gecko rendering: this is Chromium with system fonts, so layout can differ by a few px in the build",
@@ -136,7 +137,7 @@ export async function run(opts = {}) {
     // A small pool: each combo gets its own browser context, 6 at a time.
     const runCombo = async ({ w, h, scheme, motion, state }) => {
       const combo = `${w}x${h}/${scheme}/${motion === "reduce" ? "reduced" : "motion"}/${state}`;
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: motion });
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: motion, bypassCSP: true });
       const page = await ctx.newPage();
       page.on("console", (m) => { if (m.type() === "error") agg.errors.add(m.text().slice(0, 120)); });
       page.on("pageerror", (e) => agg.errors.add(String(e).slice(0, 120)));
@@ -222,7 +223,7 @@ export async function run(opts = {}) {
     // Key hints run on their own page with the network blocked, so a hint that opens a
     // site (e.g. "1" opens the first tile) cannot add requests or errors to the numbers above.
     if (agg.kbdLabels.size) {
-      const ctx = await browser.newContext({ viewport: { width: config.viewports[0][0], height: config.viewports[0][1] } });
+      const ctx = await browser.newContext({ viewport: { width: config.viewports[0][0], height: config.viewports[0][1] }, bypassCSP: true });
       await ctx.route((u) => !/^(file|data|blob|about):/.test(u.href), (r) => r.abort());
       const url = pathToFileURL(resolve(THEME_DIR, theme + ".html")).href;
       for (const label of agg.kbdLabels) {
