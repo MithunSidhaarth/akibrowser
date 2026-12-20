@@ -5,14 +5,6 @@
 /**
  * Spaces, upgraded:
  *
- *  S3 Locked spaces — right-click a space → "Lock this space". Switching to
- *     it blurs its tabs and page behind a lock card until Windows Hello / PIN
- *     (OSKeyStore reauth) says it is you. It locks again after
- *     aki.spaces.lock-idle-minutes without input, or when the computer sleeps.
- *  S4 Ghost space — "New Ghost space" makes a space backed by its own
- *     container. When its last tab closes, at quit and at the next start,
- *     Aki deletes that container's cookies, storage and cache and removes
- *     the pages it visited from history.
  *  F8 Space snapshots — Alt+Shift+Y saves the tabs (order, pinned, scroll)
  *     of the current space; the same panel lists snapshots to restore. One
  *     automatic snapshot of every space each evening after 7 pm.
@@ -22,184 +14,27 @@
  *     wrong click, reload) a bar offers to put it back.
  */
 
-import { makeSnapshot, pruneSnapshots, eveningDue, relockDue } from "chrome://browser/content/aki/aki-v2-logic.mjs";
+import { makeSnapshot, pruneSnapshots, eveningDue } from "chrome://browser/content/aki/aki-v2-logic.mjs";
 
 const { AkiStore } = ChromeUtils.importESModule("resource:///modules/aki/AkiStore.sys.mjs");
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
-  ContextualIdentityService: "resource://gre/modules/ContextualIdentityService.sys.mjs",
-  PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
   SessionStore: "resource:///modules/sessionstore/SessionStore.sys.mjs",
 });
 
 const TEXT_TTL = 60 * 60 * 1000;
-const ICONS = "chrome://browser/skin/zen-icons/selectable/";
 
 export async function initSpaces(U, bus, { firstWindow }) {
   const { win, doc, h, xul } = U;
   const gBrowser = win.gBrowser;
   const ws = () => win.gZenWorkspaces;
-  const store = await AkiStore.open("spaces", { locked: [], ghost: null, ghostUrls: [], snapshots: [], lastAuto: 0 });
+  const store = await AkiStore.open("spaces", { snapshots: [], lastAuto: 0 });
   const texts = await AkiStore.open("undo-text", { items: [] });
   const D = store.data;
 
   const spaceTabs = uuid => gBrowser.tabs.filter(t => t.getAttribute("zen-workspace-id") === uuid && !t.hasAttribute("zen-essential") && !t.hasAttribute("zen-empty-tab"));
   const activeId = () => ws()?.activeWorkspace;
   const spaceById = id => ws()?.getWorkspaces().find(s => s.uuid === id);
-  const contextSpaceId = () => doc.getElementById("zenWorkspaceMoreActions")?.triggerNode?.closest?.("zen-workspace")?.id || activeId();
-
-  // ===================================================== S3 locked spaces
-
-  const unlocked = new Map(); // uuid -> unlockedAt
-  let lastActive = Date.now();
-  for (const ev of ["keydown", "mousedown", "wheel"]) {
-    win.addEventListener(ev, () => (lastActive = Date.now()), { capture: true, passive: true });
-  }
-
-  function lockCard() {
-    let card = doc.getElementById("aki-lock-card");
-    if (card) {
-      return card;
-    }
-    card = h("div", "aki-lock-card", { id: "aki-lock-card", role: "dialog", "aria-label": "Space locked" });
-    const box = h("div", "aki-lock-box");
-    box.append(h("div", "aki-lock-icon"), h("b", "", {}, "This space is locked"), h("span", "", {}, "Unlock with Windows Hello, your PIN or your password."));
-    const btn = h("button", "aki-v2-primary", { type: "button" }, "Unlock");
-    btn.addEventListener("click", () => unlock(activeId()));
-    box.appendChild(btn);
-    card.appendChild(box);
-    (doc.getElementById("tabbrowser-tabbox") || doc.documentElement).appendChild(card);
-    return card;
-  }
-
-  function enforceLock() {
-    const id = activeId();
-    const locked = !!id && D.locked.includes(id) && !unlocked.has(id);
-    doc.documentElement.toggleAttribute("aki-space-locked", locked);
-    if (locked) {
-      lockCard();
-    }
-  }
-
-  async function unlock(id) {
-    const ok = await AkiStore.verifyUser("unlock a locked space in Aki");
-    if (ok) {
-      unlocked.set(id, Date.now());
-      lastActive = Date.now();
-      enforceLock();
-    } else {
-      U.toast("Couldn't confirm it's you. The space stays locked.");
-    }
-  }
-
-  async function toggleLock(id = contextSpaceId()) {
-    if (!id) {
-      return;
-    }
-    if (D.locked.includes(id)) {
-      // Removing a lock needs the same proof as opening one.
-      if (!(await AkiStore.verifyUser("remove the lock from a space in Aki"))) {
-        return;
-      }
-      D.locked = D.locked.filter(x => x !== id);
-      U.toast(`${spaceById(id)?.name || "Space"} is no longer locked`);
-    } else {
-      D.locked.push(id);
-      unlocked.set(id, Date.now());
-      U.toast(`${spaceById(id)?.name || "Space"} is locked. It locks again when you step away.`);
-    }
-    store.save();
-    enforceLock();
-  }
-
-  const relockAll = () => {
-    unlocked.clear();
-    enforceLock();
-  };
-  win.setInterval(() => {
-    const idle = U.pref("aki.spaces.lock-idle-minutes", 5);
-    for (const [id, at] of unlocked) {
-      if (relockDue(at, lastActive, Date.now(), idle)) {
-        unlocked.delete(id);
-      }
-    }
-    enforceLock();
-  }, 30000);
-  const sleepObs = () => relockAll();
-  Services.obs.addObserver(sleepObs, "sleep_notification");
-  Services.obs.addObserver(sleepObs, "lockscreen-notification");
-  win.addEventListener(
-    "unload",
-    () => {
-      Services.obs.removeObserver(sleepObs, "sleep_notification");
-      Services.obs.removeObserver(sleepObs, "lockscreen-notification");
-    },
-    { once: true }
-  );
-  win.addEventListener("ZenWorkspacesUIUpdate", enforceLock);
-  U.key("lock", "L", "alt,shift", () => toggleLock(activeId()));
-
-  // ======================================================= S4 ghost space
-
-  async function forgetGhost() {
-    const g = D.ghost;
-    if (!g) {
-      return;
-    }
-    try {
-      await new Promise(resolve =>
-        Services.clearData.deleteDataFromOriginAttributesPattern({ userContextId: g.ucid }, resolve)
-      );
-    } catch (e) {
-      console.error("Aki ghost: clear data", e);
-    }
-    const urls = D.ghostUrls.splice(0);
-    if (urls.length) {
-      try {
-        await lazy.PlacesUtils.history.remove(urls.slice(0, 2000));
-      } catch (e) {}
-    }
-    store.save();
-  }
-
-  async function newGhost() {
-    if (D.ghost && spaceById(D.ghost.uuid)) {
-      ws().changeWorkspace(spaceById(D.ghost.uuid));
-      return;
-    }
-    const ident = lazy.ContextualIdentityService.create("Ghost", "fingerprint", "purple");
-    const space = await ws().createAndSaveWorkspace("Ghost", ICONS + "skull.svg", false, ident.userContextId);
-    D.ghost = { uuid: space?.uuid, ucid: ident.userContextId };
-    store.save();
-    U.toast("Ghost space: everything here is forgotten when you close its last tab.");
-  }
-
-  const isGhostTab = tab => D.ghost && tab.getAttribute("zen-workspace-id") === D.ghost.uuid;
-
-  gBrowser.tabContainer.addEventListener("TabClose", e => {
-    const tab = e.target;
-    if (isGhostTab(tab)) {
-      win.setTimeout(() => {
-        if (!spaceTabs(D.ghost.uuid).length) {
-          forgetGhost().then(() => U.toast("Ghost space forgotten"));
-        }
-      }, 300);
-    }
-  });
-
-  if (firstWindow && D.ghost) {
-    // Start clean: close leftover ghost tabs restored from the last session.
-    win.setTimeout(() => {
-      const left = spaceTabs(D.ghost.uuid);
-      if (left.length) {
-        gBrowser.removeTabs(left, { skipSessionStore: true });
-      }
-      forgetGhost();
-    }, 3000);
-    const quit = () => forgetGhost();
-    Services.obs.addObserver(quit, "quit-application-granted");
-    win.addEventListener("unload", () => Services.obs.removeObserver(quit, "quit-application-granted"), { once: true });
-  }
 
   // ======================================================== F8 snapshots
 
@@ -297,9 +132,6 @@ export async function initSpaces(U, bus, { firstWindow }) {
       }
       D.lastAuto = Date.now();
       for (const s of ws()?.getWorkspaces() || []) {
-        if (D.ghost?.uuid === s.uuid || D.locked.includes(s.uuid)) {
-          continue;
-        }
         await captureSpace(s.uuid, true);
       }
     }, 10 * 60 * 1000);
@@ -320,9 +152,6 @@ export async function initSpaces(U, bus, { firstWindow }) {
   };
 
   gBrowser.tabContainer.addEventListener("TabClose", e => {
-    if (isGhostTab(e.target)) {
-      return;
-    }
     const title = e.target.label;
     push(`Reopen “${title}”`, () => lazy.SessionStore.undoCloseTab(win, 0));
   });
@@ -390,7 +219,7 @@ export async function initSpaces(U, bus, { firstWindow }) {
   texts.save();
 
   bus.on("AkiPage:Typed", async (browser, d) => {
-    if (browser.browsingContext?.usePrivateBrowsing || isGhostTab(gBrowser.getTabForBrowser(browser))) {
+    if (browser.browsingContext?.usePrivateBrowsing) {
       return;
     }
     const cipher = await AkiStore.encrypt(d.value);
@@ -408,10 +237,6 @@ export async function initSpaces(U, bus, { firstWindow }) {
     if (y) {
       pendingScroll.delete(browser);
       win.setTimeout(() => U.ask(browser, "AkiPage:Scroll", { y }), 600);
-    }
-    if (D.ghost && isGhostTab(gBrowser.getTabForBrowser(browser)) && /^https?:/.test(d.url)) {
-      D.ghostUrls.push(d.url);
-      store.save();
     }
     pruneTexts();
     const hit = texts.data.items.filter(it => it.url === d.url && !it.offered);
@@ -453,25 +278,10 @@ export async function initSpaces(U, bus, { firstWindow }) {
   const menu = doc.getElementById("zenWorkspaceMoreActions");
   if (menu) {
     const sep = xul("menuseparator", { id: "aki-spaces-sep" });
-    const lock = xul("menuitem", { id: "aki-space-lock", label: "Lock this space", class: "aki-v2-menuitem" });
-    lock.addEventListener("command", () => toggleLock());
-    const ghost = xul("menuitem", { id: "aki-space-ghost", label: "New Ghost space", class: "aki-v2-menuitem" });
-    ghost.addEventListener("command", newGhost);
     const snap = xul("menuitem", { id: "aki-space-snapshots", label: "Snapshots…", class: "aki-v2-menuitem" });
     snap.addEventListener("command", openSnapshots);
-    menu.append(sep, lock, ghost, snap);
-    menu.addEventListener("popupshowing", e => {
-      if (e.target === menu) {
-        lock.label = D.locked.includes(contextSpaceId()) ? "Remove lock" : "Lock this space";
-      }
-    });
+    menu.append(sep, snap);
   }
 
-  enforceLock();
-  bus.expose("isGhostOrLocked", browser => {
-    const tab = gBrowser.getTabForBrowser(browser);
-    const id = tab?.getAttribute("zen-workspace-id");
-    return !!id && (D.ghost?.uuid === id || D.locked.includes(id));
-  });
-  return { toggleLock, newGhost, openSnapshots, undo };
+  return { openSnapshots, undo };
 }

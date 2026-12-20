@@ -412,8 +412,6 @@ Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
 |---|---|---|---|
 | S1 Volume booster 0–400% | % badge on tab, tab menu "Volume…", Alt+Shift+V, Alt+Shift+Up/Down | `aki-boost.mjs`, child `#setBoost` | Web Audio gain → limiter; Voice/Bass EQ; per-site memory `aki-boost.json`. Cross-origin media without CORS can't be boosted (engine returns silence), so it is left at 100% and the panel says so. |
 | S2 Strict shield | Alt+Shift+K / right-click "Relax shield for this site" | `aki-privacy.mjs`, prefs | HTTPS-only, Quad9 DoH (mode 2), ECH, fingerprinting protection, no prefetch; uBlock Origin installed once from AMO on first run. |
-| S3 Locked spaces | space menu "Lock this space", Alt+Shift+L | `aki-spaces-plus.mjs` | Windows Hello/PIN via `OSKeyStore.ensureLoggedIn`; blurs tabs + page; relocks after idle or sleep. History/passwords are not hidden per space. |
-| S4 Ghost space | space menu "New Ghost space" | `aki-spaces-plus.mjs` | Own container; on last tab close / quit / next start: clearData for the container + removes visited URLs from history. |
 | S5 Expiring permissions | Settings | `aki-privacy.mjs` | Remembered camera/mic/geo/notification/screen/VR grants become timed (`aki.privacy.permission-expiry`). Monthly sweep toast. Firefox's own live camera/mic indicator is the "live dot". |
 | S6 Clean links | automatic | prefs + child `#unwrap` | Query stripping + extra list, strip on share, unwraps Google/FB/IG/Reddit/YouTube/LinkedIn redirects and Google AMP. |
 | S7 No cookie banners | automatic | prefs | `cookiebanners.service.mode=1` + global rules. |

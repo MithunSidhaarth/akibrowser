@@ -101,8 +101,6 @@ test("dark and tint", () => {
   assert.deepEqual(L.siteTint(null), [238, 127, 192]);
   assert.equal(L.siteTint([255, 0, 0]).length, 3);
   assert.equal(L.normaliseLook("x"), "orbit");
-  assert.ok(L.relockDue(0, 0, 1));
-  assert.ok(!L.relockDue(1000, 1000, 2000));
 });
 
 test("page watch prices", () => {

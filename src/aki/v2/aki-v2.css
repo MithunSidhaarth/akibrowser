@@ -4,7 +4,7 @@
 
 /*
  * Aki v2 window UI: panels, toast, booster, media hub, shelf, side apps,
- * lock card, capture region picker, Beam. Colours come from
+ * capture region picker, Beam. Colours come from
  * Firefox panel variables so light and dark both work; the dawn gradient
  * marks the one primary action. Needs a build to verify.
  */
@@ -293,52 +293,6 @@
 .aki-hub-speed {
   font: inherit;
   border-radius: 8px;
-}
-
-/* ---- lock card -------------------------------------------------------- */
-#aki-lock-card {
-  display: none;
-}
-:root[aki-space-locked] {
-  & #tabbrowser-tabpanels,
-  & #tabbrowser-arrowscrollbox {
-    filter: blur(18px) saturate(0.6);
-    pointer-events: none;
-  }
-  & #aki-lock-card {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    display: grid;
-    place-items: center;
-    background: color-mix(in srgb, #0d0b12 35%, transparent);
-  }
-}
-.aki-lock-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 28px 32px;
-  border-radius: 20px;
-  background: #1a1624;
-  color: #f4f1f8;
-  font: menu;
-  font-size: 14px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
-  & b {
-    font-size: 18px;
-  }
-  & span {
-    opacity: 0.7;
-  }
-}
-.aki-lock-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: var(--aki-dawn);
-  mask: url("chrome://browser/skin/zen-icons/selectable/lock-closed.svg") center / 24px no-repeat;
 }
 
 /* ---- shelf ------------------------------------------------------------ */

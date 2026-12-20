@@ -181,7 +181,7 @@ Branch for this environment if direct `main` push is blocked:
   `prefs/zen/aki-launch.yaml`, preview `tools/aki/launch-preview.html`.
   `docs/aki-features.md` §11.
 - **Aki v2 (2026-12-11, written, needs a build)**: 25 v2 items (booster,
-  strict shield, locked/Ghost spaces, expiring permissions, clean links, no
+  strict shield, expiring permissions, clean links, no
   cookie banners, safe downloads, password health, media hub, side apps,
   highlights, capture studio, shelf, dark everywhere, video tools, snapshots,
   4 looks + line icons/tint/motion/sounds) and Page Watch, Universal

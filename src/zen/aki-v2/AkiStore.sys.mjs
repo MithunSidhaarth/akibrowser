@@ -136,12 +136,4 @@ export const AkiStore = {
     }
   },
 
-  /** Ask the OS (Windows Hello / PIN / password) to confirm it is you. */
-  async verifyUser(message) {
-    try {
-      return await lazy.OSKeyStore.ensureLoggedIn(message, "Aki", null, true).then(r => !!r.authenticated);
-    } catch (e) {
-      return false;
-    }
-  },
 };

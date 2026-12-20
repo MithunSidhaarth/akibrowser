@@ -398,16 +398,6 @@ export function soundRecipe(kind) {
   }
 }
 
-// -------------------------------------------------------------------- locking
-
-/** True when a locked space should lock again after idling. */
-export function relockDue(unlockedAt, lastActiveAt, now, idleMin = 5) {
-  if (!unlockedAt) {
-    return true;
-  }
-  return now - Math.max(unlockedAt, lastActiveAt || 0) >= idleMin * 60 * 1000;
-}
-
 // ----------------------------------------------------------------- page watch
 
 /** First price-like number in a string ("₹1,299.00" → 1299). null if none. */
