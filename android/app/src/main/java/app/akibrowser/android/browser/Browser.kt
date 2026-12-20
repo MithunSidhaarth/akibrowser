@@ -87,6 +87,16 @@ class Browser(private val app: AkiApp) {
     /** True while a page (a video, usually) is showing full-screen; the UI goes immersive. */
     var fullscreen by mutableStateOf(false)
 
+    /** A web page is asking for a file (an `<input type=file>`); null when none is. */
+    var filePick by mutableStateOf<FilePick?>(null)
+        private set
+
+    /** One pending file-chooser request from a page, and the Gecko result to resolve. */
+    class FilePick(
+        val prompt: GeckoSession.PromptDelegate.FilePrompt,
+        val result: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>,
+    )
+
     /** A link to another app that Aki will open only after the user says yes. */
     class ExternalPrompt(val uri: String, val scheme: String, val host: String)
 
@@ -471,5 +481,38 @@ class Browser(private val app: AkiApp) {
                 return GeckoResult.fromValue(AllowOrDeny.ALLOW)
             }
         }
+        s.promptDelegate = object : GeckoSession.PromptDelegate {
+            // A page asked for a file. Hold the request; the UI opens Android's
+            // file picker and resolves it. Other prompts (alert/confirm/auth) use
+            // the delegate's default, which dismisses them safely for now.
+            override fun onFilePrompt(
+                session: GeckoSession,
+                prompt: GeckoSession.PromptDelegate.FilePrompt,
+            ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
+                val result = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
+                filePick = FilePick(prompt, result)
+                return result
+            }
+        }
+    }
+
+    /** The user picked [uris] for the waiting file prompt (empty = they backed out). */
+    fun deliverFiles(context: Context, uris: List<Uri>) {
+        val pick = filePick ?: return
+        filePick = null
+        val p = pick.prompt
+        val response = when {
+            uris.isEmpty() -> p.dismiss()
+            p.type == GeckoSession.PromptDelegate.FilePrompt.Type.MULTIPLE -> p.confirm(context, uris.toTypedArray())
+            else -> p.confirm(context, uris.first())
+        }
+        pick.result.complete(response)
+    }
+
+    /** The file picker closed with nothing chosen; tell the page it was dismissed. */
+    fun cancelFiles() {
+        val pick = filePick ?: return
+        filePick = null
+        pick.result.complete(pick.prompt.dismiss())
     }
 }

@@ -3,10 +3,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 package app.akibrowser.android.ui
 
+import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -78,10 +82,12 @@ import app.akibrowser.android.adblock.shieldSummary
 import app.akibrowser.android.adblock.trackerTotalLine
 import app.akibrowser.android.adblock.uboMissingInPrivateTabs
 import app.akibrowser.android.browser.Tab
+import app.akibrowser.android.browser.fileChooserMimeSpec
 import app.akibrowser.android.data.HomeStyle
 import app.akibrowser.android.data.QuickTab
 import app.akibrowser.android.widget.AkiWidget
 import kotlinx.coroutines.delay
+import org.mozilla.geckoview.GeckoSession.PromptDelegate.FilePrompt.Type as FilePromptType
 import org.mozilla.geckoview.GeckoView
 
 enum class Overlay { SEARCH, TABS, SETTINGS, MENU, SHIELD }
@@ -113,6 +119,7 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
 
     SecureWindow(app, ui, activity)
     FullscreenWindow(app, activity)
+    FileUploadBridge(app)
 
     BackHandler(enabled = ui.overlay != null || browser.peek != null || tab != null || browser.fullscreen) {
         when {
@@ -255,6 +262,39 @@ private fun FullscreenWindow(app: AkiApp, activity: MainActivity) {
             bars.show(WindowInsetsCompat.Type.systemBars())
         }
     }
+}
+
+/**
+ * Bridges a web page's file picker to Android's (item 3, next release). When a
+ * page asks for a file, this opens the system picker with the page's accepted
+ * types and hands the chosen file(s) back; backing out tells the page nothing
+ * was chosen, so the form isn't left waiting.
+ */
+@Composable
+private fun FileUploadBridge(app: AkiApp) {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        if (res.resultCode != Activity.RESULT_OK || res.data == null) app.browser.cancelFiles()
+        else app.browser.deliverFiles(context, pickedUris(res.data!!))
+    }
+    val pick = app.browser.filePick
+    LaunchedEffect(pick) {
+        if (pick == null) return@LaunchedEffect
+        val (type, extra) = fileChooserMimeSpec(pick.prompt.mimeTypes)
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            setType(type)
+            if (extra.isNotEmpty()) putExtra(Intent.EXTRA_MIME_TYPES, extra)
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, pick.prompt.type == FilePromptType.MULTIPLE)
+        }
+        runCatching { launcher.launch(intent) }.onFailure { app.browser.cancelFiles() }
+    }
+}
+
+/** The URIs a file picker returned: the multi-select clip data, or the single data URI. */
+private fun pickedUris(data: Intent): List<Uri> {
+    data.clipData?.let { clip -> return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } }
+    return listOfNotNull(data.data)
 }
 
 /**
