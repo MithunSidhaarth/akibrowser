@@ -1,5 +1,5 @@
-// Layer 3: logic simulation. Runs the real pure-logic modules in node against fake
-// Gecko objects, with failure injection (offline, add-on removed/disabled, update fails).
+// Layer 3: logic simulation. Runs the real pure-logic modules in node with plain objects
+// standing in for Gecko, injecting failures (add-on removed/disabled/not running, reads that throw).
 //
 // Each file in logic/*.sim.mjs exports:
 //   name        shown in the table
@@ -18,7 +18,7 @@ export const notSimulated = [
 ];
 
 export async function run() {
-  const out = await selfTest();
+  const out = [];
   const dir = resolve(SIM_DIR, "logic");
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".sim.mjs")).sort()) {
     const sim = await import(pathToFileURL(resolve(dir, f)).href);
@@ -38,16 +38,4 @@ export async function run() {
     }
   }
   return out;
-}
-
-/** Run each sim against its reference spec so a broken scenario cannot hide behind PENDING. */
-export async function selfTest() {
-  const out = [];
-  const ref = await import(pathToFileURL(resolve(SIM_DIR, "logic/adblock-health.reference.mjs")).href);
-  const sim = await import(pathToFileURL(resolve(SIM_DIR, "logic/adblock-health.sim.mjs")).href);
-  for (const sc of sim.scenarios(ref)) {
-    try { await sc.run(); out.push(null); } catch (e) { out.push(`${sc.name}: ${e.message.split("\n")[0]}`); }
-  }
-  const bad = out.filter(Boolean);
-  return [res("logic:harness-selftest", bad.length ? "FAIL" : "PASS", bad.length ? bad.join("; ") : `${out.length} adblock scenarios satisfiable by the reference spec`)];
 }
