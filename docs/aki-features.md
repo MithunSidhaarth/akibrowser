@@ -417,7 +417,6 @@ Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
 | S8 Safe downloads | automatic | `aki-privacy.mjs` | Sheet for files that can run code (source host, Show/Delete). Defender scan = Gecko's Attachment Services call. Remote Safe Browsing download lookups off. |
 | S9 Password health | weekly | `aki-privacy.mjs` | `LoginBreaches` check → toast to about:logins; breach + vulnerable-password prefs on. |
 | F1 Media hub | Alt+Shift+M | `aki-boost.mjs` | Play/pause, mute, per-tab volume, Only this, speed, Skip silence. |
-| F2 Side apps | strip above sidebar foot buttons | `aki-tools.mjs` | Remote `<browser>` in a floating panel, `messagemanagergroup=aki-sideapps`, per-space option. |
 | F3 Highlights & notes | Alt+Shift+H, right-click; Library Alt+Shift+J | `aki-tools.mjs`, `aki-library.*` | Text-quote anchors re-applied on visit; Markdown export. |
 | F5 Shelf | drag anything, Alt+Shift+B | `aki-tools.mjs` | Above sidebar foot; unpinned items expire after 24 h; last 3 downloads draggable as files. |
 | F6 Dark everywhere | Settings, Alt+Shift+D per site | child `#dark` | Invert filter only on light pages without their own dark scheme. |
