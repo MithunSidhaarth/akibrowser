@@ -679,6 +679,12 @@ class nsZenMods extends nsZenPreloadedFeature {
   }
 
   async requestMod(modId) {
+    // The one place Aki talks to the Zen theme store (installs and update
+    // checks both come through here). Off by default so Aki makes no request
+    // to Zen's servers; mods already installed or imported still work.
+    if (!Services.prefs.getBoolPref("aki.mods.store.enabled", false)) {
+      return null;
+    }
     const url = this.#composeModApiUrl(modId);
 
     console.warn(`[ZenMods]: Fetching mod ${modId} info from ${url}`);

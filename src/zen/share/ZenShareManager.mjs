@@ -50,7 +50,10 @@ class nsZenShareManager extends nsZenDOMOperatedFeature {
   }
 
   get enabled() {
-    return !gZenWorkspaces.privateWindowOrDisabled;
+    // Every Share menu item asks this. Aki has no share server (the base URL
+    // is a dead .invalid host), so sharing stays hidden until one exists.
+    const base = Services.prefs.getStringPref("zen.share.base-url", "");
+    return !!base && !base.endsWith(".invalid") && !gZenWorkspaces.privateWindowOrDisabled;
   }
 
   // Mark: sharing

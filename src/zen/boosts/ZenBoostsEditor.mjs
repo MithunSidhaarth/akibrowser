@@ -130,6 +130,8 @@ export class nsZenBoostEditor {
       .addEventListener("click", this.onCodeButtonPressed.bind(this));
     const shareButton = this.doc.getElementById("zen-boost-share");
     shareButton.addEventListener("click", this.onShareBoostPressed.bind(this));
+    // Same gate as the Share menus: no share server, no Share button.
+    shareButton.hidden = !this.openerWindow.gZenShareManager?.enabled;
     this.doc
       .getElementById("zen-boost-back")
       .addEventListener("click", this.onCodeBackButtonPressed.bind(this));
