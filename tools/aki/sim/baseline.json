@@ -51,7 +51,6 @@
  "invented-mb|src/aki/newtab/aki-start-data.js|memoryRested: st.savedLabel ?? \"0 MB\",",
  "invented-mb|src/aki/newtab/aki-start-data.js|return { sample: true, trackersBlocked: 142, memoryRested: \"1.2 GB\" };",
  "invented-mb|src/aki/newtab/themes/launchpad.js|$(\"rested\").textContent = st.memoryRested && st.memoryRested !== \"0 MB\" ? st.memoryRested + \" freed by sleeping tabs\" : \"\";",
- "timers|src/aki/newtab/aki-live.js|setInterval(() => {",
  "timers|src/aki/sleep-saver/AkiSleepSaver.mjs|this.#trackerTimer = setInterval(() => this.#refreshTrackers(), 5 * 60 * 1000);",
  "timers|src/aki/v2/aki-spaces-plus.mjs|win.setInterval(async () => {"
 ]

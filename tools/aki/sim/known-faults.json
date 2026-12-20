@@ -30,17 +30,5 @@
   {
     "id": "render:launchpad:cls",
     "reason": "open on main 2026-12-20: CLS 0.345 at 390 px; plan item 8"
-  },
-  {
-    "id": "render:quiet:idle",
-    "reason": "open on main 2026-12-20: aki-live.js:201 runs a 1 s setInterval on every start page even when no focus timer or media runs (3b idle, High)"
-  },
-  {
-    "id": "render:board:idle",
-    "reason": "open on main 2026-12-20: aki-live.js:201 runs a 1 s setInterval on every start page even when no focus timer or media runs (3b idle, High)"
-  },
-  {
-    "id": "render:columns:idle",
-    "reason": "open on main 2026-12-20: aki-live.js:201 runs a 1 s setInterval on every start page even when no focus timer or media runs (3b idle, High)"
   }
 ]

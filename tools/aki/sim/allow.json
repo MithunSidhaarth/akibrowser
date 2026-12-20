@@ -43,6 +43,12 @@
   },
   {
     "rule": "timers",
+    "file": "src/aki/newtab/aki-live.js",
+    "contains": "clockTimer = setInterval(clockTick, 1000)",
+    "reason": "started only while a focus timer or media runs and the page is visible; cleared otherwise (tools/aki/tests/newtab-ticker.test.mjs)"
+  },
+  {
+    "rule": "timers",
     "file": "src/aki/media/AkiMedia.mjs",
     "contains": "this.#ticker = setInterval(",
     "reason": "runs only while media plays; drives a visible progress line"
