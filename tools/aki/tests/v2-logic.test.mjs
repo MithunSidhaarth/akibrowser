@@ -100,7 +100,6 @@ test("dark and tint", () => {
   assert.deepEqual(L.averageColor([255, 0, 0, 255, 255, 255, 255, 255, 0, 0, 0, 0]), [255, 0, 0]);
   assert.deepEqual(L.siteTint(null), [238, 127, 192]);
   assert.equal(L.siteTint([255, 0, 0]).length, 3);
-  assert.equal(L.normaliseLook("x"), "orbit");
 });
 
 test("link unwrapping", () => {

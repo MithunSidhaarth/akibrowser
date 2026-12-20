@@ -374,30 +374,6 @@ export function siteTint(rgb) {
   return rgb.map((c, i) => Math.round(c * 0.6 + near[i] * 0.4));
 }
 
-// --------------------------------------------------------------------- looks
-
-export const LOOKS = ["classic", "crystal", "orbit", "hairline", "depth"];
-
-export function normaliseLook(v) {
-  return LOOKS.includes(v) ? v : "orbit";
-}
-
-// --------------------------------------------------------------------- sounds
-
-/** Synth recipe for a UI sound: [freqHz, durationMs, gain, endFreqHz]. */
-export function soundRecipe(kind) {
-  switch (kind) {
-    case "close":
-      return [520, 70, 0.05, 380];
-    case "space":
-      return [660, 120, 0.04, 880];
-    case "download":
-      return [740, 180, 0.05, 1110];
-    default:
-      return [600, 60, 0.04, 600];
-  }
-}
-
 // ------------------------------------------------------------ link unwrapping
 
 const REDIRECTORS = [

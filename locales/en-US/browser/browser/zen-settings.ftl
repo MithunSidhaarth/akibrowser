@@ -299,22 +299,11 @@ aki-settings-ai-recall-cleared = Cleared
 aki-settings-media-header = Now playing
 aki-settings-media-waveform = Show a moving bar graph and controls on tabs playing audio or video
 aki-settings-media-pill = Show a now-playing pill in the address bar
-aki-settings-cursor-header = Cursor
-aki-settings-cursor-enabled = Use the Aki cursor
-aki-settings-cursor-pages = Use it on web pages too (a site's own cursor still wins)
 
 ## Aki v2 (src/aki/v2)
 aki-settings-look-header = Look
-aki-settings-look = Browser look
-aki-settings-look-description = Every look keeps the dawn colours and your Launchpad.
-aki-settings-look-orbit = Night orbit
-aki-settings-look-crystal = Crystal day
-aki-settings-look-hairline = Hairline
-aki-settings-look-depth = Depth
-aki-settings-look-classic = Classic (v1)
 aki-settings-look-line-icons = Use thin line icons in the toolbars
 aki-settings-look-site-tint = Tint the sidebar with the current site's colour
-aki-settings-look-sounds = Play soft sounds for closing tabs, switching spaces and finished downloads
 aki-settings-v2-header = Aki tools and safety
 aki-settings-dark = Dark everywhere
 aki-settings-dark-description = Darken light pages that have no dark theme. Alt+Shift+D changes one site.

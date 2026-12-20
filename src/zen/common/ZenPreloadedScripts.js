@@ -105,8 +105,6 @@
     );
   }
 
-  // Aki cursor: see src/aki/cursor/AkiCursor.mjs (loaded on window load below).
-
   // Aki: use the Aki start page for new tabs as well as the home page.
   // AboutNewTab.newTabURL is the same hook WebExtensions' newtab override uses.
   // Idempotent, so running it once per window is fine.
@@ -155,7 +153,6 @@
         "chrome://browser/content/aki/AkiDesign.mjs",
         "chrome://browser/content/aki/AkiSleepSaver.mjs",
         "chrome://browser/content/aki/AkiMedia.mjs",
-        "chrome://browser/content/aki/AkiCursor.mjs",
         "chrome://browser/content/aki/AkiAI.mjs",
         "chrome://browser/content/aki/AkiV2.mjs",
       ]) {

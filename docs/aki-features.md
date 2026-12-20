@@ -304,15 +304,6 @@ Eight extra start-page themes, picked in Settings → Appearance → Start page:
 - Click-tested in Chromium off-build (add/remove quick tab on all 8, deck
   commands, quiet drawers, board tray). Not run in a real build.
 
-## 8. Aki cursor — *Written (unverified in build)*
-
-`src/aki/cursor/`: dawn arrow, dawn ring on links/buttons, ink I-beam
-(`aki-cursor-css.mjs`, tested in `tools/aki/tests/cursor-css.test.mjs`).
-`AkiCursor.mjs` (per window) loads the UI sheet gated on `:root[aki-cursor]`
-and registers a *user* sheet for web pages, so a site's own cursor wins.
-Start pages get it from the bridge (`cursorCss`). Prefs `aki.cursor.enabled`,
-`aki.cursor.pages`; Settings → Appearance → Cursor.
-
 ## 9. Aki AI — *Written (unverified in build)*
 
 AI is a verb you choose; nothing runs or is sent until you ask.
@@ -424,5 +415,5 @@ Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
 | F8 Space snapshots | Alt+Shift+Y, space menu | `aki-spaces-plus.mjs` | Add / Roll back; evening auto snapshot after 7 pm. |
 | R3 Typed-text rescue | opt-in (Settings) | `aki-spaces-plus.mjs` | Off by default. Text typed into long fields is encrypted with OSKeyStore, kept 1 h, offered by a bar when the page returns. Never password/card/OTP fields. |
 | R7 Dead-link rescue | automatic | `aki-privacy.mjs` | 404/410/5xx or DNS/refused/timeout → bar → `web.archive.org/web/2/<url>`. |
-| Looks | Settings → Look | `aki-looks.mjs/.css` | orbit (default), crystal, hairline, depth, classic. |
-| X1–X4 | Settings | `aki-looks.*` | Line icons, site tint from favicon, motion tokens, synthesised UI sounds (off by default). |
+| Look | none (one look) | `aki-looks.mjs/.css` | Night orbit only. The crystal, hairline, depth and classic variants and the Look picker were cut. |
+| X1–X4 | Settings | `aki-looks.*` | Line icons, site tint from favicon, motion tokens. |

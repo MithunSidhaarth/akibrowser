@@ -3,13 +3,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /**
- * v2 design: four looks plus the details that go with any of them.
- *
- *  Looks (aki.design.look, Settings → Appearance → Look): crystal (light
- *  glass), orbit (deep night with one dawn glow on the active tab),
- *  hairline (toolbars fold into a 2 px dawn line until you point at them),
- *  depth (pages float as cards on a tinted space colour), or classic (v1).
- *  Styles live in aki-looks.css, keyed on :root[aki-look].
+ * v2 design: one look (orbit: deep night with one dawn glow on the active
+ * tab) plus the details that go with it. Styles live in aki-looks.css,
+ * keyed on :root[aki-look].
  *
  *  X1 line icons (aki.design.line-icons): one thin icon set for the main
  *     toolbar buttons, in aki-looks.css.
@@ -17,22 +13,18 @@
  *     the current site's icon, pulled toward the nearest dawn colour.
  *  X3 motion: one spring and three durations as CSS variables; everything
  *     stops under reduced motion.
- *  X4 sounds (aki.sounds.enabled, off by default): soft synthesised clicks
- *     for tab close, space switch and download done. No audio files.
  */
 
-import { averageColor, siteTint, normaliseLook, soundRecipe } from "chrome://browser/content/aki/aki-v2-logic.mjs";
+import { averageColor, siteTint } from "chrome://browser/content/aki/aki-v2-logic.mjs";
 
 export function initLooks(U, bus) {
   const { win, doc } = U;
   const gBrowser = win.gBrowser;
   const root = doc.documentElement;
 
-  const syncLook = () => root.setAttribute("aki-look", normaliseLook(U.pref("aki.design.look", "orbit")));
   const syncIcons = () => root.toggleAttribute("aki-line-icons", U.pref("aki.design.line-icons", true));
-  syncLook();
+  root.setAttribute("aki-look", "orbit");
   syncIcons();
-  U.watchPref("aki.design.look", syncLook);
   U.watchPref("aki.design.line-icons", syncIcons);
 
   // --------------------------------------------------------- X2 site tint
@@ -74,33 +66,5 @@ export function initLooks(U, bus) {
   U.watchPref("aki.design.site-tint", tint);
   tint();
 
-  // ------------------------------------------------------------ X4 sounds
-
-  let ctx = null;
-  function play(kind) {
-    if (!U.pref("aki.sounds.enabled", false) || win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-    try {
-      ctx ??= new win.AudioContext();
-      const [f0, ms, g, f1] = soundRecipe(kind);
-      const o = ctx.createOscillator();
-      const v = ctx.createGain();
-      const t = ctx.currentTime;
-      o.type = "sine";
-      o.frequency.setValueAtTime(f0, t);
-      o.frequency.exponentialRampToValueAtTime(f1, t + ms / 1000);
-      v.gain.setValueAtTime(0.0001, t);
-      v.gain.exponentialRampToValueAtTime(g, t + 0.01);
-      v.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
-      o.connect(v).connect(ctx.destination);
-      o.start(t);
-      o.stop(t + ms / 1000 + 0.02);
-    } catch (e) {}
-  }
-  gBrowser.tabContainer.addEventListener("TabClose", () => play("close"));
-  win.addEventListener("ZenWorkspacesUIUpdate", () => play("space"));
-  bus.on("download-done", () => play("download"));
-
-  return { play };
+  return {};
 }

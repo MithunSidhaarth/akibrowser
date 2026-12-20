@@ -167,9 +167,9 @@ Branch for this environment if direct `main` push is blocked:
   `release-flatpak` (publish to zen-browser/* and Flathub) only run in
   `zen-browser/desktop`; scheduled Zen workflows were already disabled;
   `MOZ_SOURCE_REPO` points at the Aki repo.
-- **Launchpad designs A–H + Aki cursor** (2026-12-06, written, needs a
+- **Launchpad designs A–H** (2026-12-06, written, needs a
   build): 8 real-data start-page themes on a shared `AkiLive`/`AkiWidgets`
-  layer, and a UI + web-page cursor. `docs/aki-features.md` §7–8.
+  layer. `docs/aki-features.md` §7.
 - **Aki AI + design polish (v1, 2026-12-07, written, needs a build)**:
   right-click "Screenshot & ask <AI>" (user-chosen ChatGPT/Claude/Gemini/
   Perplexity, never auto-sends), Ask this page, TL;DR, Recall (on-device
@@ -184,7 +184,7 @@ Branch for this environment if direct `main` push is blocked:
   strict shield, expiring permissions, clean links, no
   cookie banners, safe downloads, password health, media hub,
   highlights, shelf, dark everywhere, video tools, snapshots,
-  4 looks + line icons/tint/motion/sounds) and
+  one look + line icons/tint/motion) and
   Dead-link rescue. `src/aki/v2/`, `src/zen/aki-v2/`,
   `prefs/zen/aki-v2.yaml`. `docs/aki-features.md` §12.
 - Windows installer build has succeeded on CI (release, en-US only,
