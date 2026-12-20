@@ -95,7 +95,11 @@ jobs:
           AKI_KEY_PASSWORD: ${{ secrets.AKI_KEY_PASSWORD }}
         run: |
           if [ -n "$AKI_KEYSTORE_B64" ]; then echo "$AKI_KEYSTORE_B64" | base64 -d > /tmp/aki-upload.jks; else unset AKI_KEYSTORE; fi
-          gradle --no-daemon assembleRelease -PgeckoVersion=${{ steps.gecko.outputs.version }} -PversionCode=${{ github.run_number }}
+          # versionName from an android-v* tag (e.g. android-v0.1.0-preview.1 ->
+          # 0.1.0-preview.1); empty on branch/PR builds, so Gradle keeps its default.
+          name=""
+          case "$GITHUB_REF" in refs/tags/android-v*) name="${GITHUB_REF#refs/tags/android-v}";; esac
+          gradle --no-daemon assembleRelease -PgeckoVersion=${{ steps.gecko.outputs.version }} -PversionCode=${{ github.run_number }} -PversionName="$name"
           ls -la app/build/outputs/apk/release/
           echo "Largest entries in the arm64 APK:"
           unzip -lv app/build/outputs/apk/release/app-arm64-v8a-release.apk | sort -k1 -n -r | head -12
@@ -118,6 +122,32 @@ jobs:
           test -n "$bc" || { echo "release BuildConfig.java not found; cannot verify the test hook is absent"; exit 1; }
           ! grep -q GATE_TIMEOUT_MS_OVERRIDE "$bc" || { echo "GATE_TIMEOUT_MS_OVERRIDE leaked into the release build"; exit 1; }
           echo "Pinned uBlock Origin in all release APKs; no test hooks in release"
+
+      # Android 15 can run with 16 KB memory pages; a native library whose LOAD
+      # segments are aligned to less than 16 KB won't load there. Only 64-bit
+      # ABIs are affected (32-bit stays on 4 KB pages). Fails on a regression
+      # from the engine or an old NDK, so a broken APK is caught here, not on a
+      # user's phone. Ref: developer.android.com/guide/practices/page-sizes
+      - name: 16 KB native-library alignment (Android 15+)
+        run: |
+          set -euo pipefail
+          bad=0
+          for apk in app/build/outputs/apk/release/app-arm64-v8a-release.apk \
+                     app/build/outputs/apk/release/app-x86_64-release.apk; do
+            d=$(mktemp -d)
+            unzip -o -q "$apk" 'lib/*' -d "$d"
+            while IFS= read -r so; do
+              # Every LOAD segment must be aligned to at least 16384 (0x4000).
+              for a in $(readelf -lW "$so" | awk '$1=="LOAD"{print $NF}' | sort -u); do
+                if [ "$((a))" -lt 16384 ]; then
+                  echo "NOT 16 KB aligned (align $a): ${so#"$d"/}"
+                  bad=1
+                fi
+              done
+            done < <(find "$d" -name '*.so')
+          done
+          test "$bad" = 0 || { echo "A native library is not 16 KB aligned; Android 15 (16 KB pages) would reject it"; exit 1; }
+          echo "All 64-bit native libraries are 16 KB aligned"
 
       - name: Play Store bundle (only with an upload key)
         if: ${{ github.event_name != 'pull_request' }}
