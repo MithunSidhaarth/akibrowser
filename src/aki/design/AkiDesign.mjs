@@ -16,12 +16,15 @@
  *   aki.design.splash-frame    → aki-splash-frame (dawn ink in the window frame)
  *   aki.design.polish          → aki-polish (tab rhythm, quiet bar, space hues,
  *                                one depth, one spring, type; aki-polish.css)
+ *   aki.design.space-light     → a faint wash of the active space's colour
+ *                                over the window (two .aki-space-light layers)
  *
  * STATUS: written against this tree's Zen APIs; needs a build to verify.
  */
 
 const { PrivateBrowsingUtils } = ChromeUtils.importESModule("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 import { DAWN_PHASES, dawnPhaseForHour, msUntilNextPhase } from "chrome://browser/content/aki/aki-dawn.mjs";
+import { spaceLightPercent } from "chrome://browser/content/aki/aki-v2-logic.mjs";
 
 const FLAGS = {
   "aki.design.floating-canvas": "aki-floating-canvas",
@@ -30,10 +33,15 @@ const FLAGS = {
   "aki.design.polish": "aki-polish",
 };
 const DAWN_PREF = "aki.design.dawn";
+const SPACE_LIGHT_PREF = "aki.design.space-light";
+// Designer's chrome tokens (tokens-chrome.css), used until the chrome ships
+// --aki-bg itself.
+const PAPER = { light: "#f4f2ee", dark: "#100f14", private: "#0a090e" };
 
 class AkiDesignController {
   #dawnTimer = null;
   #prefs = [];
+  #wash = "";
 
   init() {
     const root = document.documentElement;
@@ -47,9 +55,14 @@ class AkiDesignController {
     window.addEventListener("ZenWorkspacesUIUpdate", () => {
       this.#applyDawn();
       this.#applySpaceHue();
+      this.#applySpaceLight();
     });
     this.#applySpaceHue();
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.#applyDawn());
+    this.#watch(SPACE_LIGHT_PREF, () => this.#applySpaceLight());
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      this.#applyDawn();
+      this.#applySpaceLight();
+    });
     window.addEventListener("unload", () => this.uninit(), { once: true });
   }
 
@@ -124,6 +137,61 @@ class AkiDesignController {
     } else {
       root.style.removeProperty("--aki-active-space-color");
     }
+  }
+
+  // ---- Space light ------------------------------------------------------
+  // The window takes a 7% wash (6% dark/private) of the active space's
+  // colour. Two stacked layers in #zen-browser-background: the new wash is
+  // put on top and faded in by opacity (aki-design.css), so background-color
+  // is never transitioned. Decoration only; nothing reads it as a status.
+  #applySpaceLight() {
+    const bgEl = document.getElementById("zen-browser-background");
+    if (!bgEl) {
+      return;
+    }
+    let layers = [...bgEl.querySelectorAll(":scope > .aki-space-light")];
+    const root = document.documentElement;
+    const space = root.style.getPropertyValue("--aki-active-space-color");
+    let wash = "";
+    if (space && Services.prefs.getBoolPref(SPACE_LIGHT_PREF, true)) {
+      const isPrivate = PrivateBrowsingUtils.isWindowPrivate(window);
+      const dark = isPrivate || window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const cs = getComputedStyle(root);
+      const bg = cs.getPropertyValue("--aki-bg").trim() || (isPrivate ? PAPER.private : dark ? PAPER.dark : PAPER.light);
+      // ponytail: falls back to the toolbar's main text colour, which is more
+      // lenient than faint text; the token takes over once the chrome ships it.
+      const toolbox = document.getElementById("navigator-toolbox");
+      const textFaint = cs.getPropertyValue("--aki-text-faint").trim() || (toolbox ? getComputedStyle(toolbox).color : "");
+      // Safety clamp: 7% → 3% → 0 so faint text stays at 4.5:1 or better.
+      const p = spaceLightPercent({ space, bg, textFaint, start: dark ? 0.06 : 0.07 });
+      if (p > 0) {
+        wash = `color-mix(in srgb, ${bg} ${100 - p * 100}%, ${space} ${p * 100}%)`;
+      }
+    }
+    if (!wash) {
+      for (const l of layers) {
+        l.removeAttribute("on");
+      }
+      this.#wash = "";
+      return;
+    }
+    if (wash === this.#wash) {
+      return;
+    }
+    this.#wash = wash;
+    while (layers.length < 2) {
+      const l = document.createElement("div");
+      l.className = "aki-space-light";
+      bgEl.prepend(l);
+      layers.unshift(l);
+    }
+    // Reuse the lower layer: move it on top (still under the splash layer,
+    // which has a higher z-index) and fade it in.
+    const next = layers[0];
+    next.removeAttribute("on");
+    next.style.backgroundColor = wash;
+    layers[1].after(next);
+    window.requestAnimationFrame(() => next.setAttribute("on", ""));
   }
 
   #activeSpaceHasTheme() {
