@@ -5,7 +5,7 @@
 # Aki start page. One page (aki-newtab.html) serves the home page and the new
 # tab; it shows the theme chosen in Settings → Appearance → "Start page".
 #
-# Theme ids: quiet (default), launchpad, columns, board.
+# Theme ids: quiet (default), launchpad, columns, workbench (a stored "ledger" or any unknown id shows quiet).
 - name: aki.newtab.theme
   value: "quiet"
 

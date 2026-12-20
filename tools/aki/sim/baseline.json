@@ -10,7 +10,6 @@
  "anim-noncompositor|src/aki/newtab/themes/launchpad.html|transition on background | transition:background .2s",
  "anim-noncompositor|src/aki/newtab/themes/launchpad.html|transition on background | transition:transform .2s var(--aki-spring),background .2s",
  "anim-noncompositor|src/aki/newtab/themes/launchpad.html|transition on border-color, box-shadow | transition:border-color .2s,box-shadow .2s",
- "anim-noncompositor|src/aki/newtab/themes/quiet.html|transition on background | transition:transform .3s var(--aki-spring),background .3s",
  "anim-noncompositor|src/aki/v2/aki-looks.css|transition on background-image | transition: background-image var(--aki-dur-3) ease",
  "anim-noncompositor|src/aki/v2/aki-v2.css|transition on ease) | transition: opacity var(--aki-dur-2, 180ms) ease, transform var(--aki-",
  "anim-noncompositor|src/aki/welcome/aki-welcome.css|@keyframes aki-cta-shine animates background-position",
@@ -29,7 +28,6 @@
  "infinite-animation|src/aki/design/aki-design.css|animation: aki-splash-drift 48s ease-in-out infinite alternate;",
  "infinite-animation|src/aki/media/aki-media.css|animation: aki-wave-bounce 0.8s ease-in-out infinite alternate;",
  "infinite-animation|src/aki/newtab/aki-live.css|body.lv-edit .lv-tile { animation: lv-wobble .28s ease-in-out infinite alternate; }",
- "infinite-animation|src/aki/newtab/themes/board.html|body.edit-board .wd{animation:wg .32s ease-in-out infinite alternate;cursor:grab}",
  "infinite-animation|src/aki/newtab/themes/launchpad.html|body.edit .tile .ico{animation:wob .3s ease-in-out infinite alternate}",
  "infinite-animation|src/aki/welcome/aki-welcome.css|animation: aki-cta-shine 4.5s ease-in-out 2.2s infinite;",
  "infinite-animation|src/aki/welcome/aki-welcome.css|animation: aki-welcome-float 6s ease-in-out infinite;"

@@ -1,3 +1,6 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 /* Aki design tokens v3. Single source for desktop chrome, start pages and Android.
    System fonts only. Every text/background pair is checked by _tools/contrast.mjs (output: contrast.md).
    Names are final: Dev 1 and Dev 2 implement from these. In browser chrome CSS use tokens-chrome.css

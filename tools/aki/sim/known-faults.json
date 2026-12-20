@@ -1,19 +1,7 @@
 [
   {
-    "id": "render:quiet:contrast",
-    "reason": "open on main 2026-12-20: hint text 2.64:1; plan item 7 (WCAG fixes)"
-  },
-  {
-    "id": "render:board:contrast",
-    "reason": "open on main 2026-12-20: mono date 3.11:1; plan item 7"
-  },
-  {
     "id": "render:columns:contrast",
     "reason": "open on main 2026-12-20: mono header 3.96:1; plan item 7"
-  },
-  {
-    "id": "render:board:sample-label",
-    "reason": "open on main 2026-12-20: sample spaces ('6 TABS Work') shown unlabelled; plan item 8 (no invented data)"
   },
   {
     "id": "render:columns:sample-label",

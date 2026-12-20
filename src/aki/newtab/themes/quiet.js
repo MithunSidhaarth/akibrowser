@@ -34,7 +34,7 @@
     list.forEach((q) => box.appendChild(tile(q)));
     $("none").hidden = list.length > 0 || !$("addform").hidden;
     const addable = L.quick.list().length < MAX;
-    if (list.length && addable) { const p = document.createElement("button"); p.type = "button"; p.className = "tile"; p.setAttribute("aria-label", "Add quick tab"); p.innerHTML = '<span class="lt" aria-hidden="true">+</span><span class="nm">Add</span>'; p.addEventListener("click", showAdd); box.appendChild(p); }
+    if (list.length && addable) { const p = document.createElement("button"); p.type = "button"; p.className = "tile"; p.setAttribute("aria-label", "Add quick tab"); const pl = document.createElement("span"); pl.className = "lt"; pl.setAttribute("aria-hidden", "true"); pl.textContent = "+"; const pn = document.createElement("span"); pn.className = "nm"; pn.textContent = "Add"; p.append(pl, pn); p.addEventListener("click", showAdd); box.appendChild(p); }
   }
   function showAdd() { $("addform").hidden = false; $("none").hidden = true; $("addin").focus(); }
   $("addbtn").addEventListener("click", showAdd);

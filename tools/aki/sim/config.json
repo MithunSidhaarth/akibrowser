@@ -3,11 +3,8 @@
   "keptThemes": [
     "quiet",
     "launchpad",
-    "board",
     "columns",
-    "ledger",
-    "workbench",
-    "harbour"
+    "workbench"
   ],
   "testFloor": 59,
   "viewports": [

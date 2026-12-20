@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 (function () {
   var THEMES = [
-    "quiet", "launchpad", "columns", "board",
+    "quiet", "launchpad", "columns", "workbench",
   ];
   var DEFAULT = "quiet";
 

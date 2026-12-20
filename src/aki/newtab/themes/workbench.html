@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
+   - Theme: Workbench. One command palette: favorites, recent tabs, and
+   - /space, /rest, /focus. No match falls back to a web search. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src chrome:; style-src chrome: 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src chrome: page-icon: moz-icon: data:; connect-src 'none'">
+<title>Aki</title>
+<link rel="stylesheet" href="../aki-tokens.css">
+<style>
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);overflow-x:hidden}
+  main{padding:14vh var(--s-6) var(--s-6);display:flex;justify-content:center}
+  .pal{width:min(680px,100%);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow-2);overflow:hidden;align-self:flex-start}
+  .in{display:flex;align-items:center;gap:var(--s-4);height:60px;padding:0 var(--s-5);border-bottom:1px solid var(--border);color:var(--text-muted)}
+  .in svg{flex:none;width:var(--icon-lg);height:var(--icon-lg)}
+  .in input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--text);font:var(--w-regular) var(--t-lg)/1 var(--font-ui)}
+  .in input::placeholder{color:var(--text-muted)}
+  .in input:focus-visible{outline:none}
+  .in:focus-within{box-shadow:inset 0 -2px 0 var(--focus)}
+  .grp{padding:var(--s-3) var(--s-3) 0}
+  .grp h2{margin:0;padding:var(--s-3) var(--s-4) var(--s-2);font:var(--w-medium) var(--t-xs)/var(--lh-ui) var(--font-ui);color:var(--text-muted)}
+  .grp ul{list-style:none;margin:0;padding:0}
+  .grp li{display:flex;align-items:center;gap:var(--s-4);height:44px;padding:0 var(--s-4);border-radius:var(--r-sm);font-size:var(--t-sm)}
+  .grp li.sel{background:var(--surface-2)}
+  .grp li:hover{background:var(--hover)}
+  .grp li .lt{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--r-sm);background:var(--surface-2);color:var(--text-muted);font-size:var(--t-xs);font-weight:var(--w-medium)}
+  .grp li.sel .lt{background:var(--surface)}
+  .grp li code{flex:none;width:64px;text-align:center;font:var(--t-xs) var(--font-mono);background:var(--surface-2);padding:2px 6px;border-radius:var(--r-sm)}
+  .grp li.sel code{background:var(--surface)}
+  .grp li b{font-weight:var(--w-medium);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .grp li i{flex:1;min-width:0;font-style:normal;color:var(--text-muted);font-size:var(--t-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .grp li kbd{font:var(--t-2xs) var(--font-mono);color:var(--text-faint)}
+  footer{display:flex;gap:var(--s-6);padding:var(--s-4) var(--s-5);margin-top:var(--s-3);border-top:1px solid var(--border);font-size:var(--t-xs);color:var(--text-muted)}
+  footer kbd{font:var(--t-2xs) var(--font-mono);padding:1px 6px;margin-right:var(--s-2);border-radius:var(--r-sm);background:var(--surface-2)}
+  #msg{padding:0 var(--s-5);min-height:0;font-size:var(--t-xs);color:var(--text-muted)}
+  @media (max-width:640px){main{padding-top:var(--s-7)}footer{display:none}.grp li{height:var(--row-comfortable)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="pal">
+    <div class="in">
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.2"/><path d="m12 12 3.4 3.4"/></svg>
+      <input id="q" placeholder="Search, open a tab, or type /" aria-label="Command palette" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="list">
+    </div>
+    <div id="list" role="listbox"></div>
+    <div id="msg" aria-live="polite"></div>
+    <footer><span><kbd>↑↓</kbd>move</span><span><kbd>Enter</kbd>open</span><span><kbd>/</kbd>commands</span><span><kbd>Esc</kbd>clear</span></footer>
+  </div>
+</main>
+<script src="../aki-theme-init.js"></script>
+<script src="../aki-start-data.js"></script>
+<script src="../aki-live.js"></script>
+<script src="workbench.js"></script>
+</body>
+</html>
