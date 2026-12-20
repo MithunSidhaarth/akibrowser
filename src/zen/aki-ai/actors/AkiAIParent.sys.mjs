@@ -22,12 +22,17 @@ export class AkiAIParent extends JSWindowActorParent {
     if (this.browsingContext?.usePrivateBrowsing) {
       return null;
     }
-    const data = msg.data || {};
-    if (typeof data.url !== "string" || !/^https?:/.test(data.url)) {
+    // Trust the parent's own document URI, not a URL from the content process
+    // (C-09): the stored URL later drives Places history removal, so a hostile
+    // renderer must not be able to choose it. Title and text are page content
+    // and can only come from the child; clamp them.
+    const url = this.manager?.documentURI?.spec;
+    if (typeof url !== "string" || !/^https?:/.test(url)) {
       return null;
     }
+    const data = msg.data || {};
     lazy.AkiRecallStore.add({
-      url: data.url.slice(0, 2048),
+      url: url.slice(0, 2048),
       title: String(data.title || "").slice(0, 300),
       text: String(data.text || "").slice(0, 2500),
     });

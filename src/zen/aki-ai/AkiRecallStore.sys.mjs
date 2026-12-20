@@ -9,6 +9,9 @@
  * you visited (see AkiAIChild). Newest 3000 pages are kept. It never leaves
  * the device; clearing history or turning Recall off clears it.
  *
+ * Recall is OFF by default and opt-in (C-08); the pref fallbacks here are
+ * false so an undefined pref never indexes.
+ *
  * Search is plain-words BM25 with time words (recallSearch in aki-ai-text).
  */
 
@@ -16,6 +19,9 @@ const lazy = {};
 ChromeUtils.defineLazyGetter(lazy, "text", () =>
   ChromeUtils.importESModule("chrome://browser/content/aki/aki-ai-text.mjs")
 );
+ChromeUtils.defineESModuleGetters(lazy, {
+  AsyncShutdown: "resource://gre/modules/AsyncShutdown.sys.mjs",
+});
 
 const FILE = "aki-recall.json";
 const MAX = 3000;
@@ -39,16 +45,20 @@ class RecallStore {
     }
     this.#observing = true;
     Services.obs.addObserver(this, "browser:purge-session-history");
-    Services.obs.addObserver(this, "quit-application-granted");
     Services.prefs.addObserver(PREF, this);
+    // Flush through an AsyncShutdown blocker, not a quit-application-granted
+    // observer (C-09): the blocker is awaited, so the last few seconds of
+    // entries are not lost if the write is still in flight at exit.
+    lazy.AsyncShutdown.profileBeforeChange.addBlocker(
+      "Aki Recall: flush index",
+      () => this.#flush()
+    );
   }
 
   observe(subject, topic) {
     if (topic === "browser:purge-session-history") {
       this.clear();
-    } else if (topic === "quit-application-granted") {
-      this.#flush();
-    } else if (topic === "nsPref:changed" && !Services.prefs.getBoolPref(PREF, true)) {
+    } else if (topic === "nsPref:changed" && !Services.prefs.getBoolPref(PREF, false)) {
       this.clear();
     }
   }
@@ -82,7 +92,7 @@ class RecallStore {
   }
 
   async add({ url, title, text }) {
-    if (!Services.prefs.getBoolPref(PREF, true)) {
+    if (!Services.prefs.getBoolPref(PREF, false)) {
       return;
     }
     const map = await this.#load();

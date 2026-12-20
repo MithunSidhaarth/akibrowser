@@ -372,7 +372,8 @@ export class AkiAIChild extends JSWindowActorChild {
   }
 
   #indexForRecall() {
-    if (!Services.prefs.getBoolPref("aki.ai.enabled", true) || !Services.prefs.getBoolPref("aki.ai.recall.enabled", true)) {
+    // Opt-in only (C-08): default off, so an undefined pref never indexes.
+    if (!Services.prefs.getBoolPref("aki.ai.enabled", true) || !Services.prefs.getBoolPref("aki.ai.recall.enabled", false)) {
       return;
     }
     if (this.browsingContext.usePrivateBrowsing) {
@@ -384,6 +385,23 @@ export class AkiAIChild extends JSWindowActorChild {
       return;
     }
     if (PROVIDER_HOSTS.includes(win.location.hostname) || !/html/.test(doc.contentType || "")) {
+      return;
+    }
+    // Skip sensitive pages (C-08): anything with a password field (login,
+    // banking, webmail), anything the server marked Cache-Control: no-store
+    // (account/session pages), and any host the user excluded.
+    if (doc.querySelector("input[type=password]")) {
+      return;
+    }
+    try {
+      const ch = this.docShell?.currentDocumentChannel;
+      if (ch instanceof Ci.nsIHttpChannel && /no-store/i.test(ch.getResponseHeader("Cache-Control"))) {
+        return;
+      }
+    } catch (e) {
+      // No Cache-Control header, or channel unavailable: not a reason to skip.
+    }
+    if (this.#recallExcluded(win.location.hostname)) {
       return;
     }
     const { title, url, blocks } = this.#extract(RECALL_CHARS, false);
@@ -398,5 +416,26 @@ export class AkiAIChild extends JSWindowActorChild {
       return;
     }
     this.sendAsyncMessage("AkiAI:Index", { url, title, text: text.slice(0, RECALL_CHARS) });
+  }
+
+  // True if `host` (or a parent domain of it) is in the user's exclude list.
+  #recallExcluded(host) {
+    host = String(host || "").toLowerCase();
+    if (!host) {
+      return false;
+    }
+    let raw = "";
+    try {
+      raw = Services.prefs.getStringPref("aki.ai.recall.exclude-hosts", "");
+    } catch (e) {
+      return false;
+    }
+    for (const entry of raw.toLowerCase().split(/[\s,]+/)) {
+      const h = entry.trim();
+      if (h && (host === h || host.endsWith("." + h))) {
+        return true;
+      }
+    }
+    return false;
   }
 }

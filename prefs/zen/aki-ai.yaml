@@ -17,7 +17,16 @@
   value: "chatgpt"
 
 # Recall keeps the title + first ~2500 characters of pages you visit in
-# <profile>/aki-recall.json (newest 3000). Never private windows or AI sites.
-# Clearing history or turning this off empties it.
+# <profile>/aki-recall.json (newest 3000), so you can find them again later.
+# OFF by default — you opt in (C-08): a browsing-text index on disk is only
+# acceptable if the user asked for it. Never indexed: private windows, AI
+# sites, pages with a password field, pages sent with Cache-Control: no-store,
+# and any host you list below. Clearing history or turning this off empties it.
 - name: aki.ai.recall.enabled
-  value: true
+  value: false
+
+# Hosts Recall must never index, in addition to the built-in skips above.
+# Comma-, space- or newline-separated; matches a host and its subdomains
+# (e.g. "bank.example.com" also skips "secure.bank.example.com").
+- name: aki.ai.recall.exclude-hosts
+  value: ""
