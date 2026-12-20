@@ -46,3 +46,8 @@ export function sumTrackerRows(rows, types) {
   }
   return n;
 }
+
+/** The batch note: "1 tab is resting." / "3 tabs are resting." No MB: it cannot be measured. */
+export function restingNote(n) {
+  return n === 1 ? "1 tab is resting." : `${n} tabs are resting.`;
+}
