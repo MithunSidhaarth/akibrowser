@@ -6,6 +6,8 @@
 //   --full             render cut themes with the full matrix too (slow)
 //   --strict           KNOWN faults count as failures (use for sign-off)
 //   --json=file        also write the results as JSON
+//   --prune-baseline   drop baseline.json entries whose hit no longer exists (never adds), so
+//                      the allowance can only shrink
 //   --update-baseline  rewrite baseline.json from the current grep hits (reviewer only,
 //                      after the open faults are reported; the diff shows what changed)
 //
@@ -22,6 +24,13 @@ const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")
 const flag = (k) => process.argv.includes(`--${k}`);
 const layers = (arg("layer") || "1,2,3").split(",");
 
+if (flag("prune-baseline")) {
+  const have = new Set(l1.baselineKeys());
+  const old = JSON.parse((await import("node:fs")).readFileSync(resolve(SIM_DIR, "baseline.json"), "utf8"));
+  const kept = old.filter((k) => have.has(k));
+  writeFileSync(resolve(SIM_DIR, "baseline.json"), JSON.stringify(kept, null, 1) + "\n");
+  console.log(`baseline.json: ${old.length - kept.length} fixed entr${old.length - kept.length === 1 ? "y" : "ies"} removed, ${kept.length} still open`);
+}
 if (flag("update-baseline")) {
   const keys = l1.baselineKeys();
   writeFileSync(resolve(SIM_DIR, "baseline.json"), JSON.stringify(keys, null, 1) + "\n");

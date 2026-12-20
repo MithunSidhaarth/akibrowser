@@ -1,9 +1,5 @@
 [
   {
-    "id": "invariant:signatures-enforced",
-    "reason": "plan decision F / Dev 1 P0 item 1: delete the false entry in chrome-webstore.yaml"
-  },
-  {
     "id": "render:quiet:contrast",
     "reason": "open on main 2026-12-20: hint text 2.64:1; plan item 7 (WCAG fixes)"
   },
