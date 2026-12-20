@@ -235,6 +235,39 @@ jobs:
           ulimit -n 4096
           npm run build
 
+      - name: Bundle uBlock Origin (pinned, SHA-256 checked)
+        # Ad blocking is a release gate (docs/upgrade/plan.md). The AMO-signed
+        # .xpi ships unmodified in distribution/extensions/, and Gecko installs
+        # it, enabled, into new profiles on first run, so it works offline.
+        # distribution/policies.json (from src/zen/distribution) keeps it on,
+        # in private windows and auto-updating. The pin lives in
+        # configs/distribution/ublock.json (shared with the Android build). To
+        # bump it, take current_version.file.url and .hash from
+        # https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/ and
+        # check the hash yourself before committing.
+        run: |
+          set -euo pipefail
+          pin=configs/distribution/ublock.json
+          url=$(jq -r .url "$pin"); sha=$(jq -r .sha256 "$pin"); ver=$(jq -r .version "$pin")
+          bins=(engine/obj-*/dist/bin)
+          if [ ${#bins[@]} -ne 1 ] || [ ! -d "${bins[0]}" ]; then
+            echo "::error::expected exactly one engine/obj-*/dist/bin, found: ${bins[*]}"; exit 1
+          fi
+          test -f "${bins[0]}/distribution/policies.json" || { echo "::error::policies.json was not built into dist/bin/distribution"; exit 1; }
+          dest="${bins[0]}/distribution/extensions"
+          mkdir -p "$dest"
+          # Gecko reads the add-on id from the file name.
+          xpi="$dest/uBlock0@raymondhill.net.xpi"
+          curl -fsSL --retry 3 "$url" -o "$xpi"
+          # Never ship bytes we did not pin.
+          echo "$sha  $xpi" | sha256sum -c -
+          # List to a file, not a pipe: with pipefail, `unzip | grep -q` can fail on SIGPIPE.
+          unzip -l "$xpi" > /tmp/ubo-files.txt
+          grep -q 'META-INF/mozilla.rsa' /tmp/ubo-files.txt || { echo "::error::uBlock Origin .xpi is not Mozilla-signed"; exit 1; }
+          got=$(unzip -p "$xpi" manifest.json | jq -r .version)
+          [ "$got" = "$ver" ] || { echo "::error::pin says $ver but the .xpi is $got"; exit 1; }
+          echo "Bundled uBlock Origin $got"
+
       - name: Package
         run: |
           set -x
@@ -254,6 +287,21 @@ jobs:
             grep -E 'localization/|locale/' /tmp/payload.txt | grep -vE 'en-US' | head -5 || true
             echo "Payload (uncompressed):"; tail -1 /tmp/payload.txt
           fi
+
+      - name: Check uBlock Origin and its policy are in the installer
+        # The packager drops files its manifest does not list without a
+        # warning, and the installer deletes $INSTDIR\distribution before it
+        # copies the new files. A build missing either file would ship with no
+        # ad blocker, so fail here instead.
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 install -y p7zip-full
+          inst=$(ls ./dist/*.win64.installer.exe | head -1)
+          7z l "$inst" > /tmp/installer-files.txt
+          for f in 'distribution[/\\]policies\.json' 'distribution[/\\]extensions[/\\]uBlock0@raymondhill\.net\.xpi'; do
+            grep -qE "$f" /tmp/installer-files.txt || { echo "::error::$f is missing from the installer"; exit 1; }
+          done
+          grep -E 'distribution[/\\]' /tmp/installer-files.txt
 
       - name: Is code signing set up?
         # On once the SignPath API token secret and organization id variable
