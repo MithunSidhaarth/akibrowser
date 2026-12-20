@@ -53,7 +53,8 @@ class MainActivity : ComponentActivity() {
     private fun handle(intent: Intent?) {
         intent ?: return
         when (intent.action) {
-            Intent.ACTION_VIEW -> intent.dataString?.let { if (it.startsWith("http")) app.browser.open(it) }
+            // open() is the single URL guard (isLoadable): no second scheme check here.
+            Intent.ACTION_VIEW -> intent.dataString?.let { app.browser.open(it) }
             Intent.ACTION_WEB_SEARCH -> intent.getStringExtra(SearchManager.QUERY)?.let { go(it) }
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.let { go(it.trim()) }
         }
@@ -66,11 +67,7 @@ class MainActivity : ComponentActivity() {
         if (t.isEmpty()) return
         val url = if (looksLikeUrl(t)) toUrl(t) else app.store.engine.query + android.net.Uri.encode(t)
         val cur = app.browser.current
-        if (cur != null && ui.searchInPlace) {
-            app.adBlocker.gate.whenOpen { if (cur in app.browser.tabs) cur.session.loadUri(url) }
-        } else {
-            app.browser.open(url)
-        }
+        if (cur != null && ui.searchInPlace) app.browser.loadHere(cur, url) else app.browser.open(url)
         ui.overlay = null
     }
 

@@ -42,6 +42,8 @@ class Tab(val id: Long, val space: String, val private: Boolean, session: GeckoS
 
 fun hostOf(url: String): String = runCatching { Uri.parse(url).host?.removePrefix("www.") ?: "" }.getOrDefault("")
 
+private const val NOT_A_WEB_PAGE = "Aki only opens web pages (http and https)"
+
 /** True when [host] is [rule] or one of its subdomains. */
 fun hostMatches(host: String, rule: String): Boolean {
     val h = host.lowercase().removePrefix("www.")
@@ -78,7 +80,13 @@ class Browser(private val app: AkiApp) {
 
     // ---------- opening and closing ----------
 
-    fun open(url: String, space: String = store.currentSpace, private: Boolean = false): Tab {
+    /**
+     * Opens [url] in a new tab and returns it, or returns null when [url] isn't
+     * a web page (see [isLoadable]). Addresses from other apps, the widget,
+     * Hand-off and quick tabs all come through here.
+     */
+    fun open(url: String, space: String = store.currentSpace, private: Boolean = false): Tab? {
+        if (!isLoadable(url)) { toast = NOT_A_WEB_PAGE; return null }
         val target = if (!private) ruleSpace(url) ?: space else space
         if (target != store.currentSpace) { store.setSpace(target); AkiWidget.refresh(app) }
         val tab = Tab(nextId++, target, private, newSession(target, private))
@@ -91,6 +99,12 @@ class Browser(private val app: AkiApp) {
         if (target != space && !private) toast = "Opened in $target"
         app.handoff.tabsChanged()
         return tab
+    }
+
+    /** Loads [url] in [tab] (search typed in the page's bar), with the same check and gate as [open]. */
+    fun loadHere(tab: Tab, url: String) {
+        if (!isLoadable(url)) { toast = NOT_A_WEB_PAGE; return }
+        app.adBlocker.gate.whenOpen { if (tab in tabs) tab.session.loadUri(url) }
     }
 
     fun select(tab: Tab?) {
@@ -121,6 +135,8 @@ class Browser(private val app: AkiApp) {
     // ---------- Peek ----------
 
     fun openPeek(url: String, space: String) {
+        // No toast: long-pressing a mailto: or tel: link shouldn't complain.
+        if (!isLoadable(url)) return
         closePeek()
         val s = newSession(space, false)
         val p = Peek(url, space, s)
@@ -275,7 +291,7 @@ class Browser(private val app: AkiApp) {
             override fun onTitleChange(session: GeckoSession, title: String?) { tab.title = title ?: "" }
             override fun onContextMenu(session: GeckoSession, screenX: Int, screenY: Int, element: GeckoSession.ContentDelegate.ContextElement) {
                 val link = element.linkUri
-                if (link != null && link.startsWith("http")) openPeek(link, tab.space)
+                if (link != null) openPeek(link, tab.space)
             }
             override fun onCloseRequest(session: GeckoSession) { close(tab) }
             // Android may stop a page's process to free memory (common on
