@@ -129,7 +129,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { background: var(--bg); color: var(--text); font: var(--w-regular) var(--t-md)/var(--lh-ui) var(--font-ui); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important; } }
 /* forced-colors (Windows high contrast): map every role to a system colour, so anything built on tokens adapts.
    Controls that are told apart by fill alone (switch, segmented control, radio, selected tab) must also carry a border or a mark: see the control rules in the specs. */
 @media (forced-colors: active) {

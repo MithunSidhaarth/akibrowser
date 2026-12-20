@@ -46,6 +46,9 @@
   });
 
   function status() {
+    // Only read stats when a real browser bridge is present. In preview/sample
+    // there is no live data, so the line stays hidden (no invented data).
+    if (!L.live) { $("status").hidden = true; return; }
     const s = L.stats();
     const n = s && !s.sample ? Number(s.trackersBlocked) : 0;
     $("status").hidden = !(n > 0);
