@@ -78,34 +78,6 @@ export function initPrivacy(U, bus, { firstWindow }) {
     return /^https?$/.test(b.currentURI.scheme) && !win.gContextMenu?.onTextInput;
   });
 
-  // Ad blocking at uBlock Origin strength: install the signed uBlock Origin
-  // from addons.mozilla.org once, on the first run with a network.
-  if (firstWindow && U.pref("aki.adblock.install-ubo", true)) {
-    win.setTimeout(async () => {
-      try {
-        const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
-        const have = await AddonManager.getAddonByID("uBlock0@raymondhill.net");
-        if (have) {
-          Services.prefs.setBoolPref("aki.adblock.install-ubo", false);
-          return;
-        }
-        const install = await AddonManager.getInstallForURL(
-          "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
-          { telemetryInfo: { source: "aki" } }
-        );
-        install.addListener({
-          onInstallEnded: () => {
-            Services.prefs.setBoolPref("aki.adblock.install-ubo", false);
-            U.toast("Ad blocking is on (uBlock Origin).");
-          },
-        });
-        await install.install();
-      } catch (e) {
-        console.error("Aki: uBlock Origin install", e);
-      }
-    }, 8000);
-  }
-
   // ------------------------------------------------------ S5 permissions
 
   const permObserver = (subject, _topic, data) => {
