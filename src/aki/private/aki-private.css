@@ -1,0 +1,98 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Private windows: the "night line" (docs/upgrade/design/features/private.html).
+ * Ink chrome, a Private pill in the address field, and the Dawn line running
+ * violet into sky. Applied to private windows only (AkiPrivate.mjs sets
+ * :root[aki-theme="private"]); never user-selectable.
+ * Layout rules, checked in the design at sidebar 220/280/360 px and 100/125/150%
+ * text: nothing is a fixed height except the 2 px line, the 24 px pill and the
+ * 32 px dismiss button; labels truncate, the banner wraps and grows.
+ * STATUS: written; needs a build to verify.
+ */
+:root[aki-theme="private"] {
+  color-scheme: dark;
+  /* the private token set (tokens-chrome.css) */
+  --aki-bg: #0a090e; --aki-surface: #121018; --aki-surface-2: #1a1722;
+  --aki-hover: rgba(255, 255, 255, .06); --aki-border: rgba(255, 255, 255, .09);
+  --aki-text: #f2eff6; --aki-text-muted: #aaa4b6;
+  --aki-accent-fill: #b4a9ff; --aki-on-accent-fill: #17131f; --aki-focus: #b4a9ff;
+  --aki-dawn-violet: #8d7bff; --aki-dawn-cyan: #59d0ff;
+  /* the scale pieces used below */
+  --aki-s-2: 4px; --aki-s-3: 8px; --aki-s-4: 12px;
+  --aki-r-md: 10px; --aki-r-pill: 999px;
+  --aki-t-xs: 12px; --aki-t-sm: 13px; --aki-w-medium: 500; --aki-lh-ui: 1.4;
+  --aki-night-line: linear-gradient(90deg, var(--aki-dawn-violet), var(--aki-dawn-cyan));
+
+  /* Ink chrome. Same Zen variables the dawn tint uses, so one palette wins. */
+  --zen-primary-color: var(--aki-accent-fill) !important;
+  --zen-main-browser-background: var(--aki-bg) !important;
+  --zen-main-browser-background-toolbar: var(--aki-bg) !important;
+  --toolbar-color: var(--aki-text) !important;
+  --toolbarbutton-icon-fill: var(--aki-text) !important;
+  --lwt-text-color: var(--aki-text) !important;
+  --sidebar-text-color: var(--aki-text) !important;
+}
+
+/* Night line: 2 px, full sidebar width, first thing in the toolbox, 8 px above
+   the address field. Not in the tab list, does not scroll. Static: no motion. */
+:root[aki-theme="private"] #aki-night-line {
+  display: block;
+  height: 2px;
+  margin-bottom: var(--aki-s-3);
+  flex: none;
+  background: var(--aki-night-line);
+}
+
+/* Private pill: after the host, never shrinks, never wraps. */
+:root[aki-theme="private"] #aki-private-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--aki-s-2);
+  height: 24px;
+  padding: 0 var(--aki-s-3);
+  border-radius: var(--aki-r-pill);
+  background: var(--aki-surface-2);
+  color: var(--aki-text);
+  font: var(--aki-w-medium) var(--aki-t-xs) / 1 system-ui, sans-serif;
+  white-space: nowrap;
+}
+:root[aki-theme="private"] #aki-private-pill svg { flex: none; width: 14px; height: 14px; }
+/* Too narrow for lock + pill + 6 characters of host: keep the mask, drop the word. */
+:root[aki-theme="private"] #aki-private-pill[compact] .aki-private-label { display: none; }
+:root[aki-theme="private"] #aki-private-pill[compact] { padding: 0 var(--aki-s-3); }
+
+/* Banner: once per profile, under the tab list. Text wraps and the banner grows. */
+:root[aki-theme="private"] #aki-private-banner {
+  position: relative;
+  margin: var(--aki-s-3) var(--aki-s-3) 0;
+  padding: var(--aki-s-4);
+  padding-inline-end: calc(var(--aki-s-4) + 32px); /* the dismiss button never sits over the text */
+  border-radius: var(--aki-r-md);
+  background: var(--aki-surface-2);
+  color: var(--aki-text);
+  font-size: var(--aki-t-sm);
+  line-height: var(--aki-lh-ui);
+  overflow-wrap: anywhere;
+}
+:root[aki-theme="private"] #aki-private-banner b { display: block; font-weight: var(--aki-w-medium); margin-bottom: var(--aki-s-2); }
+:root[aki-theme="private"] #aki-private-banner p { margin: 0; color: var(--aki-text-muted); }
+:root[aki-theme="private"] #aki-private-banner button {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--aki-r-md);
+  background: none;
+  color: var(--aki-text-muted);
+  appearance: none;
+}
+:root[aki-theme="private"] #aki-private-banner button:hover { background: var(--aki-hover); }
+:root[aki-theme="private"] #aki-private-banner button:focus-visible { outline: 2px solid var(--aki-focus); outline-offset: 2px; }

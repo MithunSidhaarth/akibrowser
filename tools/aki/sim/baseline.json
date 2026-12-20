@@ -8,22 +8,8 @@
  "anim-noncompositor|src/aki/newtab/aki-live-widgets.css|transition on width | transition: width 1s linear",
  "anim-noncompositor|src/aki/v2/aki-looks.css|transition on background-image | transition: background-image var(--aki-dur-3) ease",
  "anim-noncompositor|src/aki/v2/aki-v2.css|transition on ease) | transition: opacity var(--aki-dur-2, 180ms) ease, transform var(--aki-",
- "anim-noncompositor|src/aki/welcome/aki-welcome.css|@keyframes aki-cta-shine animates background-position",
- "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on background-color | transition: rotate 0.45s cubic-bezier(0.3, 1.5, 0.4, 1), background-co",
- "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on background-color | transition: scale 0.45s cubic-bezier(0.3, 1.5, 0.4, 1), background-col",
- "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on background-color, box-shadow | transition: background-color 0.3s, box-shadow 0.3s",
- "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on box-shadow | transition: scale 0.3s cubic-bezier(0.3, 1.4, 0.4, 1), box-shadow 0.3s",
- "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on box-shadow, color | transition: translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3), scale 0.",
- "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on clip-path | transition: clip-path 0.55s cubic-bezier(0.2, 0.8, 0.2, 1)",
- "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on clip-path | transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)",
- "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on color, box-shadow | transition: translate 0.4s cubic-bezier(0.3, 1.4, 0.4, 1), color 0.3s,",
- "anim-noncompositor|src/aki/welcome/aki-welcome.css|transition on width | transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1)",
  "anim-noncompositor|src/aki/window-controls/aki-window-controls.css|transition on background-color | transition: background-color 60ms ease",
- "anim-noncompositor|src/zen/welcome/ZenWelcome.mjs|transition on PlacesUtils.history.TRANSITIONS.TYPED | transition: PlacesUtils.history.TRANSITIONS.TYPED",
- "anim-noncompositor|src/zen/welcome/zen-welcome.css|transition on grid-template-rows | transition: grid-template-rows 0.3s cubic-bezier(0.34, 1.2, 0.64, 1)",
  "infinite-animation|src/aki/design/aki-design.css|animation: aki-splash-drift 48s ease-in-out infinite alternate;",
  "infinite-animation|src/aki/media/aki-media.css|animation: aki-wave-bounce 0.8s ease-in-out infinite alternate;",
- "infinite-animation|src/aki/newtab/aki-live.css|body.lv-edit .lv-tile { animation: lv-wobble .28s ease-in-out infinite alternate; }",
- "infinite-animation|src/aki/welcome/aki-welcome.css|animation: aki-cta-shine 4.5s ease-in-out 2.2s infinite;",
- "infinite-animation|src/aki/welcome/aki-welcome.css|animation: aki-welcome-float 6s ease-in-out infinite;"
+ "infinite-animation|src/aki/newtab/aki-live.css|body.lv-edit .lv-tile { animation: lv-wobble .28s ease-in-out infinite alternate; }"
 ]

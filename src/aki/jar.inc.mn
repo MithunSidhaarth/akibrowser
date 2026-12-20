@@ -19,6 +19,8 @@
         content/browser/aki/AkiAI.mjs                                           (../../aki/ai/AkiAI.mjs)
         content/browser/aki/aki-ai-text.mjs                                     (../../aki/ai/aki-ai-text.mjs)
         content/browser/aki/aki-ai.css                                          (../../aki/ai/aki-ai.css)
+        content/browser/aki/AkiPrivate.mjs                                      (../../aki/private/AkiPrivate.mjs)
+        content/browser/aki/aki-private.css                                     (../../aki/private/aki-private.css)
         content/browser/aki/aki-polish.css                                      (../../aki/design/aki-polish.css)
         content/browser/aki/AkiLaunch.mjs                                       (../../aki/launch/AkiLaunch.mjs)
         content/browser/aki/aki-launch-motion.mjs                               (../../aki/launch/aki-launch-motion.mjs)

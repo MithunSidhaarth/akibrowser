@@ -20,6 +20,7 @@
  * STATUS: written against this tree's Zen APIs; needs a build to verify.
  */
 
+const { PrivateBrowsingUtils } = ChromeUtils.importESModule("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 import { DAWN_PHASES, dawnPhaseForHour, msUntilNextPhase } from "chrome://browser/content/aki/aki-dawn.mjs";
 
 const FLAGS = {
@@ -82,7 +83,8 @@ class AkiDesignController {
   #applyDawn() {
     const root = document.documentElement;
     clearTimeout(this.#dawnTimer);
-    if (!Services.prefs.getBoolPref(DAWN_PREF, true)) {
+    // Private windows are ink (aki-private.css); the dawn tint stays off there.
+    if (!Services.prefs.getBoolPref(DAWN_PREF, true) || PrivateBrowsingUtils.isWindowPrivate(window)) {
       root.removeAttribute("aki-dawn-phase");
       root.removeAttribute("aki-dawn-chrome");
       return;
