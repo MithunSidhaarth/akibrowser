@@ -23,18 +23,95 @@
  *     the Archive unless you click.
  */
 
-import { EXPIRING_PERMS, expiryMs, isRiskyDownload, sweepDue } from "chrome://browser/content/aki/aki-v2-logic.mjs";
+import {
+  ADBLOCK_WARNINGS,
+  EXPIRING_PERMS,
+  PRIVATE_PERMISSION,
+  UBO_ID,
+  expiryMs,
+  isRiskyDownload,
+  readHealth,
+  sweepDue,
+} from "chrome://browser/content/aki/aki-v2-logic.mjs";
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   ContentBlockingAllowList: "resource://gre/modules/ContentBlockingAllowList.sys.mjs",
   Downloads: "resource://gre/modules/Downloads.sys.mjs",
+  ExtensionPermissions: "resource://gre/modules/ExtensionPermissions.sys.mjs",
   LoginBreaches: "resource:///modules/LoginBreaches.sys.mjs",
 });
 
 const DEAD_STATUS = new Set([404, 410, 500, 502, 503, 504, 520, 521, 522, 523, 524]);
 const DEAD_ERRORS = new Set([0x804b001e /* UNKNOWN_HOST */, 0x804b000d /* CONNECTION_REFUSED */, 0x804b000e /* NET_TIMEOUT */]);
 const WEEK = 7 * 24 * 60 * 60 * 1000;
+
+// ------------------------------------------------ N1 ad-block health (singleton)
+//
+// Process-global so it survives the first window closing (the AddonManager
+// listener is registered once, never per window). Detection lives here;
+// display is delegated to whichever browser window is frontmost when a check
+// fires, through that window's bus ("adblockNotify"), so the toast always runs
+// in a live window. Never polled: it runs at startup and on uBO add-on events,
+// each at an idle slot, plus one bounded retry for a transient read error.
+const N1 = { started: false, pending: false, retries: 0 };
+
+function readAdblockHealth() {
+  return readHealth(
+    () => lazy.AddonManager.getAddonByID(UBO_ID),
+    () => lazy.ExtensionPermissions.get(UBO_ID)
+  );
+}
+
+async function runAdblockCheck() {
+  N1.pending = false;
+  const win = Services.wm.getMostRecentBrowserWindow();
+  if (!win || !win.AkiV2) {
+    return; // no live window to show in; a later event re-checks
+  }
+  let health;
+  try {
+    health = await readAdblockHealth();
+  } catch (e) {
+    console.error("Aki: ad-block check", e);
+    return;
+  }
+  // Best-effort repair of the private-window grant. Only reached when the
+  // policy did not load; it persists the grant (ExtensionPermissions.add,
+  // the same call Gecko makes) so the next start is correct even if the
+  // policy stays broken. The toast below is still shown, honestly, because
+  // the grant may not apply to the running extension this session.
+  if (health.state === "private-off") {
+    try {
+      await lazy.ExtensionPermissions.add(UBO_ID, { permissions: [PRIVATE_PERMISSION], origins: [] });
+    } catch (e) {
+      console.error("Aki: private-window repair", e);
+    }
+  }
+  if (health.state === "unknown" && N1.retries < 1) {
+    N1.retries += 1;
+    win.setTimeout(scheduleAdblockCheck, 5000); // one bounded retry, not a loop
+  } else if (health.state !== "unknown") {
+    N1.retries = 0;
+  }
+  const text = ADBLOCK_WARNINGS[health.state];
+  if (text) {
+    win.AkiV2.call("adblockNotify", text);
+  }
+}
+
+function scheduleAdblockCheck() {
+  if (N1.pending) {
+    return;
+  }
+  const win = Services.wm.getMostRecentBrowserWindow();
+  if (!win) {
+    return;
+  }
+  N1.pending = true;
+  win.requestIdleCallback(runAdblockCheck, { timeout: 5000 });
+}
 
 export function initPrivacy(U, bus, { firstWindow }) {
   const { win, doc, h } = U;
@@ -77,34 +154,6 @@ export function initPrivacy(U, bus, { firstWindow }) {
     }
     return /^https?$/.test(b.currentURI.scheme) && !win.gContextMenu?.onTextInput;
   });
-
-  // Ad blocking at uBlock Origin strength: install the signed uBlock Origin
-  // from addons.mozilla.org once, on the first run with a network.
-  if (firstWindow && U.pref("aki.adblock.install-ubo", true)) {
-    win.setTimeout(async () => {
-      try {
-        const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
-        const have = await AddonManager.getAddonByID("uBlock0@raymondhill.net");
-        if (have) {
-          Services.prefs.setBoolPref("aki.adblock.install-ubo", false);
-          return;
-        }
-        const install = await AddonManager.getInstallForURL(
-          "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi",
-          { telemetryInfo: { source: "aki" } }
-        );
-        install.addListener({
-          onInstallEnded: () => {
-            Services.prefs.setBoolPref("aki.adblock.install-ubo", false);
-            U.toast("Ad blocking is on (uBlock Origin).");
-          },
-        });
-        await install.install();
-      } catch (e) {
-        console.error("Aki: uBlock Origin install", e);
-      }
-    }, 8000);
-  }
 
   // ------------------------------------------------------ S5 permissions
 
@@ -327,6 +376,37 @@ export function initPrivacy(U, bus, { firstWindow }) {
     } catch (e) {
       console.error("Aki: dead-link bar", e);
     }
+  }
+
+  // ------------------------------------------------ N1 ad-block health
+  //
+  // The detection/singleton lives at module scope (see N1 above). Here we only
+  // wire this window in: expose the live state for the start page / Settings,
+  // expose a toast that runs in THIS window, and — once per process — register
+  // the AddonManager listener. uBlock Origin ships inside the installer
+  // (distribution/, src/zen/distribution/moz.build); this never installs it.
+
+  // Live state for the start page / Settings panel; always fresh.
+  bus.expose("adblockHealth", () => readAdblockHealth());
+
+  // Display hook: runAdblockCheck calls this on whichever window is frontmost.
+  bus.expose("adblockNotify", text =>
+    U.toast(text, [["Open add-ons", () => win.openTrustedLinkIn("about:addons", "tab")]], 12000)
+  );
+
+  // Register the uBO listener once per process (not tied to this window's
+  // lifetime, so N1 survives the first window closing). Safe mode disables all
+  // add-ons, so uBO being off there is expected, not a fault.
+  if (!N1.started && !Services.appinfo.inSafeMode) {
+    N1.started = true;
+    const addonListener = {
+      onEnabled: a => a.id === UBO_ID && scheduleAdblockCheck(),
+      onDisabled: a => a.id === UBO_ID && scheduleAdblockCheck(),
+      onInstalled: a => a.id === UBO_ID && scheduleAdblockCheck(),
+      onUninstalled: a => a.id === UBO_ID && scheduleAdblockCheck(),
+    };
+    lazy.AddonManager.addAddonListener(addonListener);
+    scheduleAdblockCheck();
   }
 
   return { toggleShield, openSweep };

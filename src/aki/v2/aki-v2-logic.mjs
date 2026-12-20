@@ -102,6 +102,116 @@ export function isRiskyDownload(name) {
   return RISKY.has(extOf(n));
 }
 
+// --------------------------------------------------------- ad-block health (N1)
+
+/** The bundled ad blocker's add-on ID (distribution/extensions file name). */
+export const UBO_ID = "uBlock0@raymondhill.net";
+
+/**
+ * The permission string Gecko stores when an add-on is allowed to run in
+ * private windows (Extension.sys.mjs:177, PRIVATE_ALLOWED_PERMISSION). We
+ * read it rather than hard-code a boolean so the check reflects the real
+ * grant, which the normal_installed + private_browsing policy re-applies on
+ * every startup (Extension.sys.mjs:4360-4381).
+ */
+export const PRIVATE_PERMISSION = "internal:privateBrowsingAllowed";
+
+/**
+ * Fold the two Gecko objects we can read for uBlock Origin into a plain
+ * snapshot the health check can reason about without any Gecko APIs.
+ *
+ * @param {object|null} addon  AddonManager.getAddonByID result (null if absent)
+ * @param {object|null} perms  ExtensionPermissions.get result, or null
+ * @returns {object|null} null when the add-on is missing
+ */
+export function adblockSnapshot(addon, perms) {
+  if (!addon) {
+    return null;
+  }
+  return {
+    active: !!addon.isActive,
+    userDisabled: !!addon.userDisabled,
+    privateAllowed: !!perms && (perms.permissions || []).includes(PRIVATE_PERMISSION),
+  };
+}
+
+/**
+ * Decide whether ads are actually being blocked, from a snapshot.
+ *
+ *  missing      — not installed (the shipped bundle failed to land).
+ *  off          — the user turned it off on purpose. Their choice: no warning
+ *                 toast, but surfaced so the UI can offer a one-click turn-on.
+ *  broken       — installed but not running (blocklisted, broke on update):
+ *                 ads are back without the user choosing it, so warn.
+ *  private-off  — running, but not allowed in private windows. This happens
+ *                 only when the enterprise policy did not load; the policy
+ *                 re-grants it on every normal startup. Warn (never "ok").
+ *  ok           — running, private windows included.
+ *
+ * `fix` names what the UI should offer: "turn-on" (user's choice, no repair),
+ * "grant-private" (the wrapper re-adds the private grant), "open-addons", or
+ * null. `privateWindows` is surfaced for the panel / Settings.
+ */
+export function adblockHealth(s) {
+  if (!s) {
+    return { state: "missing", fix: "open-addons", privateWindows: false };
+  }
+  if (s.userDisabled) {
+    return { state: "off", fix: "turn-on", privateWindows: s.privateAllowed };
+  }
+  if (!s.active) {
+    return { state: "broken", fix: "open-addons", privateWindows: s.privateAllowed };
+  }
+  if (!s.privateAllowed) {
+    return { state: "private-off", fix: "grant-private", privateWindows: false };
+  }
+  return { state: "ok", fix: null, privateWindows: true };
+}
+
+/**
+ * Read health without any Gecko globals: the two readers are injected, so both
+ * the happy path and each failure are unit-testable. A failed add-on read is
+ * reported as "unknown" (transient; retried), never as "missing". A failed
+ * permission read must not be mistaken for "not allowed in private windows",
+ * so it is treated as allowed (and logged by the caller).
+ */
+export async function readHealth(getAddon, getPerms) {
+  let addon;
+  try {
+    addon = await getAddon();
+  } catch (e) {
+    return { state: "unknown", fix: null, privateWindows: false };
+  }
+  if (!addon) {
+    return adblockHealth(null);
+  }
+  let perms = null;
+  let permsRead = true;
+  try {
+    perms = await getPerms();
+  } catch (e) {
+    permsRead = false;
+  }
+  const snap = adblockSnapshot(addon, perms);
+  if (!permsRead) {
+    snap.privateAllowed = true; // do not claim "private-off" on a failed read
+  }
+  return adblockHealth(snap);
+}
+
+/**
+ * Toast copy for the states where ads are not being blocked as expected.
+ * en-GB, no contractions, and each says tracking protection is still on
+ * (house rules, docs/upgrade/design/strings-rc1.md). "off" is the user's
+ * choice and "ok" is fine, so neither has copy; "unknown" is transient.
+ */
+export const ADBLOCK_WARNINGS = {
+  missing: "uBlock Origin is not installed. Ads may load; tracking protection is still on.",
+  broken: "uBlock Origin is not running. Ads may load; tracking protection is still on.",
+  "private-off": "uBlock Origin is on, but not in private windows.",
+  unknown: "Could not check whether ads are being blocked. Aki will try again.",
+};
+
 // ---------------------------------------------------------------- permissions
 
 export const EXPIRING_PERMS = ["camera", "microphone", "geo", "desktop-notification", "screen", "xr"];

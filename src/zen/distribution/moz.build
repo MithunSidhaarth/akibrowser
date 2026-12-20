@@ -1,0 +1,28 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# Ad blocking ships with Aki. policies.json goes to distribution/ at the install
+# root (next to aki.exe), where Gecko reads enterprise policies: XREAppDist is
+# the GRE dir + "distribution" (toolkit/xre/nsXREDirProvider.cpp). The policy
+# keeps uBlock Origin installed and on by default (normal_installed: it installs
+# automatically and cannot be removed, but the user CAN turn it off in Settings
+# or about:addons — a privacy browser must not trap the user; per-site pausing
+# stays in uBlock Origin's own popup), allowed in private windows
+# (private_browsing is a separate key, re-granted on every startup) and
+# auto-updating (the default for policy-installed extensions since Firefox 152).
+# If the bundled copy is missing, Firefox 153+ installs it from
+# addons.mozilla.org by its id.
+#
+# The bundled .xpi itself is added to distribution/extensions/ by CI
+# (.github/workflows/windows-installer.yml); Gecko installs it, enabled, into
+# new profiles on first run (extensions.installDistroAddons, default true).
+# Packaging is opted in by src/browser/installer/package-manifest-in.patch.
+#
+# Never add the DisableDeveloperTools policy here: it turns off Marionette and
+# breaks the CI smoke test (docs/upgrade/research/F-verification.md).
+#
+# FINAL_TARGET overrides the default dist/bin/browser so the file lands in
+# dist/bin/distribution/ (same mechanism as browser/installer/windows/moz.build).
+FINAL_TARGET = "dist/bin"
+FINAL_TARGET_FILES.distribution += ["policies.json"]

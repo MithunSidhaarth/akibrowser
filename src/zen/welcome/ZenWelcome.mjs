@@ -7,9 +7,6 @@
 
   ChromeUtils.defineESModuleGetters(lazy, {
     AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
-    CustomizableUI:
-      "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
-    AddonRepository: "resource://gre/modules/addons/AddonRepository.sys.mjs",
     SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
   });
 
@@ -38,6 +35,9 @@
     blockAds: true,
   };
 
+  // uBlock Origin ships with Aki (distribution/extensions + policies.json,
+  // see src/zen/distribution/moz.build), so this page never installs
+  // anything: it only turns the bundled copy on or off.
   let _adBlocker;
 
   async function fetchAdBlocker() {
@@ -45,16 +45,24 @@
       return _adBlocker;
     }
     try {
-      const [found, installed] = await Promise.all([
-        lazy.AddonRepository.getAddonsByIDs([kAdBlockerId]),
-        lazy.AddonManager.getAddonsByIDs([kAdBlockerId]),
-      ]);
-      _adBlocker = installed[0] || !found[0]?.sourceURI ? null : found[0];
+      _adBlocker = (await lazy.AddonManager.getAddonByID(kAdBlockerId)) || null;
     } catch (ex) {
       console.error(ex);
       _adBlocker = null;
     }
     return _adBlocker;
+  }
+
+  // The shipped policy (force_installed) does not allow turning uBlock Origin
+  // off, and asking a question whose answer does nothing would be dishonest.
+  // So the page only appears when the add-on really can be turned off (for
+  // example if policies.json did not load). Gecko clears PERM_CAN_DISABLE
+  // when a policy forbids disabling (XPIDatabase.sys.mjs, permissions()).
+  function canToggleAdBlocker() {
+    return !!(
+      _adBlocker &&
+      (_adBlocker.permissions & lazy.AddonManager.PERM_CAN_DISABLE)
+    );
   }
 
   function clearBrowserElements() {
@@ -466,44 +474,6 @@
     return label;
   }
 
-  const _startedInstalls = new Set();
-
-  function unpinInstalledAddon(addon) {
-    const widgetId =
-      addon.id.toLowerCase().replace(/[^a-z0-9_-]/g, "_") + "-browser-action";
-    try {
-      if (lazy.CustomizableUI.getPlacementOfWidget(widgetId)) {
-        lazy.CustomizableUI.addWidgetToArea(
-          widgetId,
-          lazy.CustomizableUI.AREA_ADDONS
-        );
-      }
-    } catch (ex) {
-      console.error(ex);
-    }
-  }
-
-  function installAddons(addons) {
-    for (const addon of addons) {
-      if (_startedInstalls.has(addon.id)) {
-        continue;
-      }
-      _startedInstalls.add(addon.id);
-      (async () => {
-        try {
-          const install = await lazy.AddonManager.getInstallForURL(
-            addon.sourceURI.spec,
-            { name: addon.name, icons: addon.icons }
-          );
-          await install.install();
-          unpinInstalledAddon(addon);
-        } catch (ex) {
-          console.error(`Failed to install ${addon.id}`, ex);
-        }
-      })();
-    }
-  }
-
   function removeVideoBackground() {
     // Aki: the background is the splash canvas, not a video.
     const splash = document.getElementById("aki-welcome-splash");
@@ -791,7 +761,6 @@
         opacity: [0, 1],
       });
       _adBlocker = undefined;
-      _startedInstalls.clear();
     }
 
     async #applyChoices() {
@@ -1161,9 +1130,10 @@
         title: "zen-welcome-block-ads-title",
         descriptions: ["zen-welcome-block-ads-description"],
         buttons: [kNextButton],
-        // Nothing to offer once we know the add-on can't be installed.
+        // Skip once we know there is nothing to switch (see canToggleAdBlocker).
+        // While the lookup is still running, render() decides instead.
         skip() {
-          return _adBlocker === null;
+          return _adBlocker !== undefined && !canToggleAdBlocker();
         },
         async render(content, pages) {
           content.appendChild(
@@ -1182,8 +1152,23 @@
               checked: !gChoices.blockAds,
             })
           );
+          // Shown only after choosing No: tracking protection still runs, so
+          // "No" does not leave the user unprotected (honesty, strings-rc1).
+          const noNote = document.createElement("p");
+          noNote.className = "zen-welcome-note";
+          document.l10n.setAttributes(noNote, "zen-welcome-block-ads-no-note");
+          const yes = content.querySelector("#zen-welcome-block-ads-yes");
+          const no = content.querySelector("#zen-welcome-block-ads-no");
+          const syncNote = () => {
+            noNote.hidden = !no.checked;
+          };
+          yes.addEventListener("change", syncNote);
+          no.addEventListener("change", syncNote);
+          syncNote();
+          content.appendChild(noNote);
           // The lookup is warmed at startup, so this usually settled long ago.
-          if ((await fetchAdBlocker()) === null && content.isConnected) {
+          await fetchAdBlocker();
+          if (!canToggleAdBlocker() && content.isConnected) {
             pages.next();
           }
         },
@@ -1191,8 +1176,12 @@
           gChoices.blockAds = content.querySelector(
             "#zen-welcome-block-ads-yes"
           ).checked;
-          if (gChoices.blockAds && _adBlocker) {
-            installAddons([_adBlocker]);
+          // NO really turns it off (it used to be ignored), YES turns it back on.
+          if (canToggleAdBlocker()) {
+            const change = gChoices.blockAds
+              ? _adBlocker.enable()
+              : _adBlocker.disable();
+            change.catch(console.error);
           }
         },
       },

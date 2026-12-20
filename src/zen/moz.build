@@ -13,6 +13,7 @@ DIRS += [
     "chrome-compat",
     "common",
     "compact-mode",
+    "distribution",
     "drag-and-drop",
     "glance",
     "kbs",
