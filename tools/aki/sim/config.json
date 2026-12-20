@@ -25,7 +25,9 @@
     "src/aki",
     "src/zen/chrome-compat",
     "src/zen/aki-ai",
-    "src/zen/aki-v2"
+    "src/zen/aki-v2",
+    "src/zen/distribution",
+    "src/zen/welcome"
   ],
   "fcpBudgetMs": 100,
   "idleMs": 1500,
