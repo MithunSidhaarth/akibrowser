@@ -82,7 +82,9 @@ class Browser(private val app: AkiApp) {
         attach(tab)
         tabs.add(tab)
         select(tab)
-        tab.session.loadUri(url)
+        // After a cold start the first page waits for uBlock Origin (see ReadyGate).
+        // tab.session is read when the load runs: the tab may have been revived or closed by then.
+        app.adBlocker.gate.whenOpen { if (tab in tabs) tab.session.loadUri(url) }
         if (target != space && !private) toast = "Opened in $target"
         app.handoff.tabsChanged()
         return tab
@@ -128,8 +130,10 @@ class Browser(private val app: AkiApp) {
             override fun onKill(session: GeckoSession) { if (peek === p) closePeek() }
         }
         s.contentBlockingDelegate = blockingDelegate(null)
-        s.loadUri(url)
+        // Set before the gate runs the load: an open gate runs it at once,
+        // and the check below must already see this Peek.
         peek = p
+        app.adBlocker.gate.whenOpen { if (peek === p) s.loadUri(url) }
     }
 
     /** Keeps the peeked page (no reload) as a normal tab. */

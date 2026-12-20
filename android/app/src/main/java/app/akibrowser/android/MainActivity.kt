@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         app.browser.applySchedule(this)
         app.handoff.refresh()
+        app.adBlocker.maybeUpdate()
     }
 
     private fun handle(intent: Intent?) {
@@ -59,7 +60,11 @@ class MainActivity : ComponentActivity() {
         if (t.isEmpty()) return
         val url = if (looksLikeUrl(t)) toUrl(t) else app.store.engine.query + android.net.Uri.encode(t)
         val cur = app.browser.current
-        if (cur != null && ui.searchInPlace) cur.session.loadUri(url) else app.browser.open(url)
+        if (cur != null && ui.searchInPlace) {
+            app.adBlocker.gate.whenOpen { if (cur in app.browser.tabs) cur.session.loadUri(url) }
+        } else {
+            app.browser.open(url)
+        }
         ui.overlay = null
     }
 

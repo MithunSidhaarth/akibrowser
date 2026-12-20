@@ -1,0 +1,81 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+package app.akibrowser.android.adblock
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AdBlockLogicTest {
+    private val hour = 60L * 60 * 1000
+    private val now = 1_800_000_000_000L
+
+    @Test
+    fun updateIsDueWhenNeverChecked() {
+        assertTrue(updateDue(lastCheck = 0L, now = now))
+    }
+
+    @Test
+    fun updateWaitsTwelveHoursBetweenChecks() {
+        assertFalse(updateDue(lastCheck = now - 11 * hour, now = now))
+        assertTrue(updateDue(lastCheck = now - 12 * hour, now = now))
+        assertTrue(updateDue(lastCheck = now - 30 * hour, now = now))
+    }
+
+    @Test
+    fun updateIsDueWhenTheClockWentBack() {
+        assertTrue(updateDue(lastCheck = now + hour, now = now))
+    }
+
+    @Test
+    fun gateHoldsLoadsUntilOpenThenRunsThemOldestFirst() {
+        val gate = ReadyGate()
+        val ran = mutableListOf<Int>()
+        gate.whenOpen { ran += 1 }
+        gate.whenOpen { ran += 2 }
+        assertEquals(emptyList<Int>(), ran)
+        assertFalse(gate.isOpen)
+
+        gate.open()
+        assertEquals(listOf(1, 2), ran)
+        assertTrue(gate.isOpen)
+    }
+
+    @Test
+    fun gateRunsAtOnceOnceOpen() {
+        val gate = ReadyGate()
+        gate.open()
+        var ran = false
+        gate.whenOpen { ran = true }
+        assertTrue(ran)
+    }
+
+    @Test
+    fun openingTwiceRunsNothingTwice() {
+        // The timeout and a late "uBlock Origin is on" both open the gate.
+        val gate = ReadyGate()
+        var runs = 0
+        gate.whenOpen { runs++ }
+        gate.open()
+        gate.open()
+        assertEquals(1, runs)
+    }
+
+    @Test
+    fun aLoadQueuedWhileOpeningStillRuns() {
+        val gate = ReadyGate()
+        val ran = mutableListOf<String>()
+        gate.whenOpen { ran += "first"; gate.whenOpen { ran += "queued while opening" } }
+        gate.open()
+        assertEquals(listOf("first", "queued while opening"), ran)
+    }
+
+    @Test
+    fun labelsSayOnlyWhatIsTrue() {
+        assertEquals("uBlock Origin is starting", AdBlockStatus.Starting.label())
+        assertEquals("uBlock Origin 1.77.4 is on", AdBlockStatus.On("1.77.4").label())
+        assertEquals("uBlock Origin isn't running: couldn't install", AdBlockStatus.Off("couldn't install").label())
+    }
+}

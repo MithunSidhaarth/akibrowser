@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.akibrowser.android.AkiApp
 import app.akibrowser.android.MainActivity
+import app.akibrowser.android.adblock.label
 import app.akibrowser.android.browser.Tab
 import app.akibrowser.android.data.HomeStyle
 import app.akibrowser.android.data.QuickTab
@@ -417,5 +418,5 @@ private fun ShieldPanel(app: AkiApp) {
         }
     }
     Spacer(Modifier.height(8.dp))
-    MonoLabel("Ads: uBlock Origin · " + app.adBlockerStatus)
+    MonoLabel(app.adBlocker.status.label())
 }
