@@ -1,10 +1,50 @@
 [
   {
-    "id": "static:grep-cleartext-http",
-    "reason": "AkiBeamServer serves over LAN http; Beam is on the plan's cut list (section 1), goes with the deletion"
-  },
-  {
     "id": "invariant:signatures-enforced",
     "reason": "plan decision F / Dev 1 P0 item 1: delete the false entry in chrome-webstore.yaml"
+  },
+  {
+    "id": "render:quiet:contrast",
+    "reason": "open on main 2026-12-20: hint text 2.64:1; plan item 7 (WCAG fixes)"
+  },
+  {
+    "id": "render:board:contrast",
+    "reason": "open on main 2026-12-20: mono date 3.11:1; plan item 7"
+  },
+  {
+    "id": "render:columns:contrast",
+    "reason": "open on main 2026-12-20: mono header 3.96:1; plan item 7"
+  },
+  {
+    "id": "render:board:sample-label",
+    "reason": "open on main 2026-12-20: sample spaces ('6 TABS Work') shown unlabelled; plan item 8 (no invented data)"
+  },
+  {
+    "id": "render:columns:sample-label",
+    "reason": "open on main 2026-12-20: sample spaces shown unlabelled; plan item 8"
+  },
+  {
+    "id": "render:columns:cls",
+    "reason": "open on main 2026-12-20: CLS 0.206 at 390 px; plan item 8 (fix columns)"
+  },
+  {
+    "id": "render:launchpad:overflow",
+    "reason": "open on main 2026-12-20: +32 px at 390 px; plan item 8 (fix launchpad)"
+  },
+  {
+    "id": "render:launchpad:cls",
+    "reason": "open on main 2026-12-20: CLS 0.345 at 390 px; plan item 8"
+  },
+  {
+    "id": "render:quiet:idle",
+    "reason": "open on main 2026-12-20: aki-live.js:201 runs a 1 s setInterval on every start page even when no focus timer or media runs (3b idle, High)"
+  },
+  {
+    "id": "render:board:idle",
+    "reason": "open on main 2026-12-20: aki-live.js:201 runs a 1 s setInterval on every start page even when no focus timer or media runs (3b idle, High)"
+  },
+  {
+    "id": "render:columns:idle",
+    "reason": "open on main 2026-12-20: aki-live.js:201 runs a 1 s setInterval on every start page even when no focus timer or media runs (3b idle, High)"
   }
 ]

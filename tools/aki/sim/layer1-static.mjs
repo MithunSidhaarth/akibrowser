@@ -9,7 +9,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve, relative, dirname, join } from "node:path";
 import { ROOT, res, config, loadJSON, SIM_DIR, exists } from "./lib.mjs";
 
-const SKIP_DIRS = new Set(["node_modules", ".git", "thumbs"]);
+// .claude holds other sessions' worktrees; engine/ is the fetched Firefox source if present.
+const SKIP_DIRS = new Set(["node_modules", ".git", "thumbs", ".claude", "engine"]);
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     if (SKIP_DIRS.has(name)) continue;
@@ -85,6 +86,9 @@ function syntax() {
   return [res("static:js-syntax", bad.length ? "FAIL" : "PASS", bad.length ? bad.slice(0, 4).join("; ") : `${files.length} files parse (syntax only, not ESLint)`)];
 }
 
+// One line per rule. "warn" rules list hits for a human; the rest fail on a NEW hit.
+// A hit is accepted in allow.json (with a reason) or is an open fault recorded in
+// baseline.json (shown as KNOWN). Anything else is new and fails the run.
 const RULES = [
   { id: "eval", re: /\beval\s*\(|new Function\s*\(/, text: "eval / new Function" },
   { id: "innerHTML", re: /\.(?:inner|outer)HTML\s*=|insertAdjacentHTML|document\.write\(/, text: "HTML string sinks" },
@@ -95,26 +99,116 @@ const RULES = [
   { id: "secrets", re: /AIza[0-9A-Za-z_-]{35}|ghp_[A-Za-z0-9]{30,}|\bsk-[A-Za-z0-9]{20,}|xox[bp]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:api[_-]?key|secret|token)["']?\s*[:=]\s*["'][A-Za-z0-9_-]{24,}["']/i, text: "hard-coded key or token" },
   { id: "banned-copy", re: /supercharg|seamless|\bpowerful\b|unleash|game-chang|revolutioni/i, text: "banned marketing word (quality-bar 4)" },
   { id: "ads-wording", re: /sponsor|affiliate|\badvertis|\bpromoted\b/i, text: "ad / sponsored wording: a human must read each hit", warn: true },
+  // Performance budgets, quality-bar section 3b.
+  { id: "timers", re: /\bsetInterval\s*\(/, text: "setInterval: needs a visible reason (3b idle)" },
+  { id: "sync-io", re: /readUTF8File|readUTF8URI|NetUtil\.readInputStream|\.open\([^)]*,\s*false\s*\)|openFileOutputStream|nsIFileInputStream|nsIFileOutputStream|nsIConverterInputStream|IOUtils\.\w+Sync\b/, text: "synchronous I/O (3b main thread)" },
+  { id: "infinite-animation", re: /animation[^;{}]*\binfinite\b|animation-iteration-count\s*:\s*infinite|iterations\s*:\s*Infinity/, text: "infinite animation (3b frames)", ext: /\.(css|html|m?js)$/ },
+  { id: "invented-mb", re: /\d\s?(?:MB|GB)\b/, text: "a megabyte/gigabyte number shown to people (decision: no MB numbers unless measured)", ext: /\.(m?js|html|ftl)$/, code: true },
 ];
+
+// Properties the compositor can animate without layout or paint (quality-bar section 3).
+const COMPOSITOR = new Set(["transform", "opacity", "translate", "rotate", "scale", "offset", "offset-distance", "will-change"]);
+
+/** @keyframes blocks and transition lists that animate anything but transform/opacity. */
+function animationHits(f, text) {
+  const out = [];
+  const lineOf = (i) => text.slice(0, i).split("\n").length;
+  for (const m of text.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}/g)) {
+    const bad = [...new Set([...m[2].matchAll(/([a-z-]+)\s*:/g)].map((x) => x[1]))].filter((p) => !COMPOSITOR.has(p));
+    if (bad.length) out.push({ file: f, line: lineOf(m.index), l: `@keyframes ${m[1]} animates ${bad.join(", ")}` });
+  }
+  for (const m of text.matchAll(/transition(?:-property)?\s*:\s*([^;}{]+)/g)) {
+    const props = m[1].split(",").map((x) => x.trim().split(/\s+/)[0]).filter((p) => p && !/^\d|^var\(|^none$|^\.|^inherit$|^initial$/.test(p));
+    const bad = props.filter((p) => !COMPOSITOR.has(p));
+    if (bad.length) out.push({ file: f, line: lineOf(m.index), l: `transition on ${bad.join(", ")} | ${m[0].trim().slice(0, 70)}` });
+  }
+  return out;
+}
+
+const keyOf = (rule, h) => `${rule}|${h.file}|${h.l.trim()}`;
+
+/** Collect every rule's hits. Exported so run.mjs --update-baseline can write them. */
+export function collectHits() {
+  const files = shippedFiles().filter((p) => /\.(m?js|css|html|xhtml|json|ftl)$/.test(p));
+  const hits = Object.fromEntries([...RULES.map((r) => [r.id, []]), ["anim-noncompositor", []]]);
+  for (const f of files) {
+    const text = readFileSync(f, "utf8").replaceAll("\r\n", "\n");
+    text.split("\n").forEach((l, i) => {
+      const comment = /^\s*(?:\/\/|\/?\*|#)/.test(l); // "code" rules skip comment-only lines
+      for (const r of RULES) if ((!r.ext || r.ext.test(f)) && !(r.code && comment) && r.re.test(l)) hits[r.id].push({ file: rel(f), line: i + 1, l });
+    });
+    if (/\.(css|html|m?js)$/.test(f)) hits["anim-noncompositor"].push(...animationHits(rel(f), text));
+  }
+  return hits;
+}
+
+/** Split one rule's hits into allowed / known (baseline) / fresh. Pure, so selfTest() can check it. */
+export function partition(ruleId, all, allow, base) {
+  const isAllowed = (h) => allow.some((a) => a.rule === ruleId && (a.file === "*" || a.file === h.file) && h.l.includes(a.contains));
+  const allowed = all.filter(isAllowed);
+  const known = all.filter((h) => !isAllowed(h) && base.has(keyOf(ruleId, h)));
+  const fresh = all.filter((h) => !isAllowed(h) && !base.has(keyOf(ruleId, h)));
+  return { allowed, known, fresh };
+}
 
 function greps() {
   const allow = loadJSON(resolve(SIM_DIR, "allow.json"), []);
-  const files = shippedFiles().filter((p) => /\.(m?js|css|html|xhtml|json|ftl)$/.test(p));
-  const hits = Object.fromEntries(RULES.map((r) => [r.id, []]));
-  const lines = new Map(files.map((f) => [f, readFileSync(f, "utf8").split("\n")]));
-  for (const [f, ls] of lines) {
-    ls.forEach((l, i) => {
-      for (const r of RULES) if (r.re.test(l)) hits[r.id].push({ file: rel(f), line: i + 1, l });
-    });
-  }
-  return RULES.map((r) => {
-    const fresh = hits[r.id].filter((h) => !allow.some((a) => a.rule === r.id && a.file === h.file && h.l.includes(a.contains)));
-    const allowed = hits[r.id].length - fresh.length;
-    const where = fresh.slice(0, 3).map((h) => `${h.file}:${h.line}`).join(", ");
-    const tail = allowed ? ` (${allowed} allow-listed in allow.json)` : "";
-    if (!fresh.length) return res(`static:grep-${r.id}`, allowed ? "WARN" : "PASS", allowed ? `0 new${tail}` : "0 hits");
-    return res(`static:grep-${r.id}`, r.warn ? "WARN" : "FAIL", `${fresh.length} hit(s): ${where}${tail}`);
+  const base = new Set(loadJSON(resolve(SIM_DIR, "baseline.json"), []));
+  const hits = collectHits();
+  const rules = [...RULES, { id: "anim-noncompositor", text: "animation on a non-compositor property (quality-bar 3)" }];
+  return rules.map((r) => {
+    const { allowed, known, fresh } = partition(r.id, hits[r.id], allow, base);
+    const where = (list) => list.slice(0, 3).map((h) => `${h.file}:${h.line}`).join(", ") + (list.length > 3 ? ", ..." : "");
+    const tail = [allowed.length && `${allowed.length} allowed (allow.json)`, known.length && `${known.length} known (baseline.json)`].filter(Boolean).join(", ");
+    if (fresh.length) return res(`static:grep-${r.id}`, r.warn ? "WARN" : "FAIL", `${fresh.length} new hit(s), ${r.text}: ${where(fresh)}${tail ? ` (+ ${tail})` : ""}`);
+    if (known.length) return res(`static:grep-${r.id}`, "KNOWN", `0 new; ${known.length} open on main: ${where(known)}${allowed.length ? `; ${allowed.length} allowed` : ""}`);
+    return res(`static:grep-${r.id}`, allowed.length ? "WARN" : "PASS", allowed.length ? `0 new (${tail})` : "0 hits");
   });
+}
+
+// Proves the ratchet and the animation parser before their results are trusted.
+function selfTest() {
+  const h = (file, l) => ({ file, line: 1, l });
+  const base = new Set([keyOf("timers", h("a.js", "setInterval(old, 1000)"))]);
+  const allow = [{ rule: "timers", file: "*", contains: "setInterval(clock, 60000)" }];
+  const p = partition("timers", [h("a.js", "setInterval(old, 1000)"), h("b.js", "setInterval(clock, 60000)"), h("c.js", "setInterval(newOne, 500)")], allow, base);
+  const anim = animationHits("x.css", "@keyframes grow { from { height: 0 } to { height: 9px } }\n.a { transition: opacity .2s, transform .2s }\n.b { transition: box-shadow .2s }");
+  const ok = p.known.length === 1 && p.allowed.length === 1 && p.fresh.length === 1 && p.fresh[0].file === "c.js"
+    && anim.length === 2 && /height/.test(anim[0].l) && /box-shadow/.test(anim[1].l);
+  return [res("static:harness-selftest", ok ? "PASS" : "FAIL", ok ? "ratchet (new/known/allowed) and animation parser behave" : `harness bug: ${JSON.stringify({ p: [p.known.length, p.allowed.length, p.fresh.length], anim })}`)];
+}
+
+/** The baseline: every current hit that is not allowed. Written only on purpose, by a reviewer. */
+export function baselineKeys() {
+  const allow = loadJSON(resolve(SIM_DIR, "allow.json"), []);
+  const hits = collectHits();
+  const keys = [];
+  for (const [rule, list] of Object.entries(hits)) {
+    if (RULES.find((r) => r.id === rule)?.warn) continue;
+    for (const h of list) if (!allow.some((a) => a.rule === rule && (a.file === "*" || a.file === h.file) && h.l.includes(a.contains))) keys.push(keyOf(rule, h));
+  }
+  return [...new Set(keys)].sort();
+}
+
+// The plan forbids DisableDeveloperTools: it breaks Marionette, so the CI smoke test cannot run.
+function policies() {
+  const files = walk(ROOT).filter((p) => /policies\.json$/i.test(p) && !p.includes(`${"node_modules"}`));
+  const bad = files.filter((p) => /DisableDeveloperTools/.test(readFileSync(p, "utf8"))).map(rel);
+  return [res("static:policies-no-devtools-lock", bad.length ? "FAIL" : "PASS", bad.length ? `DisableDeveloperTools in ${bad.join(", ")}` : `${files.length} policies.json file(s), none lock developer tools`)];
+}
+
+// Heuristic, never fails: a Map/Set that only grows, or listeners that are never removed.
+function unbounded() {
+  const notes = [];
+  for (const f of shippedFiles().filter((p) => /\.m?js$/.test(p) && !/[\\/]themes[\\/]/.test(p))) {
+    const t = readFileSync(f, "utf8");
+    const grows = /new (?:Map|Set)\(/.test(t) && /\.(?:set|add)\(/.test(t) && !/\.(?:delete|clear)\(/.test(t);
+    const adds = (t.match(/\b(?:addEventListener|addObserver|addProgressListener|addTabsProgressListener)\(/g) || []).length;
+    const removes = (t.match(/\b(?:removeEventListener|removeObserver|removeProgressListener|removeTabsProgressListener)\(/g) || []).length;
+    if (grows) notes.push(`${rel(f)} (Map/Set never pruned)`);
+    if (adds && !removes) notes.push(`${rel(f)} (${adds} listener(s), none removed)`);
+  }
+  return [res("static:unbounded-heuristic", notes.length ? "WARN" : "PASS", notes.length ? `${notes.length} to read by hand: ${notes.slice(0, 4).join("; ")}${notes.length > 4 ? "; ..." : ""}` : "no growing Map/Set or unremoved listeners found")];
 }
 
 function mplHeaders() {
@@ -138,9 +232,10 @@ function invariants() {
 
 export const notSimulated = [
   "ESLint (not installed in the repo); only `node --check` syntax is run",
+  "Grep rules are line-based: a timer or animation built across several lines, or by a helper, can slip past; the render sim catches some of these at runtime",
   "Anything that needs the Gecko engine: chrome:// registration actually serving, prefs actually applied, actors, JSActor messages",
 ];
 
 export async function run() {
-  return [...unitTests(), ...prefYaml(), ...packagedPaths(), ...syntax(), ...greps(), ...mplHeaders(), ...invariants()];
+  return [...selfTest(), ...unitTests(), ...prefYaml(), ...packagedPaths(), ...syntax(), ...greps(), ...policies(), ...unbounded(), ...mplHeaders(), ...invariants()];
 }

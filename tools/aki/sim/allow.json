@@ -40,5 +40,47 @@
     "file": "src/aki/newtab/aki-newtab-bridge.js",
     "contains": "\"http://%\"",
     "reason": "SQL LIKE pattern for history, not a request"
+  },
+  {
+    "rule": "timers",
+    "file": "src/aki/media/AkiMedia.mjs",
+    "contains": "this.#ticker = setInterval(",
+    "reason": "runs only while media plays; drives a visible progress line"
+  },
+  {
+    "rule": "timers",
+    "file": "*",
+    "contains": "setInterval(renderTop, 30000)",
+    "reason": "minute clock on screen"
+  },
+  {
+    "rule": "timers",
+    "file": "src/aki/newtab/themes/future-spatial.js",
+    "contains": "setInterval(function () {",
+    "reason": "clock on screen, 15 s (cut theme)"
+  },
+  {
+    "rule": "timers",
+    "file": "src/aki/newtab/themes/ice.js",
+    "contains": "iv = setInterval(() => {",
+    "reason": "one-shot title effect, clears itself, skipped with reduced motion (cut theme)"
+  },
+  {
+    "rule": "timers",
+    "file": "src/aki/newtab/themes/launchpad.js",
+    "contains": "timer = setInterval(tick, 1000)",
+    "reason": "focus countdown, only after the user presses Start"
+  },
+  {
+    "rule": "timers",
+    "file": "src/aki/newtab/themes/launchpad.js",
+    "contains": "setInterval(header, 60000)",
+    "reason": "minute clock on screen"
+  },
+  {
+    "rule": "timers",
+    "file": "src/zen/aki-v2/actors/AkiPageChild.sys.mjs",
+    "contains": "this.#skipTimer = this.contentWindow.setInterval(",
+    "reason": "only while the user has skip-silence on for that page"
   }
 ]

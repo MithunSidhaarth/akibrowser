@@ -79,7 +79,7 @@ function inPage() {
     overflow: root.scrollWidth - root.clientWidth,
     contrast,
     sample,
-    sampleLabelled: !!document.querySelector(".aki-sample") || /sample/i.test(visibleText),
+    sampleLabelled: [...document.querySelectorAll(".aki-sample")].some((e) => e.getBoundingClientRect().width > 0 && e.textContent.trim()) || /sample/i.test(visibleText),
     textLen: visibleText.trim().length,
     kbds: [...document.querySelectorAll("kbd")].filter((k) => k.getBoundingClientRect().width > 0).map((k) => k.textContent.trim()),
   };
@@ -98,7 +98,9 @@ export const notSimulated = [
   "Contrast over gradients, images, blurred or overlapping layers is marked 'indeterminate' and not measured",
   "Real data states: the 'empty' state is a stub bridge, not the real chrome newtab actor",
   "Real fonts, GPU, and Gecko rendering: this is Chromium with system fonts, so layout can differ by a few px in the build",
-  "Frame rate (60 fps) and animation interruption: not measured; CLS is the only motion-related number here",
+  "Frame rate (60 fps) and animation interruption: not measured; the sim checks which properties animate, infinite loops and idle work, not fps",
+  "First paint is Chromium on file:// (a proxy); the real number comes from the CI smoke on the Gecko build",
+  "Animations that only start on interaction (edit mode, hover) are not triggered here; the static grep rules cover those",
 ];
 
 // Proves the contrast maths before we trust it: #767676 on white is 4.54:1 (just passes AA),
@@ -125,7 +127,7 @@ export async function run(opts = {}) {
   for (const theme of wanted) {
     const kept = opts.allKept || config.keptThemes.includes(theme);
     const tag = kept ? "" : " (cut theme, report only)";
-    const agg = { errors: new Set(), net: new Set(), overflow: [], cls: [], contrast: [], unlabelled: [], dead: new Set(), blank: [], indet: 0, measured: 0, kbdSeen: new Set(), kbdLabels: new Set(), maxLoad: 0, runs: 0 };
+    const agg = { errors: new Set(), net: new Set(), overflow: [], cls: [], contrast: [], unlabelled: [], dead: new Set(), blank: [], indet: 0, measured: 0, kbdSeen: new Set(), kbdLabels: new Set(), maxLoad: 0, runs: 0, fcp: [], idle: [], polling: [], anim: new Set(), infinite: new Set(), rmBad: [] };
     const combos = [];
     for (const [w, h] of config.viewports)
       for (const scheme of ["light", "dark"])
@@ -141,15 +143,69 @@ export async function run(opts = {}) {
       page.on("request", (q) => { if (!/^(file|data|blob|about):/.test(q.url())) agg.net.add(q.url().slice(0, 90)); });
       await page.addInitScript((st) => {
         window.__cls = 0;
+        // Performance probes (quality-bar 3b): timers, rAF loops and animations.
+        const P = (window.__perf = { intervals: new Map(), idle: false, intervalFires: 0, timeoutFires: 0, rafFires: 0, anim: new Set(), infinite: new Set() });
+        const si = window.setInterval, ci = window.clearInterval, sto = window.setTimeout, raf = window.requestAnimationFrame;
+        window.setInterval = function (fn, ms, ...a) {
+          const id = si.call(window, function (...b) { if (P.idle) P.intervalFires++; return typeof fn === "function" ? fn.apply(this, b) : undefined; }, ms, ...a);
+          P.intervals.set(id, Number(ms) || 0);
+          return id;
+        };
+        window.clearInterval = function (id) { P.intervals.delete(id); return ci.call(window, id); };
+        window.setTimeout = function (fn, ms, ...a) { return sto.call(window, function (...b) { if (P.idle) P.timeoutFires++; return typeof fn === "function" ? fn.apply(this, b) : undefined; }, ms, ...a); };
+        window.requestAnimationFrame = function (cb) { return raf.call(window, function (t) { if (P.idle) P.rafFires++; return cb(t); }); };
+        const OK = new Set(["offset", "easing", "composite", "computedOffset", "transform", "opacity", "translate", "rotate", "scale"]);
+        const look = (an, label) => {
+          try {
+            for (const k of an.effect.getKeyframes()) for (const prop of Object.keys(k)) if (!OK.has(prop)) P.anim.add(`${prop} (${label})`);
+            if (an.effect.getComputedTiming().iterations === Infinity) P.infinite.add(label);
+          } catch { /* animation already gone */ }
+        };
+        addEventListener("animationstart", (e) => { const an = e.target.getAnimations?.().find((x) => x.animationName === e.animationName); if (an) look(an, `@keyframes ${e.animationName}`); }, true);
+        addEventListener("transitionstart", (e) => { if (!OK.has(e.propertyName)) P.anim.add(`${e.propertyName} (transition)`); }, true);
+        const animate = Element.prototype.animate;
+        Element.prototype.animate = function (...args) { const an = animate.apply(this, args); look(an, "element.animate()"); return an; };
         try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch { /* old engine */ }
+        // Wrap both data layers (AkiData, AkiLive) the moment they are assigned, and record
+        // whether any getter handed the theme sample data. The 'sample-label' check reads this.
+        for (const name of ["AkiData", "AkiLive"]) {
+          let obj;
+          Object.defineProperty(window, name, { configurable: true, get: () => obj, set: (v) => {
+            obj = v;
+            for (const k of ["spaces", "stats", "reading", "playing", "dev"]) {
+              const f = v && v[k];
+              if (typeof f === "function") v[k] = function (...a) { const r = f.apply(this, a); if (Array.isArray(r) ? r.some((x) => x && x.sample) : r && r.sample) window.__sampleUsed = true; return r; };
+            }
+          } });
+        }
         if (st === "empty") window.__akiNewtab = { spaces: [], tiles: [], actions: {} };
       }, state);
       const t0 = Date.now();
       await page.goto(pathToFileURL(resolve(THEME_DIR, theme + ".html")).href, { waitUntil: "load" });
       agg.maxLoad = Math.max(agg.maxLoad, Date.now() - t0);
       await page.waitForTimeout(opts.settleMs ?? 800);
+      // Idle window: no input for idleMs. Count timers and frames that still run.
+      await page.evaluate(() => { const P = window.__perf; P.idle = true; P.intervalFires = P.timeoutFires = P.rafFires = 0; });
+      await page.waitForTimeout(config.idleMs ?? 1500);
+      const perf = await page.evaluate(() => {
+        const P = window.__perf; P.idle = false;
+        const inf = document.getAnimations().filter((a) => a.playState === "running" && a.effect && a.effect.getComputedTiming().iterations === Infinity);
+        return {
+          intervals: [...P.intervals.values()], intervalFires: P.intervalFires, timeoutFires: P.timeoutFires, rafFires: P.rafFires,
+          anim: [...P.anim], infinite: [...P.infinite], infRunning: inf.map((a) => a.animationName || "element.animate()"),
+          fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
+        };
+      });
       const m = await page.evaluate(inPage);
       const cls = await page.evaluate(() => window.__cls);
+      if (perf.fcp != null) agg.fcp.push(perf.fcp);
+      const fast = perf.intervals.filter((ms) => ms <= 1000);
+      const rafLoop = perf.rafFires > (config.idleRafMax ?? 15);
+      if (fast.length || rafLoop) agg.idle.push(`${combo}: ${fast.length ? `${fast.length} timer(s) every ${fast.join("/")} ms` : ""}${fast.length && rafLoop ? ", " : ""}${rafLoop ? `${perf.rafFires} frames in ${config.idleMs ?? 1500} ms idle` : ""}`);
+      if (perf.timeoutFires > 3) agg.polling.push(`${combo}: ${perf.timeoutFires} setTimeout calls while idle`);
+      perf.anim.forEach((a) => agg.anim.add(a));
+      perf.infinite.concat(perf.infRunning).forEach((a) => agg.infinite.add(a));
+      if (motion === "reduce" && (perf.infRunning.length || rafLoop)) agg.rmBad.push(`${combo}: ${perf.infRunning.length ? `still running ${perf.infRunning.join(", ")}` : `${perf.rafFires} frames while idle`}`);
       agg.runs++;
       if (m.overflow > 0) agg.overflow.push(`${combo} +${m.overflow}px`);
       if (cls > config.clsLimit) agg.cls.push(`${combo} ${cls.toFixed(3)}`);
@@ -200,6 +256,13 @@ export async function run(opts = {}) {
     results.push(bad(agg.contrast.length, `${agg.measured} text nodes measured, ${agg.indet} indeterminate, none below AA`, { name: "contrast", text: `${agg.contrast.length} combo(s) below AA, worst ${w?.worst.ratio}:1 (needs ${w?.worst.need}) "${w?.worst.text}" <${w?.worst.tag}> at ${w?.combo}; ${agg.measured} measured, ${agg.indet} indeterminate` }));
     results.push(bad(agg.unlabelled.length, "sample data is labelled (or absent)", { name: "sample-label", text: `sample data shown with no visible 'sample' label in ${agg.unlabelled.length} combo(s)` }));
     results.push(bad(agg.blank.length, "page has visible text in every state", { name: "blank", text: `near-empty page in: ${agg.blank.slice(0, 2).join("; ")}` }));
+    results.push(bad(agg.idle.length, "no 1 s timers or frame loops while idle", { name: "idle", text: `work while idle (3b): ${agg.idle.slice(0, 2).join("; ")}` }));
+    results.push(res(id("polling"), agg.polling.length ? "WARN" : "PASS", agg.polling.length ? `${agg.polling[0]} (check by hand)` : "no setTimeout polling while idle"));
+    results.push(bad(agg.anim.size, "every animation uses transform/opacity only", { name: "anim-compositor", text: `non-compositor animation (quality-bar 3): ${[...agg.anim].slice(0, 4).join(", ")}` }));
+    results.push(bad(agg.infinite.size, "no infinite animation", { name: "anim-infinite", text: `infinite animation (3b): ${[...agg.infinite].slice(0, 4).join(", ")}` }));
+    results.push(bad(agg.rmBad.length, "reduced motion stops looping motion", { name: "reduced-motion", text: `still moving with reduced motion: ${agg.rmBad.slice(0, 2).join("; ")}` }));
+    const sorted = [...agg.fcp].sort((x, y) => x - y), med = sorted[Math.floor(sorted.length / 2)], budget = config.fcpBudgetMs ?? 100;
+    results.push(med == null ? res(id("first-paint"), "SKIP", "no paint timing reported") : bad(med > budget, `first paint median ${Math.round(med)} ms, max ${Math.round(sorted.at(-1))} ms (budget ${budget} ms; Chromium proxy)`, { name: "first-paint", text: `first paint median ${Math.round(med)} ms > ${budget} ms budget (Chromium proxy, file://)` }));
     results.push(res(id("key-hints"), agg.dead.size ? "WARN" : "PASS", agg.dead.size ? `hint(s) with no observable effect when pressed: ${[...agg.dead].join(", ")} (heuristic: check by hand)` : agg.kbdSeen.size ? `${agg.kbdSeen.size} hint(s) respond` : "no <kbd> hints shown"));
   }
   await browser.close();

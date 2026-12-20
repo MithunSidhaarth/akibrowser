@@ -1,8 +1,33 @@
 {
   "_comment": "Edit when the plan changes. Themes not in 'keptThemes' are still rendered but only reported (they are on the cut list).",
-  "keptThemes": ["quiet", "launchpad", "board", "columns", "ledger", "workbench", "harbour"],
+  "keptThemes": [
+    "quiet",
+    "launchpad",
+    "board",
+    "columns",
+    "ledger",
+    "workbench",
+    "harbour"
+  ],
   "testFloor": 72,
-  "viewports": [[1440, 900], [390, 844]],
+  "viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      390,
+      844
+    ]
+  ],
   "clsLimit": 0.1,
-  "shippedDirs": ["src/aki", "src/zen/chrome-compat", "src/zen/aki-ai", "src/zen/aki-v2"]
+  "shippedDirs": [
+    "src/aki",
+    "src/zen/chrome-compat",
+    "src/zen/aki-ai",
+    "src/zen/aki-v2"
+  ],
+  "fcpBudgetMs": 100,
+  "idleMs": 1500,
+  "idleRafMax": 15
 }

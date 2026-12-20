@@ -6,10 +6,14 @@
 //   --full             render cut themes with the full matrix too (slow)
 //   --strict           KNOWN faults count as failures (use for sign-off)
 //   --json=file        also write the results as JSON
+//   --update-baseline  rewrite baseline.json from the current grep hits (reviewer only,
+//                      after the open faults are reported; the diff shows what changed)
 //
 // Exit code 1 if any FAIL (or KNOWN with --strict). SKIP and PENDING never pass silently:
 // they are counted and listed.
 import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { SIM_DIR } from "./lib.mjs";
 import * as l1 from "./layer1-static.mjs";
 import * as l2 from "./layer2-render.mjs";
 import * as l3 from "./layer3-logic.mjs";
@@ -17,6 +21,12 @@ import * as l3 from "./layer3-logic.mjs";
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")[1];
 const flag = (k) => process.argv.includes(`--${k}`);
 const layers = (arg("layer") || "1,2,3").split(",");
+
+if (flag("update-baseline")) {
+  const keys = l1.baselineKeys();
+  writeFileSync(resolve(SIM_DIR, "baseline.json"), JSON.stringify(keys, null, 1) + "\n");
+  console.log(`baseline.json: ${keys.length} open grep hit(s) recorded`);
+}
 
 const rows = [];
 const t0 = Date.now();
