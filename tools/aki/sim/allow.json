@@ -1,0 +1,44 @@
+[
+  {
+    "rule": "innerHTML",
+    "file": "src/aki/newtab/aki-live-widgets.js",
+    "contains": "ICON[name]",
+    "reason": "constant icon table, no outside data"
+  },
+  {
+    "rule": "innerHTML",
+    "file": "src/aki/newtab/aki-live-widgets.js",
+    "contains": "lw-ring-bg",
+    "reason": "literal SVG"
+  },
+  {
+    "rule": "innerHTML",
+    "file": "src/aki/newtab/themes/launchpad.js",
+    "contains": "class=\"ico\"",
+    "reason": "literal markup"
+  },
+  {
+    "rule": "innerHTML",
+    "file": "src/aki/newtab/themes/spatial-sheets.js",
+    "contains": "<svg",
+    "reason": "literal SVG"
+  },
+  {
+    "rule": "cleartext-http",
+    "file": "src/aki/newtab/aki-live.js",
+    "contains": "\"http://\" : \"https://\"",
+    "reason": "typed localhost gets http, everything else https"
+  },
+  {
+    "rule": "cleartext-http",
+    "file": "src/aki/newtab/themes/launchpad.js",
+    "contains": "\"http://\" : \"https://\"",
+    "reason": "typed localhost gets http, everything else https"
+  },
+  {
+    "rule": "cleartext-http",
+    "file": "src/aki/newtab/aki-newtab-bridge.js",
+    "contains": "\"http://%\"",
+    "reason": "SQL LIKE pattern for history, not a request"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "static:grep-cleartext-http",
+    "reason": "AkiBeamServer serves over LAN http; Beam is on the plan's cut list (section 1), goes with the deletion"
+  },
+  {
+    "id": "invariant:signatures-enforced",
+    "reason": "plan decision F / Dev 1 P0 item 1: delete the false entry in chrome-webstore.yaml"
+  }
+]
