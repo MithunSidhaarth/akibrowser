@@ -32,8 +32,5 @@
  "infinite-animation|src/aki/newtab/themes/board.html|body.edit-board .wd{animation:wg .32s ease-in-out infinite alternate;cursor:grab}",
  "infinite-animation|src/aki/newtab/themes/launchpad.html|body.edit .tile .ico{animation:wob .3s ease-in-out infinite alternate}",
  "infinite-animation|src/aki/welcome/aki-welcome.css|animation: aki-cta-shine 4.5s ease-in-out 2.2s infinite;",
- "infinite-animation|src/aki/welcome/aki-welcome.css|animation: aki-welcome-float 6s ease-in-out infinite;",
- "invented-mb|src/aki/newtab/aki-start-data.js|memoryRested: st.savedLabel ?? \"0 MB\",",
- "invented-mb|src/aki/newtab/aki-start-data.js|return { sample: true, trackersBlocked: 142, memoryRested: \"1.2 GB\" };",
- "invented-mb|src/aki/newtab/themes/launchpad.js|$(\"rested\").textContent = st.memoryRested && st.memoryRested !== \"0 MB\" ? st.memoryRested + \" freed by sleeping tabs\" : \"\";"
+ "infinite-animation|src/aki/welcome/aki-welcome.css|animation: aki-welcome-float 6s ease-in-out infinite;"
 ]
