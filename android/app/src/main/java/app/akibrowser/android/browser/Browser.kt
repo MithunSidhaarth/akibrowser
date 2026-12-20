@@ -11,6 +11,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.akibrowser.android.AkiApp
+import app.akibrowser.android.adblock.lateReloadNote
+import app.akibrowser.android.adblock.needsLateReload
+import app.akibrowser.android.adblock.needsPrivateRefilter
 import app.akibrowser.android.data.Spaces
 import app.akibrowser.android.widget.AkiWidget
 import org.mozilla.geckoview.AllowOrDeny
@@ -82,7 +85,9 @@ class Browser(private val app: AkiApp) {
         attach(tab)
         tabs.add(tab)
         select(tab)
-        tab.session.loadUri(url)
+        // After a cold start the first page waits for uBlock Origin (see ReadyGate).
+        // tab.session is read when the load runs: the tab may have been revived or closed by then.
+        app.adBlocker.gate.whenOpen { if (tab in tabs) tab.session.loadUri(url) }
         if (target != space && !private) toast = "Opened in $target"
         app.handoff.tabsChanged()
         return tab
@@ -128,8 +133,10 @@ class Browser(private val app: AkiApp) {
             override fun onKill(session: GeckoSession) { if (peek === p) closePeek() }
         }
         s.contentBlockingDelegate = blockingDelegate(null)
-        s.loadUri(url)
+        // Set before the gate runs the load: an open gate runs it at once,
+        // and the check below must already see this Peek.
         peek = p
+        app.adBlocker.gate.whenOpen { if (peek === p) s.loadUri(url) }
     }
 
     /** Keeps the peeked page (no reload) as a normal tab. */
@@ -145,6 +152,29 @@ class Browser(private val app: AkiApp) {
     }
 
     fun closePeek() { peek?.session?.let { closeLater(it) }; peek = null }
+
+    // ---------- ad blocker came up late ----------
+
+    /**
+     * uBlock Origin came up after the gate had stopped waiting for it, so the
+     * open pages loaded without it. Load each one again, once, now filtered.
+     * Tabs still loading their first page (no URL yet) are left alone: a
+     * reload there would cancel that load, and uBO now filters the rest of it.
+     */
+    fun reloadUnfiltered() {
+        val pages = tabs.filter { needsLateReload(it.url) }
+        pages.forEach { it.session.reload() }
+        val peeked = peek?.takeIf { needsLateReload(it.url) }?.also { it.session.reload() }
+        lateReloadNote(pages.size + (if (peeked != null) 1 else 0))?.let { toast = it }
+    }
+
+    /**
+     * uBlock Origin started in private tabs after a retry. Reload the private
+     * pages that loaded unfiltered until now, so the cleared warning is true.
+     */
+    fun reloadPrivateTabs() {
+        tabs.filter { needsPrivateRefilter(it.private, it.url) }.forEach { it.session.reload() }
+    }
 
     // ---------- self-switching spaces ----------
 

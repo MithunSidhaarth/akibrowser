@@ -48,6 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.akibrowser.android.AkiApp
+import app.akibrowser.android.adblock.label
+import app.akibrowser.android.adblock.trackerTotalLine
 import app.akibrowser.android.data.HomeStyle
 import app.akibrowser.android.data.SearchEngine
 import app.akibrowser.android.data.SiteRule
@@ -123,7 +125,9 @@ fun SettingsScreen(app: AkiApp, ui: Ui) {
                 LineIcon("shield", Aki.Green, 18.dp)
                 Text("Strict tracking protection is always on", color = Aki.Ink, fontSize = 15.sp, modifier = Modifier.padding(start = 10.dp))
             }
-            Hint("Ads are blocked by uBlock Origin: " + app.adBlockerStatus + ". ${s.blockedTotal} trackers blocked so far.")
+            // Says what is running, not what it catches: the count is Gecko's tracking protection only.
+            Hint(app.adBlocker.status.label() + ". " + trackerTotalLine(s.blockedTotal))
+            if (app.adBlocker.fromFallback) Hint("Installed from addons.mozilla.org, not the bundled copy.")
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Spaces.all.forEach { sp -> Chip("Clear $sp history", false) { app.history.clear(sp); app.browser.toast = "$sp history cleared" } }

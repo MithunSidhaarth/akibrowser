@@ -48,6 +48,16 @@ android {
             // Without an upload key (no secret set) the release build is signed with
             // the debug key so it can still be sideloaded for testing.
             signingConfig = if (System.getenv("AKI_KEYSTORE") != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // No test hooks in release: GATE_TIMEOUT_MS_OVERRIDE is defined only in
+            // the debug block below, so src/release cannot reference it and CI
+            // asserts it is absent from the release build.
+        }
+        debug {
+            // Lets the ad-block smoke test force uBlock Origin to come up "late" so
+            // it can check the late-start reload path: pass -PtestGateTimeoutMs=0 to
+            // open the gate at once. -1 (the default) means use the real timeout.
+            val override = (project.findProperty("testGateTimeoutMs") as String?) ?: "-1"
+            buildConfigField("long", "GATE_TIMEOUT_MS_OVERRIDE", "${override}L")
         }
     }
 
@@ -76,4 +86,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
+    // Plain JVM tests for logic that needs no device (app/src/test).
+    testImplementation("junit:junit:4.13.2")
 }

@@ -205,7 +205,9 @@ private fun HomeDock(m: HomeModel) = Screen(Modifier.drawBehind {
             m.clock, fontSize = 96.sp, fontWeight = FontWeight.Light, letterSpacing = (-4).sp,
             style = TextStyle(brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFD9C9F0)))),
         )
-        MonoLabel(m.date + "  ·  " + m.store.blockedTotal + " blocked")
+        // No block count here: a Home label has no room to name its source, and a
+        // bare number reads as "ads blocked". The named count is in the shield sheet.
+        MonoLabel(m.date)
         FocusPill(m)
     }
     Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {

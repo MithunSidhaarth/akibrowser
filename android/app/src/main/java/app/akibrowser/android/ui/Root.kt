@@ -69,6 +69,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.akibrowser.android.AkiApp
 import app.akibrowser.android.MainActivity
+import app.akibrowser.android.adblock.shieldAdNote
+import app.akibrowser.android.adblock.shieldSummary
+import app.akibrowser.android.adblock.trackerTotalLine
+import app.akibrowser.android.adblock.uboMissingInPrivateTabs
 import app.akibrowser.android.browser.Tab
 import app.akibrowser.android.data.HomeStyle
 import app.akibrowser.android.data.QuickTab
@@ -145,6 +149,7 @@ private fun BrowseLayer(app: AkiApp, ui: Ui, tab: Tab, onVoice: () -> Unit) {
     val session = tab.session
     // imePadding: the page shrinks above the keyboard instead of hiding under it.
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).imePadding()) {
+        if (tab.private && uboMissingInPrivateTabs(app.adBlocker.status)) PrivateAdBlockBanner(app)
         AndroidView(
             factory = { (view.parent as? ViewGroup)?.removeView(view); view },
             update = { v ->
@@ -185,6 +190,32 @@ private fun PageBar(app: AkiApp, ui: Ui, tab: Tab) {
             TabCount(app.browser.tabs.size, Aki.Ink) { ui.overlay = Overlay.TABS }
             IconBtn("dots", Aki.Ink, "Menu") { ui.overlay = Overlay.MENU }
         }
+    }
+}
+
+/**
+ * A quiet one-line warning in private tabs when uBlock Origin is running but
+ * Gecko refused it there, with a Try again button. [AdBlocker.retryPrivate]
+ * runs on every resume, so this usually clears itself; a successful retry also
+ * reloads the open private pages, so the warning never clears over an
+ * unfiltered page.
+ */
+@Composable
+private fun PrivateAdBlockBanner(app: AkiApp) {
+    Row(
+        Modifier.fillMaxWidth().background(Aki.D2.copy(alpha = 0.12f)).padding(horizontal = 16.dp, vertical = 10.dp)
+            .semantics { contentDescription = "Ad blocker not running in private tabs" },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LineIcon("mask", Aki.D2, 18.dp)
+        Text(
+            "uBlock Origin is not running in private tabs.",
+            color = Aki.Ink, fontSize = 13.sp, modifier = Modifier.weight(1f).padding(start = 10.dp),
+        )
+        Text(
+            "Try again", color = Aki.D2, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { app.adBlocker.retryPrivate() }.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
     }
 }
 
@@ -396,15 +427,17 @@ private fun ShieldPanel(app: AkiApp) {
     val tab = app.browser.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         LineIcon("shield", Aki.Green, 22.dp)
-        Text("Tracker shield", color = Aki.Ink, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 10.dp).weight(1f))
-        MonoLabel("${app.store.blockedTotal} all time")
+        // "Ad blocking" is the plain name desktop uses. The old mono "N all time"
+        // named no source, so it is gone; the cumulative line is below, named.
+        Text("Ad blocking", color = Aki.Ink, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 10.dp).weight(1f))
     }
     Spacer(Modifier.height(6.dp))
     Text(
-        if (tab == null || tab.blocked.isEmpty()) "Nothing tried to follow you on this page."
-        else "${tab.blocked.size} trackers tried to follow you on ${tab.host}. All blocked.",
+        shieldSummary(tab?.blocked?.size ?: 0, tab?.host ?: ""),
         color = Aki.Mute, fontSize = 14.sp,
     )
+    Spacer(Modifier.height(2.dp))
+    Text(trackerTotalLine(app.store.blockedTotal), color = Aki.Faint, fontSize = 13.sp)
     Spacer(Modifier.height(12.dp))
     if (tab != null && tab.blocked.isNotEmpty()) {
         LazyColumn(Modifier.fillMaxWidth().height((tab.blocked.size.coerceAtMost(6) * 40).dp)) {
@@ -417,5 +450,5 @@ private fun ShieldPanel(app: AkiApp) {
         }
     }
     Spacer(Modifier.height(8.dp))
-    MonoLabel("Ads: uBlock Origin · " + app.adBlockerStatus)
+    MonoLabel(shieldAdNote(app.adBlocker.status))
 }

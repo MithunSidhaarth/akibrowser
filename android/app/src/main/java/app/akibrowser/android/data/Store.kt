@@ -5,6 +5,8 @@ package app.akibrowser.android.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -45,6 +47,8 @@ object Spaces {
  */
 class Store(context: Context) {
     private val p: SharedPreferences = context.getSharedPreferences("aki", Context.MODE_PRIVATE)
+    private val main = Handler(Looper.getMainLooper())
+    private val blockedWrites = WriteCoalescer()
 
     var welcomed by mutableStateOf(p.getBoolean("welcomed", false))
         private set
@@ -89,7 +93,23 @@ class Store(context: Context) {
     fun setWorkHours(start: Int, end: Int) { workStart = start; workEnd = end; p.edit().putInt("workStart", start).putInt("workEnd", end).apply() }
     @JvmName("saveWorkWeekdaysOnly") fun setWorkWeekdaysOnly(v: Boolean) { workWeekdaysOnly = v; p.edit().putBoolean("workWeekdaysOnly", v).apply() }
     fun setSpace(v: String) { currentSpace = v; p.edit().putString("space", v).apply() }
-    fun addBlocked(n: Int) { blockedTotal += n; p.edit().putLong("blockedTotal", blockedTotal).apply() }
+    /**
+     * Counts in memory and writes to disk at most every [BLOCKED_FLUSH_MS] (B14).
+     * An ad-heavy page fires hundreds of block events, and a disk write for
+     * each one makes Android wait for them when Aki leaves the screen (an ANR
+     * risk). If the process dies, up to a few seconds of counts are lost: it's a tally.
+     */
+    fun addBlocked(n: Int) {
+        blockedTotal += n
+        if (blockedWrites.onEvent()) main.postDelayed({ flushBlocked() }, BLOCKED_FLUSH_MS)
+    }
+
+    /** Writes the blocked count now. Also called when Aki leaves the screen. */
+    fun flushBlocked() {
+        blockedWrites.onFlush()
+        p.edit().putLong("blockedTotal", blockedTotal).apply()
+    }
+
     fun setFocus(endsAt: Long, minutes: Int = focusMinutes) {
         focusEndsAt = endsAt; focusMinutes = minutes
         p.edit().putLong("focusEndsAt", endsAt).putInt("focusMinutes", minutes).apply()
@@ -144,6 +164,7 @@ class Store(context: Context) {
         runCatching { enumValueOf<T>(name ?: "") }.getOrDefault(def)
 
     companion object {
+        const val BLOCKED_FLUSH_MS = 3_000L
         val DEFAULT_DISTRACTING = listOf("youtube.com", "instagram.com", "x.com", "twitter.com", "reddit.com", "facebook.com", "tiktok.com", "netflix.com")
         val DEFAULT_RULES = listOf(
             SiteRule("linkedin.com", Spaces.JOB),
