@@ -4,9 +4,13 @@
 package app.akibrowser.android.browser
 
 import android.content.ActivityNotFoundException
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -23,9 +27,13 @@ import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.WebResponse
 import android.os.Handler
 import android.os.Looper
+import java.io.File
+import java.io.InputStream
 import java.util.Calendar
+import java.util.concurrent.Executors
 
 /** One open tab: a Gecko session living in one space's cookie jar. */
 class Tab(val id: Long, val space: String, val private: Boolean, session: GeckoSession) {
@@ -161,6 +169,61 @@ class Browser(private val app: AkiApp) {
 
     /** Drops the pending external-app confirmation (the user said no). */
     fun dismissExternal() { externalPrompt = null }
+
+    // ---------- downloads (item 3) ----------
+
+    private val downloadIo = Executors.newSingleThreadExecutor()
+
+    /**
+     * Saves a file Gecko handed back instead of rendering (a .pdf, .zip, a
+     * download link). The body is streamed on a background thread — downloads can
+     * be large — straight into the public Downloads folder on Android 10+ (no
+     * permission needed with scoped storage) or, on older phones, into Aki's own
+     * external files folder (also permission-free). The name comes from the
+     * tested [downloadFileName]. A toast reports the start and the result.
+     */
+    private fun saveDownload(response: WebResponse) {
+        val name = downloadFileName(response.headers["Content-Disposition"], response.uri)
+        val mime = response.headers["Content-Type"]?.substringBefore(';')?.trim()?.ifBlank { null }
+        val body = response.body ?: run { toast = "Couldn't download $name"; return }
+        toast = "Downloading $name…"
+        downloadIo.execute {
+            val ok = runCatching { writeDownload(name, mime, body) }.getOrDefault(false)
+            main.post { toast = if (ok) "Saved $name" else "Couldn't download $name" }
+        }
+    }
+
+    /** Writes [body] to the Downloads folder (API 29+) or Aki's files (older). Closes [body]. */
+    private fun writeDownload(name: String, mime: String?, body: InputStream): Boolean = body.use { input ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, name)
+                mime?.let { put(MediaStore.Downloads.MIME_TYPE, it) }
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val resolver = app.contentResolver
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
+            resolver.openOutputStream(uri)?.use { input.copyTo(it) } ?: return false
+            resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
+            true
+        } else {
+            val dir = app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return false
+            uniqueFile(dir, name).outputStream().use { input.copyTo(it) }
+            true
+        }
+    }
+
+    /** A File that doesn't exist yet, adding " (1)", " (2)"… before the extension if needed. */
+    private fun uniqueFile(dir: File, name: String): File {
+        var file = File(dir, name)
+        if (!file.exists()) return file
+        val dot = name.lastIndexOf('.')
+        val base = if (dot > 0) name.substring(0, dot) else name
+        val ext = if (dot > 0) name.substring(dot) else ""
+        var i = 1
+        while (file.exists()) { file = File(dir, "$base ($i)$ext"); i++ }
+        return file
+    }
 
     fun select(tab: Tab?) {
         current?.session?.setActive(false)
@@ -361,6 +424,8 @@ class Browser(private val app: AkiApp) {
             // fresh session and reload it instead of leaving it dead.
             override fun onCrash(session: GeckoSession) = revive(tab, session)
             override fun onKill(session: GeckoSession) = revive(tab, session)
+            // A link Gecko won't render itself (a .pdf, .zip, a download link).
+            override fun onExternalResponse(session: GeckoSession, response: WebResponse) = saveDownload(response)
         }
         s.contentBlockingDelegate = blockingDelegate(tab)
         s.historyDelegate = object : GeckoSession.HistoryDelegate {
