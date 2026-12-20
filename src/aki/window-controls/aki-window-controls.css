@@ -21,10 +21,19 @@
  *    that top strip, so collapsing it left an empty grey bar (2026-12-05).
  *     Order stays minimise, maximise, close so close is outermost.
  *
- * Spec: 12px dots, 8px gap, 28px hit area; close #FF5F57, minimise #FEBC2E,
- * maximise #28C840; glyphs on group hover; pressed ~15% darker; unfocused
- * window -> grey. macOS keeps its real traffic lights, so this is skipped
- * there. Gated on :root[aki-window-controls="mac"] (pref
+ * Spec: 12px dots, 8px gap, 28px hit area. Colours are Aki's Dawn palette
+ * (Designer handoff-window-controls.md, CEO-approved 2026-12-20), not the
+ * macOS traffic-light colours: rest close #b87063, minimise #9f7d4b,
+ * maximise #5a8a9b; on group hover the dots brighten to #ef6a55 / #eeb24f /
+ * #45b4d6 and the glyph (dawn ink rgba(23,19,31,.82)) fades in; pressed a
+ * touch darker; unfocused window -> grey. macOS keeps its real traffic
+ * lights, so this is skipped there.
+ * ponytail: this recolours the existing top-right dots in place. The
+ * Designer's full spec (dots moved into the sidebar's top-left row, a new
+ * aki.window-controls.style=dots|windows pref + Settings option, keyboard
+ * tab-stops and the Snap-Layouts rework) is a build-gated, multi-file change
+ * deferred past RC1.
+ * Gated on :root[aki-window-controls="mac"] (pref
  * aki.window-controls.mac); hidden until hover with
  * :root[aki-window-controls-autohide] (pref aki.window-controls.autohide).
  */
@@ -108,7 +117,7 @@
       margin: auto;
       border-radius: 50%;
       box-sizing: border-box;
-      border: 0.5px solid rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(23, 19, 31, 0.24);
       background-color: var(--aki-wc-dot);
       background-repeat: no-repeat;
       background-position: center;
@@ -116,29 +125,35 @@
       transition: background-color 60ms ease;
     }
 
+    /* Pressed keeps the hover colour (set group-wide below) and adds a soft
+       inset, per the Designer spec. */
     &:hover:active::before {
-      background-color: var(--aki-wc-dot-pressed);
+      box-shadow: inset 0 0 0 5px rgba(23, 19, 31, 0.14);
     }
   }
 
+  /* Dawn-ink glyphs (rgba(23,19,31,.82)); commas are safe inside the quoted
+     data URI. */
   :root[aki-window-controls="mac"] .titlebar-close {
-    --aki-wc-dot: #ff5f57;
-    --aki-wc-dot-pressed: #d9504a;
-    --aki-wc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.3 1.3l5.4 5.4M6.7 1.3L1.3 6.7' stroke='%234d0000' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+    --aki-wc-dot: #b87063;
+    --aki-wc-dot-hover: #ef6a55;
+    --aki-wc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.3 1.3l5.4 5.4M6.7 1.3L1.3 6.7' stroke='rgba(23,19,31,.82)' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
   }
   :root[aki-window-controls="mac"] .titlebar-min {
-    --aki-wc-dot: #febc2e;
-    --aki-wc-dot-pressed: #d8a028;
-    --aki-wc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.2 4h5.6' stroke='%23603800' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+    --aki-wc-dot: #9f7d4b;
+    --aki-wc-dot-hover: #eeb24f;
+    --aki-wc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.2 4h5.6' stroke='rgba(23,19,31,.82)' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
   }
   :root[aki-window-controls="mac"] :is(.titlebar-max, .titlebar-restore) {
-    --aki-wc-dot: #28c840;
-    --aki-wc-dot-pressed: #22aa36;
-    --aki-wc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.4 3.1V1.4h1.7M6.6 4.9v1.7H4.9' stroke='%23003d12' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+    --aki-wc-dot: #5a8a9b;
+    --aki-wc-dot-hover: #45b4d6;
+    --aki-wc-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1.4 3.1V1.4h1.7M6.6 4.9v1.7H4.9' stroke='rgba(23,19,31,.82)' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
   }
 
-  /* Glyphs appear only while the pointer is over the group. */
+  /* Group hover (as on macOS): pointing at any dot brightens all three to
+     their hover colour and fades the glyph in. */
   :root[aki-window-controls="mac"] .titlebar-buttonbox:hover .titlebar-button::before {
+    background-color: var(--aki-wc-dot-hover);
     background-image: var(--aki-wc-glyph);
   }
 
