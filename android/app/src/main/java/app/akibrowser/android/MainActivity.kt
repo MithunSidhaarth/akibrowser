@@ -44,6 +44,11 @@ class MainActivity : ComponentActivity() {
         app.adBlocker.maybeUpdate()
     }
 
+    override fun onStop() {
+        super.onStop()
+        app.store.flushBlocked()
+    }
+
     private fun handle(intent: Intent?) {
         intent ?: return
         when (intent.action) {
