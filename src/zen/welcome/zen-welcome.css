@@ -170,12 +170,19 @@
   opacity: .92;
 }
 #aki-fr-actions button:focus-visible,
-#aki-fr-back:focus-visible {
+#aki-fr-back:focus-visible,
+#aki-fr-skipall:focus-visible {
   outline: 2px solid var(--fr-focus);
   outline-offset: 2px;
 }
-#aki-fr-back {
-  justify-self: start;
+#aki-fr-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#aki-fr-back,
+#aki-fr-skipall {
   min-height: 32px;
   padding: 0 8px;
   border: 0;
@@ -183,6 +190,9 @@
   background: none;
   color: var(--fr-muted);
   font: 400 12px system-ui, "Segoe UI Variable Text", "Segoe UI", sans-serif;
+}
+#aki-fr-skipall {
+  margin-inline-start: auto;
 }
 #aki-fr-back[hidden] {
   display: none;

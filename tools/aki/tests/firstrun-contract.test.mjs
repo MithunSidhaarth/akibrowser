@@ -43,3 +43,9 @@ test("progress is a 4-segment progressbar", () => {
   assert.match(mjs, /role="progressbar" aria-valuemin="1" aria-valuemax="4"/);
   assert.equal((mjs.match(/<html:span><html:i><\/html:i><\/html:span>/g) || []).length, 4);
 });
+test("Skip setup is on every step and does the same as Esc; the bar has an accessible name", () => {
+  assert.match(ftl, /aki-firstrun-skip-setup = Skip setup/);
+  assert.match(ftl, /aki-firstrun-step = Step \{ \$n \} of \{ \$total \}/);
+  assert.match(mjs, /aki-fr-skipall"\)\s*\.addEventListener\("click", \(\) => this\.finish\(\)\)/);
+  assert.match(mjs, /setAttributes\(bar, "aki-firstrun-step"/);
+});

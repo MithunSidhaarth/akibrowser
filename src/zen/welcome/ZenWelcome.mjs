@@ -251,7 +251,10 @@
             </html:div>
             <html:div id="aki-fr-body"></html:div>
             <html:div id="aki-fr-actions"></html:div>
-            <html:button id="aki-fr-back" data-l10n-id="zen-welcome-back"></html:button>
+            <html:div id="aki-fr-foot">
+              <html:button id="aki-fr-back" data-l10n-id="zen-welcome-back"></html:button>
+              <html:button id="aki-fr-skipall" data-l10n-id="aki-firstrun-skip-setup"></html:button>
+            </html:div>
           </html:div>
         </html:div>`);
       document.getElementById("browser").appendChild(fragment);
@@ -260,6 +263,10 @@
       this.#actions = document.getElementById("aki-fr-actions");
       this.#back = document.getElementById("aki-fr-back");
       this.#back.addEventListener("click", () => this.#go(this.#index - 1, -1));
+      // Skip setup: keeps the choices made so far, applies the defaults, same as Esc.
+      document
+        .getElementById("aki-fr-skipall")
+        .addEventListener("click", () => this.finish());
       window.addEventListener("keydown", this.#onKey, true);
       fade(document.getElementById("aki-fr-card"), 0, 1, kIn, 8);
       this.#go(0, 1);
@@ -360,7 +367,10 @@
     #progress(index) {
       const bar = document.getElementById("aki-fr-progress");
       bar.setAttribute("aria-valuenow", String(index + 1));
-      bar.setAttribute("aria-valuetext", `Step ${index + 1} of 4`);
+      document.l10n.setAttributes(bar, "aki-firstrun-step", {
+        n: index + 1,
+        total: kSteps.length,
+      });
       [...bar.children].forEach((segment, i) => {
         segment.toggleAttribute("filled", i <= index); // CSS: scaleX, 220 ms
       });

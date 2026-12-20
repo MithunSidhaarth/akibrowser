@@ -7,6 +7,11 @@
 # (the Designer's firstrun.html) and need approval in strings-rc1.md.
 
 zen-welcome-back = Back
+aki-firstrun-skip-setup = Skip setup
+# Accessible name of the progress bar.
+#   $n (Number): the current step
+#   $total (Number): the number of steps
+aki-firstrun-step = Step { $n } of { $total }
 
 zen-welcome-block-ads-title = Block ads and trackers?
 zen-welcome-block-ads-description = Aki comes with uBlock Origin. It stops ads and trackers before they load, in every window, including private windows. You can change this any time in Settings.
