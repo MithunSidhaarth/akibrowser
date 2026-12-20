@@ -420,7 +420,6 @@ Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
 | F1 Media hub | Alt+Shift+M | `aki-boost.mjs` | Play/pause, mute, per-tab volume, Only this, speed, Skip silence. |
 | F2 Side apps | strip above sidebar foot buttons | `aki-tools.mjs` | Remote `<browser>` in a floating panel, `messagemanagergroup=aki-sideapps`, per-space option. |
 | F3 Highlights & notes | Alt+Shift+H, right-click; Library Alt+Shift+J | `aki-tools.mjs`, `aki-library.*` | Text-quote anchors re-applied on visit; Markdown export. |
-| F4 Capture studio | Alt+Shift+C, right-click "Capture…" | `aki-capture.mjs`, `aki-capture.*` | Visible / full page (≤20k px) / region / 5–10 s WebM clip; editor with arrow, box, text, pixelate, undo, copy, save. |
 | F5 Shelf | drag anything, Alt+Shift+B | `aki-tools.mjs` | Above sidebar foot; unpinned items expire after 24 h; last 3 downloads draggable as files. |
 | F6 Dark everywhere | Settings, Alt+Shift+D per site | child `#dark` | Invert filter only on light pages without their own dark scheme. |
 | F7 Video tools | S/D/R on page; Media hub | child | Speed 0.25–4×, Skip silence (RMS on an AnalyserNode), auto picture-in-picture on tab switch (pip.yaml). |

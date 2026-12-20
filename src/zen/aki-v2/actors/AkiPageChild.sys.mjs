@@ -21,7 +21,6 @@
  *  AkiPage:Highlight {color}       wrap the selection, return its anchor
  *  AkiPage:ApplyHighlights {items} paint stored highlights
  *  AkiPage:Scroll {y?}             read or set scroll position (snapshots)
- *  AkiPage:Dims                    page size for full-page capture
  *  AkiPage:Fill {key, value}       put rescued text back (typed-text rescue)
  *
  * STATUS: written against Gecko's JSWindowActor/Xray APIs; needs a build to
@@ -95,17 +94,6 @@ export class AkiPageChild extends JSWindowActorChild {
           this.contentWindow.scrollTo(0, d.y);
         }
         return { y: this.contentWindow.scrollY, h: this.document.documentElement?.scrollHeight || 0 };
-      case "AkiPage:Dims": {
-        const el = this.document.documentElement;
-        return {
-          w: Math.max(el?.scrollWidth || 0, this.contentWindow.innerWidth),
-          h: Math.min(Math.max(el?.scrollHeight || 0, this.contentWindow.innerHeight), 20000),
-          x: this.contentWindow.scrollX,
-          y: this.contentWindow.scrollY,
-          vw: this.contentWindow.innerWidth,
-          vh: this.contentWindow.innerHeight,
-        };
-      }
       case "AkiPage:Fill":
         return this.#fill(d.key, d.value);
     }

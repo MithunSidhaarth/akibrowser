@@ -4,7 +4,7 @@
 
 /*
  * Aki v2 window UI: panels, toast, booster, media hub, shelf, side apps,
- * capture region picker, Beam. Colours come from
+ * Beam. Colours come from
  * Firefox panel variables so light and dark both work; the dawn gradient
  * marks the one primary action. Needs a build to verify.
  */
@@ -431,37 +431,6 @@
 }
 .aki-sideapp-browser {
   flex: 1;
-}
-
-/* ---- capture ---------------------------------------------------------- */
-.aki-capture-veil {
-  position: fixed;
-  z-index: 30;
-  cursor: crosshair;
-  background: rgba(13, 11, 18, 0.25);
-}
-.aki-capture-sel {
-  display: none;
-  position: absolute;
-  border: 2px solid #ee7fc0;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 0 9999px rgba(13, 11, 18, 0.35);
-}
-.aki-capture-hint {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: #1a1624;
-  color: #fff;
-  font: menu;
-  font-size: 12px;
-}
-:root[aki-recording] #tabbrowser-tabpanels {
-  outline: 2px solid #ff9688;
-  outline-offset: -2px;
 }
 
 /* ---- beam ------------------------------------------------------------- */
