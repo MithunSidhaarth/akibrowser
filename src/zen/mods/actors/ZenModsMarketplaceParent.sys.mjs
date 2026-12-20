@@ -16,6 +16,10 @@ export class ZenModsMarketplaceParent extends JSWindowActorParent {
       case "ZenModsMarketplace:InstallMod": {
         const modId = message.data.modId;
         const mod = await this.modsManager.requestMod(modId);
+        if (!mod) {
+          // Theme store is off (aki.mods.store.enabled), or the request failed.
+          break;
+        }
 
         console.warn(`[ZenModsMarketplaceParent]: Installing mod ${mod.id}`);
 

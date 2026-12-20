@@ -5,10 +5,7 @@
 # Aki start page. One page (aki-newtab.html) serves the home page and the new
 # tab; it shows the theme chosen in Settings → Appearance → "Start page".
 #
-# Theme ids: future-spatial, future-orb, spatial-carousel, spatial-sheets,
-# spatial-night, spatial-exploded, spatial-orb, dev-prompt, dev-index,
-# launchpad (default since 2026-12-06), and the 8 Launchpad designs (real
-# data, 2026-12-06): ice, shard, deck, ring, cards, quiet, columns, board.
+# Theme ids: launchpad (default), quiet, columns, board.
 - name: aki.newtab.theme
   value: "launchpad"
 

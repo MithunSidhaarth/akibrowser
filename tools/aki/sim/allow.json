@@ -18,12 +18,6 @@
     "reason": "literal markup"
   },
   {
-    "rule": "innerHTML",
-    "file": "src/aki/newtab/themes/spatial-sheets.js",
-    "contains": "<svg",
-    "reason": "literal SVG"
-  },
-  {
     "rule": "cleartext-http",
     "file": "src/aki/newtab/aki-live.js",
     "contains": "\"http://\" : \"https://\"",
@@ -58,18 +52,6 @@
     "file": "*",
     "contains": "setInterval(renderTop, 30000)",
     "reason": "minute clock on screen"
-  },
-  {
-    "rule": "timers",
-    "file": "src/aki/newtab/themes/future-spatial.js",
-    "contains": "setInterval(function () {",
-    "reason": "clock on screen, 15 s (cut theme)"
-  },
-  {
-    "rule": "timers",
-    "file": "src/aki/newtab/themes/ice.js",
-    "contains": "iv = setInterval(() => {",
-    "reason": "one-shot title effect, clears itself, skipped with reduced motion (cut theme)"
   },
   {
     "rule": "timers",

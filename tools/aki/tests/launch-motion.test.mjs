@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   EASINGS, spring, bezier, prog, toCssLinear, arcLength, markPathLengths,
-  introTracks, exitTracks, reducedTracks, tracksEnd, revealAt, shouldPlay, TIMING,
+  introTracks, exitTracks, reducedTracks, tracksEnd, introSpeed, revealAt, shouldPlay, TIMING,
 } from "../../../src/aki/launch/aki-launch-motion.mjs";
 
 const near = (a, b, eps = 1e-3) => Math.abs(a - b) < eps;
@@ -60,7 +60,9 @@ test("intro follows the motionspec rubric", () => {
   const tracks = introTracks();
   const first = Math.min(...tracks.map(t => t.start));
   assert.ok(first <= 0.6, "first motion within 0.6 s");
-  assert.ok(tracksEnd(tracks) <= TIMING.introEnd + 0.45, "intro is short");
+  assert.ok(tracksEnd(tracks) <= 2.5, "authored intro is short");
+  assert.ok(tracksEnd(tracks) / introSpeed(tracks) <= TIMING.introEnd + 1e-9, "plays within the 1.2 s cap");
+  assert.ok(TIMING.maxWait <= 1.2, "never holds the window past 1.2 s");
   // no still stretch over 1.2 s: some track is running at every 0.1 s step
   for (let t = 0; t < tracksEnd(tracks); t += 0.1) {
     assert.ok(tracks.some(tr => t >= tr.start - 1e-9 && t <= tr.start + tr.dur), `motion at ${t}`);
@@ -84,9 +86,9 @@ test("exit and reduced motion", () => {
   }
 });
 
-test("revealAt waits for the intro, never past maxWait", () => {
+test("revealAt waits for the intro, never past maxWait (1.2 s)", () => {
   assert.equal(revealAt(0.3), TIMING.introEnd);
-  assert.equal(revealAt(2.5), 2.5);
+  assert.equal(revealAt(1.0), TIMING.introEnd);
   assert.equal(revealAt(30), TIMING.maxWait);
   assert.equal(revealAt(null), TIMING.maxWait);
   assert.equal(revealAt(0.1, { reduced: true }), TIMING.reducedHold);

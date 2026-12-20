@@ -22,7 +22,7 @@
  * discard event fires); see ESTIMATED_MB_PER_TAB. Needs a build to verify.
  */
 
-import { accumulate, formatSaved } from "chrome://browser/content/aki/aki-sleep-stats.mjs";
+import { accumulate, formatSaved, sumTrackerRows, utcDayStart } from "chrome://browser/content/aki/aki-sleep-stats.mjs";
 
 const PREF_ENABLED = "aki.sleep-saver.enabled";
 const PREF_STATE = "aki.sleep-saver.state"; // JSON {dayKey, mb, count}
@@ -42,7 +42,7 @@ class AkiSleepSaverController {
   #batchTimer = null;
   #noteTimer = null;
   #trackersToday = 0;
-  #trackerTimer = null;
+  #trackersAt = 0;
 
   init() {
     this.#load();
@@ -53,16 +53,20 @@ class AkiSleepSaverController {
     container.addEventListener("TabSelect", e => this.#onWoke(e.target));
 
     window.AkiStats = { summary: () => this.summary() };
-    this.#refreshTrackers();
-    this.#trackerTimer = setInterval(() => this.#refreshTrackers(), 5 * 60 * 1000);
     window.addEventListener("unload", () => {
-      clearInterval(this.#trackerTimer);
       clearTimeout(this.#batchTimer);
       clearTimeout(this.#noteTimer);
     }, { once: true });
   }
 
   summary() {
+    // No background timer: the tracker count is re-read when something asks
+    // for it (the start page), at most once a minute. The value returned is
+    // the last one read; the next call sees the fresh number.
+    if (Date.now() - this.#trackersAt > 60000) {
+      this.#trackersAt = Date.now();
+      this.#refreshTrackers();
+    }
     const s = this.#state && this.#state.dayKey === todayKey() ? this.#state : { mb: 0, count: 0 };
     return {
       megabytesSavedBySleep: s.mb,
@@ -154,14 +158,22 @@ class AkiSleepSaverController {
   async #refreshTrackers() {
     try {
       const db = Cc["@mozilla.org/tracking-db-service;1"].getService(Ci.nsITrackingDBService);
-      const start = new Date();
-      start.setHours(0, 0, 0, 0);
-      const rows = await db.getEventsByDateRange(start.getTime(), Date.now());
-      let n = 0;
-      for (const row of rows) {
-        n += row.getResultByName("count") || 0;
-      }
-      this.#trackersToday = n;
+      // The tracking database buckets events by UTC date, so the range starts
+      // at UTC midnight (05:30 in India). A local-midnight start pulled in
+      // yesterday's bucket for anyone east of UTC.
+      const rows = await db.getEventsByDateRange(utcDayStart(Date.now()), Date.now());
+      // IDs and the "type"/"count" columns checked against
+      // toolkit/components/antitracking/nsITrackingDBService.idl and
+      // TrackingDBService.sys.mjs (SELECT * FROM events).
+      // Count trackers, fingerprinters, cryptominers and social trackers.
+      // Tracking cookies are left out: they are a different, much larger count.
+      const T = Ci.nsITrackingDBService;
+      this.#trackersToday = sumTrackerRows(rows, [
+        T.TRACKERS_ID,
+        T.CRYPTOMINERS_ID,
+        T.FINGERPRINTERS_ID,
+        T.SOCIAL_ID,
+      ]);
     } catch (e) {
       // Stats are a nicety; keep the last value.
     }

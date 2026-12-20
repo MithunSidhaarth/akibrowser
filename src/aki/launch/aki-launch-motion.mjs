@@ -166,8 +166,10 @@ export function markPathLengths() {
  * MAX_WAIT at the latest so a slow session restore never holds the user.
  */
 export const TIMING = {
-  introEnd: 1.75,
-  maxWait: 4.5,
+  // Never hold the window longer than 1.2 s (2026-12-20 cut list): the intro
+  // is played faster to fit, and a slow start no longer extends it.
+  introEnd: 1.2,
+  maxWait: 1.2,
   exit: 0.7,
   reducedHold: 0.45,
   reducedExit: 0.25,
@@ -344,6 +346,9 @@ export function reducedTracks() {
     ],
   };
 }
+
+/** Playback speed that fits the authored intro into TIMING.introEnd. */
+export const introSpeed = tracks => Math.max(1, tracksEnd(tracks) / TIMING.introEnd);
 
 /** End of a list of tracks, in seconds. */
 export const tracksEnd = tracks =>

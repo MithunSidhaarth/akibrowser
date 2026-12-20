@@ -23,14 +23,9 @@
     try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
   }
 
-  const DEFAULTS = [
-    { url: "https://mail.google.com/", name: "Mail" },
-    { url: "https://calendar.google.com/", name: "Calendar" },
-    { url: "https://github.com/", name: "GitHub" },
-    { url: "https://www.youtube.com/", name: "YouTube" },
-    { url: "https://web.whatsapp.com/", name: "WhatsApp" },
-    { url: "https://chatgpt.com/", name: "Chat" },
-  ];
+  // No vendor-seeded quick tabs: the list starts from your most-visited sites,
+  // or empty, and the user adds their own.
+  const DEFAULTS = [];
   let shortcuts = load(KEY, null);
   let seeded = Array.isArray(shortcuts);
   if (!seeded) shortcuts = DEFAULTS.slice();

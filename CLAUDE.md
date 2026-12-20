@@ -68,7 +68,7 @@ Branch for this environment if direct `main` push is blocked:
 - `docs/rebrand-inventory.md` — categorized Zen→Aki reference audit.
 - `docs/rebrand-summary.md`, `docs/brand.md` — rebrand + brand system.
 - `docs/aki-features.md` — **Aki-specific features** with status + file map:
-  §1 start page + 9 themes, §2 Sleep Saver, §3 Mac window controls, §4 clean
+  §1 start page + 4 themes, §2 Sleep Saver, §3 Mac window controls, §4 clean
   sidebar/spaces, §5 dawn palette / floating canvas / spring.
 - `docs/chrome-extensions.md` — how Chrome extensions install on Aki + the
   Add-from-Web-Store flow + what Gecko blocks.
@@ -134,7 +134,7 @@ Branch for this environment if direct `main` push is blocked:
   home page + new tab (`AboutNewTab.newTabURL`); **Settings → Appearance →
   Start page** picker with thumbnails + live preview (`src/zen/settings/`);
   prefs in `prefs/zen/aki-newtab.yaml` (`aki.newtab.theme` default
-  `future-spatial`, synced; `aki.newtab.enabled`). Old `src/aki/aki-start/`
+  `launchpad`, synced; `aki.newtab.enabled`). Old `src/aki/aki-start/`
   removed. Details: `docs/aki-features.md` §1.
 - **Design features 1, 2, 4** (`src/aki/design/`, `prefs/zen/aki-design.yaml`):
   dawn time-of-day accent + chrome tint, floating content canvas, one spring

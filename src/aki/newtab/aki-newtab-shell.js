@@ -3,12 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 (function () {
   var THEMES = [
-    "future-spatial", "future-orb",
-    "spatial-carousel", "spatial-sheets", "spatial-night",
-    "spatial-exploded", "spatial-orb",
-    "dev-prompt", "dev-index",
-    "launchpad",
-    "ice", "shard", "deck", "ring", "cards", "quiet", "columns", "board",
+    "launchpad", "quiet", "columns", "board",
   ];
   var DEFAULT = "launchpad";
 

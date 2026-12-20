@@ -19,6 +19,12 @@ var gZenMarketplaceManager = {
       return; // We haven't entered the settings page yet.
     }
 
+    // No theme store means nothing to check for updates against.
+    checkForUpdates.hidden = !Services.prefs.getBoolPref(
+      "aki.mods.store.enabled",
+      false
+    );
+
     if (this.__hasInitializedEvents) {
       return;
     }

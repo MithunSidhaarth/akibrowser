@@ -9,25 +9,21 @@ Status legend: **Shipped** (wired into the build and working), **Scaffold**
 
 ---
 
-## 1. Start page with 9 switchable themes — *Written (unverified in build)*
+## 1. Start page with 4 switchable themes — *Written (unverified in build)*
 
 One start page serves the home page **and** new tabs. It shows the theme chosen
 in **Settings → Appearance → Start page** (pref `aki.newtab.theme`, default
-`future-spatial`, synced). Ported from the design mockups (Design artifact
+`launchpad`, synced). Fourteen of the original themes were cut on 2026-12-20;
+new ones will come from the Designer's specs. Ported from the design mockups (Design artifact
 https://claude.ai/artifact/9E7W1otUvYRDr9z6sj4Z8F, `project/*.dc.html`) to
 plain HTML/CSS/JS.
 
-| id | name | mockup |
-|----|------|--------|
-| future-spatial | Spatial panes (default) | Future 2 · FutSpatial |
-| future-orb | Liquid orb | Future 4 · FutOrb |
-| spatial-carousel | Carousel room | Spatial A · SpCarousel |
-| spatial-sheets | Glass sheets | Spatial B · SpDepth |
-| spatial-night | Night glass | Spatial C · SpNight |
-| spatial-exploded | Exploded browser | Spatial D · SpExploded |
-| spatial-orb | Orb in glass | Spatial E · SpOrb |
-| dev-prompt | Prompt | Dev 1 · StartPrompt |
-| dev-index | Index | Dev 4 · StartIndex |
+| id | name |
+|----|------|
+| launchpad | Launchpad (default) |
+| quiet | Quiet |
+| columns | Spaces (columns) |
+| board | Board |
 
 **Files** (`src/aki/newtab/`, served at `chrome://browser/content/aki-newtab/`
 via `src/aki/newtab/jar.inc.mn`)
@@ -43,8 +39,7 @@ via `src/aki/newtab/jar.inc.mn`)
   data**. Dev data (localhost ports, PRs) is never faked: themes say "shown on
   a build" until a probe provides it.
 - `aki-newtab-common.css` (system fonts only, no web-font fetches; one global
-  `prefers-reduced-motion` guard), `aki-fit.js` (scales the 1040×680 stage),
-  `aki-tilt.js`, `aki-search.js` (URL vs Google search, navigates the top
+  `prefers-reduced-motion` guard), `aki-search.js` (URL vs Google search, navigates the top
   tab).
 - `themes/<id>.html` — one self-contained theme each; `thumbs/<id>.webp` —
   Settings thumbnails (40 KB total).
@@ -96,7 +91,7 @@ toggle) and asked for quick tabs, shortcuts and interactive features.
 - **Quick tabs**: 3D glass tiles that tilt toward the pointer; add (+), remove
   (Edit), drag to reorder, keys 1–9 open them. Stored in localStorage
   `aki.launchpad.shortcuts`; first run seeds from most-visited sites (bridge
-  `tiles`) or a short default list. Favicons via `page-icon:` on a build.
+  `tiles`) or starts empty (no vendor-seeded defaults). Favicons via `page-icon:` on a build.
 - **Spaces**: each space with the tab it was last on; click to switch.
 - **Focus**: 15/25/50-minute timer ring and a scratch note (localStorage).
 - Header: greeting + trackers blocked / memory freed (Sleep Saver stats).
@@ -284,9 +279,8 @@ build to verify.**
 
 ## 7. Launchpad designs A–H (real data) — *Written (unverified in build)*
 
-Eight extra start-page themes, picked in Settings → Appearance → Start page:
-`ice` (A), `shard` (B), `deck` (C), `ring` (D), `cards` (E), `quiet` (F),
-`columns` (G), `board` (H). Every one has an add-quick-tab button, keys 1–9,
+Three extra start-page themes, picked in Settings → Appearance → Start page:
+`quiet`, `columns`, `board` (the other five designs were cut). Every one has an add-quick-tab button, keys 1–9,
 "/" to search, drag to reorder and an edit mode.
 
 - Shared data layer `src/aki/newtab/aki-live.js` (`AkiLive`): quick tabs
@@ -361,8 +355,8 @@ Built from the user's motion kits:
 Each easing is turned into a CSS `linear()` string and run with the Web
 Animations API, so it is compositor-driven (no rAF loop).
 
-Timing: intro 1.75 s; the overlay stays until `gZenStartup.promiseInitialized`
-(layout + session restore) or 4.5 s at most; exit 0.7 s. Click or any key
+Timing: intro played in 1.2 s; the overlay stays until `gZenStartup.promiseInitialized`
+(layout + session restore) or 1.2 s at most; exit 0.7 s. Click or any key
 skips. Only the first window of a session plays it (a shared-global flag in
 `aki-launch-state.mjs`); not for the first-run welcome (it has its own intro),
 popups, little windows, kiosk, headless or automation. Reduced motion: the

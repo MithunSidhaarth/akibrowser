@@ -15,3 +15,8 @@
 - name: zen.injections.match-urls
   value: "http://localhost/*"
   condition: "!defined(MOZILLA_OFFICIAL)"
+
+# Zen's online theme store (zen-browser.github.io/theme-store). Off: Aki makes
+# no request to Zen's servers. Installed and imported mods keep working.
+- name: aki.mods.store.enabled
+  value: false
