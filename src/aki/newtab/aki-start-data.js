@@ -209,10 +209,10 @@
         return {
           sample: false,
           trackersBlocked: st.trackersBlocked ?? 0,
-          memoryRested: st.savedLabel ?? "0 MB",
+          tabsRested: st.tabsRestedToday ?? 0,
         };
       }
-      return { sample: true, trackersBlocked: 142, memoryRested: "1.2 GB" };
+      return { sample: true, trackersBlocked: 142, tabsRested: 8 };
     },
 
     /** Clock parts for the current time (always live). */

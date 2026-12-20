@@ -240,7 +240,7 @@
     $("greet").textContent = d.clock().greeting;
     const st = d.stats();
     $("blocked").textContent = st.trackersBlocked + " trackers blocked" + (st.sample ? " (sample)" : "");
-    $("rested").textContent = st.memoryRested && st.memoryRested !== "0 MB" ? st.memoryRested + " freed by sleeping tabs" : "";
+    $("rested").textContent = st.tabsRested ? st.tabsRested + (st.tabsRested === 1 ? " tab rested today" : " tabs rested today") : "";
   }
 
   // ---------- spaces ----------
