@@ -1,6 +1,6 @@
 # Part 2 — Chrome compatibility summary
 
-All on `main`, Gecko kept as the engine.
+Gecko stays the engine. **RC1 (2026-12-20): the in-browser Web Store installer, "Add to Aki" and the per-site Chrome UA module were REMOVED** (research F: the UA pref is read by nothing, and the installer needed `xpinstall.signatures.required=false`). The tooling in 2.1 and the import notes in 2.3 stay.
 
 ## 2.1 Chrome extensions — built & tested
 - `tools/chrome-compat/check-manifest.mjs` — flags Gecko blockers (gcm, debugger, declarativeContent, enterprise/Chrome-OS APIs), warnings (DNR
@@ -12,7 +12,7 @@ All on `main`, Gecko kept as the engine.
 - `docs/chrome-extensions.md` — install paths (about:debugging temporary, or
   sign) and the full "won't work on Gecko" list.
 
-## 2.1b Add from Chrome Web Store — built as code, needs a build to verify
+## 2.1b Add from Chrome Web Store — REMOVED in RC1 (history below)
 - `tools/chrome-compat/crx-format.mjs` — CRX2/CRX3 header strip → ZIP, Web Store
   id parse, ondemand `.crx` download URL. Unit-tested
   (`tools/chrome-compat/tests/crx.test.mjs`, 5/5).
@@ -27,7 +27,7 @@ All on `main`, Gecko kept as the engine.
 - Still blocked by Gecko: Chrome-only APIs, some MV3 service workers, themes,
   licence-checked extensions.
 
-## 2.2 Per-site Chrome UA fallback — logic built & tested; engine wire-up Planned
+## 2.2 Per-site Chrome UA fallback — REMOVED in RC1 (history below)
 - `prefs/zen/chrome-compat.yaml` — `aki.chrome-compat.ua-fallback.enabled`
   (off by default, syncable).
 - `src/zen/chrome-compat/chrome-ua-overrides.json` — starter site list.

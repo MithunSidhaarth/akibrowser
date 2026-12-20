@@ -23,12 +23,12 @@ The pipeline ran end to end — `Import → Build → Package → Upload install
   `src/zen/chrome-compat/**` incl. actors).
 - **Build success** → all `moz.build` files are valid and everything they
   reference exists and compiled: `src/zen/chrome-compat/moz.build`
-  (`AkiChromeUA`, `AkiWebStoreInstall`), `FINAL_TARGET_FILES.actors`
-  (`AkiWebStore{Child,Parent}`), `src/zen/moz.build` DIRS. A missing file here
+  (`AkiChromeConvert` after RC1; `AkiChromeUA`, `AkiWebStoreInstall` and the
+  `AkiWebStore` actors were removed 2026-12-20), `src/zen/moz.build` DIRS. A missing file here
   fails configure/compile — it did not. The main binary built as **`aki.exe`**
   (`browser/app/aki.exe` in the log), confirming the binary rename.
 - **Package success** → every `jar.inc.mn` manifest resolved and all referenced
-  chrome files were bundled into `omni.ja`: the 9 start-page themes + shell +
+  chrome files were bundled into `omni.ja`: the start-page themes (4 after the RC1 cut) + shell +
   thumbs (`chrome://browser/content/aki-newtab/…`), the Settings picker
   (`src/zen/settings/**`), window controls + design CSS/JS linked from
   `zen-assets.inc.xhtml`, and `chrome-ua-overrides.json`. A jar entry pointing
@@ -70,7 +70,7 @@ Open a build and check each:
 - [ ] Traffic-light controls render per spec (12px dots, colours, hover glyphs,
       unfocused grey, RTL mirror) and the glyph weight looks right.
 
-**Chrome Web Store install (the biggest unknown — needs end-to-end run)**
+**Chrome Web Store install — REMOVED in RC1 (2026-12-20); skip this block**
 - [ ] On `chromewebstore.google.com` the Chrome UA drops the "Switch to Chrome"
       banner and the **"Add to Aki"** button appears (actor may need a selector
       update if the store's markup changed; falls back to a floating button).
@@ -80,7 +80,7 @@ Open a build and check each:
       identity.getAuthToken, declarativeContent, enterprise/Chrome-OS); the
       side_panel/offscreen shim works where applicable.
 
-**Per-site Chrome UA toggle**
+**Per-site Chrome UA toggle — REMOVED in RC1; skip**
 - [ ] `aki.chrome-compat.ua-fallback` actually changes the UA on listed sites.
       Caveat: current Gecko may no longer honour
       `general.useragent.override.<domain>`; if the UA doesn't change, switch to
