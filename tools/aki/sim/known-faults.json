@@ -1,19 +1,7 @@
 [
   {
-    "id": "render:columns:contrast",
-    "reason": "open on main 2026-12-20: mono header 3.96:1; plan item 7"
-  },
-  {
     "id": "render:columns:sample-label",
     "reason": "open on main 2026-12-20: sample spaces shown unlabelled; plan item 8"
-  },
-  {
-    "id": "render:columns:cls",
-    "reason": "open on main 2026-12-20: CLS 0.206 at 390 px; plan item 8 (fix columns)"
-  },
-  {
-    "id": "render:launchpad:overflow",
-    "reason": "open on main 2026-12-20: +32 px at 390 px; plan item 8 (fix launchpad)"
   },
   {
     "id": "render:launchpad:cls",

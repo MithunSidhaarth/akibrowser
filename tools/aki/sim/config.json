@@ -1,11 +1,6 @@
 {
   "_comment": "Edit when the plan changes. Themes not in 'keptThemes' are still rendered but only reported (they are on the cut list).",
-  "keptThemes": [
-    "quiet",
-    "launchpad",
-    "columns",
-    "workbench"
-  ],
+  "keptThemes": ["quiet", "launchpad", "columns", "workbench"],
   "testFloor": 59,
   "viewports": [
     [
