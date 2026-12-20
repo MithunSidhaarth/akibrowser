@@ -3,13 +3,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /**
- * v2 design: four looks plus the details that go with any of them.
- *
- *  Looks (aki.design.look, Settings → Appearance → Look): crystal (light
- *  glass), orbit (deep night with one dawn glow on the active tab),
- *  hairline (toolbars fold into a 2 px dawn line until you point at them),
- *  depth (pages float as cards on a tinted space colour), or classic (v1).
- *  Styles live in aki-looks.css, keyed on :root[aki-look].
+ * v2 design: one look (orbit: deep night with one dawn glow on the active
+ * tab) plus the details that go with it. Styles live in aki-looks.css,
+ * keyed on :root[aki-look].
  *
  *  X1 line icons (aki.design.line-icons): one thin icon set for the main
  *     toolbar buttons, in aki-looks.css.
@@ -19,18 +15,16 @@
  *     stops under reduced motion.
  */
 
-import { averageColor, siteTint, normaliseLook } from "chrome://browser/content/aki/aki-v2-logic.mjs";
+import { averageColor, siteTint } from "chrome://browser/content/aki/aki-v2-logic.mjs";
 
 export function initLooks(U, bus) {
   const { win, doc } = U;
   const gBrowser = win.gBrowser;
   const root = doc.documentElement;
 
-  const syncLook = () => root.setAttribute("aki-look", normaliseLook(U.pref("aki.design.look", "orbit")));
   const syncIcons = () => root.toggleAttribute("aki-line-icons", U.pref("aki.design.line-icons", true));
-  syncLook();
+  root.setAttribute("aki-look", "orbit");
   syncIcons();
-  U.watchPref("aki.design.look", syncLook);
   U.watchPref("aki.design.line-icons", syncIcons);
 
   // --------------------------------------------------------- X2 site tint

@@ -128,9 +128,6 @@
   value: true
 
 ## -------------------------------------------------------------- design
-# classic | crystal | orbit | hairline | depth
-- name: aki.design.look
-  value: "orbit"
 - name: aki.design.line-icons
   value: true
 - name: aki.design.site-tint

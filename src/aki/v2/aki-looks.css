@@ -3,11 +3,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Aki v2 looks (aki-looks.mjs sets :root[aki-look]): crystal, orbit,
- * hairline, depth; "classic" means none of these rules apply. Plus the line
- * icon set (X1), site tint (X2) and motion tokens (X3). Every look sits on
- * top of Zen's own variables, so space themes still work. Needs a build to
- * verify.
+ * Aki v2 look (aki-looks.mjs sets :root[aki-look="orbit"]) plus the line
+ * icon set (X1), site tint (X2) and motion tokens (X3). It sits on top of
+ * Zen's own variables, so space themes still work. Needs a build to verify.
  */
 
 /* ---- X3 motion tokens -------------------------------------------------- */
@@ -32,28 +30,9 @@
 }
 
 /* ---- X2 site tint ------------------------------------------------------ */
-:root[aki-look]:not([aki-look="classic"]) #navigator-toolbox {
+:root[aki-look] #navigator-toolbox {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--aki-site-tint) 9%, transparent), transparent 60%) !important;
   transition: background-image var(--aki-dur-3) ease;
-}
-
-/* ---- Crystal day: light glass, dawn only on hairlines ----------------- */
-:root[aki-look="crystal"] {
-  --zen-main-browser-background: #f7f6fa !important;
-  --zen-main-browser-background-toolbar: #f7f6fa !important;
-  --zen-primary-color: #ee7fc0 !important;
-  --toolbar-color: #1d1a24 !important;
-  --toolbarbutton-icon-fill: #1d1a24 !important;
-  --zen-big-shadow: 0 1px 2px rgba(40, 20, 60, 0.06), 0 10px 28px rgba(40, 20, 60, 0.1) !important;
-  color-scheme: light;
-  & .tabbrowser-tab[selected] .tab-background {
-    background: rgba(255, 255, 255, 0.85) !important;
-    box-shadow: 0 0 0 1px rgba(238, 127, 192, 0.45), 0 4px 12px rgba(40, 20, 60, 0.06) !important;
-  }
-  & #urlbar-background {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border: 1px solid #ece8f2 !important;
-  }
 }
 
 /* ---- Night orbit: deep night, one dawn glow on the active tab --------- */
@@ -81,52 +60,6 @@
   & #urlbar-background {
     background: #15121d !important;
     border: 1px solid #241f31 !important;
-  }
-}
-
-/* ---- Hairline: toolbars fold into one dawn line ----------------------- */
-:root[aki-look="hairline"]:not([inDOMFullscreen="true"]) {
-  --zen-element-separation: 0px !important;
-  --zen-native-inner-radius: 0px !important;
-  & #zen-appcontent-navbar-container,
-  & #nav-bar {
-    max-height: 2px;
-    min-height: 2px !important;
-    overflow: hidden;
-    opacity: 0;
-    background: var(--aki-dawn) !important;
-    transition: max-height var(--aki-dur-3) var(--aki-spring, ease), opacity var(--aki-dur-2) ease;
-  }
-  & #zen-appcontent-navbar-container:is(:hover, :focus-within),
-  & #nav-bar:is(:hover, :focus-within) {
-    max-height: 60px;
-    opacity: 1;
-    background: var(--zen-main-browser-background-toolbar) !important;
-  }
-  & #tabbrowser-tabbox::before {
-    content: "";
-    display: block;
-    height: 2px;
-    background: var(--aki-dawn);
-  }
-}
-
-/* ---- Depth: pages as cards on a tinted space colour ------------------- */
-:root[aki-look="depth"]:not([inDOMFullscreen="true"]):not([zen-little-window]) {
-  --zen-element-separation: 14px !important;
-  --zen-native-inner-radius: 16px !important;
-  --zen-main-browser-background: linear-gradient(135deg, #2a1b2f, #1a1730) !important;
-  --zen-big-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 22px 48px rgba(0, 0, 0, 0.5) !important;
-  & .browserSidebarContainer {
-    transform: translateY(-1px);
-  }
-  & .tabbrowser-tab:not([selected]) .tab-background {
-    transform: scale(0.985);
-    opacity: 0.85;
-    transition: transform var(--aki-dur-2) var(--aki-spring, ease), opacity var(--aki-dur-2) ease;
-  }
-  & .tabbrowser-tab[selected] .tab-background {
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
   }
 }
 

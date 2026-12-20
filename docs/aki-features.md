@@ -415,5 +415,5 @@ Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
 | F8 Space snapshots | Alt+Shift+Y, space menu | `aki-spaces-plus.mjs` | Add / Roll back; evening auto snapshot after 7 pm. |
 | R3 Typed-text rescue | opt-in (Settings) | `aki-spaces-plus.mjs` | Off by default. Text typed into long fields is encrypted with OSKeyStore, kept 1 h, offered by a bar when the page returns. Never password/card/OTP fields. |
 | R7 Dead-link rescue | automatic | `aki-privacy.mjs` | 404/410/5xx or DNS/refused/timeout → bar → `web.archive.org/web/2/<url>`. |
-| Looks | Settings → Look | `aki-looks.mjs/.css` | orbit (default), crystal, hairline, depth, classic. |
+| Look | none (one look) | `aki-looks.mjs/.css` | Night orbit only. The crystal, hairline, depth and classic variants and the Look picker were cut. |
 | X1–X4 | Settings | `aki-looks.*` | Line icons, site tint from favicon, motion tokens. |
