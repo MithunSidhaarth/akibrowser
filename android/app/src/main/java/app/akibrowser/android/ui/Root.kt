@@ -69,6 +69,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import app.akibrowser.android.AkiApp
 import app.akibrowser.android.MainActivity
 import app.akibrowser.android.adblock.shieldAdNote
@@ -110,9 +112,11 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
     val light = store.homeStyle == HomeStyle.DAYLIGHT && tab == null
 
     SecureWindow(app, ui, activity)
+    FullscreenWindow(app, activity)
 
-    BackHandler(enabled = ui.overlay != null || browser.peek != null || tab != null) {
+    BackHandler(enabled = ui.overlay != null || browser.peek != null || tab != null || browser.fullscreen) {
         when {
+            browser.fullscreen -> tab?.session?.exitFullScreen()
             browser.peek != null -> browser.closePeek()
             ui.overlay != null -> ui.overlay = null
             tab != null && tab.canGoBack -> tab.session.goBack()
@@ -152,9 +156,11 @@ private fun BrowseLayer(app: AkiApp, ui: Ui, tab: Tab, onVoice: () -> Unit) {
     // it whenever this screen goes away (home, rotation, closing the app).
     DisposableEffect(view) { onDispose { runCatching { view.releaseSession() } } }
     val session = tab.session
-    // imePadding: the page shrinks above the keyboard instead of hiding under it.
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).imePadding()) {
-        if (tab.private && uboMissingInPrivateTabs(app.adBlocker.status)) PrivateAdBlockBanner(app)
+    val full = app.browser.fullscreen
+    // Full screen (video): the page fills the window with no insets, bar or banner.
+    // imePadding: otherwise the page shrinks above the keyboard instead of hiding under it.
+    Column(Modifier.fillMaxSize().then(if (full) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars).imePadding())) {
+        if (!full && tab.private && uboMissingInPrivateTabs(app.adBlocker.status)) PrivateAdBlockBanner(app)
         AndroidView(
             factory = { (view.parent as? ViewGroup)?.removeView(view); view },
             update = { v ->
@@ -165,7 +171,7 @@ private fun BrowseLayer(app: AkiApp, ui: Ui, tab: Tab, onVoice: () -> Unit) {
             },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
-        PageBar(app, ui, tab)
+        if (!full) PageBar(app, ui, tab)
     }
 }
 
@@ -221,6 +227,33 @@ private fun SecureWindow(app: AkiApp, ui: Ui, activity: MainActivity) {
         if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+    }
+}
+
+/**
+ * Immersive full-screen for video (item 3): while a page is full-screen, hide
+ * the status and navigation bars and keep the screen on; restore both when it
+ * ends or the screen goes away. A swipe from the edge brings the bars back
+ * without leaving full screen.
+ */
+@Composable
+private fun FullscreenWindow(app: AkiApp, activity: MainActivity) {
+    val full = app.browser.fullscreen
+    DisposableEffect(full) {
+        val window = activity.window
+        val bars = WindowInsetsControllerCompat(window, window.decorView)
+        if (full) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            bars.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            bars.show(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            bars.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 }
 

@@ -76,6 +76,9 @@ class Browser(private val app: AkiApp) {
     /** A pending "open in another app?" confirmation (B12); null when nothing is waiting. */
     var externalPrompt by mutableStateOf<ExternalPrompt?>(null)
 
+    /** True while a page (a video, usually) is showing full-screen; the UI goes immersive. */
+    var fullscreen by mutableStateOf(false)
+
     /** A link to another app that Aki will open only after the user says yes. */
     class ExternalPrompt(val uri: String, val scheme: String, val host: String)
 
@@ -348,6 +351,11 @@ class Browser(private val app: AkiApp) {
                 if (link != null) openPeek(link, tab.space, tab.private)
             }
             override fun onCloseRequest(session: GeckoSession) { close(tab) }
+            // Only the current tab drives the window; a background tab leaving
+            // full screen must not steal the current page's immersive state.
+            override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
+                if (current == tab) fullscreen = fullScreen
+            }
             // Android may stop a page's process to free memory (common on
             // phones with little RAM), or the page may crash. Give the tab a
             // fresh session and reload it instead of leaving it dead.
