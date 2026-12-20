@@ -97,7 +97,7 @@ Branch for this environment if direct `main` push is blocked:
   dir `aki`); desktop/flatpak files renamed; branding-override script rewrites
   zen-browser.app URLs. LICENSE/MPL headers/credit preserved.
 - **Dawn-arc brand**: master SVGs in `branding-src/`; raster regenerator
-  `tools/branding/generate-branding-icons.py`. (Gradient #ff9e7a→#ff7eb0→#8d7bff
+  `docs/upgrade/design/_tools/build-package.mjs` (the old generator was removed). (Gradient #ff9e7a→#ff7eb0→#8d7bff
   at 135°, cool accent #59d0ff.)
 - **Dead update URL**: `updates.akibrowser.invalid` (surfer.json + moz-build
   patch).
@@ -108,7 +108,8 @@ Branch for this environment if direct `main` push is blocked:
   22 tests passing): `check-manifest.mjs` (flags Gecko blockers),
   `convert-crx.mjs` (Gecko id, MV3 service_worker→background.scripts, drop key),
   `ua-overrides.mjs`, `parse-chrome-bookmarks.mjs`.
-- **Chrome Web Store install flow** (written, needs a build):
+- **REMOVED in RC1 (2026-12-20).** **Chrome Web Store install flow** (kept here as history; the in-browser installer and
+  its signature-off pref are gone, `xpinstall.signatures.required` stays on):
   `tools/chrome-compat/crx-format.mjs` (+tests) — CRX2/3 strip, id parse,
   download URL; `src/zen/chrome-compat/AkiWebStoreInstall.sys.mjs` — UA spoof on
   the store + download→convert→**repack (nsIZipReader/Writer, written)**→
@@ -116,19 +117,19 @@ Branch for this environment if direct `main` push is blocked:
   `aki.chrome-compat.webstore-install.enabled=true`,
   `xpinstall.signatures.required=false` (the reason installs work on an Aki build
   but not stock Firefox).
-- **Per-site Chrome UA fallback** (logic tested; registered + started, needs a build):
+- **REMOVED in RC1 (2026-12-20).** **Per-site Chrome UA fallback** (history; `general.useragent.override.<host>` is read by nothing, research F):
   `src/zen/chrome-compat/AkiChromeUA.sys.mjs`, `chrome-ua-overrides.json`
   (includes chromewebstore.google.com), `prefs/zen/chrome-compat.yaml`.
 - **Mac-style window controls**: `src/aki/window-controls/aki-window-controls.css`
   (gated on `:root[aki-window-controls="mac"]`), reflected from pref in
   `ZenPreloadedScripts.js`, `prefs/zen/aki-window-controls.yaml`
   (`aki.window-controls.mac=true`). Linked in zen-assets.inc.xhtml + common jar.
-- **Chrome-compat modules registered**: `src/zen/chrome-compat/moz.build`
+- **REMOVED in RC1 (2026-12-20).** **Chrome-compat modules registered** (history): `src/zen/chrome-compat/moz.build`
   ships `AkiChromeUA` + `AkiWebStoreInstall` as `resource:///modules/aki/…`
   (added to `src/zen/moz.build` DIRS); `chrome-ua-overrides.json` served via
   `src/zen/chrome-compat/jar.inc.mn`; both `init()` once from
   `ZenPreloadedScripts.js`.
-- **Start page: 9 switchable themes** (`src/aki/newtab/`, chrome
+- **Start page: 4 switchable themes** (RC1: the other 14 themes were cut on 2026-12-20; kept `launchpad` (default), `quiet`, `columns`, `board`). Originally 9 themes: (`src/aki/newtab/`, chrome
   `chrome://browser/content/aki-newtab/`): all 9 ported from the mockups
   (Spatial A–E, Future 2+4, Dev 1+4 — the user's choice); live-data bridge;
   home page + new tab (`AboutNewTab.newTabURL`); **Settings → Appearance →
@@ -145,7 +146,7 @@ Branch for this environment if direct `main` push is blocked:
   hooks `TabBrowserDiscarded` → setting/resting states + batch note
   "N tabs resting · ~X freed · Undo"; `window.AkiStats.summary()` for the start
   page. Memory per tab is an estimate (~100 MB). `docs/aki-features.md` §2.
-- **"Add to Aki" button** (written, needs a build): `AkiWebStore` JSWindowActor,
+- **REMOVED in RC1 (2026-12-20).** **"Add to Aki" button** (history): `AkiWebStore` JSWindowActor,
   `src/zen/chrome-compat/actors/AkiWebStore{Child,Parent}.sys.mjs`, shipped via
   `FINAL_TARGET_FILES.actors`, registered in `ZenActorsManager.sys.mjs` for
   `chromewebstore.google.com`, gated on `aki.chrome-compat.webstore-install.enabled`.
@@ -167,7 +168,7 @@ Branch for this environment if direct `main` push is blocked:
   `release-flatpak` (publish to zen-browser/* and Flathub) only run in
   `zen-browser/desktop`; scheduled Zen workflows were already disabled;
   `MOZ_SOURCE_REPO` points at the Aki repo.
-- **Launchpad designs A–H** (2026-12-06, written, needs a
+- **Launchpad designs A–H** (2026-12-06; RC1 keeps `quiet`, `columns`, `board`, the rest cut; needs a
   build): 8 real-data start-page themes on a shared `AkiLive`/`AkiWidgets`
   layer. `docs/aki-features.md` §7.
 - **Aki AI + design polish (v1, 2026-12-07, written, needs a build)**:
@@ -175,18 +176,30 @@ Branch for this environment if direct `main` push is blocked:
   Perplexity, never auto-sends), Ask this page, TL;DR, Recall (on-device
   index), Tidy tabs, Rewrite; and six polish items behind
   `aki.design.polish`. `docs/aki-features.md` §9–10.
-- **Launch animation** (2026-12-07, written, needs a build): Apple-style
+- **Launch animation** (2026-12-07, written, needs a build; RC1: capped at 1.2 s, skippable): Apple-style
   Dawn Line mark reveal on the first window, built from the user's motion kits
   (motionspec easings/endcard + Dawn Line colours/sweep). `src/aki/launch/`,
   `prefs/zen/aki-launch.yaml`, preview `tools/aki/launch-preview.html`.
   `docs/aki-features.md` §11.
-- **Aki v2 (2026-12-11, written, needs a build)**: 25 v2 items (booster,
+- **Aki v2 (2026-12-11, written, needs a build; RC1 cut list below)**: 25 v2 items (booster,
   strict shield, expiring permissions, clean links, no
   cookie banners, safe downloads, password health, media hub,
   highlights, shelf, dark everywhere, video tools, snapshots,
   one look + line icons/tint/motion) and
   Dead-link rescue. `src/aki/v2/`, `src/zen/aki-v2/`,
   `prefs/zen/aki-v2.yaml`. `docs/aki-features.md` §12.
+- **REMOVED in RC1 (2026-12-20)**, per `docs/upgrade/plan.md` section 1: Rewind,
+  Locked spaces, Ghost spaces, Page Watch, Capture studio, Compare tabs, Side
+  apps, Beam (incl. its LAN server), Universal undo (tab/move/space parts; typed-text
+  rescue stays, opt-in, off by default), the Aki cursor, UI sounds, the extra
+  Look variants (only Night orbit stays), AkiChromeUA, the Chrome Web Store
+  installer and "Add to Aki", 14 start themes, vendor-seeded quick tabs, and the
+  idle timers they used. Also in RC1: CSP on the start page, theme store and
+  Share menus hidden, IST fixed to UTC+5:30, tracker count fixed, and the new
+  icon package (old `generate-branding-icons.py` removed).
+- **uBlock Origin bundled via `policies.json`** (plan decision G, Dev 1; written,
+  needs a build): on by default, allowed in private windows, update path through
+  AMO. Not verified on YouTube; see `docs/upgrade/review/adblock-test.md`.
 - Windows installer build has succeeded on CI (release, en-US only,
   debug-symbols disabled). Last known-good sha at that time: `6ffdf20`; latest green build: `d628691`
   (2026-12-05, run 47460941148) — built, but in-browser behaviour still unverified.
@@ -196,8 +209,9 @@ Branch for this environment if direct `main` push is blocked:
 
 ## 5. IN FLIGHT
 
-Nothing in flight. Everything in the old §5 (start-page theme system and design
-features 1–5) is written and pushed — see §4. None of it has run in a build.
+RC1 (release/v1.1.0-preview.1, 2026-12-20): the cut list, ad blocking, the
+Android work and the icon package are being reviewed branch by branch
+(`docs/upgrade/plan.md`, `family.md`). None of it has run in a build.
 
 ---
 
@@ -213,22 +227,18 @@ features 1–5) is written and pushed — see §4. None of it has run in a build
      canvas, spring curves, reduced motion;
    - Sleep Saver states + batch note + Undo (`gBrowser.reloadTabs` on
      discarded tabs); tracker count from `nsITrackingDBService`;
-   - `AkiChromeUA`: current Gecko may no longer honour
-     `general.useragent.override.<domain>` — if not, switch to a
-     webRequest/`nsIHttpChannel` UA rewrite;
-   - Web Store repack + install; Mac window-control look; branding icons.
+   - Mac window-control look (RC1 default is the Dawn dots); the new icons
+     (taskbar legible at 16 px, Start tiles);
+   - launch animation at 1.2 s; CSP accepted on the chrome:// start page;
+   - uBlock Origin installed, enabled and allowed in private windows.
 3. **Installer .exe wrapper icon**: the final installer is Mozilla's prebuilt
    7-Zip SFX stub (`engine/other-licenses/7zstub/firefox/7zSD.Win32.sfx`) +
    the 7z payload, and that stub carried Firefox's icon. `windows-installer.yml`
    now swaps it for `configs/branding/release/firefox.ico` with rcedit v2.0.0
    under the CI's wine (user approved 2026-12-04). Verify on the next CI run.
-4. **Verify "Add to Aki"** in a build: the store's button text/markup may
-   change; the child falls back to a floating button. Chrome APIs still not
-   covered (gcm, debugger, identity.getAuthToken, declarativeContent,
-   enterprise/Chrome-OS) have no Gecko base to shim on.
-5. **Live dev data for the Dev themes** (localhost ports, PRs): needs a probe
-   (e.g. a parent-side port scanner and an opt-in GitHub token). Until then
-   the Dev themes say "shown on a build" instead of faking data.
+4. ~~Verify "Add to Aki"~~ and ~~live dev data for the Dev themes~~: **removed in
+   RC1** (feature and themes cut). A safe Web Store flow is an ideas-backlog item.
+5. **New start themes** come from the Designer's specs (Ledger, Workbench).
 6. **Non-en-US strings** for the new Settings entries (`aki-settings-startpage-*`
    in `zen-settings.ftl`) — other locales fall back to en-US.
 

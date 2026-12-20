@@ -126,7 +126,7 @@ export function toCssLinear(fn, samples = 40) {
 // ---- the mark ------------------------------------------------------------
 
 /**
- * The Aki "a" (branding-src/aki-logo.svg, 128x128 box): outer arc, inner
+ * The Aki "a" (branding-src/aki-mark.svg, 128x128 box): outer arc, inner
  * arc, stem. `len` is each path's length, used to draw it with
  * stroke-dasharray. Lengths are computed from the arc geometry so they stay
  * right if the mark changes: see markPathLengths().

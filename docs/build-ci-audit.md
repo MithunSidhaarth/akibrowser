@@ -116,8 +116,8 @@ chrome CSS/JS only take effect in a build. Check each in a running build:
 - [ ] ETP strict + Total Cookie Protection on; tab auto-unload active.
 - [ ] `aki.window-controls.mac=true` → Mac traffic-light controls render per spec
       (12px dots, colours, hover glyphs, unfocused grey, RTL mirror, glyph weight).
-- [ ] `aki.newtab.theme` default `future-spatial`; the other 8 themes load.
-- [ ] `aki.chrome-compat.webstore-install.enabled` + `xpinstall.signatures.required=false`.
+- [ ] `aki.newtab.theme` default `launchpad`; the other 3 themes (quiet, columns, board) load (RC1 cut the rest).
+- [ ] `xpinstall.signatures.required` is true (RC1 removed the Web Store pref that turned it off).
 
 **Start page**
 - [ ] New-tab/home shows the chosen theme; Settings → Appearance → Start page
@@ -126,7 +126,7 @@ chrome CSS/JS only take effect in a build. Check each in a running build:
       data is labelled where live data is absent; motion off under
       `prefers-reduced-motion`.
 
-**Chrome Web Store install**
+**Chrome Web Store install — REMOVED in RC1 (2026-12-20); skip this block**
 - [ ] On `chromewebstore.google.com` the Chrome UA drops the "Switch to Chrome"
       banner; "Add to Aki" button appears.
 - [ ] Click → CRX download → convert → repack (`nsIZipReader`/`nsIZipWriter`) →
@@ -138,7 +138,7 @@ chrome CSS/JS only take effect in a build. Check each in a running build:
 - [ ] Dawn time-of-day accent, floating canvas, tinted pills, spring motion,
       tab-unload "X MB freed" micro-interaction all render; motion respects
       reduced-motion.
-- [ ] `AkiChromeUA`, `AkiWebStoreInstall`/actors, `AkiSleepSaver` are registered
+- [ ] `AkiSleepSaver` is registered (`AkiChromeUA` and `AkiWebStoreInstall` were removed in RC1)
       and run (confirm wire-up in `ZenPreloadedScripts.js` / actor manifests).
 
 **Packaging**

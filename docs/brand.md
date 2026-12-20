@@ -13,33 +13,23 @@ a sunrise gradient that runs warm to cool:
 
 ## Master art
 
-The master SVGs live in `branding-src/`:
+The master SVGs live in `branding-src/` (the icon package from the Designer,
+2026-12-20):
 
 | File | What |
 | --- | --- |
-| `aki-icon.svg` | Old flat app icon: white mark on the gradient squircle (fallback only) |
-| `aki-icon-3d.svg` / `aki-icon-3d.png` | Glossy app icon (source SVG + 1024px render from `tools/branding/render-3d-icon.sh`); used for every app icon size |
-| `aki-logo.svg` | Bare gradient mark (transparent background) |
-| `aki-logo-white.svg` / `aki-logo-black.svg` | Monochrome marks |
+| `aki-mark.svg` / `aki-mark-white.svg` / `aki-mark-ink.svg` | The "a" mark: dawn gradient, white, ink |
+| `aki-plate.svg` / `aki-plate-small.svg` | App icon: the mark on the ink plate (small variant for 24 px and below) |
+| `aki-private.svg` / `aki-private-small.svg` | Private-window app icon |
 | `aki-wordmark.svg` / `aki-wordmark-white.svg` | Mark + "AkiBrowser" wordmark |
 
-Edit these to change the identity, then regenerate everything below.
-
-## Regenerating the build icons
-
-```sh
-pip install cairosvg Pillow
-python3 tools/branding/generate-branding-icons.py
-```
-
-This renders every raster branding file in `configs/branding/release/` and
-`configs/branding/twilight/` from the masters, keeping each file's original
-pixel size and format (multi-size `.ico` and `.icns` included). The SVG files
-under `configs/branding/*/content/` and the installer/wordmark SVGs are written
-by `tools/branding/` from the same masters.
+The build icons in `configs/branding/release/` and `configs/branding/twilight/`
+are produced from these by the Designer's `docs/upgrade/design/_tools/build-package.mjs`
+and committed as files. The old `tools/branding/generate-branding-icons.py`
+was removed: it rebuilt from the retired 3D icon and would overwrite them.
 
 Surfer only re-copies branding into the engine when `logo.png` or
-`MacOSInstaller.svg` changes, so after regenerating run `npm run import` again
+`MacOSInstaller.svg` changes, so after replacing the icons run `npm run import` again
 (or delete `engine/browser/branding/<brand>`).
 
 ## File reference
