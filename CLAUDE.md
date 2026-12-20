@@ -97,7 +97,7 @@ Branch for this environment if direct `main` push is blocked:
   dir `aki`); desktop/flatpak files renamed; branding-override script rewrites
   zen-browser.app URLs. LICENSE/MPL headers/credit preserved.
 - **Dawn-arc brand**: master SVGs in `branding-src/`; raster regenerator
-  `tools/branding/generate-branding-icons.py`. (Gradient #ff9e7a→#ff7eb0→#8d7bff
+  `docs/upgrade/design/_tools/build-package.mjs` (the old generator was removed). (Gradient #ff9e7a→#ff7eb0→#8d7bff
   at 135°, cool accent #59d0ff.)
 - **Dead update URL**: `updates.akibrowser.invalid` (surfer.json + moz-build
   patch).

@@ -15,7 +15,7 @@
   "addons": {},
   "brands": {
     "release": {
-      "backgroundColor": "#282A33",
+      "backgroundColor": "#17131F",
       "brandShorterName": "Aki",
       "brandShortName": "Aki",
       "brandFullName": "AkiBrowser",
@@ -35,7 +35,7 @@
       }
     },
     "twilight": {
-      "backgroundColor": "#282A33",
+      "backgroundColor": "#17131F",
       "brandShorterName": "Aki",
       "brandShortName": "Aki Twilight",
       "brandFullName": "AkiBrowser Twilight",
