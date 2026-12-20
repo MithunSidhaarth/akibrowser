@@ -78,6 +78,11 @@
     const box = $("cols");
     const keep = box.scrollLeft;
     box.textContent = "";
+    // No live bridge: show one labelled placeholder, never invented columns.
+    if (!spaces.length || spaces[0].sample) {
+      box.appendChild(W.el("div", "aki-sample cn", "Your spaces and their tabs show here in Aki."));
+      return;
+    }
     spaces.forEach((s, idx) => {
       const own = tabs.filter((t) => s.uuid && t.space === s.uuid);
       const c = W.el("section", "col" + (s.active ? " on" : ""), null, { role: "listitem", "aria-label": s.name });
