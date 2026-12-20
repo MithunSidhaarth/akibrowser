@@ -21,7 +21,6 @@
  *  - Recall (Alt+Shift+R): search pages you visited in plain words
  *    ("that recipe yesterday"); the index is a file on this device.
  *  - Tidy tabs: suggests folders for loose tabs; preview, Apply, Undo.
- *  - Compare tabs: a side-by-side table of prices/specs across tabs.
  *  - Rewrite (right-click selected text in a text box): sends the text to
  *    your AI with "make shorter / friendlier / formal / fix grammar /
  *    translate".
@@ -36,9 +35,6 @@ import {
   summarize,
   readingTime,
   clusterTabs,
-  extractSpecs,
-  compareRows,
-  compareVerdict,
   providerFor,
   PROVIDERS,
   REWRITE_KINDS,
@@ -64,7 +60,6 @@ const MODES = [
   ["tldr", "TL;DR"],
   ["recall", "Recall"],
   ["tidy", "Tidy"],
-  ["compare", "Compare"],
 ];
 const REWRITE_LABELS = {
   shorter: "Shorter",
@@ -111,10 +106,6 @@ function when(t) {
   if (d < 86400000) return Math.round(d / 3600000) + " h ago";
   if (d < 2 * 86400000) return "yesterday";
   return Math.round(d / 86400000) + " days ago";
-}
-
-function isRestingTab(tab) {
-  return !tab.linkedPanel || tab.hasAttribute("pending") || tab.hasAttribute("discarded");
 }
 
 class AkiAIController {
@@ -191,7 +182,6 @@ class AkiAIController {
       ["tldr", "TL;DR this page", "Alt+Shift+S"],
       ["recall", "Recall: find a page you saw…", "Alt+Shift+R"],
       ["tidy", "Tidy tabs…", ""],
-      ["compare", "Compare tabs…", ""],
     ];
     for (const [mode, label, key] of items) {
       const it = xul("menuitem", { label, "data-aki-mode": mode });
@@ -242,20 +232,15 @@ class AkiAIController {
       return;
     }
     const sep = xul("menuseparator", { id: "aki-ai-tab-sep" });
-    const compare = xul("menuitem", { id: "aki-ai-tab-compare", class: "aki-ai-menuitem" });
-    compare.addEventListener("command", () => this.open("compare"));
     const tidy = xul("menuitem", { id: "aki-ai-tab-tidy", label: "Tidy tabs…", class: "aki-ai-menuitem" });
     tidy.addEventListener("command", () => this.open("tidy"));
-    menu.append(sep, compare, tidy);
+    menu.append(sep, tidy);
     menu.addEventListener("popupshowing", e => {
       if (e.target !== menu) {
         return;
       }
       const on = this.enabled;
-      const n = gBrowser.selectedTabs.length;
       sep.hidden = tidy.hidden = !on;
-      compare.hidden = !on || n < 2;
-      compare.setAttribute("label", `Compare ${n} tabs`);
     });
   }
 
@@ -552,7 +537,7 @@ class AkiAIController {
     }
     this.#body.replaceChildren();
     this.#setFoot([]);
-    const run = { ask: this.#renderAsk, tldr: this.#renderTldr, recall: this.#renderRecall, tidy: this.#renderTidy, compare: this.#renderCompare }[mode];
+    const run = { ask: this.#renderAsk, tldr: this.#renderTldr, recall: this.#renderRecall, tidy: this.#renderTidy }[mode];
     run.call(this).catch(e => {
       console.error("Aki AI:", e);
       this.#message("Something went wrong here. Try again.");
@@ -910,111 +895,6 @@ class AkiAIController {
     if (this.#panel && this.#panel.state !== "closed" && this.#mode === "tidy") {
       this.#show("tidy");
     }
-  }
-
-  // ------------------------------------------------------------- compare
-
-  async #renderCompare() {
-    const tabs = gBrowser.visibleTabs.filter(t => !t.closing && !t.hasAttribute("zen-empty-tab") && !t.hasAttribute("zen-glance-tab"));
-    const web = tabs.filter(t => {
-      try {
-        return /^https?$/.test(t.linkedBrowser.currentURI.scheme);
-      } catch (e) {
-        return false;
-      }
-    });
-    if (web.length < 2) {
-      this.#message("Open two or more pages (products, plans, hotels…) to compare them.");
-      return;
-    }
-    const pre = new Set(gBrowser.selectedTabs.length >= 2 ? gBrowser.selectedTabs : [gBrowser.selectedTab]);
-    this.#body.appendChild(h("p", "aki-ai-hint", {}, "Pick 2–6 tabs to compare."));
-    const list = h("div", "aki-ai-pick");
-    const checks = [];
-    for (const t of web.slice(0, 30)) {
-      const lab = h("label", "aki-ai-pick-row");
-      const c = h("input", "", { type: "checkbox" });
-      c.checked = pre.has(t);
-      lab.append(c, h("span", "", {}, clip(t.label, 54)), h("span", "aki-ai-count", {}, isRestingTab(t) ? "resting" : hostOf(t.linkedBrowser.currentURI.spec)));
-      list.appendChild(lab);
-      checks.push([c, t]);
-    }
-    this.#body.appendChild(list);
-    const go = h("button", "aki-ai-send", { type: "button" }, "Compare");
-    const sync = () => {
-      const n = checks.filter(([c]) => c.checked).length;
-      go.disabled = n < 2 || n > 6;
-    };
-    list.addEventListener("change", sync);
-    sync();
-    go.addEventListener("click", () => this.#runCompare(checks.filter(([c]) => c.checked).map(([, t]) => t)));
-    this.#setFoot([this.#device(), go]);
-    if (pre.size >= 2 && pre.size <= 6 && [...pre].every(t => web.includes(t))) {
-      this.#runCompare([...pre]);
-    }
-  }
-
-  async #runCompare(tabs) {
-    this.#message("Reading the tabs…");
-    const items = [];
-    for (const t of tabs) {
-      if (isRestingTab(t)) {
-        items.push({ title: t.label, url: "", specs: {}, resting: true, text: "" });
-        continue;
-      }
-      const page = await this.#page(t.linkedBrowser);
-      const text = page ? page.blocks.join(" ") : "";
-      items.push({ title: page?.title || t.label, url: page?.url || "", specs: extractSpecs(text), text });
-    }
-    if (this.#stale("compare")) {
-      return;
-    }
-    const rows = compareRows(items);
-    this.#body.replaceChildren();
-    const resting = items.filter(i => i.resting).length;
-    if (resting) {
-      this.#body.appendChild(h("p", "aki-ai-hint", {}, `${resting} resting tab${resting > 1 ? "s" : ""} skipped. Open ${resting > 1 ? "them" : "it"} once to include.`));
-    }
-    if (!rows.length) {
-      this.#body.appendChild(h("p", "aki-ai-msg", {}, "No prices or specs in common on these pages. Try product, plan or hotel pages, or send them to your AI."));
-    } else {
-      const table = h("table", "aki-ai-table");
-      const head = h("tr");
-      head.appendChild(h("th"));
-      for (const it of items) {
-        head.appendChild(h("th", "", { title: it.title }, clip(it.title, 28)));
-      }
-      table.appendChild(head);
-      for (const r of rows) {
-        const tr = h("tr");
-        tr.appendChild(h("th", "", {}, r.label));
-        r.cells.forEach((c, i) => {
-          const td = h("td", i === r.best ? "aki-ai-best" : "", {}, c || "–");
-          tr.appendChild(td);
-        });
-        table.appendChild(tr);
-      }
-      this.#body.appendChild(table);
-      const verdict = compareVerdict(items, rows);
-      if (verdict) {
-        this.#body.appendChild(h("p", "aki-ai-verdict", {}, verdict));
-      }
-    }
-    const p = this.provider;
-    const again = h("button", "aki-ai-link", { type: "button" }, "Pick tabs");
-    again.addEventListener("click", () => {
-      gBrowser.clearMultiSelectedTabs?.();
-      this.#show("compare");
-    });
-    this.#setFoot([
-      again,
-      this.#sendButton(`Compare in ${p.name}`, () => {
-        const parts = items
-          .filter(i => !i.resting)
-          .map((i, n) => `Page ${n + 1}: ${i.title}\n${i.url}\n"""\n${clip(i.text, 2500)}\n"""`);
-        this.#sendToProvider({ text: `Compare these pages side by side and tell me which is best and why.\n\n${parts.join("\n\n")}` });
-      }),
-    ]);
   }
 
   // ==================================================================== toast

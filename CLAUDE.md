@@ -173,7 +173,7 @@ Branch for this environment if direct `main` push is blocked:
 - **Aki AI + design polish (v1, 2026-12-07, written, needs a build)**:
   right-click "Screenshot & ask <AI>" (user-chosen ChatGPT/Claude/Gemini/
   Perplexity, never auto-sends), Ask this page, TL;DR, Recall (on-device
-  index), Tidy tabs, Compare tabs, Rewrite; and six polish items behind
+  index), Tidy tabs, Rewrite; and six polish items behind
   `aki.design.polish`. `docs/aki-features.md` §9–10.
 - **Launch animation** (2026-12-07, written, needs a build): Apple-style
   Dawn Line mark reveal on the first window, built from the user's motion kits

@@ -4,7 +4,7 @@
 
 /*
  * Aki AI (AkiAI.mjs): the address-bar sparkle, the AI card (Ask / TL;DR /
- * Recall / Tidy / Compare), the screenshot flash and the toast. Colours come
+ * Recall / Tidy), the screenshot flash and the toast. Colours come
  * from Firefox's panel variables, so light and dark both work; the dawn
  * gradient marks the one primary action. Needs a build to verify.
  */
@@ -226,8 +226,7 @@
 }
 .aki-ai-msg,
 .aki-ai-hint,
-.aki-ai-title,
-.aki-ai-verdict {
+.aki-ai-title {
   margin: 0;
 }
 .aki-ai-hint {
@@ -305,8 +304,7 @@
   padding: 8px 10px;
 }
 .aki-ai-group-head,
-.aki-ai-dup,
-.aki-ai-pick-row {
+.aki-ai-dup {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -326,55 +324,6 @@
   font-size: 12px;
   color: var(--aki-ai-muted);
 }
-.aki-ai-pick {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 240px;
-  overflow: auto;
-}
-.aki-ai-pick-row {
-  padding: 5px 6px;
-  border-radius: 8px;
-  & > span:first-of-type {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  &:hover {
-    background: var(--aki-ai-soft);
-  }
-}
-.aki-ai-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-  & th,
-  & td {
-    padding: 6px 6px;
-    text-align: start;
-    border-bottom: 1px solid var(--aki-ai-line);
-    vertical-align: top;
-  }
-  & tr:first-child th {
-    font-weight: 600;
-  }
-  & th:first-child {
-    color: var(--aki-ai-muted);
-    font-weight: 500;
-  }
-}
-.aki-ai-best {
-  font-weight: 600;
-  background: color-mix(in srgb, #5ccf8f 18%, transparent);
-  border-radius: 6px;
-}
-.aki-ai-verdict {
-  font-weight: 600;
-}
-
 /* ---- Screenshot flash -------------------------------------------------- */
 .aki-ai-shot-flash {
   position: absolute;

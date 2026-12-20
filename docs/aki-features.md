@@ -324,7 +324,6 @@ AI is a verb you choose; nothing runs or is sent until you ask.
 | TL;DR | Alt+Shift+S | on device (extractive, 5 sentences in page order) |
 | Recall | Alt+Shift+R | on device; `<profile>/aki-recall.json`, newest 3000 pages, title + first ~2500 chars; never private windows or AI sites; cleared with history, when turned off, or Settings → Clear Recall |
 | Tidy tabs | right-click a tab, or the card | on device; preview → Apply makes Zen folders → Undo unpacks and unpins; can close duplicates (Undo reopens) |
-| Compare tabs | select 2–6 tabs → right-click → Compare | on device (price, rating, weight, battery, screen, storage, memory; best per row) |
 | Ask about selection / Rewrite | right-click selected text / a text box | sends the text to your AI with the instruction pre-filled |
 
 Files: `src/aki/ai/AkiAI.mjs` (window: menus, keys, card, toast),
