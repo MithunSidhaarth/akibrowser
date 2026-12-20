@@ -56,6 +56,11 @@ jobs:
           echo "GeckoView $v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
 
+      # Plain JVM tests (app/src/test): logic that needs no phone, such as the
+      # ad blocker's update timing and the gate that holds the first page load.
+      - name: Unit tests
+        run: gradle --no-daemon testDebugUnitTest -PgeckoVersion=${{ steps.gecko.outputs.version }}
+
       # The signed .xpi ships as-is; the app installs it as a normal extension
       # on first start (GeckoView rejects uBlock Origin as a "built-in" one).
       - name: Bundle uBlock Origin (signed .xpi)

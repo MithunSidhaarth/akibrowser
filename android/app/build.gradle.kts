@@ -76,4 +76,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
+    // Plain JVM tests for logic that needs no device (app/src/test).
+    testImplementation("junit:junit:4.13.2")
 }
