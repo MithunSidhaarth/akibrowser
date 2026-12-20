@@ -4,7 +4,7 @@
 
 /*
  * Aki v2 window UI: panels, toast, booster, media hub, shelf,
- * Beam. Colours come from
+ * Colours come from
  * Firefox panel variables so light and dark both work; the dawn gradient
  * marks the one primary action. Needs a build to verify.
  */
@@ -360,27 +360,6 @@
   &:hover {
     opacity: 1;
   }
-}
-
-/* ---- beam ------------------------------------------------------------- */
-.aki-beam-qr {
-  width: 220px;
-  height: 220px;
-  align-self: center;
-}
-.aki-beam-what {
-  margin: 0;
-  font-weight: 600;
-}
-.aki-beam-url {
-  font-size: 11px;
-  opacity: 0.6;
-  overflow-wrap: anywhere;
-}
-.aki-beam-received {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

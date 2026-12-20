@@ -290,12 +290,6 @@ export async function initTools(U, bus, { firstWindow }) {
     }
   }
   U.key("shelf", "B", "alt,shift", toggleShelf);
-  bus.expose("addToShelf", item => {
-    if (item) {
-      shelf.data.items.unshift(item);
-      shelf.save();
-    }
-  });
 
   // ================================================================ events
 
