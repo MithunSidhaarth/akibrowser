@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { estimateSavedMB, accumulate, formatSaved } from "../aki-sleep-stats.mjs";
+import { estimateSavedMB, accumulate, formatSaved, utcDayStart, sumTrackerRows } from "../aki-sleep-stats.mjs";
 
 test("estimateSavedMB converts bytes to MB and guards bad input", () => {
   assert.equal(estimateSavedMB(120 * 1024 * 1024), 120);
@@ -25,4 +25,16 @@ test("formatSaved uses MB then GB", () => {
   assert.equal(formatSaved(320), "320 MB");
   assert.equal(formatSaved(2048), "2.0 GB");
   assert.equal(formatSaved(-1), "0 MB");
+});
+
+test("utcDayStart is UTC midnight, not local (India is UTC+5:30)", () => {
+  // 02:00 IST on 21 Dec = 20:30 UTC on 20 Dec: still the 20th in the database.
+  assert.equal(utcDayStart(Date.UTC(2026, 11, 20, 20, 30)), Date.UTC(2026, 11, 20));
+});
+
+test("sumTrackerRows counts only the wanted types", () => {
+  const row = (type, count) => ({ getResultByName: k => (k === "type" ? type : count) });
+  const rows = [row(1, 10), row(2, 500), row(4, 3)];
+  assert.equal(sumTrackerRows(rows, [1, 3, 4, 5]), 13);
+  assert.equal(sumTrackerRows(null, [1]), 0);
 });

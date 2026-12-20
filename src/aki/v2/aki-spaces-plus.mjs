@@ -121,7 +121,9 @@ export async function initSpaces(U, bus, { firstWindow }) {
   U.key("snapshots", "Y", "alt,shift", openSnapshots);
 
   if (firstWindow) {
-    win.setInterval(async () => {
+    // No timer: the evening snapshot is taken on the first tab switch after
+    // 7 pm (eveningDue is a cheap date check), so an idle browser does nothing.
+    gBrowser.tabContainer.addEventListener("TabSelect", async () => {
       if (!U.pref("aki.snapshots.evening", true) || !eveningDue(D.lastAuto, Date.now())) {
         return;
       }
@@ -129,7 +131,7 @@ export async function initSpaces(U, bus, { firstWindow }) {
       for (const s of ws()?.getWorkspaces() || []) {
         await captureSpace(s.uuid, true);
       }
-    }, 10 * 60 * 1000);
+    });
   }
 
   // Typed text rescue.

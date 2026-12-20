@@ -26,3 +26,23 @@ export function formatSaved(mb) {
   mb = Math.max(0, Math.round(mb) || 0);
   return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${mb} MB`;
 }
+
+/** ms timestamp of 00:00 UTC on the same UTC date as `now`. */
+export function utcDayStart(now) {
+  const d = new Date(now);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
+/**
+ * Sum the "count" of tracking-database rows whose "type" is in `types`.
+ * Rows are nsITrackingDBService results: row.getResultByName(column).
+ */
+export function sumTrackerRows(rows, types) {
+  let n = 0;
+  for (const row of rows || []) {
+    if (types.includes(row.getResultByName("type"))) {
+      n += row.getResultByName("count") || 0;
+    }
+  }
+  return n;
+}
