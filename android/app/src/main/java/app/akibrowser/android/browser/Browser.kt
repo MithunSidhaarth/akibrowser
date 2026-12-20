@@ -71,7 +71,7 @@ class Browser(private val app: AkiApp) {
     /** A short message for the toast line (blocked by Focus, moved to a space...). */
     var toast by mutableStateOf<String?>(null)
 
-    class Peek(val url: String, val space: String, val session: GeckoSession) {
+    class Peek(val url: String, val space: String, val private: Boolean, val session: GeckoSession) {
         var title by mutableStateOf("")
         var progress by mutableIntStateOf(0)
     }
@@ -134,12 +134,14 @@ class Browser(private val app: AkiApp) {
 
     // ---------- Peek ----------
 
-    fun openPeek(url: String, space: String) {
+    fun openPeek(url: String, space: String, private: Boolean) {
         // No toast: long-pressing a mailto: or tel: link shouldn't complain.
         if (!isLoadable(url)) return
         closePeek()
-        val s = newSession(space, false)
-        val p = Peek(url, space, s)
+        // B6: a link peeked from a private tab opens in a private session, so it
+        // leaves no history, cookies or cache — the same promise as the tab.
+        val s = newSession(space, private)
+        val p = Peek(url, space, private, s)
         s.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onProgressChange(session: GeckoSession, progress: Int) { p.progress = progress }
         }
@@ -159,7 +161,7 @@ class Browser(private val app: AkiApp) {
     fun pinPeek() {
         val p = peek ?: return
         peek = null
-        val tab = Tab(nextId++, p.space, false, p.session)
+        val tab = Tab(nextId++, p.space, p.private, p.session)
         tab.url = p.url; tab.title = p.title
         attach(tab)
         tabs.add(tab)
@@ -291,7 +293,7 @@ class Browser(private val app: AkiApp) {
             override fun onTitleChange(session: GeckoSession, title: String?) { tab.title = title ?: "" }
             override fun onContextMenu(session: GeckoSession, screenX: Int, screenY: Int, element: GeckoSession.ContentDelegate.ContextElement) {
                 val link = element.linkUri
-                if (link != null) openPeek(link, tab.space)
+                if (link != null) openPeek(link, tab.space, tab.private)
             }
             override fun onCloseRequest(session: GeckoSession) { close(tab) }
             // Android may stop a page's process to free memory (common on
