@@ -24,6 +24,11 @@
 - name: aki.design.splash-frame
   value: true
 
+# Space light: the window takes a faint wash (7% light, 6% dark) of the
+# active space's colour. Drops to 3%, then off, if text contrast would suffer.
+- name: aki.design.space-light
+  value: true
+
 # Design polish (src/aki/design/aki-polish.css): tab rhythm, quiet address
 # bar, space hues, one depth, one spring, type and spacing. Off = Zen look.
 - name: aki.design.polish
