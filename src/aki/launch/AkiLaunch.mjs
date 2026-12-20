@@ -43,23 +43,6 @@ import {
 
 const PREF_ENABLED = "aki.launch.enabled";
 const PREF_EVERY = "aki.launch.every-window";
-// Must match kAkiWelcomeVersion in src/zen/common/modules/ZenStartup.mjs.
-const AKI_WELCOME_VERSION = 2;
-
-function welcomePending() {
-  const P = Services.prefs;
-  if (P.getBoolPref("zen.welcome-screen.always-show", false)) {
-    return true;
-  }
-  let seenVersion = P.getIntPref("aki.welcome.version-seen", 0);
-  if (!seenVersion && P.getBoolPref("aki.welcome.replayed-v1", false)) {
-    seenVersion = 1;
-  }
-  return (
-    seenVersion < AKI_WELCOME_VERSION ||
-    !P.getBoolPref("zen.welcome-screen.seen", false)
-  );
-}
 
 function isPopup() {
   if (document.documentElement.hasAttribute("zen-little-window")) {
@@ -141,7 +124,7 @@ class AkiLaunchController {
         enabled: Services.prefs.getBoolPref(PREF_ENABLED, true),
         everyWindow: Services.prefs.getBoolPref(PREF_EVERY, false),
         firstWindow,
-        welcomePending: welcomePending(),
+        // First run no longer has its own intro: the launch mark opens it (<= 1.2 s, skippable).
         headless: !!Services.env.get("MOZ_HEADLESS"),
         automation: !!(Cu.isInAutomation || navigator.webdriver),
         kiosk: isKiosk(),

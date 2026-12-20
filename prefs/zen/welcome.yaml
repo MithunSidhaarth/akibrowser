@@ -6,3 +6,8 @@
   value: "@cond"
   sticky: true
   condition: "!defined(MOZILLA_OFFICIAL)"
+
+# Aki first run (ZenWelcome.mjs): set true when the four cards are finished or
+# skipped. zen.welcome-screen.seen above still decides whether it shows.
+- name: aki.firstrun.done
+  value: false

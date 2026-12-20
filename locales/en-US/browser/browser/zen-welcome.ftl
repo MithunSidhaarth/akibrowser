@@ -2,31 +2,16 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-zen-welcome-title-line1 = Beyond
-zen-welcome-title-line2 = the feed
-
-aki-welcome-kicker = Welcome to { -brand-short-name }
-aki-welcome-private = private by default
-aki-welcome-press-enter = or press Enter
-aki-welcome-get-started = Get started with { -brand-short-name }
+# Aki first run: four cards (ads, import, spaces, look). Plain sentences, no
+# exclamation marks. Step 1 is strings-rc1.md section 1. Steps 2 to 4 are new
+# (the Designer's firstrun.html) and need approval in strings-rc1.md.
 
 zen-welcome-back = Back
-zen-welcome-skip = Skip for now
-
-zen-welcome-import-title = Bring your stuff along.
-zen-welcome-import-description = Pick a browser to import your bookmarks, history and passwords from and pick up right where you left off.
-zen-welcome-import-no = <strong>NO</strong>, start fresh.
-
-zen-welcome-default-browser-title = Make { -brand-short-name } your default?
-zen-welcome-default-browser-description = Links from other apps will open in { -brand-short-name }. You can always change this later.
-zen-welcome-set-default-browser = <strong>YES</strong>, make { -brand-short-name } default.
-zen-welcome-dont-set-default-browser = <strong>NO</strong>, still exploring my options.
-
-zen-welcome-default-search-title = Pick your search engine.
-zen-welcome-default-search-description = Choose your default search engine. You can always change it later!
-
-zen-welcome-essentials-title = Choose the apps you use most.
-zen-welcome-essentials-description = Select your favorite apps to keep them handy in your sidebar.
+aki-firstrun-skip-setup = Skip setup
+# Accessible name of the progress bar.
+#   $n (Number): the current step
+#   $total (Number): the number of steps
+aki-firstrun-step = Step { $n } of { $total }
 
 zen-welcome-block-ads-title = Block ads and trackers?
 zen-welcome-block-ads-description = Aki comes with uBlock Origin. It stops ads and trackers before they load, in every window, including private windows. You can change this any time in Settings.
@@ -34,9 +19,21 @@ zen-welcome-block-ads-yes = Yes, block ads and trackers
 zen-welcome-block-ads-no = No, let everything load
 zen-welcome-block-ads-no-note = Tracking protection stays on.
 
-zen-welcome-workspace-colors-title = Your space, your colors.
-zen-welcome-workspace-colors-description = Personalize your browser by giving each space its own unique color identity.
+aki-firstrun-import-title = Bring your tabs and bookmarks?
+aki-firstrun-import-description = Aki can read bookmarks and history from another browser on this computer. It reads them here and sends nothing anywhere.
+aki-firstrun-import-none = No other browser was found on this computer. You can import later from Settings.
+aki-firstrun-import-choose = Choose a browser
+aki-firstrun-skip = Skip for now
+aki-firstrun-continue = Continue
 
-zen-welcome-start-browsing-title = All set? Let’s get rolling!
-zen-welcome-start-browsing-description-1 = You’re all set up and ready to go. Click the button below to start browsing with { -brand-short-name }.
-zen-welcome-start-browsing = Dive in!
+aki-firstrun-spaces-title = Set up your spaces
+aki-firstrun-spaces-description = Spaces keep your work apart. Start with these, and rename or remove them any time.
+aki-firstrun-spaces-empty = Start empty
+
+aki-firstrun-look-title = Choose how Aki looks
+aki-firstrun-look-description = Aki follows your system's light or dark setting. You can pick one yourself in Settings.
+aki-firstrun-look-system = Follow system
+aki-firstrun-look-light = Light
+aki-firstrun-look-dark = Dark
+aki-firstrun-look-later = Change later
+aki-firstrun-open = Open Aki
