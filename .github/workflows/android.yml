@@ -4,14 +4,14 @@ name: Android
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", ".github/workflows/android.yml", "configs/distribution/**"]
   push:
     branches: [main]
     # A tag like android-v0.1.0-preview.1 also publishes a GitHub prerelease
     # with the arm64 APK (the file akibrowser.tech links to). Path filters
     # don't apply to tag pushes.
     tags: ["android-v*"]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", ".github/workflows/android.yml", "configs/distribution/**"]
 
 concurrency:
   group: android-${{ github.ref }}

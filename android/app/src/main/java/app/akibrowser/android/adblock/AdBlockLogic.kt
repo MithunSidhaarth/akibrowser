@@ -34,10 +34,10 @@ fun AdBlockStatus.label(): String = when (this) {
 /**
  * The tracker shield's sentence for the current page (B15).
  *
- * It only counts what Gecko's tracking protection reports. uBlock Origin's
- * blocks happen inside the extension and the app can't see them, so this
+ * It counts what Gecko's tracking protection reports, not uBlock Origin's own
+ * blocks: Aki does not read uBlock Origin's per-tab badge count yet. So this
  * never says a page was clean ("nothing tried to follow you"): it says what
- * tracking protection did, by name.
+ * tracking protection did, and names it.
  */
 fun shieldSummary(trackingProtectionBlocked: Int, host: String): String {
     val where = host.ifBlank { "this page" }
@@ -46,6 +46,18 @@ fun shieldSummary(trackingProtectionBlocked: Int, host: String): String {
         trackingProtectionBlocked == 1 -> "Tracking protection blocked 1 tracker on $where."
         else -> "Tracking protection blocked $trackingProtectionBlocked trackers on $where."
     }
+}
+
+/**
+ * The cumulative line for Settings: how many trackers tracking protection has
+ * blocked since install. Same unit and source as [shieldSummary] (trackers,
+ * named), so the two counts cannot be read as the same number in different
+ * words. "So far", not "all time": the tally resets if app data is cleared.
+ */
+fun trackerTotalLine(total: Long): String = when {
+    total <= 0L -> "Tracking protection has not blocked any trackers yet."
+    total == 1L -> "Tracking protection has blocked 1 tracker so far."
+    else -> "Tracking protection has blocked $total trackers so far."
 }
 
 /** The shield's last line: what uBlock Origin is doing, and that its blocks aren't in the count above. */
@@ -70,6 +82,14 @@ fun uboMissingInPrivateTabs(status: AdBlockStatus): Boolean =
  */
 fun needsLateReload(url: String): Boolean =
     url.startsWith("http://") || url.startsWith("https://")
+
+/**
+ * Whether a tab should be reloaded once uBlock Origin finally starts in private
+ * tabs: a private tab showing a real web page that loaded unfiltered. A normal
+ * tab was already filtered, and a tab with no page yet has nothing to redo.
+ */
+fun needsPrivateRefilter(private: Boolean, url: String): Boolean =
+    private && needsLateReload(url)
 
 /** How long the first page after a cold start waits for uBlock Origin before loading anyway. */
 const val GATE_TIMEOUT_MS = 6_000L
@@ -144,6 +164,6 @@ class ReadyGate {
  */
 fun lateReloadNote(pagesReloaded: Int): String? = when {
     pagesReloaded <= 0 -> null
-    pagesReloaded == 1 -> "Ad blocker was still starting; page reloaded"
-    else -> "Ad blocker was still starting; $pagesReloaded pages reloaded"
+    pagesReloaded == 1 -> "uBlock Origin was still starting, so Aki reloaded this page."
+    else -> "uBlock Origin was still starting, so Aki reloaded $pagesReloaded pages."
 }

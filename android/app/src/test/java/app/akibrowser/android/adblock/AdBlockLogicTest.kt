@@ -96,8 +96,15 @@ class AdBlockLogicTest {
     @Test
     fun lateReloadNoteSaysWhatHappened() {
         assertNull(lateReloadNote(0))
-        assertEquals("Ad blocker was still starting; page reloaded", lateReloadNote(1))
-        assertEquals("Ad blocker was still starting; 3 pages reloaded", lateReloadNote(3))
+        assertEquals("uBlock Origin was still starting, so Aki reloaded this page.", lateReloadNote(1))
+        assertEquals("uBlock Origin was still starting, so Aki reloaded 3 pages.", lateReloadNote(3))
+    }
+
+    @Test
+    fun theTrackerTotalNamesItsSourceAndPluralisesAndNeverClaimsRequests() {
+        assertEquals("Tracking protection has not blocked any trackers yet.", trackerTotalLine(0))
+        assertEquals("Tracking protection has blocked 1 tracker so far.", trackerTotalLine(1))
+        assertEquals("Tracking protection has blocked 1204 trackers so far.", trackerTotalLine(1204))
     }
 
     @Test
@@ -137,6 +144,14 @@ class AdBlockLogicTest {
         assertFalse(needsLateReload("about:blank"))
         assertFalse(needsLateReload("data:text/html,x"))
         assertFalse(needsLateReload("httpx://example.com"))
+    }
+
+    @Test
+    fun onlyPrivateWebPagesAreRefilteredAfterRetry() {
+        assertTrue(needsPrivateRefilter(private = true, url = "https://example.com"))
+        assertFalse(needsPrivateRefilter(private = false, url = "https://example.com")) // normal tab was already filtered
+        assertFalse(needsPrivateRefilter(private = true, url = "about:blank")) // nothing loaded yet
+        assertFalse(needsPrivateRefilter(private = true, url = ""))
     }
 
     @Test

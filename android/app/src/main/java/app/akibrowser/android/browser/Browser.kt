@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import app.akibrowser.android.AkiApp
 import app.akibrowser.android.adblock.lateReloadNote
 import app.akibrowser.android.adblock.needsLateReload
+import app.akibrowser.android.adblock.needsPrivateRefilter
 import app.akibrowser.android.data.Spaces
 import app.akibrowser.android.widget.AkiWidget
 import org.mozilla.geckoview.AllowOrDeny
@@ -165,6 +166,14 @@ class Browser(private val app: AkiApp) {
         pages.forEach { it.session.reload() }
         val peeked = peek?.takeIf { needsLateReload(it.url) }?.also { it.session.reload() }
         lateReloadNote(pages.size + (if (peeked != null) 1 else 0))?.let { toast = it }
+    }
+
+    /**
+     * uBlock Origin started in private tabs after a retry. Reload the private
+     * pages that loaded unfiltered until now, so the cleared warning is true.
+     */
+    fun reloadPrivateTabs() {
+        tabs.filter { needsPrivateRefilter(it.private, it.url) }.forEach { it.session.reload() }
     }
 
     // ---------- self-switching spaces ----------

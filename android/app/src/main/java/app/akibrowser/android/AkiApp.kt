@@ -77,6 +77,7 @@ class AkiApp : Application() {
         // Gecko's callbacks arrive on the main thread after onCreate returns, so
         // this is wired before uBlock Origin can possibly report in late.
         adBlocker.onLateReady = browser::reloadUnfiltered
+        adBlocker.onPrivateFiltered = browser::reloadPrivateTabs
         handoff = Handoff(this)
     }
 

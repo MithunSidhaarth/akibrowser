@@ -38,6 +38,14 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
      */
     var onLateReady: (() -> Unit)? = null
 
+    /**
+     * Called when a later retry finally gets uBlock Origin running in private
+     * tabs. Private pages that were open until then loaded unfiltered, so they
+     * are loaded again now — otherwise the warning banner would vanish while an
+     * unfiltered private page stayed on screen.
+     */
+    var onPrivateFiltered: (() -> Unit)? = null
+
     private val prefs = context.getSharedPreferences("aki", Context.MODE_PRIVATE)
     private val main = Handler(Looper.getMainLooper())
     private val controller get() = runtime.webExtensionController
@@ -182,6 +190,8 @@ class AdBlocker(context: Context, private val runtime: GeckoRuntime) {
                 if (x.metaData.allowedInPrivateBrowsing) {
                     extension = x
                     status = AdBlockStatus.On(x.metaData.version, privateTabs = true)
+                    // Private pages that loaded unfiltered until now must be reloaded.
+                    onPrivateFiltered?.invoke()
                 }
             },
             { e -> Log.w(TAG, "uBlock Origin private-tab retry failed", e) },

@@ -71,6 +71,7 @@ import app.akibrowser.android.AkiApp
 import app.akibrowser.android.MainActivity
 import app.akibrowser.android.adblock.shieldAdNote
 import app.akibrowser.android.adblock.shieldSummary
+import app.akibrowser.android.adblock.trackerTotalLine
 import app.akibrowser.android.adblock.uboMissingInPrivateTabs
 import app.akibrowser.android.browser.Tab
 import app.akibrowser.android.data.HomeStyle
@@ -195,13 +196,14 @@ private fun PageBar(app: AkiApp, ui: Ui, tab: Tab) {
 /**
  * A quiet one-line warning in private tabs when uBlock Origin is running but
  * Gecko refused it there, with a Try again button. [AdBlocker.retryPrivate]
- * also runs on every resume, so this usually clears itself. Wording pending the
- * Designer's final confirmation.
+ * runs on every resume, so this usually clears itself; a successful retry also
+ * reloads the open private pages, so the warning never clears over an
+ * unfiltered page.
  */
 @Composable
 private fun PrivateAdBlockBanner(app: AkiApp) {
     Row(
-        Modifier.fillMaxWidth().background(Color(0xFF2A2030)).padding(horizontal = 16.dp, vertical = 10.dp)
+        Modifier.fillMaxWidth().background(Aki.D2.copy(alpha = 0.12f)).padding(horizontal = 16.dp, vertical = 10.dp)
             .semantics { contentDescription = "Ad blocker not running in private tabs" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -425,14 +427,17 @@ private fun ShieldPanel(app: AkiApp) {
     val tab = app.browser.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         LineIcon("shield", Aki.Green, 22.dp)
-        Text("Tracker shield", color = Aki.Ink, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 10.dp).weight(1f))
-        MonoLabel("${app.store.blockedTotal} all time")
+        // "Ad blocking" is the plain name desktop uses. The old mono "N all time"
+        // named no source, so it is gone; the cumulative line is below, named.
+        Text("Ad blocking", color = Aki.Ink, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 10.dp).weight(1f))
     }
     Spacer(Modifier.height(6.dp))
     Text(
         shieldSummary(tab?.blocked?.size ?: 0, tab?.host ?: ""),
         color = Aki.Mute, fontSize = 14.sp,
     )
+    Spacer(Modifier.height(2.dp))
+    Text(trackerTotalLine(app.store.blockedTotal), color = Aki.Faint, fontSize = 13.sp)
     Spacer(Modifier.height(12.dp))
     if (tab != null && tab.blocked.isNotEmpty()) {
         LazyColumn(Modifier.fillMaxWidth().height((tab.blocked.size.coerceAtMost(6) * 40).dp)) {
