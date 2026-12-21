@@ -56,7 +56,7 @@
     font-size: var(--aki-type-m);
   }
   & #page-action-buttons > :not(#aki-media-pill, #aki-ai-urlbar-button) {
-    transition: opacity 160ms ease;
+    transition: opacity 140ms ease;
   }
   & #urlbar:not(:hover, [focused]) #page-action-buttons > :not(#aki-media-pill, #aki-ai-urlbar-button) {
     opacity: .5;
