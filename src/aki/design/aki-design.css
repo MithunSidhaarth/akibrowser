@@ -103,10 +103,13 @@
   z-index: 1;
   overflow: clip;
   pointer-events: none;
-  opacity: var(--aki-splash-opacity, .9);
-  /* Dim under the sidebar (left by default, right when the sidebar is). */
+  /* Dawn is an accent, not a fill: the splash is barely there so the sidebar
+     reads as paper (light) / graphite (dark) with only a hint of the hour. */
+  opacity: var(--aki-splash-opacity, .14);
+  /* Dim hard under the sidebar so tab text stays readable (the sidebar must
+     read as the base colour, not a pink wash). */
   mask-image: linear-gradient(var(--aki-splash-dir, to right),
-    rgba(0, 0, 0, .28) var(--aki-splash-side),
+    rgba(0, 0, 0, .04) var(--aki-splash-side),
     #000 calc(var(--aki-splash-side) + 120px));
 
   /* The ink itself drifts on a compositor-only transform (no filter, so
@@ -129,8 +132,14 @@
 :root[zen-right-side="true"] {
   --aki-splash-dir: to left;
 }
-:root:not([zen-should-be-dark-mode="true"]) {
-  --aki-splash-opacity: .7;
+/* Dark OS scheme: take the splash almost to nothing. Keyed on the media query,
+   not zen-should-be-dark-mode — the splash is scheme-blind, which is what left
+   the sidebar reading pink in OS dark. Same selector/specificity as the main
+   rule above so it wins. */
+@media (prefers-color-scheme: dark) {
+  :root[aki-splash-frame]:not([inDOMFullscreen="true"]):not([popup-window]):not([zen-little-window]) #zen-browser-background > .aki-splash-frame {
+    opacity: .06;
+  }
 }
 @keyframes aki-splash-drift {
   0% { transform: translate(0, 0) rotate(0deg) scale(1); }
