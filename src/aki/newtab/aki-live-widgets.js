@@ -7,9 +7,9 @@
  * fills a container with real data from AkiLive and re-renders on change.
  * Designs style them through --w-* variables (aki-live-widgets.css).
  *
- *   const stop = AkiWidgets.mount(el, "github", { compact: true });
+ *   const stop = AkiWidgets.mount(el, "focus", { compact: true });
  *
- * Kinds: github, prs, media, focus, weather, note, today, recent, tabs,
+ * Kinds: media, focus, note, today, recent, tabs,
  * spaces, inbox, rest.
  */
 (function () {
@@ -39,23 +39,6 @@
     return h;
   }
 
-  // GitHub contribution cells, 26 weeks x 7 days, column by column.
-  function heat(cal, weeks) {
-    const g = el("div", "lw-heat", null, { role: "img" });
-    const list = cal.slice(-(weeks || 26) * 7);
-    const max = Math.max(1, ...list.map((c) => c.n));
-    let total = 0;
-    for (const c of list) {
-      total += c.n;
-      const lv = c.n === 0 ? 0 : Math.min(4, 1 + Math.floor((c.n / max) * 3.999));
-      const cell = el("i", "lw-l" + lv);
-      cell.title = c.date + ": " + c.n;
-      g.appendChild(cell);
-    }
-    g.setAttribute("aria-label", total + " in the last " + (weeks || 26) + " weeks");
-    return g;
-  }
-
   const ICON = {
     prev: '<path d="M4 3v10M13 3.6v8.8L6 8z"/>',
     next: '<path d="M12 3v10M3 3.6v8.8L10 8z"/>',
@@ -71,62 +54,6 @@
   }
 
   const R = {};
-
-  R.github = (box, o) => {
-    const g = L.gh, data = g.data();
-    if (!g.config()) return box.appendChild(empty("Connect GitHub to see your activity, pull requests, reviews and checks.", () => L.ui.connectGitHub(), "Connect GitHub"));
-    if (!data) {
-      if (g.state === "error") return box.appendChild(empty(g.error, () => L.ui.connectGitHub(), "Fix settings"));
-      return box.appendChild(empty("Loading GitHub…"));
-    }
-    const top = el("div", "lw-gh-top");
-    const who = el("button", "lw-gh-who", null, { type: "button", title: "GitHub settings" });
-    if (data.avatar) { const a = el("img", "lw-avatar", null, { alt: "" }); a.src = data.avatar; who.appendChild(a); }
-    who.appendChild(el("span", null, "@" + data.user));
-    who.addEventListener("click", () => L.ui.connectGitHub());
-    top.appendChild(who);
-    top.appendChild(el("span", "lw-mute", data.source));
-    box.appendChild(top);
-    const row = el("div", "lw-gh-row");
-    row.appendChild(heat(data.cal, o.weeks || (o.compact ? 18 : 26)));
-    const stats = el("div", "lw-stats");
-    const stat = (v, k, url) => {
-      const s = el(url ? "a" : "div", "lw-stat");
-      if (url) { s.href = url; s.addEventListener("click", (e) => { e.preventDefault(); window.AkiData.open(url); }); }
-      s.append(el("b", null, String(v)), el("span", null, k));
-      stats.appendChild(s);
-    };
-    stat(data.streak + "d", "streak");
-    stat(data.reviewCount, "reviews waiting", "https://github.com/pulls/review-requested");
-    stat(data.openPrs, "open PRs", "https://github.com/pulls");
-    stat(o.compact ? data.week : data.stars, o.compact ? "this week" : "stars", o.compact ? null : "https://github.com/" + data.user + "?tab=repositories");
-    row.appendChild(stats);
-    box.appendChild(row);
-    if (!o.compact) R.prs(box, { limit: 3, nohead: true });
-    if (g.state === "error" && g.error) box.appendChild(el("div", "lw-mute lw-small", "Showing saved data: " + g.error));
-  };
-
-  R.prs = (box, o) => {
-    const data = L.gh.data();
-    if (!L.gh.config()) return box.appendChild(empty("Connect GitHub to see your pull requests and checks.", () => L.ui.connectGitHub(), "Connect GitHub"));
-    if (!data) return box.appendChild(empty(L.gh.state === "error" ? L.gh.error : "Loading pull requests…"));
-    const items = data.reviews.map((p) => ({ ...p, kind: "review" })).concat(data.prs.map((p) => ({ ...p, kind: "mine" })));
-    if (!o.nohead) box.appendChild(head("Pull requests", btn("lw-link", "Refresh", () => L.gh.load(true))));
-    if (!items.length) return box.appendChild(el("div", "lw-mute lw-small", "No open pull requests or review requests."));
-    const list = el("div", "lw-list");
-    for (const p of items.slice(0, o.limit || 5)) {
-      const r = el("div", "lw-row lw-pr");
-      const dot = el("span", "lw-dot lw-" + (p.kind === "review" ? "review" : p.checks || "none"));
-      dot.title = p.kind === "review" ? "Review requested" : p.checks ? "Checks: " + p.checks : "No checks";
-      const t = el("span", "lw-grow lw-ellipsis", p.title);
-      t.title = p.repo + " #" + p.number;
-      const act = p.kind === "review" ? "Review" : p.checks === "fail" ? "See checks" : "Open";
-      const target = p.checks === "fail" && p.checksUrl ? p.checksUrl : p.url;
-      r.append(dot, t, btn("lw-chip-btn", act, () => window.AkiData.open(target)));
-      list.appendChild(r);
-    }
-    box.appendChild(list);
-  };
 
   R.media = (box, o) => {
     let list = L.media();
@@ -181,16 +108,6 @@
     side.appendChild(ctl);
     wrap.append(ring, side);
     box.appendChild(wrap);
-  };
-
-  R.weather = (box) => {
-    const w = L.wx, data = w.data();
-    if (!w.config()) return box.appendChild(empty("Add your city for the weather.", () => L.ui.connectWeather(), "Add city"));
-    if (!data) return box.appendChild(empty(w.state === "error" ? w.error : "Loading weather…"));
-    const r = el("button", "lw-weather", null, { type: "button", title: "Change city" });
-    r.addEventListener("click", () => L.ui.connectWeather());
-    r.append(el("b", null, data.temp + data.unit), el("span", "lw-strong", data.text), el("span", "lw-mute lw-small", data.name + " · H " + data.hi + "° L " + data.lo + "° · wind " + data.wind + " km/h"));
-    box.appendChild(r);
   };
 
   R.note = (box, o) => {
@@ -329,5 +246,5 @@
     return L.onChange(draw);
   }
 
-  window.AkiWidgets = { mount, el, btn, ibtn, heat, face, kinds: Object.keys(R) };
+  window.AkiWidgets = { mount, el, btn, ibtn, face, kinds: Object.keys(R) };
 })();

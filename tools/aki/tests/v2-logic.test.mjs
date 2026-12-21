@@ -21,18 +21,6 @@ test("boost graph hardens limiter above 100%", () => {
   assert.equal(L.boostGraph(150, "bass").eq.lowShelf, 8);
 });
 
-test("skip silence waits, then speeds up, then drops back", () => {
-  let s = { baseRate: 1.25 };
-  s = L.silenceStep(s, 0.001, 0);
-  assert.equal(s.rate, 1.25);
-  s = L.silenceStep(s, 0.001, 500);
-  assert.equal(s.rate, 3);
-  s = L.silenceStep(s, 0.2, 600);
-  assert.equal(s.rate, 1.25);
-  assert.equal(s.quietSince, null);
-  assert.ok(L.rms([0.5, -0.5]) > 0.49);
-});
-
 test("risky downloads", () => {
   assert.ok(L.isRiskyDownload("setup.EXE"));
   assert.ok(L.isRiskyDownload("invoice.pdf.exe"));

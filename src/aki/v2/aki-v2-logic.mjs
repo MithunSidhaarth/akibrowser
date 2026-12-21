@@ -57,32 +57,6 @@ export function boostGraph(pct, preset = "off") {
   };
 }
 
-// --------------------------------------------------------------- skip silence
-
-/** Root-mean-square of a time-domain buffer of floats in -1..1. */
-export function rms(samples) {
-  if (!samples || !samples.length) {
-    return 0;
-  }
-  let sum = 0;
-  for (const s of samples) {
-    sum += s * s;
-  }
-  return Math.sqrt(sum / samples.length);
-}
-
-/**
- * Skip-silence state machine. Feed it RMS readings every tick; it says what
- * playback rate the video should use. Silence must last `holdMs` before the
- * jump to `fastRate`, and any sound drops straight back to `baseRate`.
- */
-export function silenceStep(state, level, now, { threshold = 0.01, holdMs = 400, fastRate = 3 } = {}) {
-  const quiet = level < threshold;
-  const since = quiet ? (state.quietSince ?? now) : null;
-  const skipping = quiet && now - since >= holdMs;
-  return { quietSince: since, rate: skipping ? fastRate : state.baseRate || 1, baseRate: state.baseRate || 1 };
-}
-
 // ------------------------------------------------------------------ downloads
 
 const RISKY = new Set([

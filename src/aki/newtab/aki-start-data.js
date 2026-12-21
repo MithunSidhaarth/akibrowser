@@ -14,12 +14,11 @@
  */
 // On a build the start page is a chrome:// page with the system principal,
 // where every localStorage call throws NS_ERROR_NOT_AVAILABLE. The themes
-// keep quick tabs, notes, the focus timer, GitHub and weather settings in
-// localStorage, so nothing was saved and the widgets looked like placeholders.
-// Give these pages a localStorage backed by prefs (aki.newtab.store.*); a pref
-// observer replays the "storage" event so every open start page stays in sync.
-// Keys ending in ".cache" (GitHub/weather responses) stay in memory: they are
-// re-fetched anyway and too big for prefs.
+// keep quick tabs, notes and the focus timer in localStorage, so nothing was
+// saved and the widgets looked like placeholders. Give these pages a
+// localStorage backed by prefs (aki.newtab.store.*); a pref observer replays
+// the "storage" event so every open start page stays in sync. Keys ending in
+// ".cache" stay in memory: too big for prefs and re-derived anyway.
 (function akiStorageShim() {
   try { window.localStorage.getItem("aki"); return; } catch (e) {}
   const S = window.Services;
@@ -246,13 +245,6 @@
       if (bridge && bridge.playing) return { sample: false, ...bridge.playing };
       if (AkiData.live) return { sample: false, title: "Nothing playing", from: "Audio from any tab shows here" };
       return { sample: true, title: "Lo-fi mornings", from: "from Music space" };
-    },
-
-    /** Developer data (localhost ports, PRs). Hidden unless the bridge has it. */
-    dev() {
-      refresh();
-      if (bridge && bridge.dev) return { sample: false, ...bridge.dev };
-      return { sample: true, ports: [], prs: [] };
     },
   };
 
