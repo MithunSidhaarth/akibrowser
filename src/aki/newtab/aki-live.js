@@ -13,12 +13,6 @@
  *  - Open tabs, spaces, media (play/pause/next/mute), resting tabs, trackers:
  *    from the browser through aki-newtab-bridge.js. Off a build these are
  *    empty and the designs say so.
- *  - GitHub: public REST API for the username you enter (activity graph from
- *    public events, open PRs, review requests, check status, stars). With an
- *    optional token it uses GraphQL for the exact contribution calendar.
- *    Cached 15 min. Nothing is fetched until you connect.
- *  - Weather: Open-Meteo (no account, no key) for the city you enter.
- *  - Focus timer, note, today list: stored locally, shared by all designs and
  *    every open start page.
  */
 (function () {
@@ -32,10 +26,6 @@
     note: "aki.launchpad.note",
     todo: "aki.live.today",
     focus: "aki.live.focus",
-    gh: "aki.live.github",
-    ghCache: "aki.live.github.cache",
-    wx: "aki.live.weather",
-    wxCache: "aki.live.weather.cache",
   };
 
   // ------------------------------------------------------------ change bus
@@ -232,151 +222,6 @@
     remove(i) { const l = todo.list(); l.splice(i, 1); LS.set(K.todo, l); emit(); },
   };
 
-  // ----------------------------------------------------------------- GitHub
-  const gh = {
-    state: "off", // off | loading | ok | error
-    error: "",
-    config() { return LS.get(K.gh, null); },
-    data() { const c = LS.get(K.ghCache, null); const cfg = gh.config(); return c && cfg && c.user === cfg.user ? c : null; },
-    async connect(user, token) {
-      user = String(user || "").trim().replace(/^@/, "").replace(/^https?:\/\/github\.com\//i, "").replace(/\/.*$/, "");
-      if (!/^[A-Za-z0-9-]{1,39}$/.test(user)) throw new Error("That isn't a GitHub username.");
-      LS.set(K.gh, { user, token: String(token || "").trim() });
-      localStorage.removeItem(K.ghCache);
-      return gh.load(true);
-    },
-    disconnect() { localStorage.removeItem(K.gh); localStorage.removeItem(K.ghCache); gh.state = "off"; emit(); },
-    async load(force) {
-      const cfg = gh.config();
-      if (!cfg) { gh.state = "off"; return null; }
-      const cached = gh.data();
-      if (cached && !force && Date.now() - cached.at < 15 * 60 * 1000) { gh.state = "ok"; return cached; }
-      if (gh._p) return gh._p;
-      gh.state = "loading"; emit();
-      gh._p = (async () => {
-        try {
-          const out = await fetchGitHub(cfg);
-          LS.set(K.ghCache, out);
-          gh.state = "ok"; gh.error = "";
-          return out;
-        } catch (e) {
-          gh.state = cached ? "ok" : "error";
-          gh.error = e.message || String(e);
-          return cached;
-        } finally { gh._p = null; emit(); }
-      })();
-      return gh._p;
-    },
-  };
-  async function ghFetch(cfg, path, opts) {
-    const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
-    if (cfg.token) headers.Authorization = "Bearer " + cfg.token;
-    const r = await fetch("https://api.github.com" + path, { ...(opts || {}), headers: { ...headers, ...((opts && opts.headers) || {}) }, credentials: "omit", cache: "no-store" });
-    if (r.status === 404) throw new Error("GitHub user not found.");
-    if (r.status === 401) throw new Error("GitHub token was refused.");
-    if (r.status === 403 || r.status === 429) throw new Error("GitHub rate limit reached. Add a token or try again later.");
-    if (!r.ok) throw new Error("GitHub said " + r.status + ".");
-    return r.json();
-  }
-  function dayKey(t) { const x = new Date(t); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
-  async function fetchGitHub(cfg) {
-    const u = encodeURIComponent(cfg.user);
-    const [profile, repos, mine, reviews] = await Promise.all([
-      ghFetch(cfg, "/users/" + u),
-      ghFetch(cfg, "/users/" + u + "/repos?per_page=100&sort=pushed"),
-      ghFetch(cfg, "/search/issues?per_page=6&q=" + encodeURIComponent("is:open is:pr author:" + cfg.user)),
-      ghFetch(cfg, "/search/issues?per_page=6&q=" + encodeURIComponent("is:open is:pr review-requested:" + cfg.user)),
-    ]);
-    // Activity: exact contribution calendar with a token, else public events.
-    const days = {};
-    let source = "public activity, last 90 days";
-    if (cfg.token) {
-      try {
-        const q = "query($l:String!){user(login:$l){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}";
-        const g = await ghFetch(cfg, "/graphql", { method: "POST", body: JSON.stringify({ query: q, variables: { l: cfg.user } }) });
-        const weeks = g.data.user.contributionsCollection.contributionCalendar.weeks;
-        for (const w of weeks) for (const dd of w.contributionDays) days[dd.date] = dd.contributionCount;
-        source = "contributions, last year";
-      } catch (e) { /* fall back to events */ }
-    }
-    if (!Object.keys(days).length) {
-      for (let page = 1; page <= 3; page++) {
-        const ev = await ghFetch(cfg, "/users/" + u + "/events/public?per_page=100&page=" + page);
-        for (const e of ev) { const k = dayKey(e.created_at); days[k] = (days[k] || 0) + 1; }
-        if (ev.length < 100) break;
-      }
-    }
-    // Last 26 weeks, oldest first, ending today.
-    const cal = [];
-    const today = new Date(); today.setHours(12, 0, 0, 0);
-    for (let i = 26 * 7 - 1; i >= 0; i--) { const t = new Date(today); t.setDate(t.getDate() - i); const k = dayKey(t); cal.push({ date: k, n: days[k] || 0 }); }
-    let streak = 0;
-    for (let i = cal.length - 1; i >= 0; i--) { if (cal[i].n > 0) streak++; else if (i === cal.length - 1) continue; else break; }
-    const week = cal.slice(-7).reduce((a, x) => a + x.n, 0);
-    const stars = (Array.isArray(repos) ? repos : []).reduce((a, r) => a + (r.stargazers_count || 0), 0);
-    const pr = (it) => ({ title: it.title, url: it.html_url, repo: (it.repository_url || "").split("/repos/")[1] || "", number: it.number, api: it.pull_request && it.pull_request.url, checks: null });
-    const prs = (mine.items || []).map(pr);
-    // Check status for the three newest PRs.
-    await Promise.all(prs.slice(0, 3).map(async (p) => {
-      try {
-        const pull = await ghFetch(cfg, p.api.replace("https://api.github.com", ""));
-        const runs = await ghFetch(cfg, "/repos/" + p.repo + "/commits/" + pull.head.sha + "/check-runs?per_page=50");
-        const list = runs.check_runs || [];
-        if (!list.length) return;
-        if (list.some((r) => r.status !== "completed")) p.checks = "running";
-        else if (list.some((r) => ["failure", "timed_out", "cancelled", "action_required"].includes(r.conclusion))) p.checks = "fail";
-        else p.checks = "pass";
-        p.checksUrl = p.url + "/checks";
-      } catch (e) {}
-    }));
-    return {
-      at: Date.now(), user: cfg.user, name: profile.name || profile.login, avatar: profile.avatar_url,
-      followers: profile.followers, publicRepos: profile.public_repos, stars,
-      topRepos: (Array.isArray(repos) ? repos : []).slice(0, 4).map((r) => ({ name: r.name, url: r.html_url, stars: r.stargazers_count, pushed: r.pushed_at })),
-      cal, source, streak, week,
-      prs, reviews: (reviews.items || []).map(pr),
-      openPrs: mine.total_count || 0, reviewCount: reviews.total_count || 0,
-      failing: prs.filter((p) => p.checks === "fail").length,
-    };
-  }
-
-  // ---------------------------------------------------------------- weather
-  const WMO = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 53: "Drizzle", 55: "Drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Snow showers", 95: "Thunderstorm", 96: "Thunderstorm, hail", 99: "Thunderstorm, hail" };
-  const wx = {
-    state: "off", error: "",
-    config() { return LS.get(K.wx, null); },
-    data() { const c = LS.get(K.wxCache, null); const cfg = wx.config(); return c && cfg && c.name === cfg.name ? c : null; },
-    async connect(city) {
-      city = String(city || "").trim();
-      if (!city) throw new Error("Type a city.");
-      const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&name=" + encodeURIComponent(city), { credentials: "omit" });
-      const g = await r.json();
-      const p = g.results && g.results[0];
-      if (!p) throw new Error("Couldn't find that city.");
-      LS.set(K.wx, { name: p.name + (p.country_code ? ", " + p.country_code : ""), lat: p.latitude, lon: p.longitude });
-      localStorage.removeItem(K.wxCache);
-      return wx.load(true);
-    },
-    disconnect() { localStorage.removeItem(K.wx); localStorage.removeItem(K.wxCache); wx.state = "off"; emit(); },
-    async load(force) {
-      const cfg = wx.config();
-      if (!cfg) { wx.state = "off"; return null; }
-      const c = wx.data();
-      if (c && !force && Date.now() - c.at < 30 * 60 * 1000) { wx.state = "ok"; return c; }
-      wx.state = "loading"; emit();
-      try {
-        const url = "https://api.open-meteo.com/v1/forecast?latitude=" + cfg.lat + "&longitude=" + cfg.lon +
-          "&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1";
-        const j = await (await fetch(url, { credentials: "omit" })).json();
-        const out = { at: Date.now(), name: cfg.name, temp: Math.round(j.current.temperature_2m), unit: j.current_units.temperature_2m, code: j.current.weather_code,
-          text: WMO[j.current.weather_code] || "", wind: Math.round(j.current.wind_speed_10m), hi: Math.round(j.daily.temperature_2m_max[0]), lo: Math.round(j.daily.temperature_2m_min[0]) };
-        LS.set(K.wxCache, out); wx.state = "ok"; wx.error = "";
-        return out;
-      } catch (e) { wx.state = c ? "ok" : "error"; wx.error = "Weather is unavailable right now."; return c; }
-      finally { emit(); }
-    },
-  };
-
   // --------------------------------------------------------------------- UI
   const ui = {
     // A small modal form. fields: [{id, label, placeholder, value, type}].
@@ -437,26 +282,6 @@
       });
       if (v && added >= 0) ui.toast("Added. Press " + (added < 9 ? added + 1 : "its tile") + " to open it.");
       return added;
-    },
-    async connectGitHub() {
-      const cfg = gh.config() || {};
-      const v = await ui.dialog({
-        title: "Connect GitHub",
-        text: "Shows your activity, pull requests, reviews and checks. A token is optional (it adds the exact contribution graph and private repos) and stays on this computer.",
-        submit: "Connect",
-        fields: [{ id: "user", label: "Username", placeholder: "octocat", value: cfg.user || "" }, { id: "token", label: "Token (optional)", placeholder: "github_pat_…", value: cfg.token || "", type: "password" }],
-        validate: async (v) => { await gh.connect(v.user, v.token); if (gh.state === "error") return gh.error; return ""; },
-      });
-      return !!v;
-    },
-    async connectWeather() {
-      const cfg = wx.config() || {};
-      const v = await ui.dialog({
-        title: "Weather", text: "From Open-Meteo. No account needed.", submit: "Show",
-        fields: [{ id: "city", label: "City", placeholder: "Chennai", value: cfg.name || "" }],
-        validate: async (v) => { await wx.connect(v.city); return ""; },
-      });
-      return !!v;
     },
   };
 
@@ -578,20 +403,15 @@
     switchSpace(s) { return d.switchSpace(s); },
     stats() { return d.stats(); },
     clock() { return d.clock(); },
-    focus, note, todo, gh, wx, ui, go, matches, wireTile, wireBar, wireKeys,
+    focus, note, todo, ui, go, matches, wireTile, wireBar, wireKeys,
     toggleEdit() { document.body.classList.toggle("lv-edit"); emit(); return document.body.classList.contains("lv-edit"); },
     util: { host, ago, mmss, normalizeUrl, countIn, pairFor },
   };
   window.AkiLive = AkiLive;
 
-  // Background loads for connected services.
-  if (gh.config()) gh.load(false);
-  if (wx.config()) wx.load(false);
   document.addEventListener("visibilitychange", () => {
     evaluateClock(); // stop the clock when hidden, (re)start it when visible
     if (document.visibilityState !== "visible") return;
-    if (gh.config()) gh.load(false);
-    if (wx.config()) wx.load(false);
     emit();
   });
   // Start the clock now if a focus timer or media is already running on load.
