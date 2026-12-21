@@ -1,5 +1,6 @@
 # Aki v2 customization: row density. Drives the --aki-row token (compact 32 /
-# default 40 / roomy 48 px). Three presets only (the Designer's token rule);
-# no free slider. UNVERIFIED until a build.
+# comfortable 40 / roomy 48 px). Three presets only (the Designer's token
+# rule); no free slider. Default is the Quiet preset's "comfortable".
+# UNVERIFIED until a build.
 - name: aki.density
-  value: "default"
+  value: "comfortable"

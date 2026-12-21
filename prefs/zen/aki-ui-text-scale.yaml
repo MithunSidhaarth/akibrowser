@@ -1,0 +1,6 @@
+# Aki v2 customization: interface (chrome) text size, as a percent. Drives a
+# --aki-ui-scale token on the browser UI only; page zoom is untouched. Three
+# steps: 100 / 110 / 125. Default is the Quiet preset's 100. New — UNVERIFIED
+# until a build.
+- name: aki.ui-text-scale
+  value: 100
