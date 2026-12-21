@@ -4,8 +4,9 @@
 
 /**
  * The Aki panel — one calm place to find and toggle Aki's features, opened
- * from the Aki mark in the sidebar. The same list becomes the Settings > Aki
- * pane (increment 2, reusing aki-panel-toggles.mjs). Imported per window from
+ * from the Aki mark in the sidebar. (A dedicated Settings > Aki pane that reuses
+ * aki-panel-toggles.mjs is deferred to v2.0.1; the footer just opens Settings.)
+ * Imported per window from
  * ZenPreloadedScripts.js with { global: "current" }, so window/document/
  * Services are this window's.
  *
@@ -14,7 +15,7 @@
  * containment come from the platform rather than a hand-rolled overlay. Only
  * features with a real pref are wired (aki-panel-toggles.mjs); Booster, TL;DR
  * and Ghost space are deferred, not faked. The "Open" action rows and the
- * "Settings > Aki" link land in increment 2.
+ * "Open Settings" link land in increment 2.
  *
  * STATUS: written against this tree's Zen APIs; needs a build to verify.
  */
@@ -152,12 +153,12 @@ class AkiPanelController {
     }
     card.appendChild(body);
 
-    // footer (pinned): a real link to Settings. There is no dedicated Aki pane
-    // yet, so this opens Settings via the same call cmd_akiOpenSettings uses
-    // (openPreferences with no arg provably resolves — no silent #pane redirect).
+    // footer (pinned): a plain "Open Settings" link. There is no dedicated Aki
+    // settings pane in v2.0 (it's v2.0.1), so the label is honest — it opens
+    // Settings via the same call cmd_akiOpenSettings uses (openPreferences with
+    // no arg provably resolves — no silent #pane redirect).
     const foot = this.#h("div", "pn-foot");
-    foot.appendChild(this.#h("span", null, {}, "The same controls live in "));
-    const link = this.#h("a", "pn-link", { href: "#", role: "link", tabindex: "0" }, "Settings \u203A Aki");
+    const link = this.#h("a", "pn-link", { href: "#", role: "link", tabindex: "0", title: "Open Settings" }, "Open Settings");
     const openSettings = () => {
       try {
         window.openPreferences();
@@ -177,7 +178,6 @@ class AkiPanelController {
       }
     });
     foot.appendChild(link);
-    foot.appendChild(this.#h("span", null, {}, "."));
     card.appendChild(foot);
 
     panel.appendChild(card);

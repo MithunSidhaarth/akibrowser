@@ -5,7 +5,7 @@
 /**
  * Pure descriptor + state mapping for the Aki panel's toggles. No chrome
  * dependencies (no Services, no DOM), so it unit-tests in node and is reused
- * by the Settings > Aki pane (increment 2) — the list is built once.
+ * by a future Settings > Aki pane (v2.0.1) — the list is built once.
  *
  * ONLY features with a real backing pref are here. Booster, TL;DR and Ghost
  * space have no pref in prefs/zen yet, so they are intentionally ABSENT rather
