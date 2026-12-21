@@ -127,3 +127,11 @@
   value: true
 - name: aki.design.site-tint
   value: true
+
+## ---------------------------------------------------------------- rail
+# The Rail (v2 layout, src/aki/v2/aki-rail.css): the collapsed sidebar becomes
+# a 56px rail with one gliding highlight and a 3px space-colour edge.
+# Off until a real build confirms it (no dropped frames, no overlap at
+# 125/150%); then flip to true in its own one-line commit.
+- name: aki.v2.rail
+  value: false
