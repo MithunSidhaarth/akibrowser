@@ -92,12 +92,17 @@
       h.addEventListener("click", () => { if (!s.sample && !s.active) L.switchSpace(s); });
       c.appendChild(h);
 
-      const st = W.el("div", "stat");
-      const cell = (v, k) => { const d = W.el("div"); d.append(W.el("b", null, String(v)), W.el("span", null, k)); st.appendChild(d); };
-      cell(s.sample ? "—" : own.length, "open");
-      cell(s.sample ? "—" : own.filter((t) => t.resting).length, "resting");
-      cell(s.sample ? "—" : own.filter((t) => t.playing).length, "playing");
-      c.appendChild(st);
+      // Stat row only when the space actually has tabs; an empty column stays
+      // calm (no 0/0/0 grid). resting/playing are subsets of open, so own.length
+      // being 0 means all three are 0.
+      if (own.length) {
+        const st = W.el("div", "stat");
+        const cell = (v, k) => { const d = W.el("div"); d.append(W.el("b", null, String(v)), W.el("span", null, k)); st.appendChild(d); };
+        cell(own.length, "open");
+        cell(own.filter((t) => t.resting).length, "resting");
+        cell(own.filter((t) => t.playing).length, "playing");
+        c.appendChild(st);
+      }
 
       const pl = W.el("div", "pins");
       (pins[keyOf(s)] || []).forEach((p, i) => {

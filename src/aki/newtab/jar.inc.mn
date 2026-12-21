@@ -12,6 +12,7 @@
         content/browser/aki-newtab/aki-start-data.js                            (../../aki/newtab/aki-start-data.js)
         content/browser/aki-newtab/aki-tokens.css                               (../../aki/newtab/aki-tokens.css)
         content/browser/aki-newtab/aki-theme-init.js                            (../../aki/newtab/aki-theme-init.js)
+        content/browser/aki-newtab/aki-mark.svg                                 (../../aki/newtab/aki-mark.svg)
         content/browser/aki-newtab/aki-wordmark.svg                             (../../aki/newtab/aki-wordmark.svg)
         content/browser/aki-newtab/aki-wordmark-white.svg                       (../../aki/newtab/aki-wordmark-white.svg)
         content/browser/aki-newtab/aki-search.js                                (../../aki/newtab/aki-search.js)
