@@ -145,7 +145,11 @@
       box-sizing: border-box;
       border-radius: var(--aki-r-md, 10px);
       /* --space-edge: 3px. A logical side, so it follows RTL. */
-      border-inline-start: 3px solid var(--aki-active-space-color, var(--aki-dawn-accent, #ff9e7a));
+      /* AA-clamped edge colour (AkiDesign sets --aki-active-space-edge to a
+         3:1 copy of the space colour); fall back to the raw colour, the dawn
+         accent, then the brand coral token. */
+      border-inline-start: 3px solid
+        var(--aki-active-space-edge, var(--aki-active-space-color, var(--aki-dawn-accent, var(--aki-dawn-coral))));
       background: var(--aki-surface-2, color-mix(in srgb, currentColor 9%, transparent));
       transform: translateY(calc(var(--aki-space-index, 0) * 36px));
       transition: transform 360ms cubic-bezier(.16, 1, .3, 1); /* --dur-slow, --ease-out */
