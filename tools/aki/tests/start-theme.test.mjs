@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import {
   validateStartTheme, clampNumber, contrastRatio, clampAccentToAA,
   DEFAULTS, THEMES, WIDGET_KEYS,
-} from "../validators/start-theme.mjs";
+} from "../../../src/zen/aki-v2/aki-start-theme-validator.mjs";
 
 // ---- ACCEPT (A1–A7) -------------------------------------------------------
 

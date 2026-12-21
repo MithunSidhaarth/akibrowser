@@ -1,0 +1,19 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Start-theme MCP (W7b). Lets an AI assistant restyle ONLY the start page over a
+# loopback server, four tools, bearer token, per-connection approval. See
+# docs/upgrade/research/v2/start-theme-mcp.md for the threat model.
+
+# OFF by default: no socket exists until the user flips this in Settings.
+# Turning it off closes the socket (not "refuse requests").
+- name: aki.newtab.mcp.enabled
+  value: false
+
+# The one pref the validated theme is persisted to (JSON string, <=4 KB). The
+# start page re-validates it on read. Empty = defaults. NOT added to
+# services.sync.prefs.sync on purpose: a synced hostile theme is in the threat
+# model, so this stays device-local.
+- name: aki.newtab.start-theme
+  value: ""

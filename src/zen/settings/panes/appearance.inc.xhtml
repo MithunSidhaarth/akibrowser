@@ -210,6 +210,28 @@
               </html:div>
             </html:div>
           </html:div>
+
+          <!-- Let an AI assistant restyle ONLY the start page, over a loopback
+               MCP server. OFF by default: the toggle is the single switch the
+               spec asks for. The endpoint + Copy-token + active-connections UI
+               below is populated at runtime by the parent module (build-only,
+               Designer-paired); it stays empty until the build wires it. -->
+          <html:div id="aki-settings-mcp-group" class="zen-settings-group">
+            <html:h2 data-l10n-id="aki-settings-mcp-header"/>
+            <html:div class="zen-settings-card">
+              <html:div class="zen-settings-row zen-settings-toggle-row">
+                <html:div class="zen-settings-row-text">
+                  <html:span id="aki-settings-mcp-label" data-l10n-id="aki-settings-mcp"/>
+                  <html:span class="zen-settings-row-description" data-l10n-id="aki-settings-mcp-description"/>
+                </html:div>
+                <html:moz-toggle class="zen-settings-toggle" data-pref="aki.newtab.mcp.enabled" aria-labelledby="aki-settings-mcp-label"/>
+              </html:div>
+              <!-- Filled by the build-time controller when the switch is on:
+                   the 127.0.0.1 endpoint, a Copy-token button, and the active
+                   connections with Revoke. Empty otherwise. -->
+              <html:div id="aki-settings-mcp-detail" hidden="hidden"/>
+            </html:div>
+          </html:div>
 #ifdef XP_WIN
           <html:div id="zen-settings-backdrop-group" class="zen-settings-group">
             <html:h2 data-l10n-id="zen-settings-window-backdrop-header"/>

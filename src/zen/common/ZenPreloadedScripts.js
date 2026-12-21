@@ -143,6 +143,19 @@
     }
   }
 
+  // Aki: start-theme MCP server — a parent-process singleton, OFF by default.
+  // init() wires the enable pref and opens the loopback socket only when the
+  // user turns it on; the shell's _wired guard makes the per-window call
+  // idempotent (one socket across all windows). Needs a build to verify.
+  try {
+    const { AkiStartThemeMcp } = ChromeUtils.importESModule(
+      "resource:///modules/aki/AkiStartThemeMcp.sys.mjs"
+    );
+    AkiStartThemeMcp.init();
+  } catch (e) {
+    console.error("Aki: start-theme MCP init failed", e);
+  }
+
   // Aki: design features (dawn palette, floating canvas, spring motion) and
   // the Sleep Saver. Both are per-window controllers that need gBrowser and
   // gZenWorkspaces, so they load once the window has finished starting up.
