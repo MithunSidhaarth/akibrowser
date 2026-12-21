@@ -40,6 +40,26 @@ import {
 
 const kPresetPref = "aki.customize.preset";
 
+// Roving tabindex for a radiogroup: mark the matching control checked and the
+// only tab stop; if none matches (e.g. a custom accent the picker can't name),
+// leave the FIRST control focusable so the group still has a tab stop (#6 —
+// an empty radiogroup with every tabIndex -1 is unreachable by keyboard).
+function roveTabindex(controls, isOn) {
+  let any = false;
+  for (const c of controls) {
+    const on = isOn(c);
+    c.classList.toggle("on", on);
+    c.setAttribute("aria-checked", String(on));
+    c.tabIndex = on ? 0 : -1;
+    if (on) {
+      any = true;
+    }
+  }
+  if (!any && controls[0]) {
+    controls[0].tabIndex = 0;
+  }
+}
+
 export class ZenSettingsCustomize {
   #root = null;
   #controls = new Map(); // dialId -> { setSelected(optionId), reset }
@@ -170,6 +190,20 @@ export class ZenSettingsCustomize {
       card.addEventListener("click", () => this.#choosePreset(id));
       presets.appendChild(card);
     }
+    // #6: arrow-key navigation across the preset radiogroup.
+    presets.addEventListener("keydown", e => {
+      const delta = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!delta) {
+        return;
+      }
+      const cards = [...presets.querySelectorAll(".aki-customize-preset")];
+      const next = cards[cards.indexOf(document.activeElement) + delta];
+      if (next) {
+        e.preventDefault();
+        next.focus();
+        this.#choosePreset(next.dataset.preset);
+      }
+    });
     this.#presets = presets;
 
     this.#root.append(head, lede, presets);
@@ -237,14 +271,7 @@ export class ZenSettingsCustomize {
     });
     return {
       node: group,
-      setSelected: optionId => {
-        for (const seg of segs) {
-          const on = seg.dataset.option === optionId;
-          seg.classList.toggle("on", on);
-          seg.setAttribute("aria-checked", String(on));
-          seg.tabIndex = on ? 0 : -1;
-        }
-      },
+      setSelected: optionId => roveTabindex(segs, seg => seg.dataset.option === optionId),
     };
   }
 
@@ -265,16 +292,21 @@ export class ZenSettingsCustomize {
       group.appendChild(sw);
       return sw;
     });
+    // #6: the accent swatches need the same arrow-key navigation the segments
+    // have, or the dial is unreachable/uncontrollable by keyboard.
+    group.addEventListener("keydown", e => {
+      const delta = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const i = swatches.indexOf(document.activeElement);
+      const next = swatches[i + delta];
+      if (delta && next) {
+        e.preventDefault();
+        next.focus();
+        this.#chooseOption(d.id, next.dataset.option);
+      }
+    });
     return {
       node: group,
-      setSelected: optionId => {
-        for (const sw of swatches) {
-          const on = sw.dataset.option === optionId;
-          sw.classList.toggle("on", on);
-          sw.setAttribute("aria-checked", String(on));
-          sw.tabIndex = on ? 0 : -1;
-        }
-      },
+      setSelected: optionId => roveTabindex(swatches, sw => sw.dataset.option === optionId),
     };
   }
 
@@ -311,12 +343,11 @@ export class ZenSettingsCustomize {
       });
     }
 
-    // Preset cards: selected only when nothing is edited.
-    for (const card of this.#presets.querySelectorAll(".aki-customize-preset")) {
-      const on = card.dataset.preset === preset && !edited.length;
-      card.classList.toggle("on", on);
-      card.setAttribute("aria-checked", String(on));
-    }
+    // Preset cards: selected only when nothing is edited. Roving tabindex so
+    // the group is one tab stop with arrow nav (and still reachable when
+    // "edited" leaves no card checked).
+    const cards = [...this.#presets.querySelectorAll(".aki-customize-preset")];
+    roveTabindex(cards, card => card.dataset.preset === preset && !edited.length);
 
     // Dials: selected option + reset visibility (only dials the preset sets
     // and that currently differ from it).
