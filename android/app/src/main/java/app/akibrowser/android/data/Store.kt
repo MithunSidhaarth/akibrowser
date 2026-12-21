@@ -56,6 +56,12 @@ class Store(context: Context) {
         private set
     var autoSpaces by mutableStateOf(p.getBoolean("autoSpaces", true))
         private set
+    /** "system" (follow the phone), "light" or "dark". */
+    var themeMode by mutableStateOf(p.getString("themeMode", "system") ?: "system")
+        private set
+    /** Accent name; the ui layer maps it to a colour. Empty falls back to the default. */
+    var accent by mutableStateOf(p.getString("accent", "") ?: "")
+        private set
     var workStart by mutableIntStateOf(p.getInt("workStart", 9))
         private set
     var workEnd by mutableIntStateOf(p.getInt("workEnd", 18))
@@ -88,6 +94,8 @@ class Store(context: Context) {
     @JvmName("saveEngine") fun setEngine(v: SearchEngine) { engine = v; p.edit().putString("engine", v.name).apply() }
     @JvmName("saveSuggestions") fun setSuggestions(v: Boolean) { suggestions = v; p.edit().putBoolean("suggestions", v).apply() }
     @JvmName("saveAutoSpaces") fun setAutoSpaces(v: Boolean) { autoSpaces = v; p.edit().putBoolean("autoSpaces", v).apply() }
+    @JvmName("saveThemeMode") fun setThemeMode(v: String) { themeMode = v; p.edit().putString("themeMode", v).apply() }
+    @JvmName("saveAccent") fun setAccent(v: String) { accent = v; p.edit().putString("accent", v).apply() }
     fun setWorkHours(start: Int, end: Int) { workStart = start; workEnd = end; p.edit().putInt("workStart", start).putInt("workEnd", end).apply() }
     @JvmName("saveWorkWeekdaysOnly") fun setWorkWeekdaysOnly(v: Boolean) { workWeekdaysOnly = v; p.edit().putBoolean("workWeekdaysOnly", v).apply() }
     fun setSpace(v: String) { currentSpace = v; p.edit().putString("space", v).apply() }

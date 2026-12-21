@@ -109,7 +109,7 @@ fun Search(app: AkiApp, ui: Ui, onGo: (String) -> Unit, onVoice: () -> Unit) {
                 BasicTextField(
                     value = field, onValueChange = { field = it }, singleLine = true,
                     textStyle = TextStyle(color = Aki.Ink, fontSize = 17.sp),
-                    cursorBrush = SolidColor(Aki.D2),
+                    cursorBrush = SolidColor(Aki.accentColor),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
                     keyboardActions = KeyboardActions(onGo = { onGo(q) }),
                     modifier = Modifier.weight(1f).padding(horizontal = 12.dp).focusRequester(focus),
