@@ -193,5 +193,5 @@ export function ui(win) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
   }
 
-  return { h, xul, toast, panel, open, key, menuItem, hostOf, actor, ask, pref, watchPref, svgIcon, doc, win };
+  return { h, xul, toast, panel, open, key, menuItem, hostOf, actor, ask, pref, watchPref, setPref, svgIcon, doc, win };
 }
