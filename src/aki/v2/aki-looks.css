@@ -195,3 +195,64 @@
 :root[aki-line-icons][zen-should-be-dark-mode="true"] :is(#bookmarks-menu-button, #star-button) {
   list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e9e3f4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8L8 11.1 4.6 12.9l.7-3.8L2.5 6.5l3.8-.5z'/%3E%3C/svg%3E") !important;
 }
+
+/* ---- Native (paper/default) chrome in OS dark ---------------------------
+   The default spaces carry no gradient theme, so Zen does NOT set
+   zen-should-be-dark-mode; the chrome is native and follows the OS. In OS
+   dark the sidebar is graphite, so the day ink/pill/icon rules above would be
+   near-invisible (the CEO's no-contrast complaint). Key the night treatment
+   on the REAL brightness (prefers-color-scheme) ONLY when the attribute is
+   absent — a themed space sets it (true/false) and keeps its own rules, so a
+   themed-light space in OS dark is never caught here. */
+@media (prefers-color-scheme: dark) {
+  :root[aki-look="orbit"]:not([zen-should-be-dark-mode]) {
+    --toolbar-color: #ece7f4 !important;
+    --toolbarbutton-icon-fill: #cfc8dc !important;
+    & .tabbrowser-tab[selected] .tab-background {
+      background: rgba(255, 255, 255, 0.08) !important;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
+    }
+    /* A bright 3px dawn carrier is the >=3:1 "selected" marker on graphite.
+       Set an explicit colour: --aki-dawn can be defined-but-transparent (dawn
+       off), and a var fallback only applies when the var is UNSET, so relying
+       on it would leave the carrier invisible. */
+    & .tabbrowser-tab[selected] .tab-background::before {
+      width: 3px !important;
+      background: #ff9e7a !important;
+    }
+    & #urlbar-background {
+      background: #15121d !important;
+      border: 1px solid #332c42 !important;
+    }
+    & :is(#tabs-newtab-button, #vertical-tabs-newtab-button, #new-tab-button) {
+      color: #ece7f4 !important;
+    }
+  }
+  /* Icon-only line icons carry a dark stroke; invert flips them light so they
+     clear 3:1 on the graphite sidebar. One rule covers the set. The new-tab
+     buttons are EXCLUDED — they also carry a text label, and invert would flip
+     that light label back to dark; they get the light-stroke icon directly. */
+  :root[aki-line-icons]:not([zen-should-be-dark-mode]) :is(
+    #back-button, #forward-button, #reload-button, #stop-button,
+    #downloads-button, #unified-extensions-button, #PanelUI-menu-button,
+    #zen-sidebar-toggle-button, #zen-toggle-compact-mode, #home-button,
+    #bookmarks-menu-button, #star-button
+  ) {
+    filter: invert(1) !important;
+  }
+  :root[aki-line-icons]:not([zen-should-be-dark-mode]) :is(#new-tab-button, #tabs-newtab-button, #vertical-tabs-newtab-button) {
+    list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e9e3f4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E") !important;
+  }
+}
+
+/* Native paper chrome in OS light: the selected-tab carrier must be an explicit
+   dark ink (>=3:1 on paper). The day rule above uses var(--aki-dawn-ink), which
+   can resolve light, leaving the carrier — the only clear "selected" marker on
+   a near-white pill — invisible. Native (attribute-absent) spaces only. */
+@media (prefers-color-scheme: light) {
+  :root[aki-look="orbit"]:not([zen-should-be-dark-mode])
+    .tabbrowser-tab[selected] .tab-background::before {
+    width: 3px !important;
+    background: #1d0f17 !important;
+  }
+}
