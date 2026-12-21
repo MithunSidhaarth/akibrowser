@@ -180,6 +180,19 @@
     --aki-wash-x: 100%;
   }
 
+  /* Step Aside still: a frozen snapshot of the page, placed over the card
+     (left/top/width/height set inline from the card's rect by aki-rail.mjs)
+     while the plate slides and the live page reflows underneath. The motion
+     is JS; this only positions and clips the canvas. */
+  .aki-rail-still {
+    position: fixed;
+    z-index: 2; /* above the page card, below the plate */
+    pointer-events: none;
+    border-radius: calc(var(--zen-native-inner-radius) / var(--zen-squircle-value)); /* match the card */
+    overflow: clip;
+    will-change: transform, opacity;
+  }
+
   /* Dawn load line: 2px across the top of a tab's page while it loads.
      aki-rail.mjs sets [aki-load] on that tab's .browserStack:
        start   draw to 72% over 600ms
