@@ -105,6 +105,11 @@
   #main-window {
     --aki-rail-w: 56px;
     --aki-plate-w: 180px;
+    /* Dawn brand gradient constants (the mark's coral -> pink -> violet),
+       named so the load line below carries no raw hex. */
+    --aki-dawn-coral: #ff9e7a;
+    --aki-dawn-pink: #ff7eb0;
+    --aki-dawn-violet: #8d7bff;
   }
 
   #main-window[aki-rail-folded="true"] #zen-workspaces-button {
@@ -210,7 +215,7 @@
     z-index: 1;
     height: 2px;
     pointer-events: none;
-    background: linear-gradient(90deg, #ff9e7a, #ff7eb0 52%, #8d7bff); /* Dawn coral, pink, violet */
+    background: linear-gradient(90deg, var(--aki-dawn-coral), var(--aki-dawn-pink) 52%, var(--aki-dawn-violet));
     transform-origin: 0 50%;
     transform: scaleX(0);
     opacity: 0;
