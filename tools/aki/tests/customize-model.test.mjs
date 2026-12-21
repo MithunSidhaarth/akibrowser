@@ -82,6 +82,15 @@ test("preset values match the Designer's table (default accent is violet)", () =
   assert.equal(PRESETS.roomy.accent, "violet");
   assert.equal(PRESETS.focus.accent, "graphite");
   assert.equal(PRESETS["high-contrast"].accent, "graphite");
+  // #11: high contrast must pin the scheme where its accent is actually
+  // high-contrast. Graphite is 9.26 on light but 4.73 on dark, so the preset
+  // forces light; a static "system" + graphite would be the lowest-contrast
+  // accent whenever the user is in dark mode.
+  assert.equal(PRESETS["high-contrast"].theme, "light");
+  {
+    const g = ACCENTS.find(a => a.id === "graphite");
+    assert.ok(g.ratioLight >= 7, "graphite must be strong contrast on the forced light surface");
+  }
   // Blur is off in every preset (north star: one blur max, default off).
   for (const id of PRESET_IDS) {
     assert.equal(PRESETS[id].blur, false, id);

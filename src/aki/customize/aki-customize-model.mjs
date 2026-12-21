@@ -122,13 +122,20 @@ export const DIALS = [
 // violet links/focus, where Coral would make Zen's primary coral while Aki
 // links stayed violet (incoherent). Quiet's values equal the shipped defaults
 // so a fresh profile reads 0 edited (see prefs/zen/aki-customize-defaults).
-// High contrast forces colours at render time (build-only); it records
-// graphite, the highest-contrast accent.
+//
+// High contrast (#11): graphite's contrast is scheme-inverted — 9.26 on the
+// light surface but only 4.73 on dark (the WORST of the six there; see
+// ACCENTS). A single stored accent therefore can't be high-contrast in both
+// schemes, so the preset must pin one: it forces Light + graphite (9.26), a
+// genuine high-contrast pairing, instead of leaving theme "system" where dark
+// made graphite the lowest-contrast accent. A true forced-colors/
+// prefers-contrast engagement is a render-time lever no dial owns yet —
+// flagged to the Designer, build-only.
 export const PRESETS = {
   quiet: { theme: "system", sidebar: "expanded", compact: false, corners: "soft", blur: false, accent: "violet" },
   focus: { theme: "system", sidebar: "rail", compact: true, corners: "soft", blur: false, accent: "graphite" },
   roomy: { theme: "system", sidebar: "expanded", compact: false, corners: "round", blur: false, accent: "violet" },
-  "high-contrast": { theme: "system", sidebar: "expanded", compact: false, corners: "sharp", blur: false, accent: "graphite" },
+  "high-contrast": { theme: "light", sidebar: "expanded", compact: false, corners: "sharp", blur: false, accent: "graphite" },
 };
 
 export const PRESET_IDS = Object.keys(PRESETS);
