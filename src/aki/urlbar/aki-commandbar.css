@@ -27,8 +27,13 @@
 }
 
 .aki-urlbar-chip[data-active="true"] {
-  background: var(--aki-accent-fill, #17131f);
-  color: var(--aki-on-accent-fill, #fff);
+  /* Quiet selected style (matches the mock's .chip.on): surface-2 + ink text
+     + a stronger border. Deliberately NOT accent-fill — Dawn is an accent,
+     never a fill on a chrome control, and one loud filled chip would compete
+     with the 2px ink edge on the selected result row. One selection language. */
+  background: var(--aki-surface-2);
+  color: var(--aki-text);
+  box-shadow: inset 0 0 0 1px var(--aki-border-strong);
 }
 
 .aki-urlbar-chip:focus-visible {

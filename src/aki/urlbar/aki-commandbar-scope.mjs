@@ -18,7 +18,9 @@ export const SCOPES = ["space", "all", "history"];
 /** The next scope when Tab is pressed; wraps space -> all -> history -> space. */
 export function nextScope(scope) {
   const i = SCOPES.indexOf(scope);
-  return SCOPES[(i + 1 + SCOPES.length) % SCOPES.length || 0] ?? "space";
+  // i is -1 for an unknown scope, so (i+1+len) is always >= len-? and the
+  // modulo always lands on a valid 0..len-1 index (unknown -> "space").
+  return SCOPES[(i + 1 + SCOPES.length) % SCOPES.length];
 }
 
 /** A stored scope value, or "space" for anything unknown (e.g. a removed id). */
