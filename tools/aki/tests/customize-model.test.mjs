@@ -81,15 +81,16 @@ test("preset values match the Designer's table (default accent is violet)", () =
   assert.equal(PRESETS.quiet.accent, "violet");
   assert.equal(PRESETS.roomy.accent, "violet");
   assert.equal(PRESETS.focus.accent, "graphite");
-  assert.equal(PRESETS["high-contrast"].accent, "graphite");
-  // #11: high contrast must pin the scheme where its accent is actually
-  // high-contrast. Graphite is 9.26 on light but 4.73 on dark, so the preset
-  // forces light; a static "system" + graphite would be the lowest-contrast
-  // accent whenever the user is in dark mode.
-  assert.equal(PRESETS["high-contrast"].theme, "light");
+  // #11 (Designer-corrected): high contrast keeps the user's scheme (System)
+  // and uses the scheme-adaptive Ink accent, which clears 7:1 on BOTH
+  // surfaces — not graphite (4.73 on dark) and not a forced Light theme.
+  assert.equal(PRESETS["high-contrast"].theme, "system");
+  assert.equal(PRESETS["high-contrast"].accent, "ink");
   {
-    const g = ACCENTS.find(a => a.id === "graphite");
-    assert.ok(g.ratioLight >= 7, "graphite must be strong contrast on the forced light surface");
+    const ink = ACCENTS.find(a => a.id === "ink");
+    assert.ok(ink, "an ink accent must exist");
+    assert.ok(ink.ratioLight >= 7, "ink must be high-contrast on light");
+    assert.ok(ink.ratioDark >= 7, "ink must be high-contrast on dark");
   }
   // Blur is off in every preset (north star: one blur max, default off).
   for (const id of PRESET_IDS) {
@@ -97,8 +98,8 @@ test("preset values match the Designer's table (default accent is violet)", () =
   }
 });
 
-test("six AA accents, graphite not amber, each with clamped text + ratios", () => {
-  assert.deepEqual(ACCENTS.map(a => a.id), ["coral", "pink", "violet", "cyan", "moss", "graphite"]);
+test("seven AA accents, graphite not amber, each with clamped text + ratios", () => {
+  assert.deepEqual(ACCENTS.map(a => a.id), ["coral", "pink", "violet", "cyan", "moss", "graphite", "ink"]);
   assert.ok(!ACCENTS.some(a => a.id === "amber"));
   for (const a of ACCENTS) {
     assert.match(a.fill, /^#[0-9a-f]{6}$/i, a.id);

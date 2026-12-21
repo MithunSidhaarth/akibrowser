@@ -369,3 +369,4 @@ aki-customize-accent-violet = Violet
 aki-customize-accent-cyan = Cyan
 aki-customize-accent-moss = Moss
 aki-customize-accent-graphite = Graphite
+aki-customize-accent-ink = Ink

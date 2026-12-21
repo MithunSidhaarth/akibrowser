@@ -47,6 +47,11 @@ export const ACCENTS = [
   { id: "cyan", label: "Cyan", fill: "#59d0ff", light: "#357d99", dark: "#59d0ff", ratioLight: 4.62, ratioDark: 10.25 },
   { id: "moss", label: "Moss", fill: "#6aa07a", light: "#558062", dark: "#6aa07a", ratioLight: 4.52, ratioDark: 5.97 },
   { id: "graphite", label: "Graphite", fill: "#4a4553", light: "#4a4553", dark: "#84818a", ratioLight: 9.26, ratioDark: 4.73 },
+  // Ink: the maximum-contrast neutral, resolved to each surface's ink extreme
+  // (near-ink on light, near-white on dark) so it clears 7:1 in BOTH schemes —
+  // what the High-contrast preset needs. Graphite could only lighten to
+  // #84818a (4.73) on dark; Ink's dark text is near-white (15.63).
+  { id: "ink", label: "Ink", fill: "#2a2730", light: "#16131c", dark: "#f0edf5", ratioLight: 18.36, ratioDark: 15.63 },
 ];
 
 // Nine dials in four groups (v2-customize.html). `pref` is the primary backing
@@ -123,19 +128,20 @@ export const DIALS = [
 // links stayed violet (incoherent). Quiet's values equal the shipped defaults
 // so a fresh profile reads 0 edited (see prefs/zen/aki-customize-defaults).
 //
-// High contrast (#11): graphite's contrast is scheme-inverted — 9.26 on the
-// light surface but only 4.73 on dark (the WORST of the six there; see
-// ACCENTS). A single stored accent therefore can't be high-contrast in both
-// schemes, so the preset must pin one: it forces Light + graphite (9.26), a
-// genuine high-contrast pairing, instead of leaving theme "system" where dark
-// made graphite the lowest-contrast accent. A true forced-colors/
-// prefers-contrast engagement is a render-time lever no dial owns yet —
-// flagged to the Designer, build-only.
+// High contrast (#11, Designer-corrected 2026-12-21): a preset must NEVER
+// override the user's dark/light choice — yanking a dark-mode user into a
+// bright window is a worse a11y outcome than the contrast dip. So Theme stays
+// System and the accent is Ink, the scheme-adaptive maximum-contrast neutral
+// (near-ink on light, near-white on dark; ≥7:1 both surfaces). Graphite was
+// wrong here: it could only lighten to #84818a (4.73) on a dark surface — the
+// wrong direction for "high contrast". A real "Increase contrast" lever
+// (scheme-aware border/focus/separator boost) is a follow-up the Designer
+// will spec; it is NOT Gecko forced-colors (that's the OS/user's setting).
 export const PRESETS = {
   quiet: { theme: "system", sidebar: "expanded", compact: false, corners: "soft", blur: false, accent: "violet" },
   focus: { theme: "system", sidebar: "rail", compact: true, corners: "soft", blur: false, accent: "graphite" },
   roomy: { theme: "system", sidebar: "expanded", compact: false, corners: "round", blur: false, accent: "violet" },
-  "high-contrast": { theme: "light", sidebar: "expanded", compact: false, corners: "sharp", blur: false, accent: "graphite" },
+  "high-contrast": { theme: "system", sidebar: "expanded", compact: false, corners: "sharp", blur: false, accent: "ink" },
 };
 
 export const PRESET_IDS = Object.keys(PRESETS);
