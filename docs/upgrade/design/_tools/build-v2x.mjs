@@ -421,13 +421,13 @@ write("v2-customize.html", decided("v2.0 Customisation", `<h1>Customisation</h1>
 
 <h2>What each preset sets</h2>
 ${table(["", "Quiet (default)", "Focus", "Roomy", "High contrast"], [
-  ["Theme", "System", "System", "System", "System, forced-colours aware"],
+  ["Theme", "System", "System", "System", "System (your scheme is kept)"],
   ["Sidebar", "Auto (rail under 1440 px)", "Rail", "Expanded", "Expanded"],
   ["Density", "Comfortable (40)", "Compact (32)", "Roomy (48)", "Comfortable (40)"],
   ["Compact mode", "Off", "On", "Off", "Off"],
   ["Corners", "Soft (10)", "Soft (10)", "Round (14)", "Sharp (6)"],
   ["Blur", "Off", "Off", "Off", "Off"],
-  ["Accent", "Violet", "Graphite", "Violet", "Graphite (ink)"],
+  ["Accent", "Violet", "Graphite", "Violet", "Ink extreme (per scheme)"],
   ["Text size", "100%", "100%", "110%", "125%"],
 ], ["16%", "22%", "20%", "20%", "22%"])}
 
@@ -441,7 +441,7 @@ ${list([
   "<b>Dial count:</b> nine dials in four groups. A tenth needs one removed.",
   "<b>Every dial has a Reset</b> to its preset value; <b>Reset all</b> returns to Quiet. Reset is text, 32 px tall, in the violet accent text token.",
   "<b>Presets are not locks.</b> Edit freely; the heading shows “Focus, edited” and how many changes.",
-  "<b>Contrast cannot be broken.</b> Accent is clamped; High contrast ignores accent and follows forced colours. Corner and density options only use token values.",
+  "<b>Contrast cannot be broken.</b> Accent is clamped to AA. High contrast keeps your light/dark scheme and uses the maximum-contrast ink for that scheme (never forcing light on a dark user); a real forced-colours / increase-contrast boost is a planned follow-up. Corner and density options only use token values.",
   "<b>No colour picker, no hex field, no custom CSS.</b> A custom accent is the one planned exception for later, passing through the same clamp.",
   "<b>Import and export</b> as one JSON file is a later, separate row in General, not here.",
 ])}
