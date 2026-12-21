@@ -216,8 +216,8 @@ only the three branding **asset swaps** below were confirmed in a real runner.
   (motionspec easings/endcard + Dawn Line colours/sweep). `src/aki/launch/`,
   `prefs/zen/aki-launch.yaml`, preview `tools/aki/launch-preview.html`.
   `docs/aki-features.md` §11.
-- **Aki v2 (2026-12-11, written, needs a build; RC1 cut list below)**: 25 v2 items (booster,
-  strict shield, expiring permissions, clean links, no
+- **Aki v2 (2026-12-11, written, needs a build; RC1 cut list below)**: 25 v2 items (volume booster
+  — there is no speed "Booster"; strict shield, expiring permissions, clean links, no
   cookie banners, safe downloads, password health, media hub,
   highlights, shelf, dark everywhere, video tools, snapshots,
   one look + line icons/tint/motion) and
