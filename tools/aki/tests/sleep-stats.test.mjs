@@ -14,6 +14,10 @@ test("unloadPrefCorrection corrects only when enabled and the pref is not true",
   // Feature off -> leave the pref alone even if false.
   assert.deepEqual(unloadPrefCorrection(false, false), { correct: false, warn: false });
   assert.deepEqual(unloadPrefCorrection(false, true), { correct: false, warn: false });
+  // User deliberately set it false: still re-assert the default, but don't warn.
+  assert.deepEqual(unloadPrefCorrection(true, false, true), { correct: true, warn: false });
+  // Upstream override (no user value): warn as before.
+  assert.deepEqual(unloadPrefCorrection(true, false, false), { correct: true, warn: true });
 });
 
 test("estimateSavedMB converts bytes to MB and guards bad input", () => {

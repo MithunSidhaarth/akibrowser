@@ -28,13 +28,18 @@ export function accumulate(state, addMB, todayKey) {
  * — it reads false in real builds (verified over Marionette on build 5826f8f:
  * default branch false, no user value, not locked). So the feature re-asserts
  * it at window init. This decides whether to correct and warn.
- * @param {boolean} enabled   aki.sleep-saver.enabled
- * @param {boolean} unloadOn  effective browser.tabs.unloadOnLowMemory
+ * We only warn in the genuine upstream-override case: if the user set the pref
+ * to false themselves (hasUserValue), that is their choice, not a bug — stay
+ * quiet. The default-branch re-assert still runs (harmless: a user value wins
+ * over it).
+ * @param {boolean} enabled       aki.sleep-saver.enabled
+ * @param {boolean} unloadOn      effective browser.tabs.unloadOnLowMemory
+ * @param {boolean} hasUserValue  user explicitly set browser.tabs.unloadOnLowMemory
  * @returns {{correct: boolean, warn: boolean}}
  */
-export function unloadPrefCorrection(enabled, unloadOn) {
+export function unloadPrefCorrection(enabled, unloadOn, hasUserValue = false) {
   const needed = enabled === true && unloadOn !== true;
-  return { correct: needed, warn: needed };
+  return { correct: needed, warn: needed && !hasUserValue };
 }
 
 /** Human label, e.g. "1.2 GB" or "320 MB". */

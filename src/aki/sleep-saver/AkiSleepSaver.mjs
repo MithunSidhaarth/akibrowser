@@ -73,7 +73,8 @@ class AkiSleepSaverController {
   #ensureUnloadPref() {
     const enabled = Services.prefs.getBoolPref(PREF_ENABLED, true);
     const unloadOn = Services.prefs.getBoolPref(PREF_UNLOAD, false);
-    const { correct, warn } = unloadPrefCorrection(enabled, unloadOn);
+    const hasUserValue = Services.prefs.prefHasUserValue(PREF_UNLOAD);
+    const { correct, warn } = unloadPrefCorrection(enabled, unloadOn, hasUserValue);
     if (correct) {
       Services.prefs.getDefaultBranch("").setBoolPref(PREF_UNLOAD, true);
     }
