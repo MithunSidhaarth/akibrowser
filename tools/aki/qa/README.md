@@ -11,6 +11,10 @@ need a real build — they can't verify anything on their own.
 - **`rail-check.mjs`** — focused checks for the v2 Rail (`aki.v2.rail`): the
   toggle, folded/expanded widths, motion frame-times, the 1440px breakpoint,
   reduced motion.
+- **`upgrade-check.mjs`** + **`upgrade-run.ps1`** — the default-space-fill
+  **upgrade** test: seeds the old 0.35 dawn fill on a profile with the OLD
+  build, then launches the NEW build on a copy and asserts the one-time
+  migration cleared it (see §7).
 
 Both are self-contained (Node's stdlib only, no `npm install`), write a folder
 of output plus a `summary.json`, and keep going when one step fails.
@@ -135,7 +139,33 @@ in private windows).
 prints a `WARN` and sets `ad.filters.low` if it's under that — a sign the filter
 lists didn't load, even though the extension is "running".
 
-## 6. If it won't connect
+## 7. Upgrade test (two builds)
+
+`upgrade-check.mjs` proves the one-time **default-space-fill migration**
+(`ZenSpaceManager#migrateDefaultSpaceFill`, pref
+`aki.spaces.default-fill-migrated`). Old profiles seeded Job/Work/Home with a
+0.35 dawn gradient — the pink sidebar the CEO rejected — and the new build must
+clear that to the empty (paper/graphite) theme once, while leaving any space
+the user themed alone.
+
+The PowerShell wrapper drives both builds and cleans up after itself:
+
+```powershell
+powershell -File upgrade-run.ps1 -NewExe C:\path\to\new\aki.exe -OutDir aki-upgrade-qa
+# -OldExe defaults to the v1.2 test build; override with -OldExe <path>.
+```
+
+It: (1) launches the OLD build, seeds the three defaults with the exact old
+fill + one custom-themed space, quits it **cleanly** so the store flushes;
+(2) copies that profile; (3) launches the NEW build on the copy and asserts —
+pref set, three defaults cleared to empty, chrome reads paper/graphite (chroma
+heuristic + `after-upgrade.png`), custom space untouched. It kills only its own
+PIDs and deletes both profile copies in a `finally`.
+
+The seed shapes are checked against the shipping matcher without a build:
+`node upgrade-check.mjs --selftest`.
+
+## 8. If it won't connect
 
 - "failed to connect" → the build isn't running, or not with `-marionette`.
 - chrome-script errors → you forgot `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`.
