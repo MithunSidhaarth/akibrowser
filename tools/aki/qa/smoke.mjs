@@ -25,6 +25,15 @@ import net from "node:net";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { evaluateAdblock } from "./adblock-verdict.mjs";
+
+// Hostname fragments that mean "an ad/tracking network". Used to assert Aki's
+// own chrome UI makes no such request.
+const AD_UI_DENYLIST = [
+  "doubleclick.net", "googlesyndication.com", "google-analytics.com",
+  "googleadservices.com", "adservice.google.com", "pubmatic.com",
+  "connect.facebook.net", "facebook.com/tr", "adnxs.com", "scorecardresearch.com",
+];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -161,6 +170,18 @@ async function run(m, outDir) {
         .map(a => ({ id: a.id, name: a.name, version: a.version, active: a.isActive })));`);
   });
 
+  // uBO readiness BEFORE the first page load: is the extension running this
+  // early, before newtab / the first external navigation? "Running before the
+  // first nav" is the signal the Reviewer accepted; whether its lists were
+  // fully compiled before the first byte is a race only a real build can prove,
+  // so readyToFilter is left null here (build-verify) rather than faked.
+  await step("adblock-ready", async () => {
+    ad.ready = await m.js(`
+      const { ExtensionParent } = ChromeUtils.importESModule("resource://gre/modules/ExtensionParent.sys.mjs");
+      const ext = ExtensionParent.GlobalManager.getExtension("uBlock0@raymondhill.net");
+      return { beforeFirstLoad: !!ext, readyToFilter: null };`);
+  });
+
   // A new tab the way a user opens one.
   await step("newtab", async () => {
     await m.js(`gBrowser.selectedTab = gBrowser.addTrustedTab(BROWSER_NEW_TAB_URL);`);
@@ -219,8 +240,14 @@ async function run(m, outDir) {
     await m.context("chrome");
     ad.ublock = await m.js(`
       const { ExtensionParent } = ChromeUtils.importESModule("resource://gre/modules/ExtensionParent.sys.mjs");
+      const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
       const ext = ExtensionParent.GlobalManager.getExtension("uBlock0@raymondhill.net");
-      return { running: !!ext, uuid: ext?.uuid ? 'set' : null, privateAllowed: ext?.privateBrowsingAllowed };`);
+      return AddonManager.getAddonByID("uBlock0@raymondhill.net").then(a => ({
+        running: !!ext,
+        uuid: ext?.uuid ? 'set' : null,
+        privateAllowed: ext?.privateBrowsingAllowed,
+        addon: a ? { isActive: a.isActive, userDisabled: a.userDisabled, appDisabled: a.appDisabled } : null,
+      }));`);
   });
 
   await step("adblock-requests", async () => {
@@ -297,6 +324,42 @@ async function run(m, outDir) {
     }
     if (networkFilters == null && cosmeticFilters == null) {
       throw new Error("could not read filter counts from the dashboard (see ad.filters.raw)");
+    }
+  });
+
+  // No ad in Aki's own UI: the start page and Settings are chrome:// and must
+  // make zero ad-network requests. Navigate to each, read resource URLs + any
+  // iframe[src], match against the denylist.
+  await step("adblock-aki-ui", async () => {
+    const hits = [];
+    for (const url of ["about:newtab", "about:preferences"]) {
+      await m.context("chrome");
+      await m.js(`gBrowser.selectedTab = gBrowser.addTrustedTab(arguments[0]);`, [url]);
+      await sleep(2500);
+      await m.context("content");
+      const found = await m.js(
+        `const deny = arguments[0];
+         const urls = performance.getEntriesByType('resource').map(e => e.name);
+         for (const f of document.querySelectorAll('iframe[src]')) urls.push(f.src);
+         return urls.filter(u => deny.some(d => u.includes(d)));`,
+        [AD_UI_DENYLIST]
+      );
+      hits.push(...(found || []));
+    }
+    ad.ownUI = { adHits: hits.length, samples: hits.slice(0, 8) };
+  });
+
+  // Turn every collected ad-block fact into a hard pass/fail. THIS is what
+  // makes the smoke pass exit nonzero when ad-blocking is broken (QA-1): the
+  // collection steps above only gather data, this one is the gate.
+  await step("adblock-verdict", async () => {
+    const v = evaluateAdblock(ad);
+    ad.verdict = v;
+    for (const w of v.warnings) {
+      console.log(`WARN  ad-block: ${w.code} — ${w.detail}`);
+    }
+    if (!v.ok) {
+      throw new Error("ad-block FAILED: " + v.failures.map(f => `${f.code} (${f.detail})`).join("; "));
     }
   });
 

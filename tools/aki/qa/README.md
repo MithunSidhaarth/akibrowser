@@ -7,7 +7,15 @@ need a real build — they can't verify anything on their own.
 - **`smoke.mjs`** — whole-browser smoke pass: screenshots (startup, new tab, the
   four start themes, light/dark, Settings, a private window), the facts worth
   having when hunting a bug (app info, startup timing, tabs, workspaces,
-  add-ons, Aki/Zen console errors), and an ad-block check.
+  add-ons, Aki/Zen console errors), and an **ad-block gate**. The gate exits
+  **nonzero** (fails the run) if uBlock Origin is off or disabled, not allowed
+  in private windows, the filter lists didn't load (< 20k network filters),
+  any of the four ad hosts is reachable, the control host is unreachable, uBO
+  wasn't ready before the first load, or an ad appears in Aki's own UI — so the
+  pass can be trusted as ad-block sign-off. The pass/fail logic is pure
+  (`adblock-verdict.mjs`) and unit-tested (`tools/aki/tests/adblock-verdict.test.mjs`).
+  Not covered: filter-list auto-update over time (a behavioural/time test, not a
+  one-shot smoke check).
 - **`rail-check.mjs`** — focused checks for the v2 Rail (`aki.v2.rail`): the
   toggle, folded/expanded widths, motion frame-times, the 1440px breakpoint,
   reduced motion.
