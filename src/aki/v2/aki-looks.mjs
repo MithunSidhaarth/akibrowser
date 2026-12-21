@@ -40,7 +40,10 @@ export function initLooks(U, bus) {
     const icon = gBrowser.selectedTab?.querySelector(".tab-icon-image");
     const src = icon?.src;
     if (!src) {
-      root.style.setProperty("--aki-site-tint", `rgb(${siteTint(null).join(",")})`);
+      // No site colour (new tab, blank page): clear the override so the CSS
+      // default (--aki-site-tint: var(--zen-primary-color)) shows the active
+      // space's own accent as a whisper, instead of a fixed dawn pink.
+      root.style.removeProperty("--aki-site-tint");
       return;
     }
     const img = new win.Image();
@@ -50,9 +53,14 @@ export function initLooks(U, bus) {
         ctx.clearRect(0, 0, 16, 16);
         ctx.drawImage(img, 0, 0, 16, 16);
         const rgb = averageColor(ctx.getImageData(0, 0, 16, 16).data);
-        root.style.setProperty("--aki-site-tint", `rgb(${siteTint(rgb).join(",")})`);
+        // No usable colour → fall back to the space accent (CSS default).
+        if (rgb) {
+          root.style.setProperty("--aki-site-tint", `rgb(${siteTint(rgb).join(",")})`);
+        } else {
+          root.style.removeProperty("--aki-site-tint");
+        }
       } catch (e) {
-        root.style.setProperty("--aki-site-tint", `rgb(${siteTint(null).join(",")})`);
+        root.style.removeProperty("--aki-site-tint");
       }
     };
     img.src = src;
