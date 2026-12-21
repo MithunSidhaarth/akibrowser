@@ -209,6 +209,17 @@ class ZenStartup {
       seenVersion = 1;
     }
     if (seenVersion < kAkiWelcomeVersion) {
+      // Aki: a profile that has already seen ANY prior welcome version has
+      // already been seeded (the "aki basics" folder + essentials). When we
+      // replay the welcome for a NEW version, mark it already-seeded so
+      // #applyChoices() skips re-seeding and does not add another folder
+      // (the duplicate-folder bug). A brand-new profile has seenVersion 0 and
+      // stays unseeded, so it seeds exactly once. The seen pref itself is set
+      // true before the welcome even loads, so it cannot tell these apart;
+      // seenVersion (read here, before we overwrite it) can.
+      if (seenVersion > 0) {
+        Services.prefs.setBoolPref("aki.welcome.seeded", true);
+      }
       Services.prefs.setBoolPref(kWelcomeScreenSeenPref, false);
       Services.prefs.setIntPref(kAkiWelcomeVersionPref, kAkiWelcomeVersion);
     }
