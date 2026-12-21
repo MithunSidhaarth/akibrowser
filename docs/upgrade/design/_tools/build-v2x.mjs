@@ -93,9 +93,81 @@ const tipStrip = (t) => `<div class="rxstrip" data-theme="${t}" style="padding-r
 const dotsState = (t) => `<div class="rxdt" data-theme="${t}" style="padding:var(--s-4);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg)"><span class="d"><i style="background:#b87063"></i></span><span class="d h"><i style="background:#9f7d4b"></i></span><span class="d"><i style="background:#5a8a9b"></i></span></div>`;
 const privStrip = `<div class="rxstrip" data-theme="private" style="width:72px"><div class="rxnl" style="margin:-4px 0 var(--s-2)"></div><span class="rxb" style="background:var(--surface-2);color:var(--text)">${ic("private", 18)}</span><span class="rxb">${ic("plus", 18)}</span></div>`;
 
+// ---------- 1b. THE PAGE STEPS BACK (Step Aside) ----------
+// Schematic, deterministic 560x300 window so the audit never depends on measured widths.
+// rail 60, inset 10, plate 180. Wide card 70..550 (width 480). Narrow card 250..550 (width 300).
+// The real reflow is hidden under a frozen "print" and shown once as a dissolve at rest.
+const SBPAGE = `<div class="sbpg"><div class="sbt"></div><p class="sbpar">The page keeps its own layout while it moves. Only when it reaches the narrower slot does the text rewrap, once, under cover \u2014 so you never watch it reflow line by line as the panel slides.</p><div class="sbrow"><i></i><i></i><i></i></div><p class="sbpar">Its right edge is the one edge that never moves, so the page both slides and gets narrower from a single pair of transforms.</p></div>`;
+const stepBack = (t, id) => `<div class="sb" id="${id}" data-theme="${t}" data-state="folded">
+ <div class="sbwin">
+  <div class="sbrail">${["sidebar", "briefcase", "code", "house", "settings", "plus"].map((i, k) => `<span class="sbb${k === 2 ? " on" : ""}">${ic(i, 16)}</span>`).join("")}</div>
+  <div class="sbplate"><div class="sbph"><b>Work</b></div>${["Sprint board", "Pull request 14", "Build log"].map((x, k) => `<div class="sbtr${k === 1 ? " on" : ""}">${ic("globe", 13)}${x}</div>`).join("")}<span class="sbseam"></span></div>
+  <div class="sblive">${SBPAGE}</div>
+  <div class="sbstage"><div class="sbrclip"><div class="sbeclip"><div class="sbprint" aria-hidden="true">${SBPAGE}</div></div></div></div>
+ </div></div>`;
+const SB_CSS = `
+.sb{--rail:60px;--plate:180px}
+.sbwin{position:relative;width:560px;max-width:100%;height:300px;border-radius:var(--r-lg);overflow:hidden;background:var(--bg);border:1px solid var(--border);isolation:isolate;font-size:var(--t-xs);color:var(--text)}
+.sbrail{position:absolute;z-index:4;left:0;top:0;bottom:0;width:var(--rail);display:flex;flex-direction:column;align-items:center;gap:var(--s-2);padding:var(--s-4) 0;background:var(--surface);border-right:1px solid var(--border)}
+.sbb{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-md);color:var(--text-muted)} .sbb.on{color:var(--text);background:var(--surface-2);box-shadow:inset 3px 0 0 ${SPC[1]}}
+.sbplate{position:absolute;z-index:3;left:var(--rail);top:0;bottom:0;width:var(--plate);padding:var(--s-4) var(--s-3);background:var(--surface);border-right:1px solid var(--border);transform:translateX(-100%);display:grid;align-content:start;gap:var(--s-2)}
+.sbph{height:28px;display:flex;align-items:center;padding:0 var(--s-3);color:var(--text)} .sbph b{font-weight:var(--w-medium);font-size:var(--t-sm)}
+.sbtr{display:flex;align-items:center;gap:var(--s-3);height:30px;padding:0 var(--s-3);border-radius:var(--r-sm);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sbtr.on{background:var(--bg);color:var(--text);box-shadow:inset 2px 0 0 var(--text)}
+.sbseam{position:absolute;right:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:linear-gradient(180deg,var(--dawn-coral),var(--dawn-pink) 52%,var(--dawn-violet));opacity:0}
+.sbcard{border-radius:var(--r-md);overflow:hidden;background:var(--surface);box-shadow:0 1px 2px rgba(90,40,30,.10),0 12px 32px rgba(90,40,30,.16)}
+[data-theme=dark] .sbcard,[data-theme=dark] .sblive,[data-theme=dark] .sbeclip{--sh:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.45)}
+.sblive{position:absolute;z-index:1;top:10px;bottom:10px;left:70px;right:10px;border-radius:var(--r-md);overflow:hidden;background:var(--surface);box-shadow:var(--sh,0 1px 2px rgba(90,40,30,.10),0 12px 32px rgba(90,40,30,.16))}
+.sb[data-state=open] .sblive{left:250px}
+.sbstage{position:absolute;z-index:2;inset:0;pointer-events:none;transform-origin:400px 150px;display:none}
+.sbrclip{position:absolute;left:0;right:10px;top:0;bottom:0;overflow:hidden}
+.sbeclip{position:absolute;top:10px;bottom:10px;left:70px;width:480px;border-radius:var(--r-md);overflow:hidden;background:var(--surface);box-shadow:var(--sh,0 1px 2px rgba(90,40,30,.10),0 12px 32px rgba(90,40,30,.16))}
+.sbprint{position:absolute;top:0;bottom:0;left:0;width:480px}
+.sbpg{height:100%;padding:var(--s-5);display:grid;align-content:start;gap:var(--s-4);box-sizing:border-box}
+.sbt{height:14px;width:40%;border-radius:4px;background:var(--surface-2)}
+.sbpar{margin:0;font-size:var(--t-xs);line-height:1.5;color:var(--text-muted)}
+.sbrow{display:flex;gap:var(--s-3)} .sbrow i{flex:1;height:44px;border-radius:var(--r-sm);background:var(--surface-2)}
+@media (prefers-reduced-motion:reduce){.sbseam{display:none}}
+`;
+const SB_JS = `<script>
+(function(){
+ var EO="cubic-bezier(.16,1,.3,1)",EI="cubic-bezier(.7,0,.84,0)";
+ var rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function go(sb,open){
+  if(sb.dataset.busy)return;
+  var plate=sb.querySelector(".sbplate"),stage=sb.querySelector(".sbstage"),eclip=sb.querySelector(".sbeclip"),print=sb.querySelector(".sbprint"),seam=sb.querySelector(".sbseam");
+  if(rm){sb.dataset.state=open?"open":"folded";plate.style.transform=open?"translateX(0)":"translateX(-100%)";return;}
+  sb.dataset.busy="1";
+  // Capture: freeze the print at the layout we are about to leave, over its current slot.
+  if(open){eclip.style.left="70px";eclip.style.width="480px";print.style.width="480px";}
+  else{eclip.style.left="250px";eclip.style.width="300px";print.style.width="300px";}
+  eclip.style.transform="translateX(0)";print.style.transform="translateX(0)";stage.style.transform="scale(1)";stage.style.display="block";
+  // Commit the real layout once, underneath, before any frame paints the move.
+  sb.dataset.state=open?"open":"folded";
+  var dur=open?360:220,ease=open?EO:EI,dx=open?180:-180;
+  var A=[];
+  A.push(plate.animate([{transform:open?"translateX(-100%)":"translateX(0)"},{transform:open?"translateX(0)":"translateX(-100%)"}],{duration:dur,easing:ease,fill:"both"}));
+  A.push(eclip.animate([{transform:"translateX(0)"},{transform:"translateX("+dx+"px)"}],{duration:dur,easing:ease,fill:"both"}));
+  A.push(print.animate([{transform:"translateX(0)"},{transform:"translateX("+(open?-90:90)+"px)"}],{duration:dur,easing:ease,fill:"both"}));
+  if(open)A.push(stage.animate([{transform:"scale(1)",offset:0},{transform:"scale(.985)",offset:.1},{transform:"scale(.9935)",offset:.3},{transform:"scale(.9994)",offset:.611},{transform:"scale(1)",offset:1}],{duration:dur,easing:"linear",fill:"both"}));
+  if(open)A.push(seam.animate([{opacity:0,offset:0},{opacity:.6,offset:.2},{opacity:.6,offset:.35},{opacity:0,offset:.7},{opacity:0,offset:1}],{duration:dur,easing:"linear",fill:"both"}));
+  // The print holds opaque over the committed page, then dissolves once at rest: the only moment the reflow shows.
+  var hold=open?.611:.636;
+  var fade=print.animate([{opacity:1,offset:0},{opacity:1,offset:hold},{opacity:0,offset:1}],{duration:dur,easing:"linear",fill:"both"});
+  A.push(fade);
+  fade.finished.then(function(){A.forEach(function(a){a.cancel();});plate.style.transform=open?"translateX(0)":"translateX(-100%)";stage.style.display="none";print.style.transform="";eclip.style.transform="";seam.style.opacity="";delete sb.dataset.busy;},function(){delete sb.dataset.busy;});
+ }
+ document.querySelectorAll("[data-step]").forEach(function(b){b.addEventListener("click",function(){var sb=document.getElementById(b.dataset.step);go(sb,sb.dataset.state!=="open");});});
+})();
+</script>`;
+
 write("v2-rail.html", decided("v2.0 The Rail", `<h1>The Rail</h1>
 <p class="lede">Concept A as a finished experience. The CEO approved the layout; this page is how it moves, how it looks in every state, and what it will cost to build.</p>
 <div class="rxsig"><b>Signature idea: still at rest, alive on events.</b> Nothing on the rail ever moves on its own. It answers you: a fold, a switch, a page load. Each answer is one compositor-only motion with one job, so it feels calm instead of busy.</div>
+
+<h2>The page steps back</h2>
+<p>When the sidebar opens, the page does not sit still under a panel and it does not rewrap line by line as the panel slides. It <b>steps aside</b>: its left edge rides ten pixels behind the plate while its right edge stays put, so it both moves and gets narrower in one gesture. The new, rewrapped layout is committed once, out of sight, and shown as a single soft dissolve the moment the page settles. Closing is the exhale: the page widens back under the plate as the plate slides home.</p>
+<p class="rxcap" style="margin:0 0 var(--s-3)">Live CSS, not a recording. Open the sidebar and the page steps back into its slot; close it and the page exhales out. The paragraph really rewraps \u2014 but only once, at rest, never during the slide. This is a schematic at a fixed 560\u00d7300 size; the real window measures its own widths on a build.</p>
+<div class="rxpair">${T.map((t, i) => `<div><div style="margin-bottom:var(--s-3)"><button class="rxbtn" data-step="sb${i}">Open / close sidebar</button></div>${stepBack(t, "sb" + i)}</div>`).join("")}</div>
 
 <div class="rxh"><h3>Try it</h3></div>
 <p class="rxcap" style="margin:0 0 var(--s-3)">Live CSS, not a recording. Click a space, open the sidebar, or run a page load. When the plate lands, the page narrows once: that single reflow is the only layout change in the whole rail. Alt+1 to Alt+3 also switches when the window has focus.</p>
@@ -103,12 +175,37 @@ write("v2-rail.html", decided("v2.0 The Rail", `<h1>The Rail</h1>
 
 <h2>The five things that move</h2>
 ${table(["Moment", "What moves", "Duration, easing", "Property"], [
-  ["Fold", "Unfold: the 184 px plate (the real tab list, not a copy) slides out from behind the rail and over the page; when it lands, the page narrows once. Fold: the page widens first, under the plate, then the plate slides away.", "In: 360 ms, ease-out. Out: 220 ms, ease-in", "transform on the plate; one layout commit per fold, at the edge of the motion"],
+  ["Fold, and the page steps back", "Unfold: the plate (the real tab list, not a copy) slides out from behind the rail while the page steps aside into its narrower slot \u2014 left edge 10 px behind the plate, right edge fixed. Fold: the page exhales back to full width as the plate slides home. The rewrap is committed once, under a frozen still of the page, and shown as one dissolve at rest.", "In: 360 ms, ease-out. Out: 220 ms, ease-in", "transform and opacity only; one layout commit per fold, hidden under the still"],
   ["Space switch", "Highlight and its 3 px edge glide to the new space; the wash behind the window cross-fades to its colour.", "360 ms, ease-out", "transform, opacity"],
   ["Space light", "A soft radial wash of the space colour rises from the rail edge into the canvas surround. 7% in light, 6% in dark; the page itself is never tinted.", "360 ms, ease-out", "opacity of three stacked layers"],
   ["Dawn line", "A 2 px line draws across the top of the page while it loads, then fades. It is the load indicator. At rest it is gone.", "Draws to 72% over 600 ms, completes in 140 ms on load, fades over 220 ms", "transform: scaleX, opacity"],
   ["Hover, press", "Cell background and icon colour change. No scale, no bounce.", "140 ms hover, 80 ms press", "background-colour only, on a 32 px cell"],
 ], ["14%", "42%", "24%", "20%"])}
+
+<h2>The step back, layer by layer</h2>
+<p>Exact values for the build. Everything that moves is a <code>transform</code> or an <code>opacity</code>, so it stays on the compositor. The page's real content is never scaled; what scales is the frozen still. Widths below are the schematic 60 + 180; on a build the plate is measured (60 px rail; 186 px default plate on Windows, 230 px on macOS, user-resizable) and every translate uses that one measured number.</p>
+<div class="sub">Open \u2014 360 ms</div>
+${table(["Layer", "Property", "From \u2192 to", "Timing"], [
+  ["Toggle cell", "opacity (fill)", "0 \u2192 1", "80 ms ease-out, on pointer-down \u2014 the under-50 ms answer, before the still is ready"],
+  ["Plate", "transform: translateX", "\u2212100% \u2192 0", "360 ms ease-out"],
+  ["Dawn seam (on the plate edge)", "opacity", "0 \u2192 .6 \u2192 0", "360 ms; peaks 72\u2013126 ms, gone by 252 ms. Open only. A 2 px accent, no blur, no fill"],
+  ["Stage (the still)", "transform: scale", "1 \u2192 .985 \u2192 1", "360 ms; deepest at mid-travel, level on landing. Origin = final card centre. Floor is .985, never below .96"],
+  ["Edge clip (page's left edge)", "transform: translateX", "0 \u2192 +180", "360 ms ease-out. Sits 10 px behind the plate every frame"],
+  ["Still (print)", "transform: translateX", "0 \u2192 \u221290", "360 ms ease-out. Half the edge's travel, so centred content lands where the reflow puts it"],
+  ["Live page", "commit + opacity", "narrow @ 0.001 \u2192 1", "committed at frame 0 under the still; revealed at 220 ms behind the still, still covered"],
+  ["Still (print)", "opacity", "1 \u2192 0", "140 ms, from 220 to 360 ms. The one dissolve \u2014 the only moment the rewrap shows"],
+], ["24%", "20%", "18%", "38%"]).replace("<table>", '<table class="hand">')}
+<div class="sub">Close \u2014 220 ms</div>
+${table(["Layer", "Property", "From \u2192 to", "Timing"], [
+  ["Toggle cell", "opacity (fill)", "1 \u2192 0", "80 ms ease-out"],
+  ["Plate", "transform: translateX", "0 \u2192 \u2212100%", "220 ms ease-in"],
+  ["Stage", "\u2014", "no scale", "nothing comes forward on close, so nothing recedes"],
+  ["Edge clip", "transform: translateX", "0 \u2192 \u2212180", "220 ms ease-in"],
+  ["Still (print)", "transform: translateX", "0 \u2192 +90", "220 ms ease-in. Pre-cut edge strips fill the widening margins"],
+  ["Live page", "commit + opacity", "wide @ 0.001 \u2192 1", "committed at frame 0; revealed ~120 ms, under the still"],
+  ["Still (print)", "opacity", "1 \u2192 0", "80 ms, from 140 to 220 ms \u2014 during the plate's fast exit"],
+], ["24%", "20%", "18%", "38%"])}
+<p class="rxcap">Why a still and not the live page: a page that gets narrower <b>rewraps its text</b>, and no transform can morph one block of wrapped text into another. So the page lays out once, hidden, and a frozen picture of it does the moving. The dissolve at the end is where the old and new wraps cross over \u2014 once, softly, instead of jumping.</p>
 
 <h2>Every state, light and dark</h2>
 <div class="rxmini">
@@ -128,11 +225,13 @@ ${list([
 ${table(["Part", "Spec"], [
   ["Source", "The real Zen sidebar tab list for the active space, shown as an overlay layer. Never a cloned list: one tablist in the accessibility tree, one source of truth."],
   ["Spaces", "Only in the rail. The rail's space cells are Zen's workspace buttons laid out vertically, not new buttons. The plate's header is the active space's name; the horizontal space row is not shown in v2, so there is one switcher on screen."],
-  ["Motion", "Transform on the plate layer only. Zen's own sidebar width and margin transition is switched off in this mode: no animated width, margin or left, anywhere."],
-  ["Unfold", "Slide in over the page, 360 ms ease-out, with a soft shadow while it floats. On <code>transitionend</code>, set Zen's expanded state (<code>zen.view.sidebar-expanded</code>) and drop the shadow. One reflow."],
-  ["Fold", "Clear the expanded state first, so the reflow happens under the plate. Then slide out, 220 ms ease-in."],
-  ["If the commit drops a frame", "If frame capture shows the commit frame over 16 ms on a heavy page, hide it with a snapshot cross-fade (140 ms)."],
-  ["Reduced motion", "No slide. The mode switches in one frame."],
+  ["Motion", "Transform and opacity only, on the plate, the still and its clips. Zen's own sidebar width and margin transition is switched off in this mode: no animated width, margin or left, anywhere. Keep the page's docShell active throughout (do <b>not</b> use <code>zen.glance.deactivate-docshell-during-animation</code>), so it repaints at its new width in time."],
+  ["The still", "Capture the page from its <b>own</b> content global with a null rect: <code>browser.browsingContext.currentWindowGlobal.drawSnapshot(null, devicePixelRatio, bg)</code> \u2014 viewport pixels only, no rounded-corner wedges and no chrome overlays (the pattern already in <code>AkiAI.mjs</code>). Show it through a <code>&lt;canvas&gt;</code> with <code>getContext(\"bitmaprenderer\").transferFromImageBitmap(bitmap)</code>: zero-copy. Do <b>not</b> reuse Glance's PNG round-trip (<code>#imageBitmapToObjectURL</code>) or its rect/zoom math. Size the canvas to the bitmap before the transfer, then <code>bitmap.close()</code> at the end."],
+  ["Unfold", "At frame 0, in one task: mount the still over the page; commit Zen's expanded state (<code>zen.view.sidebar-expanded</code>) with the live page held at <code>opacity:.001</code> so it keeps painting; start every transform on one <code>startTime</code>. The page reflows out of sight for 220 ms, then the still dissolves into it over the last 140 ms. One reflow, never on screen during the slide."],
+  ["Fold", "Same, mirrored, in 220 ms: commit the wide layout under the still, slide the plate home on ease-in, dissolve the still during the fast part of the exit (140\u2013220 ms)."],
+  ["Capture budget", "Start the snapshot speculatively on <code>pointerdown</code> / shortcut <code>keydown</code>. If it has not resolved within ~48 ms, or it rejects, or the tab plays protected (EME) media, or split view / Glance is active, drop to the fallback and close any late bitmap."],
+  ["Fallback", "No still: the plate slides as a raised panel over a still, live page (soft shadow fading in), the layout commits once at the landing (unfold) or at the start under the plate (fold), and the page rewraps in that single frame. One visible reflow, no snapshot."],
+  ["Reduced motion", "No snapshot, no still, no slide. The mode switches in one frame; <code>aria-expanded</code> flips in the same task."],
   ["Keyboard", "The toggle reports <code>aria-expanded</code>. Focus stays on the toggle; Tab moves into the plate."],
 ], ["22%", "78%"]).replace("<table>", '<table class="hand">')}
 
@@ -146,14 +245,20 @@ ${list([
   "<b>Tooltips are labels, not menus.</b> They show the name and the shortcut and nothing else.",
 ])}
 ${needs([
-  "The vertical dot stack and the Windows drag region around it. If it fails, the rail starts below a 28 px drag strip.",
-  "The fold commit: the one reflow when the plate lands must not drop a frame on a heavy page (frame capture). If it does, use the snapshot cross-fade.",
-  "Showing Zen's real tab list as an overlay layer without breaking tab drag-and-drop, tab context menus or Zen's own sidebar code paths.",
-  "The Dawn line as a real load indicator: it needs the tab progress listener; the CSS here only shows the look.",
-  "Everything at 125% and 150% text size on a 1366 px screen.",
+  "<b>Snapshot latency.</b> The page capture is async and runs a content-process paint. Its p95 from pointer-down, on a heavy page (video, a large doc), decides how often the fallback runs. Needs frame capture.",
+  "<b>The still holds 60 fps.</b> No frame over 16 ms while the plate, the clips and the still move, at 1366 and 2560 px and 100/125/150% text. Confirm each animation runs on the compositor.",
+  "<b>Zero jump.</b> Frame \u22121 equals frame 0 (the commit is invisible under the still) and the last frame equals the committed layout. Capture both edges.",
+  "<b>The page repaints in time.</b> Held just under full transparency, Gecko must keep painting the live page so it is reflowed by the 220 ms (open) / ~120 ms (close) reveal. If not, gate the dissolve on the first post-resize paint and accept a small overrun.",
+  "<b>Corners and bitmap.</b> The still's corner clip must match the card's real radius (about 6 px on Windows, not 14, once the squircle divisor is applied) in every look; the bitmap size must equal the browser's device-pixel size at dpr 1/1.25/1.5/2.",
+  "<b>Nothing else moves on commit.</b> Re-key the frame splash to the rail width, and switch Zen's sidebar width/margin transitions off in Rail mode, or the window frame jumps 180 px at frame 0.",
+  "The vertical dot stack and the Windows drag region around it; the Dawn line as a real load indicator (needs the tab progress listener); tab drag-and-drop and context menus over the plate.",
 ])}
-${honesty(["Tab counts in the badge are real counts; the demo uses one sample number.", "The page skeleton is a placeholder, not a screenshot of any site."])}
-${REPLAY}${RAIL_JS}`, BASE + RAIL_CSS));
+${honesty([
+  "The step-back demo is a schematic at a fixed 560\u00d7300 size with placeholder page content, not a screenshot of any site. It uses a static duplicate of its own markup as the \u201cstill\u201d, because a page cannot take a real snapshot; the demo's shadow is one layer, where the build splits it so the right edge stays fixed.",
+  "The demo commits the narrow layout by moving the live layer's left edge (one layout change, under cover) \u2014 the same single reflow the build does when it flips Zen's expanded state.",
+  "Tab counts in the badge are real counts; the demo uses one sample number. The rail skeleton is a placeholder, not a screenshot of any site.",
+])}
+${REPLAY}${RAIL_JS}${SB_JS}`, BASE + RAIL_CSS + SB_CSS));
 
 // ---------- 2. MOMENTS ----------
 const M_CSS = `
