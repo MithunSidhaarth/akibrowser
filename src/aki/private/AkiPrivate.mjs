@@ -8,10 +8,10 @@
  * Imported from ZenPreloadedScripts.js with { global: "current" }. In a normal
  * window this module does nothing.
  *
- * Honesty: the banner never says private tabs are anonymous. The body is the
- * Designer-approved single line (shortened from strings-rc1.md section 7, which
- * wrapped to ~10 lines); it makes only the modest, true claim that private
- * tabs are forgotten on close.
+ * Honesty: the banner never says private tabs are anonymous and keeps the
+ * "not private from sites/network" caveat (the honesty bar outranks brevity).
+ * Two short sentences (~4 lines in the narrow card), shortened from
+ * strings-rc1.md section 7's paragraph, which wrapped to ~10 lines.
  *
  * STATUS: written; needs a build to verify (element ids below are Firefox/Zen's
  * and were not checked against a running window).
@@ -107,7 +107,8 @@ class AkiPrivateController {
     const title = document.createElement("b");
     title.textContent = "Private tabs";
     const body = document.createElement("p");
-    body.textContent = "Private tabs are forgotten when you close them.";
+    body.textContent =
+      "Private tabs are forgotten when you close them. Sites and your network can still see you.";
     const close = document.createElement("button");
     close.type = "button";
     close.setAttribute("aria-label", "Close");
