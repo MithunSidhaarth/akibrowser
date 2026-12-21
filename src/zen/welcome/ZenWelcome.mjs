@@ -382,6 +382,7 @@
       }
       window.removeEventListener("keydown", this.#onKey, true);
       Services.prefs.setBoolPref(kDonePref, true);
+      this.#seedStarterFolder();
       const root = this.#root;
       this.#root = null;
       gZenWorkspaces.reorganizeTabsAfterWelcome();
@@ -403,6 +404,46 @@
         }
       }
       gAdBlocker = undefined;
+    }
+
+    // One "Getting started" folder in the sidebar, created ONCE per profile.
+    // The first run can replay (kAkiWelcomeVersion bump or always-show), so
+    // this is gated on aki.welcome.seeded, set before creating so a replay or
+    // a re-entrant call can't add a second folder. ZenStartup pre-sets the
+    // flag for profiles that already went through an earlier first run, so an
+    // upgrade never surprises an existing user with a folder.
+    //
+    // Contents are lazy tabs to Aki's OWN surfaces only — no partner/ad links,
+    // no placeholders, no dead links. It's a normal folder the user can delete.
+    // Copy ("Getting started" + the item list) is pending Designer confirmation.
+    #seedStarterFolder() {
+      const kSeededPref = "aki.welcome.seeded";
+      if (Services.prefs.getBoolPref(kSeededPref, false)) {
+        return;
+      }
+      Services.prefs.setBoolPref(kSeededPref, true);
+      // Only destinations that exist in the build. Import and keyboard
+      // shortcuts have no standalone page, so they are deliberately left out.
+      const items = [
+        { url: "about:preferences", label: "Settings" },
+        { url: "about:preferences#privacy", label: "What Aki keeps private" },
+      ];
+      const tabs = items.map(({ url, label }) => {
+        const tab = gBrowser.addTrustedTab(url, {
+          inBackground: true,
+          createLazyBrowser: true,
+        });
+        // A lazy tab otherwise shows the raw URL until clicked, and once
+        // loaded both about:preferences URLs resolve to document.title
+        // "Settings" (the #privacy anchor doesn't change the title in Gecko).
+        // An explicit label keeps the folder readable before and after click.
+        gBrowser.setInitialTabTitle(tab, label, { isContentTitle: true });
+        return tab;
+      });
+      gZenFolders.createFolder(tabs, {
+        renameFolder: false,
+        label: "Getting started",
+      });
     }
   }
 

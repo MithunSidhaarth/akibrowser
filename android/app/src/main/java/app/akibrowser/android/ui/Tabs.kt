@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,8 +88,12 @@ fun TabsScreen(app: AkiApp, ui: Ui) {
                 Segment("Tabs", "Open tabs, ${normal.size}", !showPrivate, Modifier.weight(1f)) { showPrivate = false }
                 Segment("Private", "Private tabs, ${privateTabs.size}", showPrivate, Modifier.weight(1f)) { showPrivate = true }
             }
-            IconBtn("plus", Aki.Ink, if (showPrivate) "New private tab" else "New tab", 44.dp, newTab)
-            Text("Done", color = Aki.Mute, fontSize = 14.sp, modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { ui.overlay = null }.padding(12.dp))
+            IconBtn("plus", Aki.Ink, if (showPrivate) "New private tab" else "New tab", 48.dp, newTab)
+            Text(
+                "Done", color = Aki.Mute, fontSize = 14.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { ui.overlay = null }
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).wrapContentHeight().padding(horizontal = 12.dp),
+            )
         }
 
         LazyVerticalGrid(
@@ -95,7 +103,7 @@ fun TabsScreen(app: AkiApp, ui: Ui) {
         ) {
             if (showPrivate) {
                 item(span = { GridItemSpan(2) }) { PrivateBanner() }
-                if (privateTabs.isEmpty()) emptyState("No private tabs", "Open one from the + above. They leave no history.")
+                if (privateTabs.isEmpty()) emptyState("No private tabs", "Open one from the + above. Private tabs are forgotten when you close them.")
                 items(privateTabs, key = { it.id }) { t -> TabCard(t, t == b.current, b) { b.select(t); ui.overlay = null } }
             } else {
                 if (normal.isEmpty() && remote.isEmpty()) emptyState("No open tabs", "Tabs you open appear here, grouped by space.")

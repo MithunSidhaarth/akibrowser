@@ -8,6 +8,7 @@ import {
 } from "moz-src:///browser/components/urlbar/UrlbarUtils.sys.mjs";
 import { UrlbarShared } from "chrome://browser/content/urlbar/UrlbarShared.mjs";
 import { formatValueSync } from "resource:///modules/ZenUBGlobalActions.sys.mjs";
+import { normalizeScope, showsTabs } from "chrome://browser/content/aki/aki-commandbar-scope.mjs";
 
 const lazy = {};
 
@@ -61,15 +62,30 @@ export class ZenUrlbarProviderSidebar extends UrlbarProvider {
   }
 
   #addTabs(sidebar, score, queryContext, addCallback) {
+    // Aki command bar: scope the open-tab results by space. "space" (default)
+    // shows only the current space, "all" shows every space with the current
+    // one first, "history" shows no open tabs. aki-commandbar-scope.mjs.
+    const scope = normalizeScope(
+      Services.prefs.getStringPref("aki.urlbar.scope", "space")
+    );
+    if (!showsTabs(scope)) {
+      return;
+    }
     const openTabUrls = lazy.UrlbarProviderOpenTabs.getOpenTabUrls();
     const activeSpace =
       lazy.BrowserWindowTracker.getTopWindow().gZenWorkspaces.activeWorkspace;
-    let resultsAdded = 0;
+    // Current-space tabs (and essentials) first, then others only when "all".
+    const mine = [];
+    const others = [];
     for (const tabData of sidebar.tabs || []) {
-      // Essentials have no space, they are part of every one of them.
-      if (!tabData.zenEssential && tabData.zenWorkspace != activeSpace) {
-        continue;
+      if (tabData.zenEssential || tabData.zenWorkspace == activeSpace) {
+        mine.push(tabData);
+      } else if (scope === "all") {
+        others.push(tabData);
       }
+    }
+    let resultsAdded = 0;
+    for (const tabData of mine.concat(others)) {
       const entries = tabData.entries || [];
       const entry = entries[(tabData.index || entries.length) - 1];
       const label = tabData.zenStaticLabel || entry?.title;

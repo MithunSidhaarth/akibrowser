@@ -1,0 +1,10 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Command bar space scope (design: features/commandbar.html). "space" shows
+# open tabs in the current space, "all" every space, "history" no open tabs.
+# AkiCommandBar resets it to the default on each new window ("kept for the
+# session"); it is not synced.
+- name: aki.urlbar.scope
+  value: "space"
