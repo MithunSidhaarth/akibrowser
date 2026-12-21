@@ -10,11 +10,11 @@
  *    Alt+Shift+Up / Alt+Shift+Down step the current tab by 10%. The level is
  *    remembered per site (aki-boost.json) unless you untick Remember.
  *  - Media hub: Alt+Shift+M lists every tab making sound in this window with
- *    play/pause, mute, its own volume slider, "Only this" (mute the rest),
- *    speed and Skip silence.
+ *    play/pause, mute, its own volume slider, "Only this" (mute the rest)
+ *    and speed.
  *  - Video tools: S / D / R on a page change speed (handled in the page
- *    actor); Skip silence speeds through quiet parts; videos pop out to
- *    picture-in-picture when you switch tabs (pref in aki-v2.yaml).
+ *    actor); videos pop out to picture-in-picture when you switch tabs
+ *    (pref in aki-v2.yaml).
  *
  * Booster limit: media served from another site without CORS cannot be
  * routed through Web Audio (the engine returns silence), so those stay at
@@ -31,7 +31,6 @@ export async function initBoost(U, bus) {
   const gBrowser = win.gBrowser;
   const store = await AkiStore.open("boost", { sites: {} });
   const levels = new WeakMap(); // browser -> {pct, preset, skipped}
-  const skipOn = new WeakSet();
 
   const levelOf = b => levels.get(b) || { pct: 100, preset: "off", skipped: 0 };
 
@@ -219,18 +218,7 @@ export async function initBoost(U, bus) {
         speedSel.appendChild(o);
       }
       speedSel.addEventListener("change", () => U.ask(b, "AkiPage:Speed", { rate: +speedSel.value }));
-      const skip = h("button", "aki-v2-iconbtn", { type: "button", "aria-pressed": String(skipOn.has(b)) }, "Skip silence");
-      skip.addEventListener("click", async () => {
-        const on = !skipOn.has(b);
-        if (on) {
-          skipOn.add(b);
-        } else {
-          skipOn.delete(b);
-        }
-        await U.ask(b, "AkiPage:SkipSilence", { on });
-        renderHub();
-      });
-      ctl.append(pp, mute, only, vol, pct, speedSel, skip);
+      ctl.append(pp, mute, only, vol, pct, speedSel);
       row.append(title, ctl);
       rows.push(row);
     }
@@ -276,9 +264,6 @@ export async function initBoost(U, bus) {
       // New site in a boosted tab: back to normal.
       levels.delete(browser);
       badge(gBrowser.getTabForBrowser(browser));
-    }
-    if (skipOn.has(browser)) {
-      U.ask(browser, "AkiPage:SkipSilence", { on: true });
     }
   });
   bus.on("AkiPage:SpeedShown", (_b, d) => U.toast(`Speed ${d.rate}×`, [], 1200));

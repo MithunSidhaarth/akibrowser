@@ -15,7 +15,6 @@
  *
  * Messages from the window (AkiV2.mjs / AkiPageParent):
  *  AkiPage:Boost {pct, preset}     volume booster on every media element
- *  AkiPage:SkipSilence {on}        speed through silent parts
  *  AkiPage:Speed {rate}            set playback rate
  *  AkiPage:Dark {on, strength}     Dark everywhere
  *  AkiPage:Highlight {color}       wrap the selection, return its anchor
@@ -33,14 +32,10 @@ ChromeUtils.defineLazyGetter(lazy, "L", () => ChromeUtils.importESModule("chrome
 const DARK_SHEET_ID = "aki-dark";
 const HL_CLASS = "aki-hl";
 const TYPED_MIN = 40; // characters before a field is worth rescuing
-const SKIP_TICK_MS = 100;
 
 export class AkiPageChild extends JSWindowActorChild {
   #graphs = new WeakMap(); // media element -> {ctx, src, gain, comp, ...}
   #boost = { pct: 100, preset: "off" };
-  #skip = false;
-  #skipTimer = 0;
-  #skipState = new WeakMap();
   #darkSheet = null;
   #typedTimer = 0;
 
@@ -52,7 +47,7 @@ export class AkiPageChild extends JSWindowActorChild {
         this.sendAsyncMessage("AkiPage:Shown", { url: this.document.documentURI });
         break;
       case "play":
-        if (this.#boost.pct !== 100 || this.#boost.preset !== "off" || this.#skip) {
+        if (this.#boost.pct !== 100 || this.#boost.preset !== "off") {
           this.#attach(event.target);
         }
         break;
@@ -76,8 +71,6 @@ export class AkiPageChild extends JSWindowActorChild {
     switch (msg.name) {
       case "AkiPage:Boost":
         return this.#setBoost(d.pct, d.preset);
-      case "AkiPage:SkipSilence":
-        return this.#setSkip(!!d.on);
       case "AkiPage:Speed":
         for (const v of this.#media()) {
           v.playbackRate = d.rate;
@@ -143,16 +136,13 @@ export class AkiPageChild extends JSWindowActorChild {
       peak.Q.value = 0.9;
       const gain = ctx.createGain();
       const comp = ctx.createDynamicsCompressor();
-      const an = ctx.createAnalyser();
-      an.fftSize = 1024;
       src.connect(hp);
       hp.connect(low);
       low.connect(peak);
       peak.connect(gain);
       gain.connect(comp);
       comp.connect(ctx.destination);
-      src.connect(an);
-      const g = { ctx, el, hp, low, peak, gain, comp, an, buf: new Float32Array(an.fftSize) };
+      const g = { ctx, el, hp, low, peak, gain, comp };
       this.#graphs.set(el, g);
       this.#apply(g);
       return true;
@@ -195,40 +185,6 @@ export class AkiPageChild extends JSWindowActorChild {
 
   // ---------------------------------------------------------- video tools
 
-  #setSkip(on) {
-    this.#skip = on;
-    this.contentWindow.clearInterval(this.#skipTimer);
-    if (!on) {
-      for (const v of this.#media()) {
-        const st = this.#skipState.get(v);
-        if (st) {
-          v.playbackRate = st.baseRate;
-        }
-      }
-      return false;
-    }
-    for (const v of this.#media()) {
-      this.#attach(v);
-    }
-    this.#skipTimer = this.contentWindow.setInterval(() => {
-      const now = Date.now();
-      for (const v of this.#media()) {
-        const g = this.#graphs.get(v);
-        if (!g || v.paused) {
-          continue;
-        }
-        g.an.getFloatTimeDomainData(g.buf);
-        const prev = this.#skipState.get(v) || { baseRate: v.playbackRate };
-        const next = lazy.L.silenceStep(prev, lazy.L.rms(g.buf), now);
-        if (v.playbackRate !== next.rate) {
-          v.playbackRate = next.rate;
-        }
-        this.#skipState.set(v, next);
-      }
-    }, SKIP_TICK_MS);
-    return true;
-  }
-
   #videoKeys(e) {
     if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) {
       return;
@@ -249,10 +205,6 @@ export class AkiPageChild extends JSWindowActorChild {
       let r = v.playbackRate;
       r = k === "r" ? 1 : k === "d" ? Math.min(4, r + 0.25) : Math.max(0.25, r - 0.25);
       v.playbackRate = r;
-      const st = this.#skipState.get(v);
-      if (st) {
-        st.baseRate = r;
-      }
     }
     this.sendAsyncMessage("AkiPage:SpeedShown", { rate: vids[0].playbackRate });
     e.preventDefault();
@@ -480,7 +432,4 @@ export class AkiPageChild extends JSWindowActorChild {
     return true;
   }
 
-  didDestroy() {
-    this.#skip = false;
-  }
 }
