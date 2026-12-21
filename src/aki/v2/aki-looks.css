@@ -199,6 +199,34 @@
   list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e9e3f4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8L8 11.1 4.6 12.9l.7-3.8L2.5 6.5l3.8-.5z'/%3E%3C/svg%3E") !important;
 }
 
+/* ---- New Tab row icon ---------------------------------------------------
+   Two paths produce a New Tab row, both verified in the runner:
+     1. about:newtab — its icon <img> has src=chrome://branding/content/icon32.png
+        (or the private favicon); Zen's zen-icons/icons.css replaces the content
+        with new-tab-image.svg, a plain hollow square.
+     2. the real + button / Ctrl+T opens chrome://.../aki-newtab.html, whose
+        favicon is suppressed (src=null) because it is the new-tab page; Zen then
+        paints blank.svg on a grey box.
+   Both are the CEO's "empty grey square". Give both the baked new-tab "+" glyph
+   so a New Tab row reads as a new tab, like the new-tab buttons. Higher
+   specificity than icons.css, so our !important wins. The src=null case is
+   guarded :not([busy]):not([pending]) so a loading site (briefly src=null) keeps
+   its own favicon path and never flashes a "+". ponytail: a genuinely
+   faviconless *site* also lands here after load and shows "+"; rare, and the
+   sidebar-spec build will split that into a neutral favicon fallback. Dark
+   stroke on paper; light stroke when the chrome is dark. Needs a build to
+   verify. */
+:root[aki-line-icons] .tabbrowser-tab .tab-icon-image:is([src="chrome://branding/content/icon32.png"], [src="chrome://browser/skin/privatebrowsing/favicon.svg"]),
+:root[aki-line-icons] .tabbrowser-tab:not([busy]):not([pending]) .tab-icon-image:is(:not([src]), :-moz-broken) {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231d0f17' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E") !important;
+  background: none !important;
+  fill-opacity: 1 !important;
+}
+:root[aki-line-icons][zen-should-be-dark-mode="true"] .tabbrowser-tab .tab-icon-image:is([src="chrome://branding/content/icon32.png"], [src="chrome://browser/skin/privatebrowsing/favicon.svg"]),
+:root[aki-line-icons][zen-should-be-dark-mode="true"] .tabbrowser-tab:not([busy]):not([pending]) .tab-icon-image:is(:not([src]), :-moz-broken) {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e9e3f4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E") !important;
+}
+
 /* ---- Native (paper/default) chrome in OS dark ---------------------------
    The default spaces carry no gradient theme, so Zen does NOT set
    zen-should-be-dark-mode; the chrome is native and follows the OS. In OS
@@ -246,6 +274,11 @@
   }
   :root[aki-line-icons]:not([zen-should-be-dark-mode]) :is(#new-tab-button, #tabs-newtab-button, #vertical-tabs-newtab-button) {
     list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e9e3f4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E") !important;
+  }
+  /* New Tab row icon on the native graphite sidebar: light stroke. */
+  :root[aki-line-icons]:not([zen-should-be-dark-mode]) .tabbrowser-tab .tab-icon-image:is([src="chrome://branding/content/icon32.png"], [src="chrome://browser/skin/privatebrowsing/favicon.svg"]) {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e9e3f4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E") !important;
+    background: none !important;
   }
 }
 
