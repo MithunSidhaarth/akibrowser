@@ -149,9 +149,64 @@
 
   }
 
+  /* === sidebar-spec v2.0 build (Dev 3) — everything above the footer. The
+     footer switcher (#zen-workspaces-button, #zen-create-new-button) is Dev 1's;
+     no rule here touches those. Values mirror tokens-chrome.css; spacing scale
+     --aki-s-1..9 = 2/4/8/12/16/24/32/48/64, radius --aki-r-sm/md. Light values
+     first, dark via prefers-color-scheme. Needs a build to verify at 56/176/236. */
+
+  /* 1 · Nav row (zen-sidebar-top-buttons): even 32px targets, 8px gaps, md
+     radius. Order leads with toggle · back · fwd · reload; the app menu and
+     extensions button are KEPT (CEO: never strand the menu) and sit after. */
+  #zen-sidebar-top-buttons-customization-target {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* --aki-s-3 */
+  }
+  #zen-sidebar-top-buttons-customization-target
+    :is(toolbarbutton, #zen-toggle-compact-mode > toolbarbutton, #stop-reload-button toolbarbutton) {
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 8px; /* --aki-r-md */
+  }
+  #zen-sidebar-top-buttons #zen-toggle-compact-mode { order: -4; }
+  #zen-sidebar-top-buttons #zen-sidebar-top-buttons-separator { order: -3; }
+  #zen-sidebar-top-buttons #back-button { order: -2; }
+  #zen-sidebar-top-buttons #forward-button { order: -1; }
+  #zen-sidebar-top-buttons #stop-reload-button { order: 0; }
+  /* #PanelUI-button and #unified-extensions-button keep the default order (they
+     fall after, order:auto), so the menu and extensions stay reachable. */
+
+  /* 2 · Address field — full-width row, md radius, quiet inset. The sparkle
+     (Ask Aki) and the extensions tune only show at >=236 so the placeholder
+     keeps room at 176 (sidebar-spec §2). 236px sidebar ~ 220 inner. */
+  :root[zen-sidebar-expanded="true"] #urlbar-container {
+    width: 100%;
+  }
+  :root[zen-sidebar-expanded="true"] #urlbar {
+    width: 100%;
+    --urlbar-min-width: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #zen-workspaces-button::before {
       transition: none;
+    }
+  }
+
+  /* 4 · Tab rows: 32px, sm radius, quiet hover. The selected edge (lines 20-26)
+     and the resting dim (lines 29-36) already match the spec; this adds the
+     hover surface the spec calls for without changing row height on select. */
+  #tabbrowser-tabs .tabbrowser-tab:not([zen-essential]):not([visuallyselected]):hover
+    > .tab-stack > .tab-background {
+    background: rgba(23, 19, 31, 0.05); /* --aki-hover (light) */
+    border-radius: 6px; /* --aki-r-sm */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([zen-should-be-dark-mode="false"])
+      #tabbrowser-tabs .tabbrowser-tab:not([zen-essential]):not([visuallyselected]):hover
+      > .tab-stack > .tab-background {
+      background: rgba(255, 255, 255, 0.06); /* --aki-hover (dark) */
     }
   }
 
