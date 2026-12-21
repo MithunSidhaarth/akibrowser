@@ -1,0 +1,58 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * The Rail — column geometry (spec: docs/upgrade/research/v2/ +
+ * docs/upgrade/design/features/v2-rail.html). Pairs with aki-rail.css
+ * (Dev 1), which owns the fold controller, the plate, the decorations and all
+ * motion; this file owns ONLY the resting layout geometry.
+ *
+ * Contract with the rail controller (aki-rail.mjs):
+ *   - It holds Zen's sidebar expanded while aki.v2.rail is on (Zen's own
+ *     collapse is a global pref; the fold is per-window), and sets ONE
+ *     attribute on #main-window: [aki-rail-folded="true"] when folded.
+ *   - It defines the width tokens --aki-rail-w and --aki-plate-w; we consume
+ *     them (fallbacks here only so the file is self-contained).
+ *   - It owns a transient [aki-rail-animating] flag for the Step Aside frames;
+ *     we never key off it — these are the two RESTING states only.
+ *
+ * Two resting states, distinguished by that one attribute:
+ *   folded   = rail only (spaces, 56px). Plate closed.
+ *   expanded = rail + plate open (spaces in the rail, tabs in the plate).
+ *
+ * Verified in the runner (probe, 2026-12-21): the content area reflows off the
+ * TOOLBOX width alone — clamping #navigator-toolbox to 56px moved
+ * #zen-tabbox-wrapper from x=186/w=1172 to x=56/w=1302 with the right edge
+ * fixed at the window edge. So we set only the toolbox width (one source of
+ * truth); Dev 1's motion animates a snapshot over the single reflow frame.
+ * The exact !important needed to beat Zen's inline max/min-width, and clean
+ * behaviour at 125/150% and with split view, still need a full build.
+ */
+
+@media -moz-pref("aki.v2.rail") {
+  /* Resting toolbox width = the single source of truth. Expanded is rail +
+     plate; folded is rail only. The browser content reflows to the remainder
+     with its right edge fixed (Zen's sidebar/content are flex siblings). */
+  #main-window {
+    --aki-toolbox-w: calc(var(--aki-rail-w, 56px) + var(--aki-plate-w, 180px));
+  }
+  #main-window[aki-rail-folded="true"] {
+    --aki-toolbox-w: var(--aki-rail-w, 56px);
+  }
+
+  /* Clamp the toolbox, never the content element. !important beats the inline
+     max/min-width Zen sets because the controller holds it "expanded". */
+  #main-window #navigator-toolbox {
+    min-width: var(--aki-toolbox-w) !important;
+    max-width: var(--aki-toolbox-w) !important;
+    width: var(--aki-toolbox-w) !important;
+  }
+
+  /* Rail only: the tab strip lives in the plate, which is closed when folded.
+     Spaces (#zen-workspaces-button) and the foot buttons stay — those are the
+     rail. (Their fit-to-56px sizing is the rail decoration Dev 1 owns.) */
+  #main-window[aki-rail-folded="true"] #tabbrowser-tabs {
+    display: none !important;
+  }
+}
