@@ -4,7 +4,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contrastRatio, spaceLightPercent } from "../../../src/aki/v2/aki-v2-logic.mjs";
+import { contrastRatio, spaceLightPercent, spaceEdgeColor, parseColor } from "../../../src/aki/v2/aki-v2-logic.mjs";
 
 test("contrastRatio is symmetric and matches known pairs", () => {
   // Black on white is the WCAG maximum, 21:1.
@@ -58,4 +58,28 @@ test("unparseable or transparent inputs yield no tint, never a guess", () => {
   assert.equal(spaceLightPercent({ space: "not-a-colour", bg: BG_LIGHT, textFaint: FAINT_LIGHT }), 0);
   assert.equal(spaceLightPercent({ space: "rgba(255,158,122,0)", bg: BG_LIGHT, textFaint: FAINT_LIGHT }), 0);
   assert.equal(spaceLightPercent({}), 0);
+});
+
+test("spaceEdgeColor keeps an already-contrasting colour unchanged", () => {
+  // Black on white is 21:1, well over the 3:1 UI threshold.
+  assert.equal(spaceEdgeColor({ space: "#000000", bg: "#ffffff", ink: "#000" }), "rgb(0, 0, 0)");
+});
+
+test("spaceEdgeColor clamps a pale colour until the edge clears 3:1", () => {
+  // A near-background pale colour would be an invisible edge on light chrome.
+  const ink = "#17131f"; // dark chrome ink
+  const out = spaceEdgeColor({ space: "#efe9e2", bg: BG_LIGHT, ink });
+  assert.ok(out.startsWith("rgb("));
+  assert.ok(contrastRatio(parseColor(out), parseColor(BG_LIGHT)) >= 3);
+});
+
+test("spaceEdgeColor works the other way on dark chrome (mix toward light ink)", () => {
+  const out = spaceEdgeColor({ space: "#1b1a22", bg: BG_DARK, ink: "#f2eff6" });
+  assert.ok(contrastRatio(parseColor(out), parseColor(BG_DARK)) >= 3);
+});
+
+test("spaceEdgeColor returns '' for unparseable or transparent space (CSS falls back)", () => {
+  assert.equal(spaceEdgeColor({ space: "not-a-colour", bg: BG_LIGHT }), "");
+  assert.equal(spaceEdgeColor({ space: "rgba(255,158,122,0)", bg: BG_LIGHT }), "");
+  assert.equal(spaceEdgeColor({ space: CORAL, bg: "nope" }), "");
 });

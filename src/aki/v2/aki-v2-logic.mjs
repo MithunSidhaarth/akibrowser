@@ -582,6 +582,37 @@ export function spaceLightPercent({ space, bg, textFaint, start = 0.07 } = {}) {
 }
 
 /**
+ * AA-clamp the active space colour for a thin UI accent (the rail's 3px space
+ * edge). A UI component needs >= 3:1 against its background (WCAG 1.4.11
+ * non-text contrast). If the space colour already clears `min` against `bg` it
+ * is returned unchanged; otherwise it is mixed toward `ink` (the chrome's
+ * high-contrast text colour, which contrasts `bg` by definition) in steps
+ * until it clears, so a pale theme colour never leaves an invisible edge.
+ * Unparseable/transparent space, or a missing bg, yields "" so CSS falls back
+ * to its own default — the edge is decoration, never guessed. Returns
+ * "rgb(r, g, b)".
+ */
+export function spaceEdgeColor({ space, bg, ink = "#000", min = 3 } = {}) {
+  const sp = parseColor(space);
+  const bgc = parseColor(bg);
+  if (!sp || !bgc || sp[3] === 0) {
+    return "";
+  }
+  const rgb = c => `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+  if (contrastRatio(sp, bgc) >= min) {
+    return rgb(sp);
+  }
+  const ic = parseColor(ink) || [0, 0, 0];
+  for (const p of [0.3, 0.5, 0.7, 0.85, 1]) {
+    const mixed = mixSrgb(sp, ic, p); // sp*(1-p) + ink*p
+    if (contrastRatio(mixed, bgc) >= min) {
+      return rgb(mixed);
+    }
+  }
+  return rgb(ic);
+}
+
+/**
  * Should "Dark everywhere" darken this page? Only when the page is light and
  * does not already offer its own dark scheme.
  */

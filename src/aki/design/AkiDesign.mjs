@@ -24,7 +24,7 @@
 
 const { PrivateBrowsingUtils } = ChromeUtils.importESModule("resource://gre/modules/PrivateBrowsingUtils.sys.mjs");
 import { DAWN_PHASES, dawnPhaseForHour, msUntilNextPhase } from "chrome://browser/content/aki/aki-dawn.mjs";
-import { spaceLightPercent } from "chrome://browser/content/aki/aki-v2-logic.mjs";
+import { spaceLightPercent, spaceEdgeColor } from "chrome://browser/content/aki/aki-v2-logic.mjs";
 
 const FLAGS = {
   "aki.design.floating-canvas": "aki-floating-canvas",
@@ -134,8 +134,22 @@ class AkiDesignController {
     } catch (e) {}
     if (color) {
       root.style.setProperty("--aki-active-space-color", color);
+      // AA-clamp a copy for the rail's 3px space edge: a thin UI accent needs
+      // 3:1 against the chrome it sits on, which a pale theme colour can fail.
+      const cs = getComputedStyle(root);
+      const isPrivate = PrivateBrowsingUtils.isWindowPrivate(window);
+      const dark = isPrivate || window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const bg = cs.getPropertyValue("--aki-bg").trim() || (isPrivate ? PAPER.private : dark ? PAPER.dark : PAPER.light);
+      const ink = cs.getPropertyValue("--aki-text").trim() || (dark ? "#f2eff6" : "#17131f");
+      const edge = spaceEdgeColor({ space: color, bg, ink });
+      if (edge) {
+        root.style.setProperty("--aki-active-space-edge", edge);
+      } else {
+        root.style.removeProperty("--aki-active-space-edge");
+      }
     } else {
       root.style.removeProperty("--aki-active-space-color");
+      root.style.removeProperty("--aki-active-space-edge");
     }
   }
 

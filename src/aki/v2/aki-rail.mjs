@@ -57,10 +57,20 @@ function setupFold(U) {
   const mql = win.matchMedia(BREAKPOINT);
   const subs = [];
 
+  // The manual fold choice is per WINDOW (null = follow the breakpoint), so
+  // folding one window never reaches another. FOLD_PREF only seeds a new
+  // window's default and persists the last choice across restarts; it is NOT
+  // observed here — observing it is what used to fold every open window at
+  // once (F2).
+  const seed = U.pref(FOLD_PREF, 0);
+  let manual = seed === 1 || seed === 2 ? seed : null;
+
   const railOn = () => U.pref(PREF, false);
   const isFolded = () => {
-    const c = U.pref(FOLD_PREF, 0);
-    return c === 1 || (c === 0 && mql.matches); // manual choice wins; else the breakpoint
+    if (manual !== null) {
+      return manual === 1; // 1 = folded, 2 = expanded
+    }
+    return mql.matches; // auto: the 1440px breakpoint
   };
 
   function apply() {
@@ -84,12 +94,16 @@ function setupFold(U) {
 
   let animator = null;
   function toggle() {
-    // Flip to the opposite of what is shown now, and remember it. The commit
-    // (setPref -> the FOLD_PREF observer -> apply) is what actually folds; an
-    // animator, if set, plays the Step Aside motion around that commit, and
-    // is responsible for calling commit() exactly once.
+    // Flip to the opposite of what is shown now. commit() records the choice
+    // for THIS window, persists it as the remembered new-window default, and
+    // applies it here; an animator, if set, plays the Step Aside motion around
+    // that commit and must call it exactly once.
     const next = isFolded() ? 2 : 1; // folded now -> expand (2); else fold (1)
-    const commit = () => U.setPref(FOLD_PREF, next);
+    const commit = () => {
+      manual = next;
+      U.setPref(FOLD_PREF, next); // persist only; not observed (per-window fold)
+      apply();
+    };
     if (animator) {
       animator(next === 1, commit); // true = folding
     } else {
@@ -98,7 +112,6 @@ function setupFold(U) {
   }
 
   mql.addEventListener("change", apply);
-  U.watchPref(FOLD_PREF, apply);
   U.watchPref(PREF, () => {
     holdExpanded();
     apply();
