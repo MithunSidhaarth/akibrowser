@@ -237,19 +237,37 @@
     },
     async search(q) {
       q = String(q || "").trim();
-      if (!q) return;
-      // Use the browser's default search engine, whatever the user chose — a
+      if (!q) return true;
+      // Use the browser's default engine, whatever the user chose — a
       // privacy-first browser must not quietly send every start-page query to
-      // Google (C-32). getSubmission keeps the engine's normal params. The
-      // caller awaits nothing (it only checks that the returned promise is
-      // truthy), so this does its own navigation.
+      // Google (C-32). getSubmission keeps the engine's normal params.
+      //
+      // The callers (aki-search.js, aki-live.js) only check that the returned
+      // promise is truthy and then stop, so this MUST do its own navigation and
+      // must never leave the user with nothing. If the default engine — or the
+      // whole search service (seen unregistered on some builds:
+      // @mozilla.org/browser/search-service;1 absent) — is missing, fall back
+      // to DuckDuckGo (privacy-first, no region config needed) so search never
+      // fails silently. Always navigates and returns true.
+      let url = null;
+      let postData = null;
       try {
-        const engine = await Services.search.getDefault();
-        const sub = engine && engine.getSubmission(q);
-        if (sub) navigate(sub.uri.spec, sub.postData);
+        if (Services.search) {
+          const engine = await Services.search.getDefault();
+          const sub = engine && engine.getSubmission(q);
+          if (sub) {
+            url = sub.uri.spec;
+            postData = sub.postData;
+          }
+        }
       } catch (e) {
         console.error("aki-newtab: default search engine", e);
       }
+      if (!url) {
+        url = "https://duckduckgo.com/?q=" + encodeURIComponent(q);
+      }
+      navigate(url, postData);
+      return true;
     },
   };
 
