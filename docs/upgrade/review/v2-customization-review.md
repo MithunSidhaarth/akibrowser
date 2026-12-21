@@ -128,6 +128,34 @@ at 125/150% all count as High.
   arrows/thumbnail don't mirror; lede "Presets set every dial below." is untrue
   for Window dots.
 
+## Re-review 2026-12-21 (tip bdab4b2, merged at 3d0d7fe)
+
+All 15 original Blocker/High findings fixed and evidence-backed (3-angle
+review → adversarial verify → critic). Confirmed independently:
+
+- #1 unknown-preset no longer blanks Settings (`normalizePreset` +
+  `Object.hasOwn`); #3 fresh profile reads Quiet / 0 edited; #4 compact writes
+  the real `zen.view.compact.enable-at-startup`; #9 dead dials withheld; #13
+  sidebar reads live `sidebar-expanded`; #15 one blur only.
+- #11 re-worked on bdab4b2 and is now **better than the reviewed 7110b49**:
+  Theme stays System (never yanks a dark user into a light window) and uses a
+  new scheme-adaptive **Ink** accent. Reviewer recomputed: #16131c on paper =
+  **16.42:1**, #f0edf5 on dark = **15.63:1** — clears 7:1 in both schemes.
+- One NEW High the critic caught (Rdesign1): the dead-dial pass dropped the
+  Sidebar "Auto" option but left `aki-customize-dial-sidebar-desc = Auto folds
+  to the rail below 1440 px.` — copy for a feature that no longer exists. Fixed
+  on merge at 3d0d7fe → "Rail or expanded." The id-only l10n test was blind to
+  copy content; strengthening it is tracked below.
+
+### Deferred to release notes (Low)
+
+- **Rlogic1** — the #15 fix made the blur dial write `acrylic-sidebar` only, so
+  the url-bar frost (`zen.theme.acrylic-urlbar`, shipped default true) is no
+  longer reachable from the picker. Not an over-claim (the dial truthfully owns
+  the sidebar acrylic) and the frost-by-default predates the picker. Follow-up:
+  either expose a url-bar blur option or flip `acrylic-urlbar` default off to
+  match Quiet's `blur:false` intent. Hand to Dev 3 / Designer.
+
 ## What was OK
 
 Pure model/apply logic is clean JS with no browser globals and unit-tested;
