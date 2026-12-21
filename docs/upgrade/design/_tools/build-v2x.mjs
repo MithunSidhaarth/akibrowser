@@ -165,7 +165,7 @@ const M_CSS = `
 .m5 .scrim{position:absolute;inset:0;background:var(--ink);opacity:.08;z-index:0} [data-theme=dark] .m5 .scrim{background:#000} .go .m5 .scrim{animation:m5s 140ms var(--ease-out) both} @keyframes m5s{from{opacity:0}to{opacity:.08}}
 .m5 .pan{position:relative;z-index:1;margin:0 auto;width:min(380px,100%);border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--border);box-shadow:0 16px 40px rgba(0,0,0,.16);padding:var(--s-3)} .go .m5 .pan{animation:m5p 220ms var(--ease-out) both} @keyframes m5p{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 .go .m5 .pan .mr{animation:m5r 140ms var(--ease-out) both;animation-delay:calc(80ms + var(--i)*20ms)} @keyframes m5r{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.m5 .in{display:flex;align-items:center;gap:var(--s-3);height:36px;padding:0 var(--s-3);color:var(--text)} .m5 .chips{display:flex;gap:var(--s-2);padding:var(--s-2) var(--s-3) var(--s-3)} .m5 .chips span{padding:0 var(--s-3);height:24px;line-height:24px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--text-muted);font-size:var(--t-xs)} .m5 .chips .on{background:var(--text);color:var(--bg)}
+.m5 .in{display:flex;align-items:center;gap:var(--s-3);height:36px;padding:0 var(--s-3);color:var(--text)} .m5 .chips{display:flex;gap:var(--s-2);padding:var(--s-2) var(--s-3) var(--s-3)} .m5 .chips span{display:inline-flex;align-items:center;padding:0 var(--s-4);min-height:32px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--text-muted);font-size:var(--t-xs)} .m5 .chips .on{background:var(--text);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){.go *,.go *::before{animation-duration:1ms!important;animation-delay:0s!important}}
 `;
 const rows = (cls, names, extra = "") => names.map((n, i) => `<div class="mr ${cls}" style="--i:${i}">${ic("globe", 14)}${n}</div>`).join("");
@@ -313,7 +313,7 @@ ${list([
 <h2>Craft notes</h2>
 ${list([
   "Preset thumbnails are drawn from tokens, so they change with the theme and never go stale.",
-  "The segmented controls are 28 px inside a 32 px pad; the whole segment is the target.",
+  "The segmented controls are 32 px tall; the whole segment is the hit target (≥ 32 px floor).",
   "Changing a dial applies live. There is no Apply button and no dialog.",
   "Every dial's description fits one line at 100% and wraps at 150%; nothing truncates.",
 ])}
