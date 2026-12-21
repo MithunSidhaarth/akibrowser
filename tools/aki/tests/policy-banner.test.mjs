@@ -37,10 +37,22 @@ test("a different extension id -> banner shown", () => {
   assert.equal(akiPoliciesOnly(active), false);
 });
 
-test("missing a baseline key -> banner shown", () => {
+test("a baseline key absent from the active set -> still hidden (the real case)", () => {
+  // The engine never reflects NoDefaultBookmarks back in getActivePolicies(),
+  // so the real active set is ExtensionSettings only. That must still suppress.
   const active = clone(AKI_POLICY_BASELINE);
   delete active.NoDefaultBookmarks;
-  assert.equal(akiPoliciesOnly(active), false);
+  assert.equal(akiPoliciesOnly(active), true);
+});
+
+test("the actual active policies from a build (Marionette, 5826f8f) -> hidden", () => {
+  // Exactly what Services.policies.getActivePolicies() returns on a shipped build.
+  const active = {
+    ExtensionSettings: {
+      "uBlock0@raymondhill.net": { installation_mode: "normal_installed", private_browsing: true },
+    },
+  };
+  assert.equal(akiPoliciesOnly(active), true);
 });
 
 test("API unavailable or errored -> banner shown (fail open)", () => {
