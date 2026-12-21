@@ -2,6 +2,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+// Aki: dot/pill accent for a default space whose theme carries no colour
+// (empty gradient — the paper default), derived from its persistent icon.
+const lazyAkiFill = {};
+ChromeUtils.defineESModuleGetters(lazyAkiFill, {
+  defaultSpaceAccent: "resource:///modules/aki/aki-default-fill.mjs",
+});
+
 class nsZenWorkspaceIcons extends MozXULElement {
   #hasConnected = false;
 
@@ -143,7 +150,14 @@ class nsZenWorkspaceIcons extends MozXULElement {
     } else if (typeof primary?.c === "string") {
       button.style.setProperty("--aki-space-color", primary.c);
     } else {
-      button.style.removeProperty("--aki-space-color");
+      // No theme colour (paper default): fall back to the icon's accent so the
+      // default spaces keep their dot (Job pink / Work coral / Home violet).
+      const accent = lazyAkiFill.defaultSpaceAccent(workspace.icon);
+      if (accent) {
+        button.style.setProperty("--aki-space-color", accent);
+      } else {
+        button.style.removeProperty("--aki-space-color");
+      }
     }
 
     // Aki: a visible name next to the icon. aki-sidebar.css shows it only in

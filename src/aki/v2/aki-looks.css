@@ -35,10 +35,14 @@
 }
 
 /* ---- X2 site tint ------------------------------------------------------ */
-:root[aki-look] #navigator-toolbox {
-  /* A 7% whisper, not a fill: paper surface with the faintest accent at the top. */
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--aki-site-tint) 7%, transparent), transparent 60%) !important;
-  transition: background-image var(--aki-dur-3) ease;
+/* Gated on the pref (Aki default OFF), so the default chrome surface is pure
+   paper — "Dawn is an accent, never a fill". Opt in and it's a 7% per-space
+   whisper that follows the real site colour when there is one. */
+@media -moz-pref("aki.design.site-tint") {
+  :root[aki-look] #navigator-toolbox {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--aki-site-tint) 7%, transparent), transparent 60%) !important;
+    transition: background-image var(--aki-dur-3) ease;
+  }
 }
 
 /* ---- Orbit look: a dawn glow + line on the active tab, in both modes.

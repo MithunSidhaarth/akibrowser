@@ -125,8 +125,16 @@
 ## -------------------------------------------------------------- design
 - name: aki.design.line-icons
   value: true
+# Aki default OFF: "Dawn is an accent, never a fill" — no colour wash on the
+# chrome surface by default. Opt-in; when on, it's a 7% per-space whisper.
 - name: aki.design.site-tint
-  value: true
+  value: false
+
+# One-time upgrade flag: cleared profiles seeded before the paper default still
+# carry the old 0.35 dawn-fill on Job/Work/Home. ZenSpaceManager clears those
+# (and only those, value-exact) to the empty theme once, then sets this true.
+- name: aki.spaces.default-fill-migrated
+  value: false
 
 ## ---------------------------------------------------------------- rail
 # The Rail (v2 layout, src/aki/v2/aki-rail.css): the collapsed sidebar becomes

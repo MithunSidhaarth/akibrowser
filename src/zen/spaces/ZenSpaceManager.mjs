@@ -6,6 +6,7 @@
 
 import { nsZenThemePicker } from "resource:///modules/zen/ZenGradientGenerator.mjs";
 import { ZenSpacesSwipe } from "resource:///modules/zen/ZenSpacesSwipe.mjs";
+import { isOldSeededDawnFill } from "resource:///modules/aki/aki-default-fill.mjs";
 
 const lazy = {};
 
@@ -886,6 +887,7 @@ class nsZenWorkspaces {
       // Spaces created while containers were disabled were saved without one
       workspace.containerTabId ??= 0;
     }
+    this.#migrateDefaultSpaceFill();
     this.activeWorkspace =
       aWinData.activeZenSpace || this._workspaceCache[0].uuid;
     if (aWinData.selected) {
@@ -2923,6 +2925,33 @@ class nsZenWorkspaces {
    *
    * @returns {object[]} Workspace data for the first window.
    */
+  // One-time upgrade: profiles seeded before the paper default still carry the
+  // old 0.35 dawn-fill on Job/Work/Home, which would stay pink. Clear ONLY a
+  // space whose theme is still EXACTLY that seed (never a space the user
+  // themed) to the empty theme, once per profile. Gated by a once-only pref so
+  // it never runs twice and never fights a later user change.
+  #migrateDefaultSpaceFill() {
+    const PREF = "aki.spaces.default-fill-migrated";
+    if (
+      this.privateWindowOrDisabled ||
+      Services.prefs.getBoolPref(PREF, false)
+    ) {
+      return;
+    }
+    try {
+      for (const workspace of this._workspaceCache) {
+        if (isOldSeededDawnFill(workspace.theme)) {
+          workspace.theme = nsZenThemePicker.getTheme([]);
+          this.saveWorkspace(workspace);
+        }
+      }
+    } finally {
+      // Set the flag even if a save failed: the match is value-exact, so a
+      // retry can only re-clear the same spaces; we never want a loop.
+      Services.prefs.setBoolPref(PREF, true);
+    }
+  }
+
   #createFirstRunWorkspaces() {
     const names = Services.prefs
       .getStringPref("aki.spaces.first-run", "")
@@ -2954,19 +2983,15 @@ class nsZenWorkspaces {
       );
       // #createWorkspaceData names a space after its container; keep ours.
       workspace.name = name;
-      workspace.theme = nsZenThemePicker.getTheme(
-        [
-          {
-            c: look.color,
-            isCustom: false,
-            algorithm: "",
-            isPrimary: true,
-            lightness: Math.round((Math.max(...look.color) / 255) * 100),
-            type: "explicit-lightness",
-          },
-        ],
-        0.35
-      );
+      // Aki: "Dawn is an accent, never a fill." Seed an EMPTY gradient theme —
+      // the same no-theme the picker gives an ordinary space — so the chrome
+      // stays native paper (light) / graphite (dark) and follows the OS scheme.
+      // A seeded gradient would tint the whole window via the lightweight-theme
+      // path at the engine's windowAlpha floor (~31%), which is the pink fill
+      // the CEO rejected and which opacity can't lower below the floor. The
+      // dot/pill colour comes from the space ICON instead (ZenSpaceIcons →
+      // defaultSpaceAccent), which persists without a theme column.
+      workspace.theme = nsZenThemePicker.getTheme([]);
       return workspace;
     });
   }
