@@ -8,9 +8,8 @@
  *    theme; falls back to --zen-primary-color);
  *  - sleeping tabs (Firefox's [pending], and Sleep Saver's [aki-resting])
  *    are dimmed with a desaturated icon, and fade when they go to sleep;
- *  - the space switcher shows each space as a dot in its own colour
- *    (--aki-space-color, set in ZenSpaceIcons.mjs), and the active one as a
- *    tinted pill.
+ *  - the space switcher shows each space as a centred icon in its own colour
+ *    (--aki-space-color), with one pill that glides to the active space.
  * Collapsing the sidebar to an icon strip is Zen's own toggle
  * (cmd_zenToggleSidebar). Everything here is gated on aki.sidebar.clean.
  * UNVERIFIED in a build. */
@@ -71,82 +70,124 @@
     }
   }
 
-  /* Space switcher (spaces hand-off, "Distinctive"): equal columns at every
-   * sidebar width, each a centred icon with a 6px dot in the space colour at
-   * its top right, and one highlight that glides to the active space. The
-   * space name is never drawn inline — it clipped to "J.. Wo Ho" (Job, Work,
-   * Home) at narrow widths — so it lives in the button's tooltiptext
-   * (ZenSpaceIcons.mjs) instead. ZenSpaceIcons.mjs also sets
-   * --aki-space-index/--aki-space-count. */
-  :root[zen-sidebar-expanded="true"] #zen-workspaces-button {
-    display: grid !important;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+  /* ========================================================= Space switcher
+   * CEO P1 + final spec v3 (docs/upgrade/design/sidebar-spec.md §6). The old
+   * bottom row read as "disappointing placement". The footer is now just the
+   * space switcher + "+":
+   *  - inactive icons are muted ink, the active icon is full ink; the space
+   *    COLOUR never touches the icon (pale accents fail 3:1 on paper), it lives
+   *    only on the active pill — a 16% tint wash + a 2 px bottom edge;
+   *  - that pill GLIDES between equal 1fr cells on the spring
+   *    (--aki-space-index / --aki-space-count, set in ZenSpaceIcons.mjs);
+   *  - no floating dot, no inline name (the active space is named in the space
+   *    header, spec §3), and the old footer toggle + gear are dropped (toggle
+   *    moved to the nav row; Settings opens from the Aki panel).
+   * UNVERIFIED in a build. */
+
+  /* Inactive icons = muted ink (≥3:1); active icon = full ink. The pale space
+     colour never touches the icon — it is only the pill tint + edge below. */
+  #zen-workspaces-button .zen-workspace-icon {
+    -moz-context-properties: fill;
+    fill: var(--aki-text-muted, color-mix(in srgb, currentColor 60%, transparent));
+  }
+  #zen-workspaces-button toolbarbutton[active="true"] .zen-workspace-icon {
+    fill: var(--aki-text, currentColor);
+  }
+  /* The old floating dot is gone — this was it. */
+  #zen-workspaces-button toolbarbutton::after {
+    display: none;
+  }
+  /* Name lives in the space header now (spec §3), not in the footer row. */
+  #zen-workspaces-button .aki-space-name {
+    display: none;
+  }
+
+  /* Expanded, and not folded to the 56 px rail: equal 1fr cells + a gliding
+     pill (spec §6; the 56 px rail has its own vertical stack in aki-rail.css). */
+  :root[zen-sidebar-expanded="true"]:not([aki-rail-folded="true"]) #zen-workspaces-button {
+    display: flex !important;
+    gap: var(--aki-s-3, 8px);
+    flex: 1 1 auto; /* fill the footer; the "+" stays fixed beside it */
+    min-width: 0;
     position: relative;
-    width: 100%;
-    gap: 0;
     padding: 0;
 
+    /* One pill for the active space: a 16% colour-tint wash + a 2 px bottom
+       edge, gliding between equal cells on the spring. Equal 1fr cells make the
+       pill exactly one cell wide, so moving it by its own width + one gap is
+       exactly one cell pitch — translateX(index * (100% + gap)) lands it
+       dead-centre on the active cell at any width or space count. */
     &::before {
       content: "";
       position: absolute;
       inset-block: 0;
       inset-inline-start: 0;
-      width: calc(100% / max(var(--aki-space-count, 3), 1));
-      border-radius: var(--aki-r-md, 8px);
-      background: var(--aki-surface-2, color-mix(in srgb, currentColor 9%, transparent));
-      transform: translateX(calc(var(--aki-space-index, 0) * 100%));
-      transition: transform 360ms cubic-bezier(.16, 1, .3, 1); /* --aki-dur-slow, --aki-ease-out */
+      width: calc((100% - (var(--aki-space-count, 1) - 1) * var(--aki-s-3, 8px)) / var(--aki-space-count, 1));
+      border-radius: var(--zen-border-radius-round, 10px);
+      /* Wash: the raw space colour at 16% — this is the ONLY place the pale
+         accent is used. */
+      background: color-mix(in srgb, var(--aki-active-space-color, var(--aki-dawn-accent, #ff9e7a)) 16%, transparent);
+      /* Edge: the clamped, AA-safe space colour (RAIL-04's --aki-active-space-edge).
+         Its fallback is ink, never the pale raw accent, so the active edge keeps
+         ≥3:1 until that token lands (the Reviewer's High). */
+      box-shadow: inset 0 -2px 0 0 var(--aki-active-space-edge, var(--aki-text, currentColor));
+      transform: translateX(calc(var(--aki-space-index, 0) * (100% + var(--aki-s-3, 8px))));
+      transition: transform 380ms cubic-bezier(.34, 1.56, .64, 1); /* spring: a tab/pill move */
       pointer-events: none;
     }
-
     &:-moz-locale-dir(rtl)::before {
-      transform: translateX(calc(var(--aki-space-index, 0) * -100%));
+      transform: translateX(calc(var(--aki-space-index, 0) * (100% + var(--aki-s-3, 8px)) * -1));
     }
 
     & toolbarbutton {
       position: relative;
       z-index: 1;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 0 !important;
-      max-width: none !important;
-      width: auto !important;
-      min-height: 48px;
+      flex: 1 1 0; /* equal 1fr cells */
+      min-width: var(--aki-hit, 32px); /* never below the hit target */
+      min-height: var(--aki-hit, 32px);
       margin: 0 !important;
-      padding: 4px !important; /* --aki-s-2; icon centred, no name row */
+      padding: 0 !important;
       background: transparent !important;
       filter: none;
       opacity: 0.75;
     }
-
     & toolbarbutton[active="true"] {
       opacity: 1;
     }
-
     & .zen-workspace-icon {
       position: relative !important;
       flex-shrink: 0;
       width: 16px;
       height: 16px;
     }
+  }
 
-    /* The dot carries the space colour at the centred icon's top-right; the
-       name is in the tooltip, never drawn inline. */
-    & toolbarbutton::after {
-      content: "";
-      position: absolute;
-      top: calc(50% - 9px); /* top-right of a vertically centred 16px icon */
-      inset-inline-start: calc(50% + 5px);
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--aki-space-color, transparent);
-      pointer-events: none;
+  /* Footer row (spec v3): the space switcher fills the width, the "+" sits as a
+     fixed 32 px cell just after it. The old footer toggle and gear are dropped
+     — the toggle moved to the nav row, Settings opens from the Aki panel — so
+     hide both, scoped to the footer so Dev 3's nav-row toggle is untouched.
+     Expanded, not folded by the rail. */
+  :root[zen-sidebar-expanded="true"]:not([aki-rail-folded="true"]) #zen-sidebar-foot-buttons {
+    display: flex;
+    align-items: center;
+    gap: var(--aki-s-2, 4px);
+    padding-inline: var(--aki-s-3, 8px);
+
+    & > #zen-expand-sidebar-button,
+    & > #aki-sidebar-settings-button {
+      display: none;
     }
-
+    & > #zen-create-new-button {
+      flex: 0 0 auto;
+      width: var(--aki-hit, 32px);
+      min-width: var(--aki-hit, 32px);
+      height: var(--aki-hit, 32px);
+      margin-block: 0;
+      margin-inline-start: var(--aki-s-2, 4px);
+    }
   }
 
   /* === sidebar-spec v2.0 build (Dev 3) — everything above the footer. The
@@ -189,7 +230,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #zen-workspaces-button::before {
+    /* Match the specificity of the animated rule above so the spring is zeroed. */
+    :root[zen-sidebar-expanded="true"]:not([aki-rail-folded="true"]) #zen-workspaces-button::before {
       transition: none;
     }
   }
@@ -230,11 +272,4 @@
   :root[zen-should-be-dark-mode="true"] #zen-browser-background {
     background-color: rgba(20, 20, 24, 0.75);
   }
-}
-
-/* The space name is never drawn inline (it clipped at narrow widths); it is
- * kept in the button's tooltiptext instead. ZenSpaceIcons.mjs still creates
- * the label, so hide it everywhere. */
-#zen-workspaces-button .aki-space-name {
-  display: none;
 }
