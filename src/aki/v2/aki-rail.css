@@ -5,24 +5,28 @@
 /*
  * The Rail (spec: docs/upgrade/design/features/v2-rail.html).
  *
- * When the sidebar is collapsed it becomes a 56px rail. Zen already stacks the
- * space buttons vertically there; here they become 32px cells on a 36px pitch
- * and one highlight glides to the active space, with a 3px edge in that
- * space's colour. The space wash rises from the rail edge, and a Dawn line
- * runs across the top of a page while it loads. Only `transform` and
- * `opacity` animate, so everything stays on the compositor.
+ * In rail mode the sidebar's spaces become a 56px rail. aki-rail.mjs owns the
+ * fold per window (Zen is held expanded underneath) and sets
+ * #main-window[aki-rail-folded="true"] when this window is folded (rail only);
+ * with the attribute absent the window is expanded (rail + plate). This file
+ * styles the folded rail's 32px space cells and the highlight that glides to
+ * the active space; the Dawn load line and the rail-owned toggle live here
+ * too. The folded content geometry (toolbox width, hiding the tab strip, the
+ * narrowed page column) is Dev 3's aki-rail-columns.css, keyed off the same
+ * attribute and consuming --aki-rail-w/--aki-plate-w defined here. Only
+ * `transform` and `opacity` animate, so everything stays on the compositor.
  *
- * Off by default. The pref (aki.v2.rail) is read straight from CSS with
- * -moz-pref(); only the load line needs JS, for each tab's loading state.
+ * Off by default (aki.v2.rail).
  *
  * Inputs:
  *   --aki-space-index          on #zen-workspaces-button (ZenSpaceIcons.mjs)
  *   --aki-active-space-color   on :root (ZenSpaceIcons.mjs)
  *   --aki-wash                 on each .aki-space-light layer (AkiDesign.mjs)
  *   [aki-load]                 on each tab's .browserStack (aki-rail.mjs)
+ *   [aki-rail-folded]          on #main-window (aki-rail.mjs fold controller)
  *
- * Still to come: the fold-out plate, the window dots in the rail, the 1440px
- * breakpoint with the remembered fold choice, and the open-tabs badge.
+ * Still to come: the Step Aside plate motion, the window dots in the rail,
+ * and the open-tabs badge.
  */
 
 @media -moz-pref("aki.v2.rail") {
@@ -92,14 +96,18 @@
     }
   }
 
-  /* 56px wide. Zen sizes the collapsed toolbox as --tab-min-width plus two
-     6px paddings (vertical-tabs.css), so change that input, not max-width.
-     The id out-ranks Zen's :root rule whatever order the sheets load in. */
-  #main-window:not([zen-sidebar-expanded="true"]) {
-    --tab-min-width: 44px; /* 44 + 2 x 6 = 56px */
+  /* Rail geometry tokens, owned here and consumed by aki-rail-columns.css
+     (Dev 3): the spaces rail width and the plate's resting width. The fold
+     controller holds Zen expanded, so aki-rail-columns.css sizes the toolbox
+     from these (rail-only when folded, rail + plate when expanded). The plate
+     motion measures the real plate width at unfold; --aki-plate-w is the
+     resting default. */
+  #main-window {
+    --aki-rail-w: 56px;
+    --aki-plate-w: 180px;
   }
 
-  #main-window:not([zen-sidebar-expanded="true"]) #zen-workspaces-button {
+  #main-window[aki-rail-folded="true"] #zen-workspaces-button {
     gap: 4px; /* 32px cells on a 36px pitch */
 
     & toolbarbutton {
@@ -192,14 +200,14 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #main-window:not([zen-sidebar-expanded="true"]) #zen-workspaces-button::after {
+    #main-window[aki-rail-folded="true"] #zen-workspaces-button::after {
       transition: none;
     }
   }
 
   /* Forced colours: no fill, and the edge stays visible as Highlight. */
   @media (forced-colors: active) {
-    #main-window:not([zen-sidebar-expanded="true"]) #zen-workspaces-button::after {
+    #main-window[aki-rail-folded="true"] #zen-workspaces-button::after {
       forced-color-adjust: none;
       border-inline-start-color: Highlight;
       background: transparent;
