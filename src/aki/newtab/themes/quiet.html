@@ -12,11 +12,11 @@
 <link rel="stylesheet" href="../aki-tokens.css">
 <style>
   html,body{height:100%;margin:0}
-  body{background:var(--surface);overflow-x:hidden}
+  body{background:var(--bg);overflow-x:hidden}
   /* Dawn horizon: a 2px gradient line and a soft glow from the top edge. */
   .horizon{position:fixed;left:0;right:0;top:0;height:min(46vh,380px);pointer-events:none;background:radial-gradient(ellipse 55% 100% at 50% 0,color-mix(in srgb,var(--dawn-coral) 13%,transparent),color-mix(in srgb,var(--dawn-pink) 6%,transparent) 48%,transparent 74%)}
   .horizon::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--dawn-gradient);opacity:.85}
-  main{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:18vh var(--s-6) var(--s-7)}
+  main{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(48px,12vh,140px) var(--s-6) var(--s-7)}
   main>form,main>.qt{width:min(640px,100%)}
   .wm{height:28px;width:auto;display:block;margin:0 auto var(--s-7)}
   [data-theme=light] .wm.d,[data-theme=dark] .wm.l{display:none}
