@@ -3,42 +3,128 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * The Rail, slice 1 (spec: docs/upgrade/design/features/v2-rail.html).
+ * The Rail (spec: docs/upgrade/design/features/v2-rail.html).
  *
- * When the sidebar is collapsed it becomes a 56px rail. Zen already stacks the
- * space buttons vertically there; here they become 32px cells on a 36px pitch
- * and one highlight glides to the active space, with a 3px edge in that
- * space's colour. Only `transform` animates, so the glide stays on the
- * compositor.
+ * In rail mode the sidebar's spaces become a 56px rail. aki-rail.mjs owns the
+ * fold per window (Zen is held expanded underneath) and sets
+ * #main-window[aki-rail-folded="true"] when this window is folded (rail only);
+ * with the attribute absent the window is expanded (rail + plate). This file
+ * styles the folded rail's 32px space cells and the highlight that glides to
+ * the active space; the Dawn load line and the rail-owned toggle live here
+ * too. The folded content geometry (toolbox width, hiding the tab strip, the
+ * narrowed page column) is Dev 3's aki-rail-columns.css, keyed off the same
+ * attribute and consuming --aki-rail-w/--aki-plate-w defined here. Only
+ * `transform` and `opacity` animate, so everything stays on the compositor.
  *
- * Off by default. The pref (aki.v2.rail) is read straight from CSS with
- * -moz-pref(), so there is no JS and nothing to keep in sync.
+ * Off by default (aki.v2.rail).
  *
- * Inputs, both set by src/zen/spaces/ZenSpaceIcons.mjs:
- *   --aki-space-index          on #zen-workspaces-button: the active space
- *   --aki-active-space-color   on :root: that space's colour
+ * Inputs:
+ *   --aki-space-index          on #zen-workspaces-button (ZenSpaceIcons.mjs)
+ *   --aki-active-space-color   on :root (ZenSpaceIcons.mjs)
+ *   --aki-wash                 on each .aki-space-light layer (AkiDesign.mjs)
+ *   [aki-load]                 on each tab's .browserStack (aki-rail.mjs)
+ *   [aki-rail-folded]          on #main-window (aki-rail.mjs fold controller)
  *
- * Not in this slice: the fold-out plate, the Dawn load line, the space wash,
- * the window dots in the rail, the 1440px breakpoint with a remembered
- * toggle, and the open-tabs badge.
+ * Still to come: the Step Aside plate motion, the window dots in the rail,
+ * and the open-tabs badge.
  */
 
 @media -moz-pref("aki.v2.rail") {
-  /* 56px wide. Zen sizes the collapsed toolbox as --tab-min-width plus two
-     6px paddings (vertical-tabs.css), so change that input, not max-width.
-     The id out-ranks Zen's :root rule whatever order the sheets load in. */
-  #main-window:not([zen-sidebar-expanded="true"]) {
-    --tab-min-width: 44px; /* 44 + 2 x 6 = 56px */
+  /* Rail-owned sidebar toggle. aki-rail.mjs injects #aki-rail-toggle as a
+     plain button, outside CustomizableUI, so a corrupted customization state
+     can't hide it the way it can Zen's removable #zen-expand-sidebar-button.
+     Visible in both states; one glyph, the label flips in JS. The :has()
+     guard hides the native button only once ours is actually in place. */
+  #zen-sidebar-foot-buttons:has(#aki-rail-toggle) #zen-expand-sidebar-button {
+    display: none;
+  }
+  .aki-rail-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--aki-hit, 32px);
+    height: var(--aki-hit, 32px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--aki-r-md, 10px);
+    background: transparent;
+    color: var(--aki-text-muted, color-mix(in srgb, currentColor 60%, transparent));
+    cursor: pointer;
+    appearance: none;
+  }
+  .aki-rail-toggle > svg {
+    position: relative; /* above the hover fill */
+  }
+  /* Hover/press fill as an opacity fade on a pseudo, so only opacity animates
+     and stays on the compositor (a background transition is forbidden by
+     quality-bar 3). Glyph colour flips instantly under it. */
+  .aki-rail-toggle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--aki-surface-2, color-mix(in srgb, currentColor 9%, transparent));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms cubic-bezier(.16, 1, .3, 1); /* --dur-fast, --ease-out */
+  }
+  .aki-rail-toggle:hover {
+    color: var(--aki-text, currentColor);
+  }
+  .aki-rail-toggle:hover::before {
+    opacity: 1;
+  }
+  .aki-rail-toggle:active::before {
+    transition-duration: 80ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aki-rail-toggle::before {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .aki-rail-toggle {
+      forced-color-adjust: none;
+      color: ButtonText;
+    }
+    .aki-rail-toggle:hover {
+      color: HighlightText;
+    }
+    .aki-rail-toggle:hover::before {
+      background: Highlight;
+    }
   }
 
-  #main-window:not([zen-sidebar-expanded="true"]) #zen-workspaces-button {
-    gap: 4px; /* 32px cells on a 36px pitch */
+  /* Rail geometry tokens, owned here and consumed by aki-rail-columns.css
+     (Dev 3): the spaces rail width and the plate's resting width. The fold
+     controller holds Zen expanded, so aki-rail-columns.css sizes the toolbox
+     from these (rail-only when folded, rail + plate when expanded). The plate
+     motion measures the real plate width at unfold; --aki-plate-w is the
+     resting default. */
+  #main-window {
+    --aki-rail-w: 56px;
+    --aki-plate-w: 180px;
+  }
+
+  #main-window[aki-rail-folded="true"] #zen-workspaces-button {
+    /* Stack the spaces vertically ourselves: Zen is held expanded, so its own
+       collapsed vertical stacking doesn't apply. The highlight below rides on
+       a 36px pitch, so this must be a column. position:relative anchors it. */
+    /* !important: clean-sidebar sets display:grid !important on this button
+       while expanded (aki-sidebar.css), and we hold Zen expanded, so the
+       folded column must out-rank it or the spaces overlap at 56px. */
+    position: relative;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important; /* 32px cells on a 36px pitch */
 
     & toolbarbutton {
       z-index: 1; /* paint the icons above the highlight */
-      width: 32px;
-      max-width: 32px;
-      height: 32px;
+      width: 32px !important;
+      max-width: 32px !important;
+      height: 32px !important;
     }
 
     /* One highlight for the active space. It moves; the cells stay put.
@@ -62,15 +148,111 @@
     }
   }
 
+  /* Fit the sidebar's button rows into the 56px rail when folded. We hold
+     Zen expanded, so Zen's own collapse rules (vertical-tabs.css) that stack
+     and shrink these don't fire; replicate the essential ones. (Flagged by
+     Dev 3: at rest these rows are ~176px and would overflow the rail.) */
+  #main-window[aki-rail-folded="true"] #zen-sidebar-foot-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #main-window[aki-rail-folded="true"] #zen-sidebar-top-buttons {
+    justify-content: center;
+  }
+  #main-window[aki-rail-folded="true"] #zen-sidebar-top-buttons-customization-target {
+    flex-direction: column;
+    align-items: center;
+  }
+  #main-window[aki-rail-folded="true"] :is(#zen-sidebar-foot-buttons, #zen-sidebar-top-buttons) .toolbarbutton-1 {
+    width: var(--aki-hit, 32px);
+    min-width: var(--aki-hit, 32px);
+    margin-inline: 0;
+  }
+
+  /* Space wash: with the rail on, the active space's colour rises from the
+     rail edge instead of tinting the whole frame. Same colour and the same
+     AA clamp (AkiDesign.mjs sets --aki-wash); only the shape changes. The
+     layers still cross-fade by opacity, so nothing new animates. Forced
+     colours and reduced motion are handled in aki-design.css. */
+  #main-window #zen-browser-background > .aki-space-light {
+    background: radial-gradient(90% 70% at var(--aki-wash-x, 0%) 50%, var(--aki-wash, transparent), transparent 70%);
+  }
+  /* Right-side sidebar: the same switch the splash frame uses. */
+  #main-window[zen-right-side="true"] #zen-browser-background > .aki-space-light {
+    --aki-wash-x: 100%;
+  }
+
+  /* Step Aside still: a frozen snapshot of the page, placed over the card
+     (left/top/width/height set inline from the card's rect by aki-rail.mjs)
+     while the plate slides and the live page reflows underneath. The motion
+     is JS; this only positions and clips the canvas. */
+  .aki-rail-still {
+    position: fixed;
+    z-index: 2; /* above the page card, below the plate */
+    pointer-events: none;
+    border-radius: calc(var(--zen-native-inner-radius) / var(--zen-squircle-value)); /* match the card */
+    overflow: clip;
+    will-change: transform, opacity;
+  }
+
+  /* Dawn load line: 2px across the top of a tab's page while it loads.
+     aki-rail.mjs sets [aki-load] on that tab's .browserStack:
+       start   draw to 72% over 600ms
+       done    finish in 140ms, then fade out over 220ms
+     Zen puts its own page overlays in .browserStack the same way
+     (.zen-share-overlay), and the page canvas clips the line to its rounded
+     corners. At rest it is invisible and takes no space. */
+  .browserStack::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(90deg, #ff9e7a, #ff7eb0 52%, #8d7bff); /* Dawn coral, pink, violet */
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  .browserStack:-moz-locale-dir(rtl)::before {
+    transform-origin: 100% 50%;
+  }
+  .browserStack[aki-load="start"]::before {
+    opacity: 1;
+    transform: scaleX(.72);
+    transition: transform 600ms cubic-bezier(.16, 1, .3, 1); /* --ease-out */
+  }
+  .browserStack[aki-load="done"]::before {
+    opacity: 0;
+    transform: scaleX(1);
+    /* Finish with --ease-out, then fade with --ease-in. */
+    transition: transform 140ms cubic-bezier(.16, 1, .3, 1), opacity 220ms cubic-bezier(.7, 0, .84, 0) 140ms;
+  }
   @media (prefers-reduced-motion: reduce) {
-    #main-window:not([zen-sidebar-expanded="true"]) #zen-workspaces-button::after {
+    /* No sweep: the whole line fades in while loading and out when done. */
+    .browserStack::before,
+    .browserStack:is([aki-load="start"], [aki-load="done"])::before {
+      transform: none;
+      transition: opacity 220ms linear;
+    }
+  }
+  @media (forced-colors: active) {
+    .browserStack::before {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #main-window[aki-rail-folded="true"] #zen-workspaces-button::after {
       transition: none;
     }
   }
 
   /* Forced colours: no fill, and the edge stays visible as Highlight. */
   @media (forced-colors: active) {
-    #main-window:not([zen-sidebar-expanded="true"]) #zen-workspaces-button::after {
+    #main-window[aki-rail-folded="true"] #zen-workspaces-button::after {
       forced-color-adjust: none;
       border-inline-start-color: Highlight;
       background: transparent;

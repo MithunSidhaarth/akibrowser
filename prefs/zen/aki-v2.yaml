@@ -135,3 +135,10 @@
 # 125/150%); then flip to true in its own one-line commit.
 - name: aki.v2.rail
   value: false
+
+# Remembered fold choice for the rail (per the 1440px breakpoint otherwise).
+# 0 = auto (folded below 1440px, expanded at or above), 1 = folded, 2 =
+# expanded. The rail-owned toggle writes 1 or 2; the fold controller
+# (aki-rail.mjs) reads it and sets #main-window[aki-rail-folded].
+- name: aki.v2.rail.fold
+  value: 0

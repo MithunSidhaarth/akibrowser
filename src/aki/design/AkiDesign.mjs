@@ -189,7 +189,9 @@ class AkiDesignController {
     // which has a higher z-index) and fade it in.
     const next = layers[0];
     next.removeAttribute("on");
-    next.style.backgroundColor = wash;
+    // A custom property, not background-color, so CSS can shape it
+    // (aki-rail.css draws it as a radial from the rail edge).
+    next.style.setProperty("--aki-wash", wash);
     layers[1].after(next);
     window.requestAnimationFrame(() => next.setAttribute("on", ""));
   }
