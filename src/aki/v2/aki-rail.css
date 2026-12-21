@@ -108,6 +108,13 @@
   }
 
   #main-window[aki-rail-folded="true"] #zen-workspaces-button {
+    /* Stack the spaces vertically ourselves: Zen is held expanded, so its own
+       collapsed vertical stacking doesn't apply. The highlight below rides on
+       a 36px pitch, so this must be a column. position:relative anchors it. */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 4px; /* 32px cells on a 36px pitch */
 
     & toolbarbutton {
@@ -136,6 +143,28 @@
       transition: transform 360ms cubic-bezier(.16, 1, .3, 1); /* --dur-slow, --ease-out */
       pointer-events: none;
     }
+  }
+
+  /* Fit the sidebar's button rows into the 56px rail when folded. We hold
+     Zen expanded, so Zen's own collapse rules (vertical-tabs.css) that stack
+     and shrink these don't fire; replicate the essential ones. (Flagged by
+     Dev 3: at rest these rows are ~176px and would overflow the rail.) */
+  #main-window[aki-rail-folded="true"] #zen-sidebar-foot-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #main-window[aki-rail-folded="true"] #zen-sidebar-top-buttons {
+    justify-content: center;
+  }
+  #main-window[aki-rail-folded="true"] #zen-sidebar-top-buttons-customization-target {
+    flex-direction: column;
+    align-items: center;
+  }
+  #main-window[aki-rail-folded="true"] :is(#zen-sidebar-foot-buttons, #zen-sidebar-top-buttons) .toolbarbutton-1 {
+    width: var(--aki-hit, 32px);
+    min-width: var(--aki-hit, 32px);
+    margin-inline: 0;
   }
 
   /* Space wash: with the rail on, the active space's colour rises from the
