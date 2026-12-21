@@ -72,9 +72,12 @@
   }
 
   /* Space switcher (spaces hand-off, "Distinctive"): equal columns at every
-   * sidebar width, each an icon over a one-line name, a 6px dot in the space
-   * colour at the icon's top right, and one highlight that glides to the
-   * active space. ZenSpaceIcons.mjs sets --aki-space-index/--aki-space-count. */
+   * sidebar width, each a centred icon with a 6px dot in the space colour at
+   * its top right, and one highlight that glides to the active space. The
+   * space name is never drawn inline — it clipped to "J.. Wo Ho" (Job, Work,
+   * Home) at narrow widths — so it lives in the button's tooltiptext
+   * (ZenSpaceIcons.mjs) instead. ZenSpaceIcons.mjs also sets
+   * --aki-space-index/--aki-space-count. */
   :root[zen-sidebar-expanded="true"] #zen-workspaces-button {
     display: grid !important;
     grid-auto-flow: column;
@@ -113,8 +116,7 @@
       width: auto !important;
       min-height: 48px;
       margin: 0 !important;
-      padding: 8px 4px 4px !important; /* --aki-s-3 top, --aki-s-2 bottom and sides */
-      gap: 2px; /* --aki-s-1 */
+      padding: 4px !important; /* --aki-s-2; icon centred, no name row */
       background: transparent !important;
       filter: none;
       opacity: 0.75;
@@ -131,11 +133,12 @@
       height: 16px;
     }
 
-    /* The dot is decoration; the name carries the meaning. */
+    /* The dot carries the space colour at the centred icon's top-right; the
+       name is in the tooltip, never drawn inline. */
     & toolbarbutton::after {
       content: "";
       position: absolute;
-      top: 6px;
+      top: calc(50% - 9px); /* top-right of a vertically centred 16px icon */
       inset-inline-start: calc(50% + 5px);
       width: 6px;
       height: 6px;
@@ -144,18 +147,6 @@
       pointer-events: none;
     }
 
-    & .aki-space-name {
-      display: block;
-      max-width: 100%;
-      min-width: 0;
-      margin: 0;
-      font-size: 12px; /* --aki-t-xs */
-      font-weight: 500;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -186,7 +177,9 @@
   }
 }
 
-/* Space names are only shown by the clean-sidebar rules above. */
+/* The space name is never drawn inline (it clipped at narrow widths); it is
+ * kept in the button's tooltiptext instead. ZenSpaceIcons.mjs still creates
+ * the label, so hide it everywhere. */
 #zen-workspaces-button .aki-space-name {
   display: none;
 }
