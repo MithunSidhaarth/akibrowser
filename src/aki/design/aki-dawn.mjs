@@ -9,9 +9,11 @@
  * Phases follow the mockup's arc: 6 AM sunrise, noon, 6 PM dusk, midnight.
  */
 export const DAWN_PHASES = {
-  morning: { chrome: "#fde3d4", panel: "#fffaf6", accent: "#ff9e7a", ink: "#5a3226", line: "#f2cdbd" },
-  afternoon: { chrome: "#fbe0ec", panel: "#fffafc", accent: "#ff7eb0", ink: "#5a2640", line: "#f1c9da" },
-  dusk: { chrome: "#e4ddff", panel: "#fbfaff", accent: "#8d7bff", ink: "#2f2760", line: "#d3caf5" },
+  // chrome = the sidebar/chrome base: a near-paper surface with only a whisper
+  // of the hour's accent, so Dawn reads as an accent, not a pink fill.
+  morning: { chrome: "#f6efe9", panel: "#fffaf6", accent: "#ff9e7a", ink: "#5a3226", line: "#f2cdbd" },
+  afternoon: { chrome: "#f5edf0", panel: "#fffafc", accent: "#ff7eb0", ink: "#5a2640", line: "#f1c9da" },
+  dusk: { chrome: "#eceaf3", panel: "#fbfaff", accent: "#8d7bff", ink: "#2f2760", line: "#d3caf5" },
   night: { chrome: "#17131f", panel: "#211c2c", accent: "#8d7bff", ink: "#c9c0ff", line: "#342c45" },
 };
 
