@@ -22,7 +22,7 @@ write("v2-layouts.html", decided("v2.0 layout concepts", `<h1>v2.0 layout concep
   <p class="lede">Wireframes for the three layouts from the market survey. Tokens only; light and dark; sample content. Feasibility notes are the Researcher's, read from the repo, not verified in a build.</p>
   <div class="trio">
   ${opt("A", "Rail", "Recommended", "The sidebar folds to a 56 px icon rail: spaces as icons (the active one has a 3 px edge in its colour), the sidebar toggle, new tab. One centred bar owns title, domain and search, open tabs first and scoped to the space. Expanded, it is today's sidebar, one key away.", rail)}
-  ${opt("A", "Rail, expanded", "Same layout", "The expanded state below 1440 px stays one click away through the toggle; it is the v1.2 sidebar unchanged, so nothing is lost.", exp)}
+  ${opt("A", "Rail, expanded", "Same layout", "The expanded state below 1440 px stays one click away through the toggle. Its tab list is the v1.2 sidebar's, unchanged, so nothing is lost. The finished design (v2-rail.html) keeps the rail beside it, so spaces stay in one place; the horizontal space row drawn here is not used.", exp)}
   ${opt("B", "Two-line header", "Later, opt-in", "Chrome-like top tabs with a second toolbar line. Familiar, but it throws away spaces and vertical tabs, and needs an engine patch. Offer it only as an opt-in later.", two)}
   ${opt("C", "Canvas", "Not now", "Page-first compact mode with a small title pill. It mostly exists as prefs, but discoverability is low and the 4 px hover edge conflicts with the 32 px hit-target rule.", cmp)}
   </div>

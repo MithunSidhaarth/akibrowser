@@ -16,11 +16,13 @@ const BASE = `
 `;
 
 // ---------- 1. THE RAIL ----------
+// The plate is the real sidebar tab list for the active space (one list per space here, sample names).
+const PLATE = [["Applications", "Offer letter", "Calendar"], ["Sprint board", "Pull request 14", "Build log", "Inbox"], ["Recipes", "Electricity bill", "Trip plan"]];
 const railWin = (t, id) => `<div class="rxw" id="${id}" data-theme="${t}" data-sp="1">
  <div class="rxwash">${SPC.map((c, i) => `<i style="--c:${c}" class="${i === 1 ? "on" : ""}"></i>`).join("")}</div>
- <div class="rxplate"><div class="rxph">${SPACES.map((s, i) => `<span>${s[0]}</span>`).join("")}</div>${["Sprint board", "Pull request 14", "Build log", "Inbox"].map((x, k) => `<div class="rxtr${k === 0 ? " on" : ""}">${ic("globe", 14)}${x}</div>`).join("")}</div>
+ <div class="rxplate"><div class="rxph"><b>${SPACES[1][0]}</b></div>${PLATE.map((tabs, s) => `<div class="rxtl${s === 1 ? " on" : ""}" data-list="${s}">${tabs.map((x, k) => `<div class="rxtr${k === 0 ? " on" : ""}">${ic("globe", 14)}${x}</div>`).join("")}</div>`).join("")}</div>
  <div class="rxrail"><div class="rxdots"><i></i><i></i><i></i></div>
-  <button class="rxb" data-fold aria-label="Open sidebar">${ic("sidebar", 18)}</button><span class="rxgap"></span>
+  <button class="rxb" data-fold aria-label="Open sidebar" aria-expanded="false">${ic("sidebar", 18)}</button><span class="rxgap"></span>
   <div class="rxsps"><span class="rxhl">${SPC.map((c, i) => `<i style="--c:${c}" class="${i === 1 ? "on" : ""}"></i>`).join("")}</span>
   ${SPACES.map(([n, i], k) => `<button class="rxb" data-sp="${k}" aria-label="${n}">${ic(i, 18)}</button>`).join("")}</div>
   <span class="rxgap"></span><button class="rxb" aria-label="New tab">${ic("plus", 18)}</button></div>
@@ -36,9 +38,12 @@ const RAIL_CSS = `
 .rxb{all:unset;box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-md);color:var(--text-muted);cursor:pointer;position:relative;z-index:1;transition:background var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)} .rxb:hover{background:var(--surface-2);color:var(--text)} .rxb:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .rxsps{position:relative;display:flex;flex-direction:column;gap:var(--s-2)} .rxsps .rxb[aria-current=true]{color:var(--text)}
 .rxhl{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:var(--r-md);background:var(--surface-2);transform:translateY(calc(var(--k,1)*36px));transition:transform var(--dur-slow) var(--ease-out);z-index:0} .rxhl i{position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:2px;background:var(--c);opacity:0;transition:opacity var(--dur-slow) var(--ease-out)} .rxhl i.on{opacity:1}
-.rxplate{position:absolute;z-index:2;left:56px;top:0;bottom:0;width:184px;padding:var(--s-4) var(--s-3);background:var(--surface);border-right:1px solid var(--border);transform:translateX(-100%);visibility:hidden;transition:transform var(--dur-slow) var(--ease-out),visibility 0s linear var(--dur-slow);display:grid;align-content:start;gap:var(--s-2)}
+.rxplate{position:absolute;z-index:2;left:56px;top:0;bottom:0;width:184px;padding:var(--s-4) var(--s-3);background:var(--surface);border-right:1px solid var(--border);transform:translateX(-100%);visibility:hidden;transition:transform var(--dur-base) var(--ease-in),visibility 0s linear var(--dur-base);display:grid;align-content:start;gap:var(--s-2)}
 .rxw.open .rxplate{transform:none;visibility:visible;transition:transform var(--dur-slow) var(--ease-out)} .rxw.open:not(.pin) .rxplate{box-shadow:0 12px 32px rgba(0,0,0,.14)}
-.rxph{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-bottom:var(--s-3)} .rxph span{text-align:center;color:var(--text-muted)} .rxph span:nth-child(2){color:var(--text)}
+.rxph{display:flex;align-items:center;height:32px;padding:0 var(--s-3);margin-bottom:var(--s-2);color:var(--text)} .rxph b{font-weight:var(--w-medium);font-size:var(--t-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxtl{display:none;gap:var(--s-2)} .rxtl.on{display:grid}
+.rxw.pin .rxmain{margin-left:184px}
+.hand code{white-space:nowrap}
 .rxtr{display:flex;align-items:center;gap:var(--s-3);height:32px;padding:0 var(--s-3);border-radius:var(--r-sm);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .rxtr.on{background:var(--bg);color:var(--text);box-shadow:inset 2px 0 0 var(--text)}
 .rxmain{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-3)}
 .rxbar{align-self:center;display:flex;align-items:center;gap:var(--s-3);height:32px;padding:0 var(--s-4);width:min(420px,100%);border-radius:var(--r-pill);background:var(--surface-2);color:var(--text-muted)} .rxbar span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .rxbar b{font-weight:var(--w-regular);font-size:var(--t-2xs);color:var(--text-faint)}
@@ -60,15 +65,27 @@ const RAIL_CSS = `
 `;
 const RAIL_JS = `<script>
 (function(){
+ var NAMES=${JSON.stringify(SPACES.map(s => s[0]))};
  document.querySelectorAll(".rxw").forEach(function(w){
-  function setSp(k){w.dataset.sp=k;w.style.setProperty("--k",k);w.querySelectorAll(".rxhl i").forEach(function(e,i){e.classList.toggle("on",i==k);});w.querySelectorAll(".rxwash i").forEach(function(e,i){e.classList.toggle("on",i==k);});w.querySelectorAll("[data-sp]").forEach(function(b){if(b.tagName=="BUTTON"){b.setAttribute("aria-current",String(b.dataset.sp==k));}});}
+  function setSp(k){w.dataset.sp=k;w.style.setProperty("--k",k);w.querySelectorAll(".rxhl i").forEach(function(e,i){e.classList.toggle("on",i==k);});w.querySelectorAll(".rxwash i").forEach(function(e,i){e.classList.toggle("on",i==k);});w.querySelectorAll("[data-sp]").forEach(function(b){if(b.tagName=="BUTTON"){b.setAttribute("aria-current",String(b.dataset.sp==k));}});
+   var h=w.querySelector(".rxph b");if(h){h.textContent=NAMES[k];}w.querySelectorAll(".rxtl").forEach(function(e){e.classList.toggle("on",e.dataset.list==k);});}
   setSp(1);
   w.querySelectorAll("button[data-sp]").forEach(function(b){b.addEventListener("click",function(){setSp(+b.dataset.sp);});});
-  w.querySelector("[data-fold]").addEventListener("click",function(){w.classList.toggle("open");});
+  // Fold choreography. "pin" is the one layout commit: the page narrows once, after the plate lands.
+  // Folding reverses it: the page widens first, under the plate, then the plate slides away.
+  var plate=w.querySelector(".rxplate"),tg=w.querySelector("[data-fold]"),seq=0;
+  var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function unfold(){var s=++seq;w.classList.add("open");tg.setAttribute("aria-expanded","true");tg.setAttribute("aria-label","Fold sidebar");
+   function land(){if(s===seq&&w.classList.contains("open")){w.classList.add("pin");}}
+   if(rm){land();return;}
+   plate.addEventListener("transitionend",function(e){if(e.propertyName==="transform"){land();}},{once:true});setTimeout(land,420);}
+  function fold(){var s=++seq;w.classList.remove("pin");tg.setAttribute("aria-expanded","false");tg.setAttribute("aria-label","Open sidebar");
+   requestAnimationFrame(function(){if(s===seq){w.classList.remove("open");}});}
+  tg.addEventListener("click",function(){if(w.classList.contains("open")){fold();}else{unfold();}});
   w.addEventListener("keydown",function(e){if(e.altKey&&/^[1-3]$/.test(e.key)){setSp(+e.key-1);}});
  });
  document.querySelectorAll("[data-load]").forEach(function(b){b.addEventListener("click",function(){var w=document.getElementById(b.dataset.load);w.classList.remove("load");void w.offsetWidth;w.classList.add("load");});});
- document.querySelectorAll("[data-foldall]").forEach(function(b){b.addEventListener("click",function(){var w=document.getElementById(b.dataset.foldall);w.classList.toggle("open");});});
+ document.querySelectorAll("[data-foldall]").forEach(function(b){b.addEventListener("click",function(){document.getElementById(b.dataset.foldall).querySelector("[data-fold]").click();});});
 })();
 </script>`;
 const strip = (t) => `<div class="rxstrip" data-theme="${t}">${[["sidebar", 0], ["briefcase", 0], ["code", 1], ["house", 0]].map(([i, on], k) => `<span class="tip"><span class="rxb" ${on ? 'style="background:var(--surface-2);color:var(--text);box-shadow:inset 3px 0 0 ' + SPC[1] + '"' : ""}>${ic(i, 18)}</span>${k === 2 ? '<span class="rxbadge">7</span>' : ""}</span>`).join("")}</div>`;
@@ -81,12 +98,12 @@ write("v2-rail.html", decided("v2.0 The Rail", `<h1>The Rail</h1>
 <div class="rxsig"><b>Signature idea: still at rest, alive on events.</b> Nothing on the rail ever moves on its own. It answers you: a fold, a switch, a page load. Each answer is one compositor-only motion with one job, so it feels calm instead of busy.</div>
 
 <div class="rxh"><h3>Try it</h3></div>
-<p class="rxcap" style="margin:0 0 var(--s-3)">Live CSS, not a recording. Click a space, open the sidebar, or run a page load. Alt+1 to Alt+3 also switches when the window has focus.</p>
+<p class="rxcap" style="margin:0 0 var(--s-3)">Live CSS, not a recording. Click a space, open the sidebar, or run a page load. When the plate lands, the page narrows once: that single reflow is the only layout change in the whole rail. Alt+1 to Alt+3 also switches when the window has focus.</p>
 <div class="rxpair">${T.map((t, i) => `<div><div style="display:flex;gap:var(--s-3);margin-bottom:var(--s-3)"><button class="rxbtn" data-foldall="rw${i}">Fold / unfold</button><button class="rxbtn" data-load="rw${i}">Page load</button></div>${railWin(t, "rw" + i)}</div>`).join("")}</div>
 
 <h2>The five things that move</h2>
 ${table(["Moment", "What moves", "Duration, easing", "Property"], [
-  ["Fold", "The 184 px plate slides out from behind the rail and over the page. A pinned sidebar commits the page width once, after the slide ends.", "360 ms, ease-out. Close: 220 ms, ease-in", "transform on the plate; one reflow at the end"],
+  ["Fold", "Unfold: the 184 px plate (the real tab list, not a copy) slides out from behind the rail and over the page; when it lands, the page narrows once. Fold: the page widens first, under the plate, then the plate slides away.", "In: 360 ms, ease-out. Out: 220 ms, ease-in", "transform on the plate; one layout commit per fold, at the edge of the motion"],
   ["Space switch", "Highlight and its 3 px edge glide to the new space; the wash behind the window cross-fades to its colour.", "360 ms, ease-out", "transform, opacity"],
   ["Space light", "A soft radial wash of the space colour rises from the rail edge into the canvas surround. 7% in light, 6% in dark; the page itself is never tinted.", "360 ms, ease-out", "opacity of three stacked layers"],
   ["Dawn line", "A 2 px line draws across the top of the page while it loads, then fades. It is the load indicator. At rest it is gone.", "Draws to 72% over 600 ms, completes in 140 ms on load, fades over 220 ms", "transform: scaleX, opacity"],
@@ -107,6 +124,18 @@ ${list([
   "<b>Space with no tabs:</b> the badge is hidden; never a zero.",
 ])}
 
+<h2>How the plate is built</h2>
+${table(["Part", "Spec"], [
+  ["Source", "The real Zen sidebar tab list for the active space, shown as an overlay layer. Never a cloned list: one tablist in the accessibility tree, one source of truth."],
+  ["Spaces", "Only in the rail. The rail's space cells are Zen's workspace buttons laid out vertically, not new buttons. The plate's header is the active space's name; the horizontal space row is not shown in v2, so there is one switcher on screen."],
+  ["Motion", "Transform on the plate layer only. Zen's own sidebar width and margin transition is switched off in this mode: no animated width, margin or left, anywhere."],
+  ["Unfold", "Slide in over the page, 360 ms ease-out, with a soft shadow while it floats. On <code>transitionend</code>, set Zen's expanded state (<code>zen.view.sidebar-expanded</code>) and drop the shadow. One reflow."],
+  ["Fold", "Clear the expanded state first, so the reflow happens under the plate. Then slide out, 220 ms ease-in."],
+  ["If the commit drops a frame", "If frame capture shows the commit frame over 16 ms on a heavy page, hide it with a snapshot cross-fade (140 ms)."],
+  ["Reduced motion", "No slide. The mode switches in one frame."],
+  ["Keyboard", "The toggle reports <code>aria-expanded</code>. Focus stays on the toggle; Tab moves into the plate."],
+], ["22%", "78%"]).replace("<table>", '<table class="hand">')}
+
 <h2>Craft notes</h2>
 ${list([
   "<b>Dawn is an accent, never a fill.</b> The rail, cells and bar stay paper and graphite. Dawn appears in exactly three places: the edge, the wash and the load line.",
@@ -118,7 +147,8 @@ ${list([
 ])}
 ${needs([
   "The vertical dot stack and the Windows drag region around it. If it fails, the rail starts below a 28 px drag strip.",
-  "The fold on a pinned sidebar: the one reflow at the end of 360 ms must not drop frames on a heavy page. If it does, pin by cross-fading two layouts instead.",
+  "The fold commit: the one reflow when the plate lands must not drop a frame on a heavy page (frame capture). If it does, use the snapshot cross-fade.",
+  "Showing Zen's real tab list as an overlay layer without breaking tab drag-and-drop, tab context menus or Zen's own sidebar code paths.",
   "The Dawn line as a real load indicator: it needs the tab progress listener; the CSS here only shows the look.",
   "Everything at 125% and 150% text size on a 1366 px screen.",
 ])}
