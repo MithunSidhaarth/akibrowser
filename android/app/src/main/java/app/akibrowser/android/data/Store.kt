@@ -76,6 +76,9 @@ class Store(context: Context) {
         private set
     var handoffCode by mutableStateOf(p.getString("handoffCode", "") ?: "")
         private set
+    /** The open tabs from the last run, for session restore (SessionSnapshot format). */
+    var savedTabs by mutableStateOf(p.getString("savedTabs", "") ?: "")
+        private set
 
     val siteRules = mutableStateListOf<SiteRule>().apply { addAll(loadRules()) }
     val distracting = mutableStateListOf<String>().apply { addAll(loadList("distracting", DEFAULT_DISTRACTING)) }
@@ -88,6 +91,7 @@ class Store(context: Context) {
     fun setWorkHours(start: Int, end: Int) { workStart = start; workEnd = end; p.edit().putInt("workStart", start).putInt("workEnd", end).apply() }
     @JvmName("saveWorkWeekdaysOnly") fun setWorkWeekdaysOnly(v: Boolean) { workWeekdaysOnly = v; p.edit().putBoolean("workWeekdaysOnly", v).apply() }
     fun setSpace(v: String) { currentSpace = v; p.edit().putString("space", v).apply() }
+    @JvmName("saveSavedTabs") fun setSavedTabs(v: String) { savedTabs = v; p.edit().putString("savedTabs", v).apply() }
     /**
      * Counts in memory and writes to disk at most every [BLOCKED_FLUSH_MS] (B14).
      * An ad-heavy page fires hundreds of block events, and a disk write for

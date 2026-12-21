@@ -87,6 +87,9 @@ class AkiApp : Application() {
         adBlocker.onLateReady = browser::reloadUnfiltered
         adBlocker.onPrivateFiltered = browser::reloadPrivateTabs
         handoff = Handoff(this)
+        // Reopen last run's tabs. Device-only (recreates GeckoSessions); loads
+        // wait on the ad-block gate like any other page.
+        browser.restore()
     }
 
     private fun isMainProcess(): Boolean {
