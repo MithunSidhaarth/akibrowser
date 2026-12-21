@@ -1,6 +1,6 @@
 {
   "name": "AkiBrowser",
-  "vendor": "AkiBrowser",
+  "vendor": "Aki",
   "appId": "aki",
   "binaryName": "aki",
   "version": {
@@ -20,7 +20,7 @@
       "brandShortName": "Aki",
       "brandFullName": "AkiBrowser",
       "release": {
-        "displayVersion": "1.0",
+        "displayVersion": "2.0.0",
         "github": {
           "repo": "MithunSidhaarth/akibrowser"
         },

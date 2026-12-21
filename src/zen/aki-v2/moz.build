@@ -5,6 +5,9 @@
 # Aki v2: shared profile stores, served at
 # resource:///modules/aki/…
 EXTRA_JS_MODULES.aki += [
+    "aki-start-theme-server.mjs",
+    "aki-start-theme-validator.mjs",
+    "AkiStartThemeMcp.sys.mjs",
     "AkiStore.sys.mjs",
 ]
 
