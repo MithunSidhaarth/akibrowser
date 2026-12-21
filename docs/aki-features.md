@@ -13,15 +13,15 @@ Status legend: **Shipped** (wired into the build and working), **Scaffold**
 
 One start page serves the home page **and** new tabs. It shows the theme chosen
 in **Settings → Appearance → Start page** (pref `aki.newtab.theme`, default
-`launchpad`, synced). Fourteen of the original themes were cut on 2026-12-20;
+`quiet`, synced). Fourteen of the original themes were cut on 2026-12-20;
 new ones will come from the Designer's specs. Ported from the design mockups (Design artifact
 https://claude.ai/artifact/9E7W1otUvYRDr9z6sj4Z8F, `project/*.dc.html`) to
 plain HTML/CSS/JS.
 
 | id | name |
 |----|------|
-| launchpad | Launchpad (default) |
-| quiet | Quiet |
+| launchpad | Launchpad |
+| quiet | Quiet (default) |
 | columns | Spaces (columns) |
 | board | Board |
 

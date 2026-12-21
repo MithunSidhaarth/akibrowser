@@ -9,6 +9,7 @@
 
 # Hide the mac-style buttons until the pointer reaches the top-right corner
 # (they fade in on hover or keyboard focus). Off = always visible.
-# On by default since 2026-12-06 (user: "make the mac style buttons hidable").
+# OFF by default (2026-12-22): the buttons must always be visible — a hidden
+# close/minimise/maximise is undiscoverable. Flip to true to opt into hover-reveal.
 - name: aki.window-controls.autohide
-  value: true
+  value: false
