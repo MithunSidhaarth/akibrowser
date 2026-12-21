@@ -106,8 +106,10 @@
 
   :root[aki-window-controls="mac"] .titlebar-button {
     appearance: none !important;
-    width: 20px;
-    min-width: 20px;
+    /* 24px+ hit target (dot stays 12px, centred): a 12px dot is fine to see but
+       a tight target to click; 24x28 clears the accessibility floor. */
+    width: 24px;
+    min-width: 24px;
     height: 28px;
     padding: 0 !important;
     margin: 0 !important;
