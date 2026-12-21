@@ -44,6 +44,7 @@
         content/browser/aki/aki-v2.css                                                      (../../aki/v2/aki-v2.css)
         content/browser/aki/aki-looks.css                                                   (../../aki/v2/aki-looks.css)
         content/browser/aki/aki-shield.css                                                  (../../aki/v2/aki-shield.css)
+        content/browser/aki/aki-rail.css                                                    (../../aki/v2/aki-rail.css)
         content/browser/aki/aki-v2-pages.css                                                (../../aki/v2/aki-v2-pages.css)
         content/browser/aki/aki-library.html                                                (../../aki/v2/aki-library.html)
         content/browser/aki/aki-library.js                                                  (../../aki/v2/aki-library.js)
