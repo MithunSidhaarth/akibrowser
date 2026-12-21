@@ -252,6 +252,54 @@ panel.aki-panel {
   outline-offset: 2px;
 }
 
+/* action rows: shortcut hints + an Open button */
+.aki-panel-card .pn-item .keys {
+  display: flex;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+.aki-panel-card .pn-item .keys kbd {
+  font: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--p-muted);
+  background: var(--p-surface-2);
+  border: 1px solid var(--p-border);
+  border-radius: 4px;
+  padding: 2px 5px;
+  min-width: 16px;
+  text-align: center;
+}
+.aki-panel-card .pn-item .open {
+  appearance: none;
+  -moz-appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--aki-r-sm, 6px);
+  background: transparent;
+  color: var(--aki-accent-text-violet, #8d7bff);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.aki-panel-card .pn-item .open:hover {
+  background: var(--p-hover);
+}
+.aki-panel-card .pn-item .open svg {
+  width: 14px;
+  height: 14px;
+}
+.aki-panel-card .pn-item .open:focus-visible,
+.aki-panel-card .pn-link:focus-visible {
+  outline: 2px solid var(--aki-focus, #59d0ff);
+  outline-offset: 2px;
+}
+
 /* footer (pinned) */
 .aki-panel-card .pn-foot {
   flex: 0 0 auto;
@@ -259,6 +307,14 @@ panel.aki-panel {
   border-top: 1px solid var(--p-border);
   font-size: 11px;
   color: var(--p-muted);
+}
+.aki-panel-card .pn-link {
+  color: var(--aki-accent-text-violet, #8d7bff);
+  text-decoration: none;
+  cursor: pointer;
+}
+.aki-panel-card .pn-link:hover {
+  text-decoration: underline;
 }
 
 @media (prefers-reduced-motion: reduce) {

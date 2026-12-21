@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  TOGGLES, stateOf, flipOps,
+  TOGGLES, ACTIONS, GROUPS, rowsInGroup, stateOf, flipOps,
 } from "../../../src/aki/panel/aki-panel-toggles.mjs";
 
 test("bool toggle: state reads, flip writes the opposite", () => {
@@ -31,11 +31,42 @@ test("int mode toggle: any non-zero is on; flip uses 0/on and carries also-prefs
   ]);
 });
 
-test("no faked toggles: unbacked features must not appear as switches", () => {
+test("no faked toggles: action-only features must not appear as switches", () => {
   const titles = TOGGLES.map(t => t.title);
-  for (const faked of ["Booster", "TL;DR", "Ghost space"]) {
-    assert.ok(!titles.includes(faked), `${faked} has no pref yet — must not be a toggle`);
+  for (const action of ["Booster", "TL;DR", "Ghost space", "Media hub"]) {
+    assert.ok(!titles.includes(action), `${action} is an action, not a toggle`);
   }
+});
+
+test("Ghost space has no entry point yet, so it is not shown at all", () => {
+  const all = [...TOGGLES, ...ACTIONS].map(r => r.title);
+  assert.ok(!all.includes("Ghost space"), "Ghost space has no action to call — omit until it does");
+});
+
+test("every action names a known group and a valid run (or none, keys-only)", () => {
+  for (const a of ACTIONS) {
+    assert.ok(GROUPS.includes(a.group), `${a.title} is in an unknown group ${a.group}`);
+    assert.ok(a.title && a.desc, `${a.title || "an action"} needs a label + description`);
+    if (a.run !== undefined) {
+      assert.match(a.run, /^(ai:\w+|cmd:[\w-]+)$/, `${a.title} has a malformed run "${a.run}"`);
+    } else {
+      assert.ok(a.keys?.length, `${a.title} has no run and no keys — it would be an empty row`);
+    }
+  }
+});
+
+test("Video tools is keys-only (no chrome action to open)", () => {
+  const vt = ACTIONS.find(a => a.title === "Video tools");
+  assert.ok(vt, "Video tools row expected");
+  assert.equal(vt.run, undefined, "Video tools must not wire an Open button to nothing");
+  assert.deepEqual(vt.keys, ["S", "D", "R"]);
+});
+
+test("rowsInGroup gathers both toggles and actions", () => {
+  const reading = rowsInGroup("Reading & AI").map(r => r.title);
+  assert.ok(reading.includes("Recall")); // toggle
+  assert.ok(reading.includes("Ask Aki")); // action
+  assert.ok(rowsInGroup("Reading & AI").every(r => r.ai), "whole AI group must be AI-gated");
 });
 
 test("every toggle names a pref and sits in a known group", () => {

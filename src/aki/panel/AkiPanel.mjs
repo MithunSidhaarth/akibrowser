@@ -20,7 +20,7 @@
  */
 
 import {
-  AI_PREF, TOGGLES, GROUPS, AUTO_NOTE, stateOf, flipOps,
+  AI_PREF, TOGGLES, ACTIONS, GROUPS, AUTO_NOTE, rowsInGroup, stateOf, flipOps,
 } from "chrome://browser/content/aki/aki-panel-toggles.mjs";
 
 const HTML = "http://www.w3.org/1999/xhtml";
@@ -35,6 +35,15 @@ const ICONS = {
   moon: "M20 14.5A7.5 7.5 0 0 1 9.5 4 7.5 7.5 0 1 0 20 14.5z",
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.3-4.3",
   close: "M6 6l12 12M18 6L6 18",
+  sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z",
+  book: "M5 5a2 2 0 0 1 2-2h11v16H7a2 2 0 0 0-2 2zM18 3v16",
+  bolt: "M13 3L5 13h5l-1 8 8-10h-5z",
+  media: "M4 6h16v10H4zM10 9l5 2.5-5 2.5z",
+  shelf: "M4 14l2-9h12l2 9M4 14h16v4H4z",
+  film: "M5 5h14v14H5zM5 9h14M9 5v14",
+  sort: "M4 7h16M6 12h12M9 17h6",
+  camera: "M4 8h3l1.5-2h7L17 8h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  chev: "M9 6l6 6-6 6",
 };
 
 class AkiPanelController {
@@ -130,20 +139,45 @@ class AkiPanelController {
     // body (scrolls)
     const body = this.#h("div", "pn-body");
     for (const name of GROUPS) {
-      const rows = TOGGLES.filter(t => t.group === name);
-      if (!rows.length) continue;
+      const all = rowsInGroup(name);
+      if (!all.length) continue;
       const group = this.#h("section", "pn-group", { "data-group": name });
-      // an AI-only group hides when AI is off
-      if (rows.every(t => t.ai)) group.classList.add("pn-ai-group");
+      // a group that is entirely AI rows hides when AI is off
+      if (all.every(r => r.ai)) group.classList.add("pn-ai-group");
       group.appendChild(this.#h("h3", null, {}, name));
-      for (const t of rows) group.appendChild(this.#row(t));
+      for (const t of TOGGLES.filter(t => t.group === name)) group.appendChild(this.#row(t));
+      for (const a of ACTIONS.filter(a => a.group === name)) group.appendChild(this.#actionRow(a));
       if (name === "Privacy & safety") group.appendChild(this.#h("p", "pn-note", {}, AUTO_NOTE));
       body.appendChild(group);
     }
     card.appendChild(body);
 
-    // footer (pinned) — the link is wired in increment 2
-    const foot = this.#h("div", "pn-foot", {}, "The same controls live in Settings \u203A Aki.");
+    // footer (pinned): a real link to Settings. There is no dedicated Aki pane
+    // yet, so this opens Settings via the same call cmd_akiOpenSettings uses
+    // (openPreferences with no arg provably resolves — no silent #pane redirect).
+    const foot = this.#h("div", "pn-foot");
+    foot.appendChild(this.#h("span", null, {}, "The same controls live in "));
+    const link = this.#h("a", "pn-link", { href: "#", role: "link", tabindex: "0" }, "Settings \u203A Aki");
+    const openSettings = () => {
+      try {
+        window.openPreferences();
+      } catch (e) {
+        console.error("Aki: could not open Settings", e);
+      }
+      panel.hidePopup();
+    };
+    link.addEventListener("click", e => {
+      e.preventDefault();
+      openSettings();
+    });
+    link.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openSettings();
+      }
+    });
+    foot.appendChild(link);
+    foot.appendChild(this.#h("span", null, {}, "."));
     card.appendChild(foot);
 
     panel.appendChild(card);
@@ -188,6 +222,51 @@ class AkiPanelController {
     this.#switches.set(toggle.pref, { el: sw, toggle });
     this.#watch(toggle.pref, () => this.#sync(toggle));
     return row;
+  }
+
+  #actionRow(action) {
+    const row = this.#h("div", "pn-item");
+    const ic = this.#icon(action.icon);
+    ic.classList.add("ic");
+    row.appendChild(ic);
+    const txt = this.#h("span", "txt");
+    txt.appendChild(this.#h("div", "t", {}, action.title));
+    txt.appendChild(this.#h("div", "d", {}, action.desc));
+    row.appendChild(txt);
+
+    if (action.keys?.length) {
+      const keys = this.#h("span", "keys", { "aria-hidden": "true" });
+      for (const k of action.keys) keys.appendChild(this.#h("kbd", null, {}, k));
+      row.appendChild(keys);
+    }
+    // A page-level feature with no chrome action (e.g. Video tools) shows its
+    // keys but no Open button — we never wire a button to nothing.
+    if (action.run) {
+      const btn = this.#h("button", "open", { type: "button", "aria-label": "Open " + action.title });
+      btn.appendChild(this.#h("span", null, {}, "Open"));
+      btn.appendChild(this.#icon("chev"));
+      btn.addEventListener("click", () => this.#runAction(action.run));
+      row.appendChild(btn);
+    }
+    return row;
+  }
+
+  // Fire an existing action. "ai:<mode>" → the AI controller; "cmd:<id>" → the
+  // v2 command the keyboard shortcut already drives. No new action code here.
+  #runAction(run) {
+    const sep = run.indexOf(":");
+    const kind = run.slice(0, sep);
+    const arg = run.slice(sep + 1);
+    try {
+      if (kind === "ai") {
+        window.gAkiAI?.open(arg);
+      } else if (kind === "cmd") {
+        document.getElementById(arg)?.doCommand();
+      }
+    } catch (e) {
+      console.error("Aki panel: action failed (" + run + ")", e);
+    }
+    this.#panel?.hidePopup();
   }
 
   // -- pref plumbing -----------------------------------------------------------
