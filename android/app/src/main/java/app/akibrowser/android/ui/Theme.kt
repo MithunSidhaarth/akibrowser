@@ -97,7 +97,7 @@ enum class Accent(val label: String) {
     }
 
     companion object {
-        fun of(name: String?): Accent = entries.firstOrNull { it.name == name } ?: VIOLET
+        fun of(name: String?): Accent = Accent.entries.firstOrNull { it.name == name } ?: VIOLET
     }
 }
 
