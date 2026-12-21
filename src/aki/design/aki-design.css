@@ -145,13 +145,14 @@
 
 /* ---- Space light --------------------------------------------------------
  * A faint wash of the active space's colour over the window (AkiDesign.mjs
- * sets each layer's colour and the [on] attribute). Switching space fades the
+ * sets each layer's --aki-wash and the [on] attribute). Switching space fades the
  * new layer in over the old one: opacity only, never background-color. */
 #zen-browser-background > .aki-space-light {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  background-color: var(--aki-wash, transparent);
   opacity: 0;
   transition: opacity 360ms cubic-bezier(.2, .8, .2, 1); /* --aki-dur-slow, --aki-ease-out */
 }
