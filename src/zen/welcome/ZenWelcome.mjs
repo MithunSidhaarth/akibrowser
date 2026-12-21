@@ -765,11 +765,26 @@
     }
 
     async #applyChoices() {
+      // Aki: seed the profile (essentials + the one "aki basics" folder) ONCE
+      // per profile. The welcome screen legitimately replays on a
+      // kAkiWelcomeVersion bump or when always-show is on, and
+      // finish() -> #applyChoices() runs on every replay; without this guard
+      // each replay added another "aki basics" folder (CEO bug: three
+      // folders). The #finished guard is per-window only, so it does not cover
+      // relaunches. Set the flag before any await so a re-entrant call can't
+      // double-seed.
+      const kSeededPref = "aki.welcome.seeded";
+      if (Services.prefs.getBoolPref(kSeededPref, false)) {
+        return;
+      }
+      Services.prefs.setBoolPref(kSeededPref, true);
       await this.#pinEssentials();
       let tabsToGroup = [];
       if (!gBrowser.selectedTab.hasAttribute("zen-empty-tab")) {
         tabsToGroup.push(gBrowser.selectedTab);
       }
+      // One folder, created once. Label/content copy ("aki basics", and whether
+      // to add starter tabs) is pending Designer confirmation.
       gZenFolders.createFolder(tabsToGroup, {
         renameFolder: false,
         label: "aki basics",
