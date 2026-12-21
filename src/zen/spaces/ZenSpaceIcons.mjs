@@ -7,6 +7,7 @@
 const lazyAkiFill = {};
 ChromeUtils.defineESModuleGetters(lazyAkiFill, {
   defaultSpaceAccent: "resource:///modules/aki/aki-default-fill.mjs",
+  carrierDarkAccent: "resource:///modules/aki/aki-default-fill.mjs",
 });
 
 class nsZenWorkspaceIcons extends MozXULElement {
@@ -288,8 +289,15 @@ class nsZenWorkspaceIcons extends MozXULElement {
         "--aki-active-space-color",
         spaceColor
       );
+      // The dark-surface carrier accent for the selected-tab edge (used only in
+      // OS dark by aki-looks.css); maps a default space to its tuned value.
+      document.documentElement.style.setProperty(
+        "--aki-active-carrier-dark",
+        lazyAkiFill.carrierDarkAccent(spaceColor)
+      );
     } else {
       document.documentElement.style.removeProperty("--aki-active-space-color");
+      document.documentElement.style.removeProperty("--aki-active-carrier-dark");
     }
     window.promiseDocumentFlushed(() => {
       buttons[selected].scrollIntoView({

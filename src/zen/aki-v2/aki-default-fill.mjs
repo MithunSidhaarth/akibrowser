@@ -86,3 +86,33 @@ export function defaultSpaceAccent(iconUrl) {
   const rgb = ICON_ACCENT[base];
   return rgb ? `rgb(${rgb.join(", ")})` : null;
 }
+
+// Selected-tab carrier accent tuned for a DARK surface, per default space.
+// The dot colour is bright for a light sidebar; on graphite the carrier uses a
+// value the Designer verified reads as the space and clears 3:1. Keyed by the
+// dot colour (what --aki-space-color holds). Only used in OS dark; OS light
+// keeps an ink carrier (the accents fail 3:1 on paper).
+const CARRIER_DARK = {
+  "238,127,192": "#d87ec4", // Job
+  "255,150,136": "#ff9e7a", // Work
+  "170,125,230": "#8d7bff", // Home
+};
+
+/**
+ * The dark-surface carrier accent for the active space. Maps a default space's
+ * dot colour to its Designer-tuned dark value; for a user-themed space (no
+ * match) returns the colour unchanged so the carrier still carries identity.
+ *
+ * @param {string} cssColor - the active space's --aki-space-color
+ * @returns {?string}
+ */
+export function carrierDarkAccent(cssColor) {
+  if (typeof cssColor !== "string" || !cssColor) {
+    return null;
+  }
+  const m = cssColor.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (!m) {
+    return cssColor; // non-rgb (e.g. a themed hex) — use as-is
+  }
+  return CARRIER_DARK[`${m[1]},${m[2]},${m[3]}`] ?? cssColor;
+}
