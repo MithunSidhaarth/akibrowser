@@ -55,3 +55,11 @@ test("AkiAI controller refuses to act while disabled", () => {
 test("AkiAI actor is registered only while the pref is on", () => {
   assert.match(read("src/zen/common/sys/ZenActorsManager.sys.mjs"), /enablePreference:\s*"aki\.ai\.enabled"/);
 });
+
+test("enabled checks fail safe: a missing pref reads as OFF", () => {
+  // The fallback must be false everywhere aki.ai.enabled is read, so a profile
+  // somehow missing the pref gets AI off, not on.
+  assert.match(read("src/aki/ai/AkiAI.mjs"), /getBoolPref\(PREF_ON, false\)/);
+  assert.doesNotMatch(read("src/aki/ai/AkiAI.mjs"), /getBoolPref\(PREF_ON, true\)/);
+  assert.doesNotMatch(read("src/zen/aki-ai/actors/AkiAIChild.sys.mjs"), /getBoolPref\("aki\.ai\.enabled", true\)/);
+});

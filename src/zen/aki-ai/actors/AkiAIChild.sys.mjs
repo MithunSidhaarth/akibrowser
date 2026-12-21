@@ -373,7 +373,7 @@ export class AkiAIChild extends JSWindowActorChild {
 
   #indexForRecall() {
     // Opt-in only (C-08): default off, so an undefined pref never indexes.
-    if (!Services.prefs.getBoolPref("aki.ai.enabled", true) || !Services.prefs.getBoolPref("aki.ai.recall.enabled", false)) {
+    if (!Services.prefs.getBoolPref("aki.ai.enabled", false) || !Services.prefs.getBoolPref("aki.ai.recall.enabled", false)) {
       return;
     }
     if (this.browsingContext.usePrivateBrowsing) {

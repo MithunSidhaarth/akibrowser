@@ -119,7 +119,9 @@ class AkiAIController {
   #busy = false;
 
   get enabled() {
-    return Services.prefs.getBoolPref(PREF_ON, true);
+    // Fail safe: if the pref is somehow missing, AI is OFF (matches the
+    // shipped default and the privacy decision in family.md).
+    return Services.prefs.getBoolPref(PREF_ON, false);
   }
 
   get provider() {
