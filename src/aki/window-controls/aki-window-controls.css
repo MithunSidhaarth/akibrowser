@@ -192,11 +192,11 @@
      dots are faded too in case the container's opacity is overridden. */
   :root[aki-window-controls="mac"][aki-window-controls-autohide] .titlebar-buttonbox-container {
     opacity: 0 !important;
-    transition: opacity 0.15s ease !important;
+    transition: opacity 140ms ease !important;
 
     & .titlebar-button::before {
       opacity: 0;
-      transition: opacity 0.15s ease;
+      transition: opacity 140ms ease;
     }
 
     &:is(:hover, :focus-within) {
