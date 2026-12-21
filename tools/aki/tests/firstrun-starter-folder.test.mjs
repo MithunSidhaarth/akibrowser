@@ -44,6 +44,14 @@ test("contents are real Aki surfaces only — no dead/partner/placeholder links"
   assert.match(seed, /createLazyBrowser: true/);
 });
 
+test("each lazy tab gets an explicit, distinct label", () => {
+  // Both about:preferences URLs load as document.title "Settings", so the
+  // labels must be set explicitly or the folder reads as two identical tabs.
+  assert.match(seed, /setInitialTabTitle\(tab, label, \{ isContentTitle: true \}\)/);
+  assert.match(seed, /label: "Settings"/);
+  assert.match(seed, /label: "What Aki keeps private"/);
+});
+
 test("finish() seeds the folder once-ever (calls the guarded helper)", () => {
   assert.match(mjs, /this\.#seedStarterFolder\(\);/);
 });
