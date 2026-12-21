@@ -37,3 +37,10 @@
   value: true
 - name: browser.tabs.min_inactive_duration_before_unload
   value: 600000
+
+## Branding — drop the "More from Mozilla" section from Settings. It promotes
+## Mozilla products (VPN, Monitor, Relay, MDN), which is off-brand for Aki. The
+## pane's visibility reads this pref (the Nimbus feature's fallback), so false
+## hides the whole section and its Mozilla "m".
+- name: browser.preferences.moreFromMozilla
+  value: false
