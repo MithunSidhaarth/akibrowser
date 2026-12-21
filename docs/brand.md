@@ -1,9 +1,11 @@
 # AkiBrowser branding
 
-## The mark — "Dawn arc"
+## The mark — the Aki "a"
 
 AkiBrowser's mark is a single-story lowercase **"a"**: an open arc (a circle)
-with an upright stem beside it. "Aki" (暁) means *dawn*, so the mark is drawn in
+with an upright stem beside it. (It was once called the "Dawn arc"; that name is
+retired — the mark is the Aki "a", paired with the "aki" wordmark. See
+`docs/upgrade/design/north-star.md`.) "Aki" (暁) means *dawn*, so the mark is drawn in
 a sunrise gradient that runs warm to cool:
 
 - **Gradient:** `#ff9e7a` → `#ff7eb0` → `#8d7bff`, at 135° (top-left to
