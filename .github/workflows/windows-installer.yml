@@ -261,7 +261,19 @@ jobs:
           grep -q 'META-INF/mozilla.rsa' /tmp/ubo-files.txt || { echo "::error::uBlock Origin .xpi is not Mozilla-signed"; exit 1; }
           got=$(unzip -p "$xpi" manifest.json | jq -r .version)
           [ "$got" = "$ver" ] || { echo "::error::pin says $ver but the .xpi is $got"; exit 1; }
-          echo "Bundled uBlock Origin $got"
+          # A signed, correctly-versioned uBlock still blocks NOTHING if its
+          # bundled filter lists were stripped. Fail if the .xpi has no lists, so
+          # a pin bump or packaging change can't silently ship a dead ad blocker.
+          grep -q 'assets/assets.json' /tmp/ubo-files.txt || { echo "::error::uBlock .xpi has no assets/assets.json — no filter lists would ship"; exit 1; }
+          lists=$(grep -cE 'assets/(ublock|thirdparties)/.+\.(txt|dat)$' /tmp/ubo-files.txt || true)
+          [ "${lists:-0}" -ge 5 ] || { echo "::error::uBlock .xpi carries only ${lists:-0} filter-list files; expected the bundled defaults"; exit 1; }
+          # Count alone could pass on 5 random files; require the backbone lists by
+          # name (basename, any dir, any case — robust to a uBlock dir reshuffle).
+          grep -qiE '/filters\.min\.txt$' /tmp/ubo-files.txt || { echo "::error::uBlock .xpi is missing uBlock's own filters.min.txt"; exit 1; }
+          grep -qiE '/easyprivacy\.txt$' /tmp/ubo-files.txt || { echo "::error::uBlock .xpi is missing EasyPrivacy"; exit 1; }
+          easylist=$(awk '/assets\/thirdparties\/easylist\/easylist\.txt$/ {print $1}' /tmp/ubo-files.txt)
+          { [ -n "$easylist" ] && [ "$easylist" -gt 100000 ]; } || { echo "::error::easylist.txt missing or too small (${easylist:-0} bytes)"; exit 1; }
+          echo "Bundled uBlock Origin $got ($lists filter-list files, easylist $easylist bytes)"
 
       - name: Package
         run: |

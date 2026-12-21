@@ -84,7 +84,18 @@ jobs:
           unzip -p "$dest/ublock.xpi" manifest.json > ubo-manifest.json
           mver=$(python3 -c 'import json; print(json.load(open("ubo-manifest.json"))["version"])')
           test "$mver" = "$ver" || { echo "uBlock Origin version mismatch: manifest $mver, pinned $ver"; exit 1; }
-          echo "uBlock Origin $ver pinned, SHA-256 verified, Mozilla-signed"
+          # A signed, correctly-versioned .xpi still blocks nothing if its bundled
+          # filter lists were stripped. Fail if the lists aren't there.
+          grep -q "assets/assets.json" ubo-list.txt || { echo "uBlock Origin .xpi has no assets/assets.json — no filter lists would ship"; exit 1; }
+          lists=$(grep -cE "assets/(ublock|thirdparties)/.+\.(txt|dat)$" ubo-list.txt || true)
+          test "${lists:-0}" -ge 5 || { echo "uBlock Origin .xpi carries only ${lists:-0} filter-list files; expected the bundled defaults"; exit 1; }
+          # Count alone could pass on 5 random files; require the backbone lists by
+          # name (basename, any dir, any case — robust to a uBlock dir reshuffle).
+          grep -qiE "/filters\.min\.txt$" ubo-list.txt || { echo "uBlock Origin .xpi is missing uBlock's own filters.min.txt"; exit 1; }
+          grep -qiE "/easyprivacy\.txt$" ubo-list.txt || { echo "uBlock Origin .xpi is missing EasyPrivacy"; exit 1; }
+          easylist=$(awk '/assets\/thirdparties\/easylist\/easylist\.txt$/ {print $1}' ubo-list.txt)
+          { [ -n "$easylist" ] && [ "$easylist" -gt 100000 ]; } || { echo "uBlock Origin easylist.txt missing or too small (${easylist:-0} bytes)"; exit 1; }
+          echo "uBlock Origin $ver pinned, SHA-256 verified, Mozilla-signed ($lists filter-list files, easylist $easylist bytes)"
 
       - name: Build release APKs
         env:
