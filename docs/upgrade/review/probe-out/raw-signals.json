@@ -1,0 +1,867 @@
+{
+  "app": {
+    "name": "Aki",
+    "version": "1.0",
+    "buildID": "20261221113349"
+  },
+  "prefs": {
+    "aki.ai.enabled": true,
+    "aki.ai.recall.enabled": false,
+    "aki.newtab.enabled": true,
+    "aki.newtab.theme": "quiet",
+    "aki.newtab.mcp.enabled": "(unset)",
+    "aki.window-controls.mac": true,
+    "aki.window-controls.autohide": true,
+    "aki.sidebar.clean": true,
+    "aki.spaces.first-run": "Job,Work,Home",
+    "aki.sleep-saver.enabled": true,
+    "aki.design.dawn": true,
+    "aki.design.floating-canvas": true,
+    "aki.design.spring": true,
+    "aki.design.polish": true,
+    "aki.design.space-light": false,
+    "aki.design.line-icons": true,
+    "aki.design.site-tint": false,
+    "aki.design.splash-frame": true,
+    "aki.media.tab-waveform": true,
+    "aki.media.urlbar-pill": true,
+    "aki.launch.enabled": true,
+    "aki.v2.enabled": true,
+    "aki.v2.rail": "(unset)",
+    "aki.customize.preset": "(unset)",
+    "aki.dark.mode": "system",
+    "aki.deadlink.enabled": true,
+    "aki.links.unwrap": true,
+    "aki.shelf.enabled": true,
+    "aki.snapshots.evening": true,
+    "aki.undo.text": false,
+    "aki.video.keys": true,
+    "aki.privacy.permission-expiry": "hour",
+    "cookiebanners.service.mode": 1,
+    "browser.tabs.unloadOnLowMemory": false
+  },
+  "rootAttrs": {
+    "aki-window-controls": "mac",
+    "aki-window-controls-autohide": "",
+    "zen-sidebar-expanded": "true",
+    "zen-single-toolbar": "true",
+    "aki-floating-canvas": "",
+    "aki-spring": "",
+    "aki-splash-frame": "",
+    "aki-polish": "",
+    "aki-dawn-phase": "night",
+    "aki-tab-waveform": "",
+    "aki-media-pill": "",
+    "aki-ai": "",
+    "aki-look": "orbit",
+    "aki-line-icons": "",
+    "zen-should-be-dark-mode": "false",
+    "zen-has-empty-tab": "false"
+  },
+  "globals": {
+    "AkiStats": true,
+    "AkiData": false,
+    "AkiMedia": false,
+    "AkiAI": false,
+    "AkiDesign": false,
+    "AkiLaunch": false,
+    "AkiV2": true,
+    "gZenWorkspaces": true
+  },
+  "akiElements": [
+    {
+      "tag": "command",
+      "id": "cmd_akiOpenSettings",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "menuseparator",
+      "id": "aki-ai-tab-sep",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menuitem",
+      "id": "aki-ai-tab-tidy",
+      "cls": "aki-ai-menuitem",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menuitem",
+      "id": "aki-boost-tabmenu",
+      "cls": "aki-v2-menuitem",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menuseparator",
+      "id": "aki-ai-sep",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menuitem",
+      "id": "aki-ai-screenshot",
+      "cls": "aki-ai-menuitem",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menuitem",
+      "id": "aki-ai-ask-selection",
+      "cls": "aki-ai-menuitem",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menu",
+      "id": "aki-ai-rewrite",
+      "cls": "aki-ai-menuitem",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menupopup",
+      "id": "aki-ai-rewrite-popup",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menu",
+      "id": "aki-ai-menu",
+      "cls": "aki-ai-menuitem",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menupopup",
+      "id": "aki-ai-menu-popup",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menuitem",
+      "id": "aki-shield-relax",
+      "cls": "aki-v2-menuitem",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menuitem",
+      "id": "aki-highlight",
+      "cls": "aki-v2-menuitem",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "menuitem",
+      "id": "aki-dark-site",
+      "cls": "aki-v2-menuitem",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "",
+      "vis": ""
+    },
+    {
+      "tag": "panel",
+      "id": "aki-boost-panel",
+      "cls": "aki-v2-panel",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "flex",
+      "vis": "visible"
+    },
+    {
+      "tag": "div",
+      "id": "",
+      "cls": "aki-v2-wrap",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "flex",
+      "vis": "visible"
+    },
+    {
+      "tag": "div",
+      "id": "",
+      "cls": "aki-v2-head",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "flex",
+      "vis": "visible"
+    },
+    {
+      "tag": "span",
+      "id": "",
+      "cls": "aki-v2-title",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "block",
+      "vis": "visible"
+    },
+    {
+      "tag": "button",
+      "id": "",
+      "cls": "aki-v2-close",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "block",
+      "vis": "visible"
+    },
+    {
+      "tag": "div",
+      "id": "",
+      "cls": "aki-v2-body",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "flex",
+      "vis": "visible"
+    },
+    {
+      "tag": "panel",
+      "id": "aki-media-hub",
+      "cls": "aki-v2-panel",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "flex",
+      "vis": "visible"
+    },
+    {
+      "tag": "button",
+      "id": "aki-ai-urlbar-button",
+      "cls": "aki-ai-urlbar-button",
+      "hidden": false,
+      "w": 24,
+      "h": 24,
+      "disp": "block",
+      "vis": "visible"
+    },
+    {
+      "tag": "button",
+      "id": "aki-media-pill",
+      "cls": "aki-media-pill",
+      "hidden": true,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "span",
+      "id": "",
+      "cls": "aki-wave aki-pill-eq",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "flex",
+      "vis": "visible"
+    },
+    {
+      "tag": "span",
+      "id": "",
+      "cls": "aki-media-pill-label",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "inline",
+      "vis": "visible"
+    },
+    {
+      "tag": "button",
+      "id": "aki-shield-button",
+      "cls": "aki-shield",
+      "hidden": false,
+      "w": 28,
+      "h": 28,
+      "disp": "flex",
+      "vis": "visible"
+    },
+    {
+      "tag": "span",
+      "id": "",
+      "cls": "aki-shield-glyph",
+      "hidden": false,
+      "w": 14,
+      "h": 14,
+      "disp": "grid",
+      "vis": "visible"
+    },
+    {
+      "tag": "svg",
+      "id": "",
+      "cls": "aki-shield-ic",
+      "hidden": false,
+      "w": 14,
+      "h": 14,
+      "disp": "block",
+      "vis": "visible"
+    },
+    {
+      "tag": "path",
+      "id": "",
+      "cls": "aki-shield-body",
+      "hidden": false,
+      "w": 9,
+      "h": 12,
+      "disp": "inline",
+      "vis": "visible"
+    },
+    {
+      "tag": "span",
+      "id": "",
+      "cls": "aki-shield-n",
+      "hidden": true,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "div",
+      "id": "aki-shelf",
+      "cls": "aki-shelf",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "label",
+      "id": "",
+      "cls": "aki-space-name",
+      "hidden": false,
+      "w": 17,
+      "h": 15,
+      "disp": "block",
+      "vis": "visible"
+    },
+    {
+      "tag": "toolbarbutton",
+      "id": "aki-sidebar-settings-button",
+      "cls": "chromeclass-toolbar-additional toolbarbutton-1 zen-sidebar-action-button",
+      "hidden": false,
+      "w": 28,
+      "h": 28,
+      "disp": "flex",
+      "vis": "visible"
+    },
+    {
+      "tag": "div",
+      "id": "",
+      "cls": "aki-splash-frame",
+      "hidden": false,
+      "w": 1366,
+      "h": 768,
+      "disp": "block",
+      "vis": "visible"
+    },
+    {
+      "tag": "commandset",
+      "id": "aki-ai-commandset",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-ai-cmd-a",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-ai-cmd-s",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-ai-cmd-r",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-ai-cmd-x",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "keyset",
+      "id": "aki-ai-keyset",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-ai-key-a",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-ai-key-s",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-ai-key-r",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-ai-key-x",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "commandset",
+      "id": "aki-v2-commands",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-v2-cmd-shield",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-v2-cmd-boost-open",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-v2-cmd-boost-up",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-v2-cmd-boost-down",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-v2-cmd-media-hub",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-v2-cmd-snapshots",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-v2-cmd-highlight",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-v2-cmd-library",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-v2-cmd-dark",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "command",
+      "id": "aki-v2-cmd-shelf",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "keyset",
+      "id": "aki-v2-keys",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-v2-key-shield",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-v2-key-boost-open",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-v2-key-boost-up",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-v2-key-boost-down",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-v2-key-media-hub",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-v2-key-snapshots",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-v2-key-highlight",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-v2-key-library",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-v2-key-dark",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    },
+    {
+      "tag": "key",
+      "id": "aki-v2-key-shelf",
+      "cls": "",
+      "hidden": false,
+      "w": 0,
+      "h": 0,
+      "disp": "none",
+      "vis": "visible"
+    }
+  ],
+  "consoleErrors": [],
+  "workspaces": [
+    "Job",
+    "Work",
+    "Home"
+  ],
+  "newTabURL": "chrome://browser/content/aki-newtab/aki-newtab.html",
+  "newtabLoadedURL": "chrome://browser/content/aki-newtab/aki-newtab.html",
+  "settingsURL": "about:preferences#sync",
+  "settings": {
+    "controls": [
+      {
+        "tag": "setting-control",
+        "id": "setting-control-mediaControlToggleEnabled",
+        "l10n": "",
+        "hidden": false
+      },
+      {
+        "tag": "moz-checkbox",
+        "id": "mediaControlToggleEnabled",
+        "l10n": "browsing-media-control",
+        "hidden": false
+      },
+      {
+        "tag": "moz-visual-picker-item",
+        "id": "preferences-web-appearance-choice-dark",
+        "l10n": "preferences-web-appearance-choice-dark2",
+        "hidden": false
+      },
+      {
+        "tag": "setting-control",
+        "id": "setting-control-etpResetButtonGroup",
+        "l10n": "",
+        "hidden": false
+      },
+      {
+        "tag": "div",
+        "id": "etpResetButtonGroup",
+        "l10n": "",
+        "hidden": false
+      },
+      {
+        "tag": "setting-control",
+        "id": "setting-control-etpResetStandardButton",
+        "l10n": "",
+        "hidden": false
+      },
+      {
+        "tag": "moz-button",
+        "id": "etpResetStandardButton",
+        "l10n": "preferences-etp-reset-standard-button",
+        "hidden": false
+      },
+      {
+        "tag": "setting-control",
+        "id": "setting-control-etpResetStrictButton",
+        "l10n": "",
+        "hidden": false
+      },
+      {
+        "tag": "moz-button",
+        "id": "etpResetStrictButton",
+        "l10n": "preferences-etp-reset-strict-button",
+        "hidden": false
+      },
+      {
+        "tag": "setting-control",
+        "id": "setting-control-sessionRestoreNewTab",
+        "l10n": "",
+        "hidden": true
+      },
+      {
+        "tag": "moz-checkbox",
+        "id": "sessionRestoreNewTab",
+        "l10n": "windows-launch-on-login-open-new-tab",
+        "hidden": false
+      },
+      {
+        "tag": "setting-control",
+        "id": "setting-control-homepageNewTabs",
+        "l10n": "",
+        "hidden": false
+      },
+      {
+        "tag": "moz-select",
+        "id": "homepageNewTabs",
+        "l10n": "home-homepage-new-tabs",
+        "hidden": false
+      },
+      {
+        "tag": "setting-control",
+        "id": "setting-control-viewShieldStudies",
+        "l10n": "",
+        "hidden": false
+      },
+      {
+        "tag": "moz-box-link",
+        "id": "viewShieldStudies",
+        "l10n": "data-collection-studies-link",
+        "hidden": false
+      },
+      {
+        "tag": "setting-control",
+        "id": "setting-control-sessionRestoreNewTab",
+        "l10n": "",
+        "hidden": true
+      },
+      {
+        "tag": "moz-checkbox",
+        "id": "sessionRestoreNewTab",
+        "l10n": "windows-launch-on-login-open-new-tab",
+        "hidden": false
+      },
+      {
+        "tag": "setting-control",
+        "id": "setting-control-switchToNewTabs",
+        "l10n": "",
+        "hidden": false
+      },
+      {
+        "tag": "moz-checkbox",
+        "id": "switchToNewTabs",
+        "l10n": "switch-to-new-tabs-2",
+        "hidden": false
+      },
+      {
+        "tag": "moz-fieldset",
+        "id": "",
+        "l10n": "settings-media-group",
+        "hidden": false
+      }
+    ],
+    "textLen": 222
+  }
+}
