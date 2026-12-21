@@ -302,6 +302,16 @@ Three extra start-page themes, picked in Settings → Appearance → Start page:
 
 AI is a verb you choose; nothing runs or is sent until you ask.
 
+**Off by default (opt-in, W6 — family.md):** a clean install shows no AI.
+`aki.ai.enabled` defaults **false**; turn it on in Settings → Appearance → AI.
+Every surface is gated on the pref: the context/tab menus and the address-bar
+sparkle are hidden by `aki-ai.css` (`:root:not([aki-ai])`), the shortcuts
+no-op, and the `AkiAI` actor is registered only while the pref is on
+(`enablePreference` in `ZenActorsManager`), so no page is read or sent. The
+enabled check fails safe (a missing pref reads as off). Switching it on is live
+(a pref observer toggles the `aki-ai` attribute); a page already open may need
+a reload before Ask/TL;DR can read it.
+
 | Feature | How | Where it runs |
 |---|---|---|
 | Screenshot & ask *AI* | right-click a page, or Alt+Shift+X | captures the visible page, opens the AI chosen in Settings → Appearance → AI (ChatGPT, Claude, Gemini, Perplexity) in a new tab, puts the image in its message box; never presses send; image is also on the clipboard |
@@ -411,3 +421,63 @@ Appearance → *Look* and *Aki tools and safety*. Pure logic is tested in
 | R7 Dead-link rescue | automatic | `aki-privacy.mjs` | 404/410/5xx or DNS/refused/timeout → bar → `web.archive.org/web/2/<url>`. |
 | Look | none (one look) | `aki-looks.mjs/.css` | Night orbit only. The crystal, hairline, depth and classic variants and the Look picker were cut. |
 | X1–X4 | Settings | `aki-looks.*` | Line icons, site tint from favicon, motion tokens. |
+
+## 13. Customization presets — *Written (unverified in build)*
+
+Settings → Appearance offers presets (default **Quiet**) that each expand to a
+set of dial writes (fill, blur, corner radius, sidebar mode…). Editing a dial
+keeps the preset name and shows "<preset>, edited: N"; "Reset all" returns to
+Quiet. `aki.customize.preset` holds the active preset. Logic (preset → pref
+writes, and which dials differ from the active preset) is pure and tested:
+`src/aki/customize/aki-customize-apply.mjs`,
+`tools/aki/tests/customize-apply.test.mjs` (+ `customize-defaults`,
+`customize-model`, `customize-l10n`). Prefs: `prefs/zen/aki-customize.yaml`,
+`prefs/zen/theme.yaml`, `prefs/zen/aki-sidebar-mode.yaml`.
+
+## 14. Start-theme MCP — *Written (unverified in build)*, OFF by default
+
+Lets an AI assistant restyle **only** the start page over a loopback MCP server
+(four tools, bearer token, per-connection approval). **OFF by default**
+(`aki.newtab.mcp.enabled=false`): no socket exists until the user flips it in
+Settings; turning it off closes the socket. The validated theme is persisted to
+`aki.newtab.start-theme` (JSON, ≤4 KB, re-validated on read) and is **not**
+synced on purpose — a synced hostile theme is in the threat model, so it stays
+device-local. `src/zen/aki-v2/AkiStartThemeMcp.sys.mjs`,
+`aki-start-theme-server.mjs`, `aki-start-theme-validator.mjs`; prefs
+`prefs/zen/aki-start-theme-mcp.yaml`; threat model
+`docs/upgrade/research/v2/start-theme-mcp.md`; tests
+`tools/aki/tests/start-theme-*.test.mjs`.
+
+## 15. The Rail (v2 sidebar layout) — *Written (unverified in build)*, OFF by default
+
+The collapsed sidebar becomes a 56 px rail with one gliding highlight and a
+3 px space-colour edge. `aki.v2.rail` defaults **false** — off until a real
+build confirms it (no dropped frames, no overlap at 125/150 %); then it flips
+to true in its own one-line commit. Base CSS `src/aki/v2/aki-rail.css` is in;
+the rail's build QA (`rail-check.mjs`, see §16 below / "How to test without CI"
+in CLAUDE.md §8) and final polish ride the `dev1/v2-rail` branch, in review.
+
+## 16. Aki for Android — *Written (unverified on a device)*
+
+A separate GeckoView + Jetpack Compose app (`android/`), not the desktop
+chrome. Two v2-parity items have landed:
+
+- **Appearance (theme + accent)** — Settings → Appearance: Theme
+  System (default, follows the phone) / Light / Dark, and Accent Violet
+  (default) / Coral / Pink / Cyan / Ink (the desktop palette; Ink flips with
+  the scheme). `Aki.light`/`Aki.accent` are shared Compose state resolved once
+  per frame in `AkiRoot` (SideEffect) from the saved setting + the system
+  scheme; the base colour tokens are scheme-aware getters so every call site
+  repaints with no threading. Persisted in SharedPreferences
+  (`data/Store.kt`). `ui/Theme.kt`, `ui/Settings.kt`. Device-only to verify
+  (no Kotlin compiler in CI's doc env); light-mode polish on a few deep widgets
+  is a known follow-up.
+- **Session restore (URL-level)** — persists each non-private tab's url + space
+  and reopens them on cold start; each tab's page loads only when first
+  switched to. Private tabs are never saved. Pure serializer
+  `browser/SessionSnapshot.kt` (JVM-tested, `SessionSnapshotTest.kt`); wiring in
+  `browser/Browser.kt` (`snapshot()`/`restore()`) + `AkiApp.kt`. Full
+  `GeckoSession.SessionState` (scroll/form/history) is a later upgrade.
+
+Parity scoring for the other v2 items (import report, presets, AI-off, command
+bar, MCP start-theme) is in `docs/upgrade/research/v2/android-parity.md`.

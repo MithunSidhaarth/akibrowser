@@ -2,7 +2,7 @@
 
 This file is the single source of truth for an agent (or a human) picking up
 this work. It is kept current as work lands. **Read it fully before changing
-anything.** Last updated: 2026-12-04.
+anything.** Last updated: 2026-12-21.
 
 ---
 
@@ -69,7 +69,12 @@ Branch for this environment if direct `main` push is blocked:
 - `docs/rebrand-summary.md`, `docs/brand.md` — rebrand + brand system.
 - `docs/aki-features.md` — **Aki-specific features** with status + file map:
   §1 start page + 4 themes, §2 Sleep Saver, §3 Mac window controls, §4 clean
-  sidebar/spaces, §5 dawn palette / floating canvas / spring.
+  sidebar/spaces, §5 dawn palette / floating canvas / spring, §9 Aki AI
+  (off by default), §10 polish, §11 launch animation, §12 Aki v2, §13
+  customization presets, §14 start-theme MCP (off), §15 the Rail (off),
+  §16 Aki for Android.
+- `docs/upgrade/research/v2/android-parity.md` — which v2 items make sense on
+  the Android app, scored.
 - `docs/chrome-extensions.md` — how Chrome extensions install on Aki + the
   Add-from-Web-Store flow + what Gecko blocks.
 - `docs/chrome-compat-summary.md` — Part 2 (Chrome compat) at a glance.
@@ -91,6 +96,35 @@ Branch for this environment if direct `main` push is blocked:
 ---
 
 ## 4. DONE (committed & pushed to `main`)
+
+### v2.0 (merged to `release/v2.0-next`, as of 2026-12-21)
+
+All "written, needs a build" unless a line says otherwise. Honest rule (§2.5):
+only the three branding **asset swaps** below were confirmed in a real runner.
+
+- **Version identity**: Aki 2.0.0, vendor Aki (no Mozilla); Android
+  `versionName` 2.0.0 (`3ccea0c`, `6315157`). **Release needs tag
+  `android-v2.0.0` pushed** — CI derives the version name and the publish gate
+  from the `android-v*` tag, and that tag does **not** exist yet.
+- **Settings de-Mozilla-ing** (`0441e06`, `c6a12bc`): the Account "m"
+  (mozilla-logo.svg), the About icon (sidebar/firefox.svg) and the
+  default-browser fox (kit-concerned/kit-happy) all swapped to the Aki dawn
+  mark — **verified in the v1.2 runner** by swapping the assets into
+  `omni.ja`. "More from Mozilla" hidden and the managed/policies banner
+  suppressed — pref + content-script parts still need a build.
+- **AI off by default (W6)** (`7058f3c`, `10392a7`): a clean install shows no
+  AI; one opt-in switch in Settings → Appearance; every surface gated on
+  `aki.ai.enabled` and the checks fail safe (missing pref = off).
+  `docs/aki-features.md` §9.
+- **Customization presets** (Quiet default), **start-theme MCP** (OFF by
+  default — `aki.newtab.mcp.enabled=false`), **the Rail** (`aki.v2.rail=false`,
+  off until a build proves it; polish + QA on `dev1/v2-rail`, in review).
+  `docs/aki-features.md` §13–15.
+- **Aki for Android**: Appearance (theme + accent) and URL-level session
+  restore; GeckoView + Compose, **device-verify** (no Kotlin compiler in this
+  env). `docs/aki-features.md` §16, `docs/upgrade/research/v2/android-parity.md`.
+
+### v1.x and rebrand
 
 - **Rebrand Zen→Aki**: user-visible names → Aki; build identity (`surfer.json`
   appId/binaryName `aki`; `MOZ_APP_*`, distribution-id `app.akibrowser`, profile
@@ -209,17 +243,21 @@ Branch for this environment if direct `main` push is blocked:
 
 ## 5. IN FLIGHT
 
-RC1 (release/v1.1.0-preview.1, 2026-12-20): the cut list, ad blocking, the
-Android work and the icon package are being reviewed branch by branch
-(`docs/upgrade/plan.md`, `family.md`). None of it has run in a build.
+Cutting **one v2.0 build** from `release/v2.0-next` (CEO: everything together,
+one SHA). Still gating it: the Rail (`dev1/v2-rail`) is in adversarial review;
+the Android Appearance branch (`feat/android-v2-parity`, reviewed clean) is
+merging in. Nothing in §4's v2.0 block has run in a build yet. Branch-by-branch
+review is tracked in `family.md` and `docs/upgrade/plan.md`.
 
 ---
 
 ## 6. LEFT TO DO
 
-1. **Run the Windows installer workflow** on current `main` and fix what
-   breaks. Everything since `6ffdf20` (start page, Settings picker, design
-   features, Sleep Saver, chrome-compat registration, the 7z patch) is unbuilt.
+1. **Cut the v2.0 build** from `release/v2.0-next` and fix what breaks — the
+   whole §4 v2.0 block is unbuilt. For the **Android** release, push tag
+   **`android-v2.0.0`** first (CI keys the version name and the publish gate off
+   the `android-v*` tag; it does not exist yet). For the **Windows installer**,
+   run the installer workflow; everything since `6ffdf20` is unbuilt.
 2. **Verify in a real build** (cannot be done in this cloud env):
    - start page on new tab + home; theme switching from Settings is live;
      real spaces show; `?theme=` previews render in the Settings iframe;
@@ -275,3 +313,29 @@ User wants it **"very very light."** Current state:
   `src/aki/newtab/thumbs/` were made this way (1040×680, reduced motion, 312×204 WebP).
 - You CANNOT run the browser itself here. Trust CI (the Windows installer
   workflow) for build/packaging verification.
+
+### Testing a real build without CI (Marionette smoke harness)
+
+Once you have a built `aki.exe` (a CI artifact, or Dev 3's local runner at
+`v12x\core\aki.exe`), two Node scripts drive it headless over Marionette
+(Firefox's remote-automation protocol) and check it with no human clicking:
+
+- `tools/aki/qa/smoke.mjs` — whole-browser smoke pass: screenshots (startup,
+  new tab, the four start themes, light/dark, Settings, a private window),
+  app/startup/tab/workspace/add-on facts, Aki & Zen console errors, and an
+  ad-block check. Quits the browser at the end.
+- `tools/aki/qa/rail-check.mjs` — the Rail (`aki.v2.rail`): toggle, folded/
+  expanded widths, motion frame-times, the 1440 px breakpoint, reduced motion.
+
+Both are Node-stdlib only (no `npm install`), write an output folder +
+`summary.json`, and keep going when a step fails. Always use a **throwaway
+profile**:
+
+```sh
+MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 aki.exe --headless -marionette -no-remote \
+  -profile <empty dir> --window-size=1366,768
+node tools/aki/qa/smoke.mjs --out aki-smoke     # in another terminal
+```
+
+Full README: `tools/aki/qa/README.md`. **These ride the Rail branch
+(`dev1/v2-rail`)** — not on `release/v2.0-next` until it merges.
