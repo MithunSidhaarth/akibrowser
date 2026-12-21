@@ -4,7 +4,17 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { restingNote, estimateSavedMB, accumulate, formatSaved, utcDayStart, sumTrackerRows } from "../aki-sleep-stats.mjs";
+import { restingNote, estimateSavedMB, accumulate, formatSaved, utcDayStart, sumTrackerRows, unloadPrefCorrection } from "../aki-sleep-stats.mjs";
+
+test("unloadPrefCorrection corrects only when enabled and the pref is not true", () => {
+  // The bug: enabled but the engine pref reads false -> correct + warn.
+  assert.deepEqual(unloadPrefCorrection(true, false), { correct: true, warn: true });
+  // Already on -> nothing to do.
+  assert.deepEqual(unloadPrefCorrection(true, true), { correct: false, warn: false });
+  // Feature off -> leave the pref alone even if false.
+  assert.deepEqual(unloadPrefCorrection(false, false), { correct: false, warn: false });
+  assert.deepEqual(unloadPrefCorrection(false, true), { correct: false, warn: false });
+});
 
 test("estimateSavedMB converts bytes to MB and guards bad input", () => {
   assert.equal(estimateSavedMB(120 * 1024 * 1024), 120);

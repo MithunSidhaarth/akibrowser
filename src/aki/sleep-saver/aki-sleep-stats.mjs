@@ -21,6 +21,22 @@ export function accumulate(state, addMB, todayKey) {
   return s;
 }
 
+/**
+ * Sleep Saver needs browser.tabs.unloadOnLowMemory=true to do anything (it only
+ * reacts to the engine's TabBrowserDiscarded). Our default-pref value for it
+ * (prefs/zen/aki-features.yaml) is overridden at runtime by an upstream default
+ * — it reads false in real builds (verified over Marionette on build 5826f8f:
+ * default branch false, no user value, not locked). So the feature re-asserts
+ * it at window init. This decides whether to correct and warn.
+ * @param {boolean} enabled   aki.sleep-saver.enabled
+ * @param {boolean} unloadOn  effective browser.tabs.unloadOnLowMemory
+ * @returns {{correct: boolean, warn: boolean}}
+ */
+export function unloadPrefCorrection(enabled, unloadOn) {
+  const needed = enabled === true && unloadOn !== true;
+  return { correct: needed, warn: needed };
+}
+
 /** Human label, e.g. "1.2 GB" or "320 MB". */
 export function formatSaved(mb) {
   mb = Math.max(0, Math.round(mb) || 0);

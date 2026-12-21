@@ -27,7 +27,9 @@
  * helpers in aki-sleep-stats.mjs are still there to format it honestly.
  */
 
-import { accumulate, restingNote, sumTrackerRows, utcDayStart } from "chrome://browser/content/aki/aki-sleep-stats.mjs";
+import { accumulate, restingNote, sumTrackerRows, unloadPrefCorrection, utcDayStart } from "chrome://browser/content/aki/aki-sleep-stats.mjs";
+
+const PREF_UNLOAD = "browser.tabs.unloadOnLowMemory";
 
 const PREF_ENABLED = "aki.sleep-saver.enabled";
 const PREF_STATE = "aki.sleep-saver.state"; // JSON {dayKey, mb, count}
@@ -49,6 +51,7 @@ class AkiSleepSaverController {
 
   init() {
     this.#load();
+    this.#ensureUnloadPref();
     const container = gBrowser.tabContainer;
     container.addEventListener("TabBrowserDiscarded", e => this.#onDiscarded(e.target));
     // A resting tab wakes when it gets a browser again (selected or reloaded).
@@ -60,6 +63,27 @@ class AkiSleepSaverController {
       clearTimeout(this.#batchTimer);
       clearTimeout(this.#noteTimer);
     }, { once: true });
+  }
+
+  // Sleep Saver only reacts to the engine's tab discards, so it needs
+  // browser.tabs.unloadOnLowMemory=true. Our default-pref value for it is
+  // overridden at runtime by an upstream default (it reads false in builds —
+  // verified over Marionette), so re-assert it here, on the DEFAULT branch so a
+  // user can still turn it off in about:config. Idempotent; runs per window.
+  #ensureUnloadPref() {
+    const enabled = Services.prefs.getBoolPref(PREF_ENABLED, true);
+    const unloadOn = Services.prefs.getBoolPref(PREF_UNLOAD, false);
+    const { correct, warn } = unloadPrefCorrection(enabled, unloadOn);
+    if (correct) {
+      Services.prefs.getDefaultBranch("").setBoolPref(PREF_UNLOAD, true);
+    }
+    if (warn) {
+      console.warn(
+        `[AkiSleepSaver] ${PREF_UNLOAD} was false at startup but Sleep Saver ` +
+          `needs it on; re-asserted the default to true. An upstream default is ` +
+          `overriding prefs/zen/aki-features.yaml.`
+      );
+    }
   }
 
   summary() {
