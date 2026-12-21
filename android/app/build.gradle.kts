@@ -14,7 +14,7 @@ android {
         versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
         // CI passes -PversionName from the android-v* tag so the installed
         // version matches the release; local and untagged builds get the default.
-        versionName = (project.findProperty("versionName") as String?)?.takeIf { it.isNotBlank() } ?: "0.1.0"
+        versionName = (project.findProperty("versionName") as String?)?.takeIf { it.isNotBlank() } ?: "2.0.0"
     }
 
     // One APK per CPU type keeps each download small (the engine is native code).

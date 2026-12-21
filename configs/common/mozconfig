@@ -10,6 +10,10 @@ ac_add_options --with-app-basename=Aki
 ac_add_options --with-l10n-base="${topsrcdir}/browser/locales"
 
 export MOZ_APP_BASENAME=Aki
+# Vendor is "Aki", not "Mozilla" (MOZILLA_OFFICIAL=1 would otherwise default it to
+# Mozilla). Sets application.ini's Vendor field, shown in About / --version and used
+# for the Windows registry vendor key.
+export MOZ_APP_VENDOR=Aki
 export MOZ_BRANDING_DIRECTORY=${brandingDir}
 export MOZ_OFFICIAL_BRANDING_DIRECTORY=${brandingDir}
 
