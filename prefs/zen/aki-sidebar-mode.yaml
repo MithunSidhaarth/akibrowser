@@ -1,6 +1,7 @@
-# Aki v2 customization: sidebar mode. "auto" folds to the rail below 1440 px,
-# "rail" and "expanded" force it. The controller keeps zen.view.sidebar-expanded
-# in step (rail -> false, expanded -> true; auto is responsive). Default is the
-# Quiet preset's "auto". New behaviour — UNVERIFIED until a build.
+# Aki v2 customization: sidebar mode mirror. "rail" and "expanded" track
+# zen.view.sidebar-expanded (the dial reads that live). "auto" (responsive) is
+# withheld until it folds to the rail. Default is the Quiet preset's "expanded"
+# (matches zen.view.sidebar-expanded's default true, so a fresh profile reads
+# 0 edited). UNVERIFIED until a build.
 - name: aki.sidebar.mode
-  value: "auto"
+  value: "expanded"

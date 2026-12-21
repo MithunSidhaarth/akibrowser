@@ -82,9 +82,13 @@ export const DIALS = [
   },
   {
     id: "compact", group: "layout", kind: "bool",
-    pref: "zen.view.compact.hide-tabbar", also: ["zen.view.compact.hide-toolbar"],
-    // "Compact mode" is on when both hide-tabbar and hide-toolbar are true
-    // (ZenCompactMode.mjs). Off clears both.
+    pref: "zen.view.compact.enable-at-startup",
+    // The REAL compact-mode toggle: gZenCompactModeManager reads this at startup
+    // and writes it when toggled (ZenCompactMode.mjs). hide-tabbar/hide-toolbar
+    // only choose what compact HIDES, not whether it's on — reading those showed
+    // Compact "on" on a fresh profile (count theatre, #3/#4). A live flip from
+    // the pane still needs the manager (build-only); this pref is the persisted
+    // source of truth and reads back correctly.
   },
   {
     id: "windowDots", group: "window", kind: "enum",

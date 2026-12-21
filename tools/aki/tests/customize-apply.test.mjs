@@ -41,10 +41,10 @@ test("swatch writes the accent fill hex", () => {
   ]);
 });
 
-test("bool compact writes both hide prefs; blur writes one (one blur max)", () => {
+test("compact writes the real startup toggle; blur writes one (one blur max)", () => {
+  // The real compact-mode pref, not hide-tabbar/hide-toolbar (#4).
   assert.deepEqual(writesFor("compact", true), [
-    { pref: "zen.view.compact.hide-tabbar", value: true },
-    { pref: "zen.view.compact.hide-toolbar", value: true },
+    { pref: "zen.view.compact.enable-at-startup", value: true },
   ]);
   // Blur owns the sidebar acrylic ONLY — never a second urlbar blur.
   assert.deepEqual(writesFor("blur", true), [
@@ -90,13 +90,14 @@ test("unknown dial/option throw (no silent no-op write)", () => {
 test("presetWrites expands Quiet to its six dials, never windowDots", () => {
   const writes = presetWrites("quiet");
   const prefs = writes.map(w => w.pref);
-  // 6 dials; compact adds a sibling and sidebar adds a sibling -> 8 writes
-  // (blur is one pref now). theme/accent/corners are one each.
-  assert.equal(writes.length, 8);
+  // 6 dials; only sidebar adds a sibling -> 7 writes (compact and blur are one
+  // pref each now). theme/accent/corners are one each.
+  assert.equal(writes.length, 7);
   assert.ok(!prefs.includes("zen.view.hide-window-controls"), "no windowDots");
   assert.ok(prefs.includes("zen.theme.accent-color"));
   assert.ok(!prefs.includes("aki.density"), "density dial is withheld");
   assert.ok(!prefs.includes("zen.theme.acrylic-urlbar"), "blur is one pref");
+  assert.ok(prefs.includes("zen.view.compact.enable-at-startup"), "real compact pref");
 });
 
 test("reset: per-dial returns the active preset's value; reset-all is Quiet", () => {
