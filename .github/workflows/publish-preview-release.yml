@@ -1,52 +1,88 @@
-# One-off: publish an installer that CI already built as a public GitHub
-# pre-release, so the website's Download buttons can fetch the .exe directly.
-# Runs when this file changes on the branch it lives on; nothing is rebuilt.
+# Publish an installer that CI already built as a public GitHub release, so the
+# website's Download buttons can fetch the .exe directly. Nothing is rebuilt.
+#
+# It ALWAYS ships the Dawn Line setup (artifact `aki-windows-setup`) — the one
+# that shows Aki's own window and runs NSIS silently behind it. It refuses to
+# publish the plain NSIS installer (`aki-windows-installer`), which drops the
+# user into the stock "AkiBrowser Setup" wizard. A guard checks the downloaded
+# file carries the Dawn Line trailer so a wrong artifact can't ship as "Setup".
+#
+# Dispatch-only, with inputs — no more hardcoded run/tag. Pick the run id from
+# a green "Windows installer (manual build)" run on the Actions tab.
 name: Publish preview release
 
 on:
-  push:
-    paths:
-      - .github/workflows/publish-preview-release.yml
   workflow_dispatch:
+    inputs:
+      source_run:
+        description: 'Run id of the green Windows installer build to publish from'
+        required: true
+      source_sha:
+        description: 'Commit sha that run built (for the release target)'
+        required: true
+      tag:
+        description: 'Release tag, e.g. v2.0.0-preview.1'
+        required: true
+      version:
+        description: 'Version shown in the asset name, e.g. 2.0-preview.1'
+        required: true
+      title:
+        description: 'Release title, e.g. Aki 2.0 preview 1'
+        required: true
 
 permissions:
   contents: write
   actions: read
 
-env:
-  SOURCE_RUN: '47755772169' # "Windows Dawn Line setup", 2026-12-07, sha d7271e4
-  SOURCE_SHA: d7271e4d0774b211649cd1c9a8bce2fa0f64277f
-  TAG: v1.0.0-preview.1
-
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch the built installer
+      - name: Fetch the Dawn Line setup CI built
         uses: actions/download-artifact@v4
         with:
           name: aki-windows-setup
-          run-id: ${{ env.SOURCE_RUN }}
+          run-id: ${{ inputs.source_run }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: dist
 
-      - name: Name it and checksum it
+      - name: Name it, verify it is the Dawn Line setup, checksum it
         run: |
+          set -euo pipefail
           ls -la dist
           exe=$(find dist -iname '*.exe' | head -1)
           test -n "$exe"
-          mv "$exe" dist/Aki-Setup-1.0-preview-win64.exe
-          (cd dist && sha256sum Aki-Setup-1.0-preview-win64.exe > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+          # Guard: the Dawn Line setup ends with the 8-byte trailer magic
+          # "AKISETUP" (tools/aki-setup, logic.rs). A plain NSIS installer does
+          # not, so this fails loudly if the wrong artifact is ever wired in.
+          # (Unsigned builds: magic is the last 8 bytes. If signing is added,
+          # a cert table follows, so also scan the tail as a fallback.)
+          if [ "$(tail -c 8 "$exe")" != "AKISETUP" ] \
+             && ! tail -c 65536 "$exe" | grep -qa 'AKISETUP'; then
+            echo "::error::$exe is not the Dawn Line setup (no AKISETUP trailer). Refusing to publish the plain NSIS installer as Setup." >&2
+            exit 1
+          fi
+          echo "Dawn Line trailer present — ok to publish."
+
+          out="Aki-Setup-${{ inputs.version }}-win64.exe"
+          mv "$exe" "dist/$out"
+          (cd dist && sha256sum "$out" > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          echo "ASSET=$out" >> "$GITHUB_ENV"
 
       - name: Create the pre-release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
         run: |
+          set -euo pipefail
           cat > notes.md <<'NOTES'
-          The first public preview of Aki for Windows (x86_64), based on Zen Browser and built on Gecko.
+          A public preview of Aki for Windows (x86_64), based on Zen Browser and built on Gecko.
 
-          **This is an early preview.** Much of what is new in Aki (start pages, Sleep Saver, Aki AI, Now playing, the Chrome Web Store flow) has been written but not yet fully checked in this build. Expect rough edges, and please report what breaks.
+          Install with **Aki-Setup**: it opens Aki's own setup window and installs in the background. You will not see a generic Windows wizard.
 
           - Installer: offline setup, en-US, release build without debug symbols
           - Auto-update is switched off on purpose in this preview; download new versions from this page
@@ -56,8 +92,8 @@ jobs:
           NOTES
           sed -i 's/^          //' notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/Aki-Setup-1.0-preview-win64.exe dist/SHA256SUMS.txt --clobber
+            gh release upload "$TAG" "dist/$ASSET" dist/SHA256SUMS.txt --clobber
           else
-            gh release create "$TAG" dist/Aki-Setup-1.0-preview-win64.exe dist/SHA256SUMS.txt \
-              --target "$SOURCE_SHA" --prerelease --title "Aki 1.0 preview 1" --notes-file notes.md
+            gh release create "$TAG" "dist/$ASSET" dist/SHA256SUMS.txt \
+              --target "$SOURCE_SHA" --prerelease --title "$TITLE" --notes-file notes.md
           fi
