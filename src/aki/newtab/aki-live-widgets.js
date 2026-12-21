@@ -68,7 +68,7 @@
       const txt = el("div", "lw-grow");
       txt.append(el("div", "lw-ellipsis lw-strong", m.title), el("div", "lw-ellipsis lw-mute lw-small", [m.artist, m.host, m.playing ? "" : "paused"].filter(Boolean).join(" · ")));
       const p = L.progress(m);
-      if (p != null) { const bar = el("div", "lw-bar"); const f = el("i"); f.style.width = (p * 100).toFixed(1) + "%"; bar.appendChild(f); txt.appendChild(bar); }
+      if (p != null) { const bar = el("div", "lw-bar"); const f = el("i"); f.style.transform = "scaleX(" + Math.max(0, Math.min(1, p)).toFixed(4) + ")"; bar.appendChild(f); txt.appendChild(bar); }
       const ctl = el("div", "lw-ctl");
       if (m.canPrev) ctl.appendChild(ibtn("prev", "Previous", () => L.mediaAct(m.id, "prev")));
       if (m.canToggle) { const t = ibtn(m.playing ? "pause" : "play", m.playing ? "Pause" : "Play", () => L.mediaAct(m.id, "toggle")); t.classList.add("lw-play"); ctl.appendChild(t); }
