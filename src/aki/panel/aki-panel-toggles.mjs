@@ -72,8 +72,11 @@ export const ACTIONS = [
     keys: ["Alt", "\u21E7", "S"], run: "ai:tldr", ai: true,
   },
   {
-    group: "Performance", icon: "bolt", title: "Booster",
-    desc: "Per-site speed and reading boosts",
+    // The only "boost" in the tree is aki-boost.mjs — a per-tab VOLUME booster
+    // (0–400%), which aki-v2-cmd-boost-open opens. Labelled for exactly that;
+    // there is no startup/page-load "speed booster" to describe.
+    group: "Performance", icon: "bolt", title: "Volume boost",
+    desc: "Make a quiet tab louder \u2014 up to 400%, per tab",
     keys: ["Alt", "\u21E7", "V"], run: "cmd:aki-v2-cmd-boost-open",
   },
   {
