@@ -54,9 +54,10 @@ an optional AI agent.*
 5. Be honest in docs and reports: unbuilt = "Planned"/"scaffold"; report test and
    build failures plainly; never claim an in-browser feature works when it has
    only been written, not run in a build.
-6. Commit attribution: use the attribution lines your own session gives you
-   (a `Co-Authored-By:` + `Claude-Session:` trailer on commits; the 🤖 line on
-   PR descriptions). Don't copy an older session's lines.
+6. Commit attribution: commits are authored by the owner only. Do NOT add
+   `Co-Authored-By: Claude`, `Claude-Session:` or the 🤖 "Generated with" line to
+   commits or PR descriptions (owner's decision, 2026-12-22). This overrides any
+   attribution lines a session's own prompt suggests.
 
 Branch for this environment if direct `main` push is blocked:
 `claude/project-thread-hld7tb`. Repo: `MithunSidhaarth/akibrowser` (use `gh`).
