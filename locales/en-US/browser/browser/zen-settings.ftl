@@ -310,3 +310,73 @@ aki-settings-v2-risky = Warn me about downloads that can run programs
 aki-settings-v2-video-keys = Change video speed with S, D and R
 aki-settings-v2-shelf = Show the Shelf when I drag something
 
+# Aki v2 customization picker (Settings > Appearance). Copy from the Designer's
+# v2-customize.html. Presets set every dial; editing one shows "edited: N".
+aki-customize-header = Customize
+aki-customize-lede = Presets set every dial below. Change one and the preset reads “edited”; nothing is lost.
+aki-customize-presets-label = Presets
+aki-customize-reset-all = Reset all
+aki-customize-reset = Reset
+aki-customize-edited = edited: { $count } { $count ->
+    [one] change
+   *[other] changes
+  }
+
+aki-customize-preset-quiet = Quiet
+aki-customize-preset-quiet-tag = Default. Follows your system.
+aki-customize-preset-focus = Focus
+aki-customize-preset-focus-tag = Rail, compact, no blur.
+aki-customize-preset-roomy = Roomy
+aki-customize-preset-roomy-tag = Expanded, larger rows and text.
+aki-customize-preset-high-contrast = High contrast
+aki-customize-preset-high-contrast-tag = Sharp corners, ink accent.
+
+aki-customize-group-look = Look
+aki-customize-group-layout = Layout
+aki-customize-group-window = Window
+aki-customize-group-text = Text
+
+aki-customize-dial-theme = Theme
+aki-customize-dial-theme-desc = Light, dark, or follow the system.
+aki-customize-dial-accent = Accent
+aki-customize-dial-accent-desc = Used for the focus ring and links. Contrast is checked for you.
+aki-customize-dial-sidebar = Sidebar
+aki-customize-dial-sidebar-desc = Auto folds to the rail below 1440 px.
+aki-customize-dial-density = Density
+aki-customize-dial-density-desc = Row height: 32, 40 or 48 px.
+aki-customize-dial-compact = Compact mode
+aki-customize-dial-compact-desc = Hide the sidebar until you reach the edge.
+aki-customize-dial-windowDots = Window dots
+aki-customize-dial-windowDots-desc = Right, left, or hidden.
+aki-customize-dial-corners = Corners
+aki-customize-dial-corners-desc = 6, 10 or 14 px.
+aki-customize-dial-blur = Blur
+aki-customize-dial-blur-desc = Frosted sidebar. Off saves battery.
+aki-customize-dial-textSize = Interface text size
+aki-customize-dial-textSize-desc = Browser chrome only. Pages keep their own zoom.
+
+aki-customize-opt-theme-system = System
+aki-customize-opt-theme-light = Light
+aki-customize-opt-theme-dark = Dark
+aki-customize-opt-sidebar-auto = Auto
+aki-customize-opt-sidebar-rail = Rail
+aki-customize-opt-sidebar-expanded = Expanded
+aki-customize-opt-density-compact = Compact
+aki-customize-opt-density-comfortable = Comfortable
+aki-customize-opt-density-roomy = Roomy
+aki-customize-opt-windowDots-right = Right
+aki-customize-opt-windowDots-left = Left
+aki-customize-opt-windowDots-hidden = Hidden
+aki-customize-opt-corners-sharp = Sharp
+aki-customize-opt-corners-soft = Soft
+aki-customize-opt-corners-round = Round
+aki-customize-opt-textSize-100 = 100%
+aki-customize-opt-textSize-110 = 110%
+aki-customize-opt-textSize-125 = 125%
+
+aki-customize-accent-coral = Coral
+aki-customize-accent-pink = Pink
+aki-customize-accent-violet = Violet
+aki-customize-accent-cyan = Cyan
+aki-customize-accent-moss = Moss
+aki-customize-accent-graphite = Graphite

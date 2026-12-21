@@ -1,0 +1,5 @@
+# Aki v2 customization: which preset the Appearance picker is on. Editing a
+# dial keeps this value and the picker shows "<preset>, edited: N"; "Reset all"
+# returns to quiet. Default is the Quiet preset. UNVERIFIED until a build.
+- name: aki.customize.preset
+  value: "quiet"
