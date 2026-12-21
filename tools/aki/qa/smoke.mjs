@@ -253,7 +253,9 @@ async function run(m, outDir) {
   await step("adblock-requests", async () => {
     const PAGE = `<!doctype html><title>pending</title><script>
       const hosts = {
-        doubleclick: 'https://googleads.g.doubleclick.net/pagead/id',
+        // An ad-SERVING endpoint, not pagead/id (that is a cookie/ID-sync and
+        // reaches even on stock Firefox — not an ad-block miss).
+        doubleclick: 'https://securepubads.g.doubleclick.net/gampad/ads',
         adservice: 'https://adservice.google.com/adsid/integrator.js',
         pubmatic: 'https://ads.pubmatic.com/AdServer/js/showad.js',
         fbpixel: 'https://connect.facebook.net/en_US/fbevents.js',
