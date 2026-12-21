@@ -267,10 +267,10 @@ jobs:
           grep -q 'assets/assets.json' /tmp/ubo-files.txt || { echo "::error::uBlock .xpi has no assets/assets.json — no filter lists would ship"; exit 1; }
           lists=$(grep -cE 'assets/(ublock|thirdparties)/.+\.(txt|dat)$' /tmp/ubo-files.txt || true)
           [ "${lists:-0}" -ge 5 ] || { echo "::error::uBlock .xpi carries only ${lists:-0} filter-list files; expected the bundled defaults"; exit 1; }
-          # Count alone could pass on 5 random files; require the backbone lists by name.
-          for want in 'assets/ublock/filters.min.txt' 'assets/thirdparties/easylist/easyprivacy.txt'; do
-            grep -q " $want\$" /tmp/ubo-files.txt || { echo "::error::uBlock .xpi is missing $want"; exit 1; }
-          done
+          # Count alone could pass on 5 random files; require the backbone lists by
+          # name (basename, any dir, any case — robust to a uBlock dir reshuffle).
+          grep -qiE '/filters\.min\.txt$' /tmp/ubo-files.txt || { echo "::error::uBlock .xpi is missing uBlock's own filters.min.txt"; exit 1; }
+          grep -qiE '/easyprivacy\.txt$' /tmp/ubo-files.txt || { echo "::error::uBlock .xpi is missing EasyPrivacy"; exit 1; }
           easylist=$(awk '/assets\/thirdparties\/easylist\/easylist\.txt$/ {print $1}' /tmp/ubo-files.txt)
           { [ -n "$easylist" ] && [ "$easylist" -gt 100000 ]; } || { echo "::error::easylist.txt missing or too small (${easylist:-0} bytes)"; exit 1; }
           echo "Bundled uBlock Origin $got ($lists filter-list files, easylist $easylist bytes)"
