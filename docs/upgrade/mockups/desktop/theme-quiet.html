@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aki start - Quiet (mockup)</title>
+<link rel="stylesheet" href="tokens.css"><script src="common.js"></script>
+<style>
+  /* Quiet: the restrained default. One search bar, quick tabs, one status line.
+     Fixes from research D section 3: real empty state (no white void), hint/meta
+     contrast raised to >= 4.5:1 via --text-muted, haze blob dropped. */
+  .wrap{max-width:720px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:var(--s-7);padding:var(--s-8) var(--s-6)}
+  .search{display:flex;align-items:center;gap:var(--s-4);height:56px;padding:0 var(--s-5);border:1px solid var(--border);border-radius:var(--r-pill);background:var(--surface);box-shadow:var(--shadow-1);color:var(--text-muted)}
+  .search:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 25%,transparent)}
+  .search input{flex:1;border:0;outline:0;background:none;font:400 var(--t-lg) var(--font-ui);color:var(--text)}
+  .search input::placeholder{color:var(--text-muted)}
+  .tabs{display:flex;flex-wrap:wrap;gap:var(--s-3);justify-content:center}
+  .tab{display:flex;align-items:center;gap:var(--s-3);height:var(--hit);padding:0 var(--s-4) 0 var(--s-3);border:1px solid var(--border);border-radius:var(--r-pill);background:var(--surface);text-decoration:none;font-size:var(--t-sm);color:var(--text)}
+  .tab:hover{background:var(--surface-2)}
+  .fav{width:20px;height:20px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;font-size:var(--t-2xs);font-weight:500;color:var(--text-muted)}
+  .add{border-style:dashed;color:var(--text-muted)}
+  .status{display:flex;gap:var(--s-5);justify-content:center;color:var(--text-muted);font-size:var(--t-sm)}
+  .status b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+  /* empty state: a real sentence and one action, never a blank page */
+  .empty{display:none;text-align:center;color:var(--text-muted);font-size:var(--t-sm);line-height:var(--lh-body)}
+  .empty .btn{display:inline-flex;align-items:center;gap:var(--s-3);margin-top:var(--s-4);height:var(--hit);padding:0 var(--s-5);border-radius:var(--r-pill);background:var(--accent-fill);color:var(--on-accent-fill);text-decoration:none;font-size:var(--t-sm);font-weight:500}
+  .is-empty .tabs,.is-empty .status{display:none}
+  .is-empty .empty{display:block}
+</style></head><body>
+<main class="wrap">
+  <form class="search" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search, or type an address" aria-label="Search or address"></form>
+  <div class="tabs">
+    <a class="tab" href="#"><span class="fav">G</span>GitHub</a>
+    <a class="tab" href="#"><span class="fav">L</span>Linear</a>
+    <a class="tab" href="#"><span class="fav">M</span>MDN</a>
+    <a class="tab" href="#"><span class="fav">C</span>Calendar</a>
+    <a class="tab add" href="#">+ Add quick tab</a>
+  </div>
+  <div class="status"><span><b>5</b> tabs resting</span><span><b>37</b> trackers blocked today</span><span><b>25 min</b> focus available</span></div>
+  <div class="empty">
+    Nothing here yet. Add a quick tab, or just start typing to search.
+    <div><a class="btn" href="#">+ Add quick tab</a></div>
+  </div>
+</main>
+<div class="sketch-tag">Sketch &middot; sample content, not live data</div>
+</body></html>

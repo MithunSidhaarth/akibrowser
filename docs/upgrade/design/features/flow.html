@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Feature: User flow review</title>
+<link rel="stylesheet" href="../tokens.css"><style>
+*{margin:0}
+.ic{display:block;flex:none}
+.win{position:relative;display:grid;grid-template-columns:264px 1fr;width:1280px;height:760px;background:var(--bg);color:var(--text);border:1px solid var(--border-strong);border-radius:8px;box-shadow:var(--shadow-2);overflow:hidden;font:var(--w-regular) var(--t-md)/var(--lh-ui) var(--font-ui)}
+.win.compact{height:auto}
+/* icon button: 32 px target, 16 px glyph at 70%, 100% on hover */
+.ib{display:grid;place-items:center;width:var(--hit);height:var(--hit);border:0;background:none;border-radius:var(--r-sm);color:var(--text);cursor:default;padding:0}
+.ib .ic{opacity:.7;transition:opacity var(--dur-instant) var(--ease-out)}
+.ib:hover{background:var(--hover)} .ib:hover .ic,.ib.on .ic{opacity:1}
+.ib.dis .ic{opacity:.35}
+.ib:active{background:var(--pressed)}
+.ib.focus{outline:2px solid var(--focus);outline-offset:1px}
+/* sidebar */
+.side{display:flex;flex-direction:column;min-width:0;padding:0 var(--s-3) var(--s-3)}
+.side-top{display:flex;align-items:center;gap:var(--s-1);height:44px;padding:0 var(--s-1)}
+.side-top .grow{flex:1}
+.urlbar{display:flex;align-items:center;gap:var(--s-2);height:36px;padding:0 var(--s-2) 0 var(--s-3);margin:var(--s-1) 0 var(--s-4);background:var(--surface-2);border-radius:var(--r-md);font-size:var(--t-sm);min-width:0}
+.urlbar .host{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-muted)} .urlbar .host b{color:var(--text);font-weight:var(--w-medium)}
+.urlbar .ib{width:28px;height:28px}
+.urlbar .ib .ic{opacity:.7}
+.urlbar .shield{display:flex;align-items:center;gap:var(--s-1);height:28px;min-width:28px;padding:0 var(--s-2);border:0;background:none;font:inherit;border-radius:var(--r-sm);color:var(--text);cursor:default}
+.urlbar .shield.focus,.urlbar .shield:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.urlbar .shield:hover{background:var(--hover)}
+.urlbar .shield .n{font-size:var(--t-xs);color:var(--text-muted)}
+.urlbar .reveal{opacity:0;transition:opacity var(--dur-fast) var(--ease-out)} .urlbar:is(:hover,:focus-within) .reveal,.urlbar.hot .reveal{opacity:1}
+.urlbar.focus{outline:2px solid var(--focus);outline-offset:0}
+.spaces{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:var(--s-4)}
+.spaces .hl{position:absolute;left:0;top:0;width:33.333%;height:100%;background:var(--surface-2);border-radius:var(--r-md);transform:translateX(var(--at,0%))}
+.spaces .sp{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-3) 0 var(--s-2);font-size:var(--t-xs);color:var(--text-muted)}
+.spaces .sp.on{color:var(--text);font-weight:var(--w-medium)}
+.spaces .sp .ic{opacity:.7} .spaces .sp.on .ic{opacity:1}
+.spaces .sp .dot{position:absolute;top:var(--s-3);right:calc(50% - 15px);width:6px;height:6px;border-radius:50%;background:var(--c)}
+.sec{display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 var(--s-3);font-size:var(--t-xs);color:var(--text-muted)}
+.tabs{flex:1;display:flex;flex-direction:column;gap:var(--s-1);min-height:0}
+.tab{display:flex;align-items:center;gap:var(--s-3);height:36px;padding:0 var(--s-2) 0 var(--s-3);border-radius:var(--r-sm);font-size:var(--t-sm);color:var(--text)}
+.tab:hover{background:var(--hover)} .tab.on{background:var(--surface);box-shadow:var(--shadow-1),inset 2px 0 0 var(--text);font-weight:var(--w-medium)}
+.tab .fav{width:16px;height:16px;border-radius:4px;background:var(--surface-2);flex:none;display:grid;place-items:center;color:var(--text-muted)}
+.tab.on .fav{background:var(--surface-2)}
+.tab .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .x{opacity:0;width:24px;height:24px;border-radius:var(--r-sm);display:grid;place-items:center;transition:opacity var(--dur-fast) var(--ease-out)}
+.tab:hover .x,.tab.on .x{opacity:.7} .tab .x:hover{background:var(--hover);opacity:1}
+.tab.rest .t{color:var(--text-muted)} .tab.rest .fav{opacity:.6}
+.tab .rest-i{color:var(--text-faint)}
+.tab .play{display:flex;align-items:flex-end;justify-content:center;gap:2px;box-sizing:border-box;width:24px;height:24px;padding:6px 0;border:0;background:none;border-radius:var(--r-sm);cursor:default} .tab .play:hover{background:var(--hover)}
+.tab .play i{display:block;width:2px;height:12px;background:var(--accent-text-cyan);border-radius:1px;transform-origin:bottom}
+.foot{display:flex;align-items:center;gap:var(--s-1);height:44px;padding:0 var(--s-1);border-top:1px solid var(--border)}
+.foot .grow{flex:1}
+/* main: caption strip + floating canvas */
+.main{display:flex;flex-direction:column;min-width:0;padding:0 var(--s-3) var(--s-3) 0}
+.strip{display:flex;align-items:center;height:32px;margin-right:calc(var(--s-3) * -1)}
+.strip .grow{flex:1}
+.canvas{position:relative;flex:1;min-height:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-1);overflow:hidden}
+.skel{position:absolute;inset:0;padding:var(--s-8) var(--s-9);display:flex;flex-direction:column;gap:var(--s-4)}
+.skel i{display:block;height:12px;border-radius:var(--r-sm);background:var(--surface-2)} .skel i.h{height:28px;width:38%}
+.skel .blk{height:200px;width:72%;border-radius:var(--r-md);background:var(--surface-2);margin-top:var(--s-4)}
+/* native Windows caption controls: 46 x 32, Segoe-style 10 px glyphs */
+.caps{display:flex;height:32px}
+.caps .cb{width:46px;height:32px;display:grid;place-items:center;color:var(--text-muted);border:0;background:none;padding:0;transition:background-color var(--dur-instant) var(--ease-out),color var(--dur-instant) var(--ease-out)}
+.caps .cb:hover,.caps .cb.hov{background:var(--hover);color:var(--text)} .caps .cb:active,.caps .cb.prs{background:var(--pressed);color:var(--text)}
+.caps .cb.x:hover,.caps .cb.x.hov,.caps .cb.x.prs{background:var(--danger-fill);color:var(--on-danger-fill)} .caps .cb.x.prs{filter:brightness(.88)}
+.caps .cb.foc{outline:2px solid var(--focus);outline-offset:-2px;color:var(--text)}
+.caps .cb svg{display:block}
+.caps.hc .cb{color:CanvasText;background:Canvas} .caps.hc .cb.x.hov{background:Highlight;color:HighlightText}
+.note-tag{font-size:var(--t-xs);color:var(--text-faint)}
+
+body{margin:0;background:var(--surface-2)}
+.sheet{max-width:1400px;margin:0 auto;padding:var(--s-8) var(--s-6) var(--s-9)}
+.sheet h1{font:var(--w-medium) var(--t-3xl)/var(--lh-tight) var(--font-ui);letter-spacing:var(--track-display);margin:0 0 var(--s-4)}
+.sheet h2{font:var(--w-medium) var(--t-xl)/var(--lh-tight) var(--font-ui);margin:var(--s-9) 0 var(--s-3)}
+.sheet h3{font:var(--w-medium) var(--t-md)/var(--lh-ui) var(--font-ui);margin:0 0 var(--s-2)}
+.sheet p{margin:0 0 var(--s-4);max-width:70ch;color:var(--text-muted);line-height:var(--lh-body)}
+.sheet .lede{font-size:var(--t-lg);color:var(--text);max-width:62ch}
+.sheet .cap{font-size:var(--t-xs);color:var(--text-faint);margin-top:var(--s-3)}
+.sheet code{font:var(--t-xs) var(--font-mono);background:var(--surface-2);padding:1px 5px;border-radius:var(--r-sm)}
+.sheet table{border-collapse:collapse;font-size:var(--t-sm);width:100%} .sheet th,.sheet td{text-align:left;padding:var(--s-3) var(--s-4) var(--s-3) 0;border-bottom:1px solid var(--border);vertical-align:top} .sheet th{font-weight:var(--w-medium);color:var(--text-muted)}
+
+.opt{margin-top:var(--s-9)} .oh{display:flex;gap:var(--s-5);align-items:flex-start;margin-bottom:var(--s-5)} .oh p{margin:0}
+.oh .id{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);font-weight:var(--w-medium)}
+.verdict{font-weight:var(--w-regular);color:var(--text-muted);font-size:var(--t-sm);margin-left:var(--s-3)}
+.sh{margin:0} .sh img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)} .sh figcaption{font-size:var(--t-xs);color:var(--text-faint);margin-top:var(--s-2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)} .g3{display:grid;grid-template-columns:664fr 190fr 190fr 190fr;gap:var(--s-4);margin-top:var(--s-4)} .g1{display:grid;gap:var(--s-4)}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);margin-top:var(--s-5)} .spec>div{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-5)} .spec ul{margin:0;padding-left:var(--s-5);color:var(--text-muted);font-size:var(--t-sm);line-height:var(--lh-body)} .spec li+li{margin-top:var(--s-2)}
+.win-wrap{display:grid;gap:var(--s-5);justify-items:start} .win-wrap .win{max-width:100%}
+.sheet ul.plain{margin:0 0 var(--s-4);padding-left:var(--s-5);color:var(--text-muted);max-width:70ch;line-height:var(--lh-body)} .sheet ul.plain li+li{margin-top:var(--s-2)}
+.back{display:inline-block;margin-bottom:var(--s-5);font-size:var(--t-sm);color:var(--accent-text-violet);text-decoration:none} .back:hover{text-decoration:underline}
+.reco{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-5) var(--s-6);margin-top:var(--s-5)} .reco p{max-width:none} .reco p:last-child{margin-bottom:0}
+
+.vg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4);align-items:start;margin-top:var(--s-4)} .vg.v3{grid-template-columns:repeat(3,minmax(0,1fr))} .vg.v2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vc{min-width:0} .vc p{font-size:var(--t-sm);margin:var(--s-2) 0 0;min-height:4.2em} .vt{display:flex;align-items:center;gap:var(--s-3)} .vt b{font-weight:var(--w-medium)}
+.vtag{display:inline-grid;place-items:center;min-height:22px;white-space:nowrap;padding:0 var(--s-3);border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--border);font-size:var(--t-xs);color:var(--text-muted)}
+.vtag.rec{background:var(--accent-fill);color:var(--on-accent-fill);border-color:transparent}
+.crop{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-3);margin-top:var(--s-3);overflow:hidden;font:var(--w-regular) var(--t-md)/var(--lh-ui) var(--font-ui);position:relative}
+.crop .side{padding:0;min-width:0} .crop .tabs{flex:none} .crop .urlbar{margin:0 0 var(--s-3)}
+.reco .dec{margin-top:var(--s-4);padding-top:var(--s-4);border-top:1px solid var(--border);color:var(--text)}
+.hand{margin-top:var(--s-3)} .hand td:first-child{width:22%;font-weight:var(--w-medium);color:var(--text)} .hand td{color:var(--text-muted);line-height:var(--lh-body)}
+.spaces .sp{min-width:0;padding-inline:var(--s-2)} .spaces .sp .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .lr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4);margin:var(--s-3) 0} .lr .vt{margin-bottom:var(--s-2)}
+.sub{font:var(--w-medium) var(--t-md)/var(--lh-ui) var(--font-ui);margin:var(--s-6) 0 var(--s-2);color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5)} .note{font-size:var(--t-xs);color:var(--text-faint);margin-top:var(--s-2)}
+</style></head><body><div class="sheet"><a class="back" href="index.html">All feature pages</a><h1>User flow review</h1>
+  <p class="lede">One person, one afternoon: install, first run, first tab, first search, first block, first space, first private window. Each step was walked through the mockups looking for friction, dead ends, missing states and moments that feel like any other browser.</p>
+  <p class="note">This is a walkthrough of the designs, not user testing. Nothing here has been seen by a real new user.</p>
+  <h2>1. Install</h2><table><tr><th style="width:20%">Step</th><th style="width:30%">Friction or gap found</th><th style="width:30%">Change in the mockups</th><th style="width:20%">Still open</th></tr><tr><td>Run the installer</td><td>The installer is Mozilla's prebuilt stub. Its first screen and icon are not Aki's yet.</td><td>Installer artwork is in the icon package (watermark, tile logos).</td><td>Wrapper icon swap is unverified on CI. Needs a build.</td></tr><tr><td>First launch</td><td>Between double-click and first page there is a blank window while the profile is created.</td><td>The launch mark (1.1 s, skippable) fills that moment with the brand.</td><td>Needs a build to time it on a cold start.</td></tr></table>
+  <h2>2. First run</h2><table><tr><th style="width:20%">Step</th><th style="width:30%">Friction or gap found</th><th style="width:30%">Change in the mockups</th><th style="width:20%">Still open</th></tr><tr><td>Welcome, ad blocking</td><td>Four questions before any page. A person in a hurry has no way out.</td><td><b>Skip setup</b> link on every step, applying defaults. Yes is preselected. Back from step 2.</td><td>None.</td></tr><tr><td>Import</td><td>Failed or empty import could look like a dead end.</td><td>Empty (&ldquo;No other browser was found&rdquo;) and error (&ldquo;Nothing was changed&rdquo;) states drawn, each with a way forward.</td><td><b>Not in v1.2, follow-up:</b> the import error state and the &ldquo;Open Settings&rdquo; button. Firefox&rsquo;s migration wizard gives no result hook. In v1.2 the empty state shows its sentence and Continue only.</td></tr><tr><td>Android</td><td>Android has no designed first run.</td><td>Decided: stays out. Android has its own system setup, and Home's empty state does the rest.</td><td>None.</td></tr></table>
+  <h2>3. First tab</h2><table><tr><th style="width:20%">Step</th><th style="width:30%">Friction or gap found</th><th style="width:30%">Change in the mockups</th><th style="width:20%">Still open</th></tr><tr><td>New tab on a fresh profile</td><td>A start page with no sites could look empty.</td><td>The empty state says what will happen (&ldquo;Sites you visit appear here.&rdquo;) and the Dawn horizon lights the top. No fake counts: the tracker figure is absent until there is one.</td><td>None.</td></tr><tr><td>Pick a theme</td><td>Four themes is a choice nobody asked for at this moment.</td><td>Quiet is the default; themes live in Settings only.</td><td>None.</td></tr></table>
+  <h2>4. First search</h2><table><tr><th style="width:20%">Step</th><th style="width:30%">Friction or gap found</th><th style="width:30%">Change in the mockups</th><th style="width:20%">Still open</th></tr><tr><td>Type in the address field</td><td>Scope chips on a new profile would narrow to nothing.</td><td>With fewer than 5 history entries and no other tabs the chips are hidden; the search row and history always show.</td><td>Needs a build.</td></tr><tr><td>No connection</td><td>Search would just fail.</td><td>Error state: &ldquo;No connection. Showing open tabs and history only.&rdquo;</td><td>None.</td></tr></table>
+  <h2>5. First block</h2><table><tr><th style="width:20%">Step</th><th style="width:30%">Friction or gap found</th><th style="width:30%">Change in the mockups</th><th style="width:20%">Still open</th></tr><tr><td>The shield fills</td><td>Nothing tells a new user what the shield or its number means.</td><td><b>First-block hint</b>: one line under the shield, once per profile, dismisses on any click, key or after 8 s.</td><td>Needs a build to read uBlock Origin's count.</td></tr><tr><td>Count unreadable</td><td>A wrong or zero count would break trust.</td><td>The number is hidden, never estimated; the panel still says what is known.</td><td>None.</td></tr></table>
+  <h2>6. First space</h2><table><tr><th style="width:20%">Step</th><th style="width:30%">Friction or gap found</th><th style="width:30%">Change in the mockups</th><th style="width:20%">Still open</th></tr><tr><td>Job, Work, Home appear</td><td>They look preset, and there is no visible way to rename or add.</td><td><b>Manage</b> spec: right-click a space for Rename, Colour and glyph, Delete; New space in a More menu from four spaces. Empty space state says what belongs there.</td><td>Needs a build to confirm the context menu on the new switcher.</td></tr><tr><td>Switch space</td><td>Nothing marks the move.</td><td>Highlight glides 360 ms and the window tint crossfades with it; Alt+1 to 0 documented.</td><td>None.</td></tr></table>
+  <h2>7. First private window</h2><table><tr><th style="width:20%">Step</th><th style="width:30%">Friction or gap found</th><th style="width:30%">Change in the mockups</th><th style="width:20%">Still open</th></tr><tr><td>Open it</td><td>A private window looked like a normal one with a small mask.</td><td>Ink chrome, Private pill, night line. Entry paths (Ctrl+Shift+P, menu) are in the spec.</td><td>None.</td></tr><tr><td>Read what it does</td><td>A banner on every tab gets ignored.</td><td>Banner once per profile, in plain words that say what private does not hide.</td><td>None.</td></tr><tr><td>uBlock Origin in private</td><td>It may be off in private tabs and the user would not know.</td><td>Error state with an Allow link, shown only when true.</td><td>Needs a build to detect.</td></tr></table>
+  <h2>Moments that felt like any other browser</h2>
+  <ul class="plain"><li>The first-run questions: fixed by one idea per card and the Dawn line as progress.</li><li>The empty new tab: fixed by the horizon, but only on Quiet. The other three themes stay flat on purpose.</li><li>The tab switcher on Android: a flat grid is every browser's. Grouping by space is Aki's.</li><li>The download, permission and error dialogs are still Firefox's. They are not in this release; they are the next place to look.</li></ul></div></body></html>

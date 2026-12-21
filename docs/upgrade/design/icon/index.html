@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aki app icon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  :root { --page: 1320px; }
+  body { margin: 0; }
+  main { max-width: var(--page); margin: 0 auto; padding: var(--s-8) var(--s-6) var(--s-9); }
+  header { margin-bottom: var(--s-8); }
+  h1 { font: var(--w-medium) var(--t-3xl)/var(--lh-tight) var(--font-ui); letter-spacing: var(--track-display); margin: 0 0 var(--s-4); }
+  h2 { font: var(--w-medium) var(--t-xl)/var(--lh-tight) var(--font-ui); margin: var(--s-9) 0 var(--s-3); }
+  h3 { font: var(--w-medium) var(--t-md)/var(--lh-ui) var(--font-ui); margin: 0 0 var(--s-2); }
+  p { margin: 0 0 var(--s-4); max-width: 68ch; color: var(--text-muted); line-height: var(--lh-body); }
+  .lede { font-size: var(--t-lg); color: var(--text); max-width: 60ch; }
+  .note { font-size: var(--t-xs); color: var(--text-faint); margin: var(--s-3) 0 0; max-width: none; }
+  .row { display: flex; gap: var(--s-6); align-items: flex-start; flex-wrap: wrap; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s-6); }
+  .cap { font: var(--w-regular) var(--t-xs)/var(--lh-ui) var(--font-ui); color: var(--text-faint); margin-top: var(--s-3); }
+  img { display: block; }
+  .px { image-rendering: auto; }
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6); }
+  table { border-collapse: collapse; font-size: var(--t-sm); width: 100%; }
+  th, td { text-align: left; padding: var(--s-3) var(--s-4) var(--s-3) 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: var(--w-medium); color: var(--text-muted); }
+  code { font: var(--t-xs) var(--font-mono); background: var(--surface-2); padding: 1px 5px; border-radius: var(--r-sm); }
+  ul.no { margin: 0; padding-left: var(--s-5); color: var(--text-muted); font-size: var(--t-sm); line-height: var(--lh-body); }
+
+  /* ---------- today vs new ---------- */
+  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6); }
+  .stage { border-radius: var(--r-lg); padding: var(--s-6); display: flex; flex-direction: column; gap: var(--s-6); }
+  .stage.dark { background: #202020; color: #e6e6e6; } .stage.light { background: #f3f3f3; color: #1a1a1a; border: 1px solid var(--border); }
+  .stage .lab { font-size: var(--t-xs); opacity: .8; }
+  .ladder { display: flex; align-items: flex-end; gap: var(--s-6); }
+
+  /* ---------- construction ---------- */
+  .cons { display: grid; grid-template-columns: 420px 1fr; gap: var(--s-8); align-items: center; }
+  .reading { display: flex; gap: var(--s-7); align-items: flex-end; flex-wrap: wrap; }
+
+  /* ---------- Windows taskbar, drawn in real device pixels: --s is the display scale ---------- */
+  .tbgrid { display: grid; gap: var(--s-6); }
+  .tbrow { display: grid; grid-template-columns: 92px auto auto; gap: var(--s-5); align-items: center; }
+  .tbrow .scale { font-size: var(--t-sm); color: var(--text-muted); }
+  .tbrow .scale b { display: block; color: var(--text); font-weight: var(--w-medium); font-size: var(--t-md); }
+  .tb { --s: 1; height: calc(48px * var(--s)); display: flex; align-items: center; justify-content: center; gap: calc(4px * var(--s)); border-radius: calc(6px * var(--s)); padding: 0 calc(12px * var(--s)); }
+  .tb.dark { background: #202020; --hov: rgba(255,255,255,.06); --ind-off: rgba(255,255,255,.55); --ind-on: #60cdff; --ph: #6b6b6b; }
+  .tb.light { background: #f3f3f3; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); --hov: rgba(0,0,0,.05); --ind-off: rgba(0,0,0,.45); --ind-on: #005fb8; --ph: #8a8a8a; }
+  .tb .it { width: calc(44px * var(--s)); height: calc(40px * var(--s)); border-radius: calc(4px * var(--s)); display: grid; place-items: center; position: relative; }
+  .tb .it.on { background: var(--hov); }
+  .tb .it.on::after { content: ""; position: absolute; bottom: calc(2px * var(--s)); width: calc(16px * var(--s)); height: calc(3px * var(--s)); border-radius: calc(2px * var(--s)); background: var(--ind-on); }
+  .tb .it.open::after { content: ""; position: absolute; bottom: calc(2px * var(--s)); width: calc(6px * var(--s)); height: calc(3px * var(--s)); border-radius: calc(2px * var(--s)); background: var(--ind-off); }
+  .tb .ph { width: calc(20px * var(--s)); height: calc(20px * var(--s)); background: var(--ph); opacity: .55; }
+  .tb .ph.a { border-radius: 50%; } .tb .ph.b { border-radius: calc(4px * var(--s)); } .tb .ph.c { border-radius: calc(3px * var(--s)) calc(3px * var(--s)) calc(8px * var(--s)) calc(3px * var(--s)); }
+  .tb img { width: calc(24px * var(--s)); height: calc(24px * var(--s)); }
+
+  /* ---------- Start ---------- */
+  .start { border-radius: var(--r-xl); padding: var(--s-6); width: 520px; }
+  .start.dark { background: #2b2b2b; color: #f2f2f2; } .start.light { background: #eef0f3; color: #1a1a1a; }
+  .start h4 { margin: 0 0 var(--s-5); font: var(--w-medium) var(--t-sm)/1 var(--font-ui); }
+  .pins { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s-4); }
+  .pin { display: grid; justify-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-radius: var(--r-sm); font-size: var(--t-xs); }
+  .pin.sel { background: rgba(127,127,127,.18); }
+  .pin .ph { width: 32px; height: 32px; border-radius: 8px; background: #7c7c7c; opacity: .45; }
+  .tile { display: flex; gap: var(--s-5); align-items: flex-end; margin-top: var(--s-6); }
+  .tile .sq { position: relative; display: grid; place-items: center; background: var(--ink); }
+  .tile .sq span { position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: #f2eff6; }
+
+  /* ---------- alt-tab ---------- */
+  .alt { background: #2b2b2b; border-radius: var(--r-xl); padding: var(--s-5); display: flex; gap: var(--s-4); width: max-content; color: #f2f2f2; }
+  .altc { width: 236px; padding: var(--s-4); border-radius: var(--r-md); }
+  .altc.sel { background: rgba(255,255,255,.10); outline: 2px solid #f2f2f2; outline-offset: -2px; }
+  .altc .t { display: flex; gap: var(--s-3); align-items: center; font-size: var(--t-xs); margin-bottom: var(--s-3); }
+  .wire { height: 132px; border-radius: var(--r-sm); background: #16141b; display: grid; grid-template-columns: 54px 1fr; overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+  .wire i { display: block; background: #1f1c26; } .wire b { display: block; background: #100f14; margin: 10px; border-radius: 6px; }
+  .wire.pv { background: #0a090e; } .wire.pv i { background: #1a1722; } .wire.pv b { background: #0a090e; border: 1px solid rgba(255,255,255,.08); }
+
+  /* ---------- window chrome mocks ---------- */
+  .win { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-2); width: 420px; }
+  .cap-bar { height: 32px; display: flex; align-items: center; gap: var(--s-3); padding: 0 0 0 var(--s-4); font-size: var(--t-xs); }
+  .cap-bar .ctl { margin-left: auto; display: flex; }
+  .cap-bar .ctl span { width: 46px; height: 32px; display: grid; place-items: center; }
+  .about { display: grid; justify-items: center; gap: var(--s-3); padding: var(--s-7) var(--s-6) var(--s-6); text-align: center; }
+  .about .nm { font: var(--w-medium) var(--t-2xl)/1 var(--font-ui); letter-spacing: var(--track-display); margin-top: var(--s-3); }
+  .about .by { font-size: var(--t-sm); color: var(--text-muted); }
+  .setup { display: grid; grid-template-columns: 164px 1fr; width: 600px; }
+  .setup .wm { background: var(--ink); display: grid; place-items: center; min-height: 314px; position: relative; }
+  .setup .wm::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--dawn-gradient); }
+  .setup .body { padding: var(--s-7) var(--s-7) var(--s-6); display: flex; flex-direction: column; gap: var(--s-4); }
+  .setup .body h5 { margin: 0; font: var(--w-medium) var(--t-xl)/var(--lh-tight) var(--font-ui); }
+  .btn { display: inline-grid; place-items: center; height: 36px; padding: 0 var(--s-6); border-radius: var(--r-md); font-weight: var(--w-medium); font-size: var(--t-md); background: var(--accent-fill); color: var(--on-accent-fill); border: 0; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
+
+  .spec .ico { display: flex; align-items: center; gap: var(--s-4); }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Aki app icon</h1>
+  <p class="lede">A flat plate, an ink "a", no effects. The mark is one geometric lowercase "a": a ring with a full-height stem, so it reads as a letter at 16 px and cannot be mistaken for a 9.</p>
+  <p>Normal windows use the Dawn plate with an ink mark. Private windows invert it: an ink plate with the Dawn mark. Both are built from one script (<code>_tools/build-icon.mjs</code>), so the geometry has one source and the <code>.ico</code> files are real. Contrast pairs are computed in <a href="../contrast.md">contrast.md</a>.</p>
+</header>
+
+<!-- 1. today vs new -->
+<section>
+  <h2 style="margin-top:0">1. Today and proposed</h2>
+  <p>Today's icon is a glossy 3D render with a drop shadow, no plate, and no 24 px frame. The new one is flat, carries its own contrast on light and dark bars, and has a frame for every size Windows asks for.</p>
+  <div class="versus">
+    <div class="stage dark">
+      <div class="lab">Dark taskbar, #202020</div>
+      <div class="ladder">
+        <div><img src="../../research/shots/icons/cur-firefox-256.png" width="128" height="128" alt="Today, 256"><div class="cap" style="color:#bdbdbd">Today</div></div>
+        <div><img src="frames/aki-256.png" width="128" height="128" alt="New, 256"><div class="cap" style="color:#bdbdbd">New</div></div>
+      </div>
+      <div class="ladder">
+        <div><img src="../../research/shots/icons/cur-firefox-48.png" width="48" height="48" alt=""><div class="cap" style="color:#bdbdbd">48</div></div>
+        <div><img src="../../research/shots/icons/cur-firefox-32.png" width="32" height="32" alt=""><div class="cap" style="color:#bdbdbd">32</div></div>
+        <div><img src="../../research/shots/icons/cur-firefox-32.png" width="24" height="24" alt=""><div class="cap" style="color:#bdbdbd">24 (scaled)</div></div>
+        <div><img src="../../research/shots/icons/cur-firefox-16.png" width="16" height="16" alt=""><div class="cap" style="color:#bdbdbd">16</div></div>
+        <span style="width:24px"></span>
+        <div><img src="frames/aki-48.png" width="48" height="48" alt=""><div class="cap" style="color:#bdbdbd">48</div></div>
+        <div><img src="frames/aki-32.png" width="32" height="32" alt=""><div class="cap" style="color:#bdbdbd">32</div></div>
+        <div><img src="frames/aki-24.png" width="24" height="24" alt=""><div class="cap" style="color:#bdbdbd">24</div></div>
+        <div><img src="frames/aki-16.png" width="16" height="16" alt=""><div class="cap" style="color:#bdbdbd">16</div></div>
+      </div>
+    </div>
+    <div class="stage light">
+      <div class="lab">Light taskbar, #f3f3f3</div>
+      <div class="ladder">
+        <div><img src="../../research/shots/icons/cur-firefox-256.png" width="128" height="128" alt="Today, 256"><div class="cap">Today</div></div>
+        <div><img src="frames/aki-256.png" width="128" height="128" alt="New, 256"><div class="cap">New</div></div>
+      </div>
+      <div class="ladder">
+        <div><img src="../../research/shots/icons/cur-firefox-48.png" width="48" height="48" alt=""><div class="cap">48</div></div>
+        <div><img src="../../research/shots/icons/cur-firefox-32.png" width="32" height="32" alt=""><div class="cap">32</div></div>
+        <div><img src="../../research/shots/icons/cur-firefox-32.png" width="24" height="24" alt=""><div class="cap">24 (scaled)</div></div>
+        <div><img src="../../research/shots/icons/cur-firefox-16.png" width="16" height="16" alt=""><div class="cap">16</div></div>
+        <span style="width:24px"></span>
+        <div><img src="frames/aki-48.png" width="48" height="48" alt=""><div class="cap">48</div></div>
+        <div><img src="frames/aki-32.png" width="32" height="32" alt=""><div class="cap">32</div></div>
+        <div><img src="frames/aki-24.png" width="24" height="24" alt=""><div class="cap">24</div></div>
+        <div><img src="frames/aki-16.png" width="16" height="16" alt=""><div class="cap">16</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Left of the gap: today's icon from <code>firefox.ico</code> (it has no 20, 24 or 40 frame, so Windows scales the 32). Right of the gap: the new frames at the same pixel size.</p>
+</section>
+
+<!-- 2. construction -->
+<section>
+  <h2>2. The mark</h2>
+  <div class="cons">
+    <div class="card" style="padding:var(--s-5)">
+      <svg viewBox="0 0 128 128" width="388" height="388" role="img" aria-label="Construction of the mark">
+        <defs><pattern id="g" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#17131f" stroke-opacity=".07" stroke-width=".4"/></pattern></defs>
+        <rect width="128" height="128" fill="url(#g)"/>
+        <rect x="4" y="4" width="120" height="120" rx="28" fill="none" stroke="#17131f" stroke-opacity=".18" stroke-dasharray="2 2"/>
+        <g fill="none" stroke="#17131f" stroke-width="15" stroke-linecap="round" opacity=".13"><circle cx="60.25" cy="64" r="26"/><path d="M93.75 38V90"/></g>
+        <g fill="none" stroke="#b82c72" stroke-width=".6"><circle cx="60.25" cy="64" r="26"/><path d="M93.75 38V90"/><path d="M60.25 30V98M24 64H104" stroke-dasharray="1.5 1.5"/></g>
+        <g font-family="system-ui" font-size="3.4" fill="#57525c"><text x="30" y="27.5">ring r 26</text><text x="64" y="34">stem, full ring height</text><text x="9" y="119.5">stroke 15, round caps. Stem centre is 7.5 right of the ring line.</text></g>
+        <circle cx="60.25" cy="64" r="1" fill="#b82c72"/>
+      </svg>
+    </div>
+    <div>
+      <h3>Why it reads as an "a" and not a 9</h3>
+      <p>The old mark nested a small spiral bowl inside a large open ring, with a short stem that started halfway down. A short stem plus a curled bowl is the shape of a 9. Here the stem runs the full height of the bowl and the bowl is a plain ring. That is the geometric single-storey "a" (as in Futura), which no other numeral or letter shares.</p>
+      <p>The notch between bowl and stem is the one distinctive detail. It stays open at every size: the small tier thickens the stroke so the counter holds at 16 px.</p>
+      <div class="reading" style="margin-top:var(--s-5)">
+        <div><img src="frames/aki-96.png" width="96" height="96" alt=""><div class="cap">96</div></div>
+        <div><img src="frames/aki-64.png" width="64" height="64" alt=""><div class="cap">64</div></div>
+        <div><img src="frames/aki-48.png" width="48" height="48" alt=""><div class="cap">48</div></div>
+        <div><img src="frames/aki-32.png" width="32" height="32" alt=""><div class="cap">32</div></div>
+        <div><img src="frames/aki-24.png" width="24" height="24" alt=""><div class="cap">24</div></div>
+        <div><img src="frames/aki-20.png" width="20" height="20" alt=""><div class="cap">20</div></div>
+        <div><img src="frames/aki-16.png" width="16" height="16" alt=""><div class="cap">16</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. variants -->
+<section>
+  <h2>3. Four masters</h2>
+  <div class="row">
+    <div class="card"><img src="aki-plate.svg" width="168" height="168" alt=""><h3 style="margin-top:var(--s-4)">Plate, 30 px and up</h3><p class="cap" style="max-width:24ch">Deeper Dawn gradient, ink mark. Taskbar at 125% and above, Start, alt-tab, installer.</p></div>
+    <div class="card"><img src="aki-plate-small.svg" width="168" height="168" alt=""><h3 style="margin-top:var(--s-4)">Plate, small</h3><p class="cap" style="max-width:24ch">Flat #ee5a96, heavier stroke. 16, 20 and 24 px. A gradient cannot be seen at that size.</p></div>
+    <div class="card"><img src="aki-private.svg" width="168" height="168" alt=""><h3 style="margin-top:var(--s-4)">Private window</h3><p class="cap" style="max-width:24ch">Ink plate, Dawn mark, a violet rim so it does not vanish into a dark taskbar.</p></div>
+    <div class="card" style="background:var(--ink);border-color:var(--ink)"><img src="aki-mark.svg" width="168" height="168" alt="" style="background:var(--ink)"><h3 style="margin-top:var(--s-4);color:#f2eff6">Unplated mark</h3><p class="cap" style="max-width:24ch;color:#aaa4b6">In-app logo, About, Start tile, website. Only on dark. On light use the ink mark.</p></div>
+  </div>
+</section>
+
+<!-- 4. taskbar -->
+<section>
+  <h2>4. Taskbar at 100, 125, 150 and 200%</h2>
+  <p>Drawn in device pixels, so what you see is what Windows paints. The icon is 24, 30, 36 and 48 px. The first Aki is a running normal window, the second is a private window.</p>
+  <div class="tbgrid">
+    <div class="tbrow"><div class="scale"><b>100%</b>24 px frame</div>
+      <div class="tb dark" style="--s:1"><div class="it"><span class="ph a"></span></div><div class="it"><span class="ph b"></span></div><div class="it on"><img src="frames/aki-24.png" alt=""></div><div class="it open"><img src="frames/aki-private-24.png" alt=""></div><div class="it"><span class="ph c"></span></div></div>
+      <div class="tb light" style="--s:1"><div class="it"><span class="ph a"></span></div><div class="it"><span class="ph b"></span></div><div class="it on"><img src="frames/aki-24.png" alt=""></div><div class="it open"><img src="frames/aki-private-24.png" alt=""></div><div class="it"><span class="ph c"></span></div></div></div>
+    <div class="tbrow"><div class="scale"><b>125%</b>30 px frame</div>
+      <div class="tb dark" style="--s:1.25"><div class="it"><span class="ph a"></span></div><div class="it"><span class="ph b"></span></div><div class="it on"><img src="frames/aki-30.png" alt=""></div><div class="it open"><img src="frames/aki-private-30.png" alt=""></div><div class="it"><span class="ph c"></span></div></div>
+      <div class="tb light" style="--s:1.25"><div class="it"><span class="ph a"></span></div><div class="it"><span class="ph b"></span></div><div class="it on"><img src="frames/aki-30.png" alt=""></div><div class="it open"><img src="frames/aki-private-30.png" alt=""></div><div class="it"><span class="ph c"></span></div></div></div>
+    <div class="tbrow"><div class="scale"><b>150%</b>36 px frame</div>
+      <div class="tb dark" style="--s:1.5"><div class="it"><span class="ph a"></span></div><div class="it"><span class="ph b"></span></div><div class="it on"><img src="frames/aki-36.png" alt=""></div><div class="it open"><img src="frames/aki-private-36.png" alt=""></div><div class="it"><span class="ph c"></span></div></div>
+      <div class="tb light" style="--s:1.5"><div class="it"><span class="ph a"></span></div><div class="it"><span class="ph b"></span></div><div class="it on"><img src="frames/aki-36.png" alt=""></div><div class="it open"><img src="frames/aki-private-36.png" alt=""></div><div class="it"><span class="ph c"></span></div></div></div>
+    <div class="tbrow"><div class="scale"><b>200%</b>48 px frame</div>
+      <div class="tb dark" style="--s:2"><div class="it"><span class="ph a"></span></div><div class="it"><span class="ph b"></span></div><div class="it on"><img src="frames/aki-48.png" alt=""></div><div class="it open"><img src="frames/aki-private-48.png" alt=""></div><div class="it"><span class="ph c"></span></div></div>
+      <div class="tb light" style="--s:2"><div class="it"><span class="ph a"></span></div><div class="it"><span class="ph b"></span></div><div class="it on"><img src="frames/aki-48.png" alt=""></div><div class="it open"><img src="frames/aki-private-48.png" alt=""></div><div class="it"><span class="ph c"></span></div></div></div>
+  </div>
+  <p class="note">Grey shapes are placeholders for other apps. Taskbar colours are Windows 11's default dark and light. Plate edge against the bar: 2.5:1 at the coral corner (small plate 2.9:1) on light, 5.9:1 or better on dark. The private rim lifts the ink plate off a dark bar. See section 8.</p>
+</section>
+
+<!-- 5. Start, alt-tab -->
+<section>
+  <h2>5. Start, All apps tile, alt-tab</h2>
+  <div class="row">
+    <div class="start dark">
+      <h4>Pinned</h4>
+      <div class="pins">
+        <div class="pin"><span class="ph"></span>App</div><div class="pin"><span class="ph"></span>App</div>
+        <div class="pin sel"><img src="frames/aki-48.png" width="32" height="32" alt="">Aki</div>
+        <div class="pin"><img src="frames/aki-private-48.png" width="32" height="32" alt="">Private</div>
+        <div class="pin"><span class="ph"></span>App</div><div class="pin"><span class="ph"></span>App</div>
+      </div>
+      <div class="tile">
+        <div><div class="sq" style="width:150px;height:150px"><img src="aki-mark.svg" width="90" height="90" alt=""><span>Aki</span></div><div class="cap" style="color:#bdbdbd">Medium tile, 150</div></div>
+        <div><div class="sq" style="width:70px;height:70px"><img src="aki-mark.svg" width="42" height="42" alt=""></div><div class="cap" style="color:#bdbdbd">Small, 70</div></div>
+      </div>
+    </div>
+    <div class="start light">
+      <h4>Pinned</h4>
+      <div class="pins">
+        <div class="pin"><span class="ph"></span>App</div><div class="pin"><span class="ph"></span>App</div>
+        <div class="pin sel"><img src="frames/aki-48.png" width="32" height="32" alt="">Aki</div>
+        <div class="pin"><img src="frames/aki-private-48.png" width="32" height="32" alt="">Private</div>
+        <div class="pin"><span class="ph"></span>App</div><div class="pin"><span class="ph"></span>App</div>
+      </div>
+      <div class="tile">
+        <div><div class="sq" style="width:150px;height:150px"><img src="aki-mark.svg" width="90" height="90" alt=""><span>Aki</span></div><div class="cap">Medium tile, 150</div></div>
+        <div><div class="sq" style="width:70px;height:70px"><img src="aki-mark.svg" width="42" height="42" alt=""></div><div class="cap">Small, 70</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Tiles are the unplated mark on solid <code>#17131f</code>. That is the value for <code>surfer.json</code> <code>backgroundColor</code> (today <code>#282A33</code>, the Zen default) and for <code>VisualElements_70/150.png</code>, drawn at true 70 and 150 px plus 2x.</p>
+  <div class="alt" style="margin-top:var(--s-6)">
+    <div class="altc sel"><div class="t"><img src="frames/aki-32.png" width="20" height="20" alt="">Aki</div><div class="wire"><i></i><b></b></div></div>
+    <div class="altc"><div class="t"><img src="frames/aki-private-32.png" width="20" height="20" alt="">Aki, private browsing</div><div class="wire pv"><i></i><b></b></div></div>
+  </div>
+  <p class="note">Alt-tab. The two windows are told apart by the icon alone, before the thumbnail loads.</p>
+</section>
+
+<!-- 6. About + installer -->
+<section>
+  <h2>6. Title bar, About, installer</h2>
+  <div class="row">
+    <div class="win">
+      <div class="cap-bar"><img src="frames/aki-16.png" width="16" height="16" alt="">About Aki
+        <div class="ctl"><span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></span><span><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></span><span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></span></div></div>
+      <div class="about"><img src="aki-plate.svg" width="96" height="96" alt=""><div class="nm">Aki</div><div class="by">Based on Zen Browser.</div></div>
+    </div>
+    <div class="win setup" style="width:600px">
+      <div class="wm" style="grid-row:1"><img src="aki-mark.svg" width="104" height="104" alt=""></div>
+      <div class="body"><h5>Install Aki</h5><span style="color:var(--text-muted);font-size:var(--t-sm)">Layout only. Copy follows the installer's real steps.</span><span style="flex:1"></span><div style="display:flex;gap:var(--s-3);justify-content:flex-end"><span class="btn ghost">Cancel</span><span class="btn">Install</span></div></div>
+    </div>
+  </div>
+  <p class="note">The installer's side image (<code>wizWatermark.bmp</code>, 164 x 314) is the unplated mark centred on ink with a 2 px Dawn rule on top edge: the only gradient on the page. The 16 px caption icon uses the small plate.</p>
+</section>
+
+<!-- 7. spec -->
+<section class="spec">
+  <h2>7. What to ship</h2>
+  <table>
+    <tr><th style="width:26%">File</th><th>Content</th></tr>
+    <tr><td><code>aki.ico</code></td><td>14 frames: 16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256. 16 to 24 from <code>aki-plate-small.svg</code>, the rest from <code>aki-plate.svg</code>. PNG-compressed. Built: <code>icon/aki.ico</code>.</td></tr>
+    <tr><td><code>pbmode.ico</code></td><td>Same frames from the private masters. Built: <code>icon/aki-private.ico</code>. Replaces today's copy of the normal icon.</td></tr>
+    <tr><td><code>firefox.ico</code>, <code>firefox64.ico</code></td><td>Both take <code>aki.ico</code>. They are build-system names, never shown.</td></tr>
+    <tr><td><code>VisualElements_70/150.png</code>, <code>PrivateBrowsing_70/150.png</code></td><td>Square, true size, plus 2x. Unplated mark on <code>#17131f</code>, mark at 60% of the tile.</td></tr>
+    <tr><td><code>document.ico</code>, <code>document_pdf.ico</code></td><td>Not done here. They need a page shape, not the app icon. Separate task.</td></tr>
+    <tr><td>Installer wrapper</td><td>Takes <code>aki.ico</code>. The rcedit step is <code>continue-on-error</code> today: make it fail the build.</td></tr>
+  </table>
+  <div class="cols2" style="margin-top:var(--s-7)">
+    <div><h3>Never</h3>
+      <ul class="no"><li>White mark on the Dawn gradient: 2.0:1 on coral.</li><li>Shadow, blur, bevel, glow or extrusion at any size.</li><li>Gradient on a plate at 24 px or below.</li><li>A different plate colour, or the plate rotated, tilted or outlined.</li><li>The mark stretched, or the "a" redrawn in a font.</li></ul></div>
+    <div><h3>Clear space and minimum size</h3>
+      <ul class="no"><li>Unplated mark: clear space of one stem width on every side.</li><li>Plates stand alone: Windows supplies the spacing.</li><li>Smallest use: 16 px, plate only. Below that, use text.</li><li>Windows caches icons. After the swap, clear the icon cache and re-pin the shortcut. Needs a build to verify.</li></ul></div>
+  </div>
+</section>
+
+<!-- 8. round 2 -->
+<section>
+  <h2>8. Round two: alternates and light-taskbar edge</h2>
+  <p>Two alternates were drawn against the current mark and judged at 16, 24 and 48 px on dark and light. The current mark stays.</p>
+  <img src="round2.png" alt="Round two comparison" style="width:100%;max-width:1000px;border-radius:var(--r-lg);border:1px solid var(--border)">
+  <table style="margin-top:var(--s-5)">
+    <tr><th style="width:22%">Option</th><th>Verdict</th></tr>
+    <tr><td>Horizon counter (flat-bottom counter)</td><td>Rejected. At 48 px the counter reads as an "e", so it fails the one job of the mark.</td></tr>
+    <tr><td>Angled stem top (a sunrise ray)</td><td>Rejected. Identical to the current mark at 16 and 24 px, and sharp and a little aggressive at 96 px and above. It does not clear the bar of being clearly better at 16 px.</td></tr>
+    <tr><td>1 px ink rim on the plate</td><td>Rejected. Fixes the edge but reads as an outlined button.</td></tr>
+    <tr><td><b>Deeper plate stops</b></td><td><b>Adopted.</b> Plate gradient <code>#f2784f</code>, <code>#ee5a96</code>, <code>#7f6cf0</code>; small plate flat <code>#ee5a96</code>. Edge against a light taskbar <code>#f3f3f3</code>: coral end 1.82 to 2.50:1, small plate 2.14 to 2.89:1. Ink mark stays at 4.6:1 or better (6.4:1 over the pink centre). It does not reach 3:1 at the coral corner without turning orange; Windows draws its own hover plate behind the icon, and the edge only has to separate, not meet a text threshold. The brand gradient stays in the mark on dark plates, the 2 px rule and the Start tile.</td></tr>
+  </table>
+</section>
+
+</main>
+</body>
+</html>

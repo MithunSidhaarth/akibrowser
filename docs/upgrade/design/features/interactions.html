@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Feature: Micro-interactions</title>
+<link rel="stylesheet" href="../tokens.css"><style>
+*{margin:0}
+.ic{display:block;flex:none}
+.win{position:relative;display:grid;grid-template-columns:264px 1fr;width:1280px;height:760px;background:var(--bg);color:var(--text);border:1px solid var(--border-strong);border-radius:8px;box-shadow:var(--shadow-2);overflow:hidden;font:var(--w-regular) var(--t-md)/var(--lh-ui) var(--font-ui)}
+.win.compact{height:auto}
+/* icon button: 32 px target, 16 px glyph at 70%, 100% on hover */
+.ib{display:grid;place-items:center;width:var(--hit);height:var(--hit);border:0;background:none;border-radius:var(--r-sm);color:var(--text);cursor:default;padding:0}
+.ib .ic{opacity:.7;transition:opacity var(--dur-instant) var(--ease-out)}
+.ib:hover{background:var(--hover)} .ib:hover .ic,.ib.on .ic{opacity:1}
+.ib.dis .ic{opacity:.35}
+.ib:active{background:var(--pressed)}
+.ib.focus{outline:2px solid var(--focus);outline-offset:1px}
+/* sidebar */
+.side{display:flex;flex-direction:column;min-width:0;padding:0 var(--s-3) var(--s-3)}
+.side-top{display:flex;align-items:center;gap:var(--s-1);height:44px;padding:0 var(--s-1)}
+.side-top .grow{flex:1}
+.urlbar{display:flex;align-items:center;gap:var(--s-2);height:36px;padding:0 var(--s-2) 0 var(--s-3);margin:var(--s-1) 0 var(--s-4);background:var(--surface-2);border-radius:var(--r-md);font-size:var(--t-sm);min-width:0}
+.urlbar .host{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-muted)} .urlbar .host b{color:var(--text);font-weight:var(--w-medium)}
+.urlbar .ib{width:28px;height:28px}
+.urlbar .ib .ic{opacity:.7}
+.urlbar .shield{display:flex;align-items:center;gap:var(--s-1);height:28px;min-width:28px;padding:0 var(--s-2);border:0;background:none;font:inherit;border-radius:var(--r-sm);color:var(--text);cursor:default}
+.urlbar .shield.focus,.urlbar .shield:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.urlbar .shield:hover{background:var(--hover)}
+.urlbar .shield .n{font-size:var(--t-xs);color:var(--text-muted)}
+.urlbar .reveal{opacity:0;transition:opacity var(--dur-fast) var(--ease-out)} .urlbar:is(:hover,:focus-within) .reveal,.urlbar.hot .reveal{opacity:1}
+.urlbar.focus{outline:2px solid var(--focus);outline-offset:0}
+.spaces{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:var(--s-4)}
+.spaces .hl{position:absolute;left:0;top:0;width:33.333%;height:100%;background:var(--surface-2);border-radius:var(--r-md);transform:translateX(var(--at,0%))}
+.spaces .sp{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-3) 0 var(--s-2);font-size:var(--t-xs);color:var(--text-muted)}
+.spaces .sp.on{color:var(--text);font-weight:var(--w-medium)}
+.spaces .sp .ic{opacity:.7} .spaces .sp.on .ic{opacity:1}
+.spaces .sp .dot{position:absolute;top:var(--s-3);right:calc(50% - 15px);width:6px;height:6px;border-radius:50%;background:var(--c)}
+.sec{display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 var(--s-3);font-size:var(--t-xs);color:var(--text-muted)}
+.tabs{flex:1;display:flex;flex-direction:column;gap:var(--s-1);min-height:0}
+.tab{display:flex;align-items:center;gap:var(--s-3);height:36px;padding:0 var(--s-2) 0 var(--s-3);border-radius:var(--r-sm);font-size:var(--t-sm);color:var(--text)}
+.tab:hover{background:var(--hover)} .tab.on{background:var(--surface);box-shadow:var(--shadow-1),inset 2px 0 0 var(--text);font-weight:var(--w-medium)}
+.tab .fav{width:16px;height:16px;border-radius:4px;background:var(--surface-2);flex:none;display:grid;place-items:center;color:var(--text-muted)}
+.tab.on .fav{background:var(--surface-2)}
+.tab .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .x{opacity:0;width:24px;height:24px;border-radius:var(--r-sm);display:grid;place-items:center;transition:opacity var(--dur-fast) var(--ease-out)}
+.tab:hover .x,.tab.on .x{opacity:.7} .tab .x:hover{background:var(--hover);opacity:1}
+.tab.rest .t{color:var(--text-muted)} .tab.rest .fav{opacity:.6}
+.tab .rest-i{color:var(--text-faint)}
+.tab .play{display:flex;align-items:flex-end;justify-content:center;gap:2px;box-sizing:border-box;width:24px;height:24px;padding:6px 0;border:0;background:none;border-radius:var(--r-sm);cursor:default} .tab .play:hover{background:var(--hover)}
+.tab .play i{display:block;width:2px;height:12px;background:var(--accent-text-cyan);border-radius:1px;transform-origin:bottom}
+.foot{display:flex;align-items:center;gap:var(--s-1);height:44px;padding:0 var(--s-1);border-top:1px solid var(--border)}
+.foot .grow{flex:1}
+/* main: caption strip + floating canvas */
+.main{display:flex;flex-direction:column;min-width:0;padding:0 var(--s-3) var(--s-3) 0}
+.strip{display:flex;align-items:center;height:32px;margin-right:calc(var(--s-3) * -1)}
+.strip .grow{flex:1}
+.canvas{position:relative;flex:1;min-height:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-1);overflow:hidden}
+.skel{position:absolute;inset:0;padding:var(--s-8) var(--s-9);display:flex;flex-direction:column;gap:var(--s-4)}
+.skel i{display:block;height:12px;border-radius:var(--r-sm);background:var(--surface-2)} .skel i.h{height:28px;width:38%}
+.skel .blk{height:200px;width:72%;border-radius:var(--r-md);background:var(--surface-2);margin-top:var(--s-4)}
+/* native Windows caption controls: 46 x 32, Segoe-style 10 px glyphs */
+.caps{display:flex;height:32px}
+.caps .cb{width:46px;height:32px;display:grid;place-items:center;color:var(--text-muted);border:0;background:none;padding:0;transition:background-color var(--dur-instant) var(--ease-out),color var(--dur-instant) var(--ease-out)}
+.caps .cb:hover,.caps .cb.hov{background:var(--hover);color:var(--text)} .caps .cb:active,.caps .cb.prs{background:var(--pressed);color:var(--text)}
+.caps .cb.x:hover,.caps .cb.x.hov,.caps .cb.x.prs{background:var(--danger-fill);color:var(--on-danger-fill)} .caps .cb.x.prs{filter:brightness(.88)}
+.caps .cb.foc{outline:2px solid var(--focus);outline-offset:-2px;color:var(--text)}
+.caps .cb svg{display:block}
+.caps.hc .cb{color:CanvasText;background:Canvas} .caps.hc .cb.x.hov{background:Highlight;color:HighlightText}
+.note-tag{font-size:var(--t-xs);color:var(--text-faint)}
+
+body{margin:0;background:var(--surface-2)}
+.sheet{max-width:1400px;margin:0 auto;padding:var(--s-8) var(--s-6) var(--s-9)}
+.sheet h1{font:var(--w-medium) var(--t-3xl)/var(--lh-tight) var(--font-ui);letter-spacing:var(--track-display);margin:0 0 var(--s-4)}
+.sheet h2{font:var(--w-medium) var(--t-xl)/var(--lh-tight) var(--font-ui);margin:var(--s-9) 0 var(--s-3)}
+.sheet h3{font:var(--w-medium) var(--t-md)/var(--lh-ui) var(--font-ui);margin:0 0 var(--s-2)}
+.sheet p{margin:0 0 var(--s-4);max-width:70ch;color:var(--text-muted);line-height:var(--lh-body)}
+.sheet .lede{font-size:var(--t-lg);color:var(--text);max-width:62ch}
+.sheet .cap{font-size:var(--t-xs);color:var(--text-faint);margin-top:var(--s-3)}
+.sheet code{font:var(--t-xs) var(--font-mono);background:var(--surface-2);padding:1px 5px;border-radius:var(--r-sm)}
+.sheet table{border-collapse:collapse;font-size:var(--t-sm);width:100%} .sheet th,.sheet td{text-align:left;padding:var(--s-3) var(--s-4) var(--s-3) 0;border-bottom:1px solid var(--border);vertical-align:top} .sheet th{font-weight:var(--w-medium);color:var(--text-muted)}
+
+.opt{margin-top:var(--s-9)} .oh{display:flex;gap:var(--s-5);align-items:flex-start;margin-bottom:var(--s-5)} .oh p{margin:0}
+.oh .id{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);font-weight:var(--w-medium)}
+.verdict{font-weight:var(--w-regular);color:var(--text-muted);font-size:var(--t-sm);margin-left:var(--s-3)}
+.sh{margin:0} .sh img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)} .sh figcaption{font-size:var(--t-xs);color:var(--text-faint);margin-top:var(--s-2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)} .g3{display:grid;grid-template-columns:664fr 190fr 190fr 190fr;gap:var(--s-4);margin-top:var(--s-4)} .g1{display:grid;gap:var(--s-4)}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);margin-top:var(--s-5)} .spec>div{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-5)} .spec ul{margin:0;padding-left:var(--s-5);color:var(--text-muted);font-size:var(--t-sm);line-height:var(--lh-body)} .spec li+li{margin-top:var(--s-2)}
+.win-wrap{display:grid;gap:var(--s-5);justify-items:start} .win-wrap .win{max-width:100%}
+.sheet ul.plain{margin:0 0 var(--s-4);padding-left:var(--s-5);color:var(--text-muted);max-width:70ch;line-height:var(--lh-body)} .sheet ul.plain li+li{margin-top:var(--s-2)}
+.back{display:inline-block;margin-bottom:var(--s-5);font-size:var(--t-sm);color:var(--accent-text-violet);text-decoration:none} .back:hover{text-decoration:underline}
+.reco{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-5) var(--s-6);margin-top:var(--s-5)} .reco p{max-width:none} .reco p:last-child{margin-bottom:0}
+
+.vg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4);align-items:start;margin-top:var(--s-4)} .vg.v3{grid-template-columns:repeat(3,minmax(0,1fr))} .vg.v2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vc{min-width:0} .vc p{font-size:var(--t-sm);margin:var(--s-2) 0 0;min-height:4.2em} .vt{display:flex;align-items:center;gap:var(--s-3)} .vt b{font-weight:var(--w-medium)}
+.vtag{display:inline-grid;place-items:center;min-height:22px;white-space:nowrap;padding:0 var(--s-3);border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--border);font-size:var(--t-xs);color:var(--text-muted)}
+.vtag.rec{background:var(--accent-fill);color:var(--on-accent-fill);border-color:transparent}
+.crop{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s-3);margin-top:var(--s-3);overflow:hidden;font:var(--w-regular) var(--t-md)/var(--lh-ui) var(--font-ui);position:relative}
+.crop .side{padding:0;min-width:0} .crop .tabs{flex:none} .crop .urlbar{margin:0 0 var(--s-3)}
+.reco .dec{margin-top:var(--s-4);padding-top:var(--s-4);border-top:1px solid var(--border);color:var(--text)}
+.hand{margin-top:var(--s-3)} .hand td:first-child{width:22%;font-weight:var(--w-medium);color:var(--text)} .hand td{color:var(--text-muted);line-height:var(--lh-body)}
+.spaces .sp{min-width:0;padding-inline:var(--s-2)} .spaces .sp .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .lr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4);margin:var(--s-3) 0} .lr .vt{margin-bottom:var(--s-2)}
+.sub{font:var(--w-medium) var(--t-md)/var(--lh-ui) var(--font-ui);margin:var(--s-6) 0 var(--s-2);color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-5)} .note{font-size:var(--t-xs);color:var(--text-faint);margin-top:var(--s-2)}
+.demo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-5);margin:var(--s-4) 0} .dm{padding:var(--s-5);border-radius:var(--r-lg);background:var(--bg);border:1px solid var(--border);display:grid;gap:var(--s-3);align-content:start} .dm h3{font:var(--w-medium) var(--t-md)/var(--lh-ui) var(--font-ui);margin:0} .dm p{font-size:var(--t-xs);margin:0;color:var(--text-muted)}
+.vh{position:absolute;opacity:0;pointer-events:none}
+.mb{position:relative;display:inline-grid;place-items:center;height:36px;padding:0 var(--s-5);border-radius:var(--r-md);border:1px solid var(--border-strong);font-size:var(--t-sm);color:var(--text);background:var(--surface);cursor:default;transition:transform var(--dur-instant) var(--ease-out);justify-self:start} .mb::after{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity var(--dur-fast) var(--ease-out)} .mb:hover::after{opacity:.07} .mb:active{transform:scale(.97)} .mb:focus-visible,.vh:focus-visible+label{outline:2px solid var(--text);outline-offset:2px}
+.mr{position:relative;display:flex;align-items:center;gap:var(--s-3);height:36px;padding:0 var(--s-3);border-radius:var(--r-md);font-size:var(--t-sm);transition:transform var(--dur-fast) var(--ease-out),opacity var(--dur-fast) var(--ease-in)} .mr::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--text);opacity:0;transition:opacity var(--dur-fast) var(--ease-out)} .mr:hover::before{opacity:.06} .mr span,.mr .ic{position:relative} .mr .x{margin-left:auto;display:grid;place-items:center;width:24px;height:24px;opacity:0;transition:opacity var(--dur-fast) var(--ease-out);color:var(--text-muted)} .mr:hover .x,.vh:focus-visible~.mr .x{opacity:1}
+#c1:checked~.mr{opacity:0;transform:translateX(-8px);visibility:hidden;transition:transform var(--dur-fast) var(--ease-in),opacity var(--dur-fast) var(--ease-in),visibility 0s linear var(--dur-fast)}
+.sp3{position:relative;display:grid;grid-template-columns:repeat(3,1fr);height:44px} .sp3 .hl{position:absolute;left:0;top:0;width:33.333%;height:100%;border-radius:var(--r-md);background:var(--surface-2);transition:transform var(--dur-slow) var(--ease-out)} .sp3 label{position:relative;display:grid;place-items:center;font-size:var(--t-xs);color:var(--text-muted)} #s2:checked~.sp3 .hl{transform:translateX(100%)} #s3:checked~.sp3 .hl{transform:translateX(200%)} #s1:checked~.sp3 label:nth-of-type(1),#s2:checked~.sp3 label:nth-of-type(2),#s3:checked~.sp3 label:nth-of-type(3){color:var(--text)}
+.shl{display:inline-flex;align-items:center;gap:var(--s-2);height:28px;padding:0 var(--s-3);border-radius:var(--r-md);background:var(--surface-2);font-size:var(--t-xs);justify-self:start} .shl .g{position:relative;display:grid;width:14px;height:14px} .shl .g svg{grid-area:1/1} .shl .g .f{opacity:0;transform:scale(.8);transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out)} .shl .n{display:inline-block;min-width:1ch;opacity:.0;transform:translateY(4px);transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)} #b1:checked~.shl .f{opacity:1;transform:none} #b1:checked~.shl .n{opacity:1;transform:none}
+.dm label.t{justify-self:start;font-size:var(--t-xs);color:var(--accent-text-violet);cursor:default;padding:var(--s-2) 0}</style></head><body><div class="sheet"><a class="back" href="index.html">All feature pages</a><h1>Micro-interactions</h1>
+  <p class="lede">Every small response has one duration from the token scale (80, 140, 220, 360 ms), one easing, and moves only <code>transform</code> and <code>opacity</code>. Below, the real CSS running live: hover, press, focus, close, switch, shield.</p>
+  <p class="note">These demos use the same tokens the build will use. They respect the system's reduced-motion setting (tokens.css collapses every duration to near zero), which you can test in your OS settings.</p>
+  <div class="demo">
+   <div class="dm"><h3>Hover and press</h3><p>Hover tint 140 ms (an overlay's opacity, not the background). Press scales to 97% in 80 ms.</p><span class="mb" tabindex="0">Pause on this site</span><p>Focus with Tab: a 2 px ring, instant (a focus ring is never animated).</p></div>
+   <div class="dm"><h3>Tab row and close</h3><p>Hover tint 140 ms and the close button fades in. Closing slides the row 8 px and fades it out in 140 ms (ease-in, faster than opening).</p><input class="vh" type="checkbox" id="c1"><div class="mr"><span class="ic"><svg class="ic " width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="9" cy="9" r="5.8"/><path d="M3.2 9h11.6M9 3.2c2 1.7 2.8 3.6 2.8 5.8S11 13.1 9 14.8C7 13.1 6.2 11.2 6.2 9S7 4.9 9 3.2z"/></svg></span><span>Pull request 14</span><label class="x" for="c1" aria-label="Close Pull request 14"><svg class="ic " width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m4.5 4.5 9 9M13.5 4.5l-9 9"/></svg></label></div><div class="mr"><span class="ic"><svg class="ic " width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="9" cy="9" r="5.8"/><path d="M3.2 9h11.6M9 3.2c2 1.7 2.8 3.6 2.8 5.8S11 13.1 9 14.8C7 13.1 6.2 11.2 6.2 9S7 4.9 9 3.2z"/></svg></span><span>Build log</span><span class="x"><svg class="ic " width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m4.5 4.5 9 9M13.5 4.5l-9 9"/></svg></span></div><label class="t" for="c1">Close or bring back the first row</label></div>
+   <div class="dm"><h3>Space switch</h3><p>The highlight glides in 360 ms with the standard ease-out. The window tint crossfades alongside.</p><input class="vh" type="radio" name="sp" id="s1" checked><input class="vh" type="radio" name="sp" id="s2"><input class="vh" type="radio" name="sp" id="s3"><div class="sp3" role="radiogroup" aria-label="Spaces"><span class="hl"></span><label for="s1">Job</label><label for="s2">Work</label><label for="s3">Home</label></div></div>
+   <div class="dm"><h3>Shield change</h3><p>The fill settles in 220 ms (opacity and a 0.8 to 1 scale); the count rises 4 px in 140 ms.</p><input class="vh" type="checkbox" id="b1"><span class="shl"><span class="g"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg><span class="f"><svg viewBox="0 0 24 24" width="14" height="14" fill="var(--dawn-pink)" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg></span></span><span class="n">18</span></span><label class="t" for="b1">Block something</label></div>
+  </div>
+  <h2>The motion table</h2>
+  <table><tr><th style="width:20%">Moment</th><th style="width:20%">Duration (token)</th><th style="width:12%">Easing</th><th style="width:24%">Moves</th><th style="width:24%">Notes</th></tr><tr><td>Hover (button, row, tab)</td><td>140 ms (<code>--aki-dur-fast</code>)</td><td>ease-out</td><td>Overlay opacity</td><td>Never animates background-color.</td></tr><tr><td>Press</td><td>80 ms (<code>--aki-dur-instant</code>)</td><td>ease-out</td><td>Scale to 0.97</td><td>Release returns in 80 ms.</td></tr><tr><td>Focus ring</td><td>0 ms</td><td>none</td><td>None</td><td>Instant on purpose. A delayed ring is an accessibility bug.</td></tr><tr><td>Selection bar (lists)</td><td>80 ms</td><td>ease-out</td><td>Opacity</td><td>Command bar, menus.</td></tr><tr><td>Tab open</td><td>220 ms (<code>--aki-dur-base</code>)</td><td>ease-out</td><td>Row opacity and 4 px translateY</td><td>The list below shifts at once; height is never animated.</td></tr><tr><td>Tab close</td><td>140 ms</td><td>ease-in</td><td>Row opacity and 8 px translateX</td><td>Faster than opening, so closing never feels slow.</td></tr><tr><td>Panel or menu in</td><td>140 ms</td><td>ease-out</td><td>Opacity and 4 px translateY</td><td>Out: 80 ms.</td></tr><tr><td>Space switch</td><td>360 ms (<code>--aki-dur-slow</code>)</td><td>ease-out</td><td>Highlight translateX; tint layer opacity</td><td>List swaps with a 220 ms crossfade.</td></tr><tr><td>Shield change</td><td>220 ms fill, 140 ms count</td><td>ease-out</td><td>Opacity and scale</td><td>Once per page load; no loop.</td></tr><tr><td>Resting tab</td><td>360 ms</td><td>ease-out</td><td>Opacity and a 0.86 icon scale</td><td>Waking reverses it in 220 ms.</td></tr><tr><td>Note or toast</td><td>220 ms in, 140 ms out</td><td>ease-out, ease-in</td><td>Opacity and translateY</td><td>Stays 6 s; hover pauses it.</td></tr><tr><td>Android home to switcher</td><td>220 ms</td><td>ease-out</td><td>Tile scale and opacity</td><td>None if the system has animations off.</td></tr><tr><td>Launch mark (one-off)</td><td>1.1 s total, skippable</td><td>ease-out</td><td>Stroke draw, line scale</td><td>The only motion above 360 ms. Off under reduced motion.</td></tr></table>
+  <h2>Rules</h2>
+  <ul class="plain"><li>Only transform and opacity animate. Size, position, filter and colour never do.</li><li>Nothing runs while idle: no loops except the loading line while a page loads, and the playing bars while media plays (decorative, stopped when paused).</li><li>All durations come from the four tokens. A fifth value needs a reason written here.</li><li>Reduced motion: every duration collapses and the end state shows at once. In JavaScript, motion goes through the single helper <code>AkiMotion.reduced()</code>.</li><li>If a motion feels slow, it is too long: drop one token, never lengthen.</li></ul>
+  <table><tr><th style="width:30%">Check</th><th style="width:70%">Result</th></tr><tr><td>Longest interaction motion</td><td>360 ms (space switch)</td></tr><tr><td>Shortest</td><td>0 ms (focus ring), 80 ms (press)</td></tr><tr><td>Anything not compositor-only</td><td>None in this table. The old shield count in an earlier page said 240 ms, which is not a token; it is now 220 ms.</td></tr></table></div></body></html>

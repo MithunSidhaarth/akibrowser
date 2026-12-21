@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aki design review: everything in one place</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+body{margin:0;background:var(--bg);color:var(--text);font:var(--t-base,16px)/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:48px 24px 96px}
+h1{font-size:32px;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:600;margin:48px 0 4px}
+p{margin:0 0 12px;color:var(--text-muted);max-width:68ch}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px}
+a.c{display:block;text-decoration:none;color:inherit;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+a.c:hover,a.c:focus-visible{border-color:var(--border-strong);outline:2px solid transparent}
+a.c img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;background:var(--surface-2)}
+a.c span{display:block;padding:12px 14px 14px;font-size:14px}
+a.c b{display:block;font-weight:600;font-size:15px}
+.d{display:block;color:var(--text-muted);margin-top:2px}
+ul{padding-left:18px;color:var(--text-muted)} li{margin:4px 0} li a{color:var(--text)}
+.s{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--border);color:var(--text-muted);margin-top:6px}
+</style></head><body><main>
+<h1>Aki design review</h1>
+<p>Everything built so far, in one pass. All pages are static mockups; nothing is built into the browser until these are approved. Sample names, tabs and counts are layout tests, not data.</p>
+
+<h2>Decisions already taken</h2>
+<div class="g">
+<a class="c" href="desktop/window-controls.html"><img src="shots/window-controls.png" alt="Window controls: today, Dawn dots and Windows in Dawn"><span><b>Window controls</b><i class="d">Dawn dots by default, Windows in Dawn as the Settings option.</i><i class="s">Chosen</i></span></a>
+<a class="c" href="icon/package/README.md"><img src="shots/icon.png" alt="Aki icon set"><span><b>Icon and asset package</b><i class="d">42 files for desktop, installer and Android, with a manifest.</i><i class="s">Ready for RC1</i></span></a>
+<a class="c" href="north-star.md"><img src="shots/desktop.png" alt="Aki desktop chrome overview"><span><b>Brand decisions</b><i class="d">Mark, palette, wordmark, naming, voice, type, motion, with reasons.</i><i class="s">Written</i></span></a>
+</div>
+
+<h2>Desktop mockups</h2>
+<div class="g">
+<a class="c" href="desktop/index.html"><img src="shots/desktop.png" alt="Desktop chrome"><span><b>Desktop chrome</b><i class="d">Tabs, spaces, address field, ad-blocking shield, light and dark.</i></span></a>
+<a class="c" href="desktop/panels.html"><img src="shots/panels.png" alt="Panels, menus and settings"><span><b>Panels, menus, settings</b><i class="d">The five ad-blocking states, menus, Settings.</i></span></a>
+<a class="c" href="desktop/icons.html"><img src="shots/icons.png" alt="Line icon set"><span><b>Line icons</b><i class="d">One grid, one stroke weight.</i></span></a>
+<a class="c" href="desktop/motion.html"><img src="shots/motion.png" alt="Motion storyboards"><span><b>Motion</b><i class="d">Storyboards for each transition. Compositor-only, off under reduced motion.</i></span></a>
+<a class="c" href="desktop/signature.html"><img src="shots/signature.png" alt="Signature details"><span><b>Signature details</b><i class="d">The few touches that make Aki recognisable.</i></span></a>
+</div>
+
+<h2>Design release</h2>
+<p>Start to Android are approved. The three release-wide pages below (before and after, user flow review, micro-interactions) are ready for review.</p>
+<div class="g">
+<a class="c" href="features/start.html"><img src="features/shots/start-quiet-d-light.png" alt="Quiet start page"><span><b>1. Start page</b><i class="d">Final four themes: Quiet (default), Launchpad, Columns, Workbench. Ledger cut.</i><i class="s">Approved</i></span></a>
+<a class="c" href="features/adblock.html"><img src="features/shots/adblock.png" alt="Ad-block shield and panel states"><span><b>2. Ad-block shield and panel</b><i class="d">Shield in the address field, five states, hand-off spec.</i><i class="s">Approved</i></span></a>
+<a class="c" href="features/spaces.html"><img src="features/shots/spaces.png" alt="Spaces switcher and sidebar"><span><b>3. Spaces and sidebar</b><i class="d">Four switcher options, space light, Dawn dots in the top-left row. Empty and error states now drawn.</i><i class="s">Approved</i></span></a>
+<a class="c" href="features/commandbar.html"><img src="features/shots/commandbar.png" alt="Command bar options"><span><b>4. Command bar</b><i class="d">Open tabs first, scoped to your space. Full, empty and error states.</i><i class="s">Approved</i></span></a>
+<a class="c" href="features/resting.html"><img src="features/shots/resting.png" alt="Resting tabs options"><span><b>5a. Resting tabs</b><i class="d">The breathe-out transition, no memory numbers. Full, empty and error states.</i><i class="s">Approved</i></span></a>
+<a class="c" href="features/private.html"><img src="features/shots/private.png" alt="Private mode options"><span><b>5b. Private mode</b><i class="d">Ink chrome and the night line. Layout rules checked at 3 widths and 150% text.</i><i class="s">Approved</i></span></a>
+<a class="c" href="features/firstrun.html"><img src="features/shots/firstrun.png" alt="First run options"><span><b>6. First run</b><i class="d">First dawn: four steps, lit by the Dawn line. Launch mark storyboard. Full, empty and error states.</i><i class="s">Approved</i></span></a>
+<a class="c" href="features/android.html"><img src="features/shots/android.png" alt="Android home and tab switcher"><span><b>7. Android home and tab switcher</b><i class="d">Home with Resume, switcher grouped by space. Full, empty and error states, light and dark.</i><i class="s">Approved</i></span></a>
+<a class="c" href="features/hero.html"><img src="features/shots/hero.png" alt="Before and after"><span><b>Aki today and after</b><i class="d">The same screens, desktop and Android, light and dark, with a change table.</i><i class="s">Ready for review</i></span></a>
+<a class="c" href="features/flow.html"><img src="features/shots/flow.png" alt="User flow review"><span><b>User flow review</b><i class="d">Install to first private window: friction found, what changed, what is still open.</i><i class="s">Ready for review</i></span></a>
+<a class="c" href="features/interactions.html"><img src="features/shots/interactions.png" alt="Micro-interactions"><span><b>Micro-interactions</b><i class="d">Live hover, press, close, switch and shield demos, and the motion table.</i><i class="s">Ready for review</i></span></a>
+</div>
+
+<h2>Reference</h2>
+<ul>
+<li><a href="strings-rc1.md">RC1 strings</a>: every word in the new surfaces</li>
+<li><a href="contrast.md">Contrast table</a>: every colour pair, computed</li>
+<li><a href="handoff-window-controls.md">Window controls hand-off spec</a></li>
+<li><a href="handoff-design.md">Hand-off: done and deferred</a></li>
+<li><a href="tokens.css">Design tokens</a></li>
+</ul>
+</main></body></html>

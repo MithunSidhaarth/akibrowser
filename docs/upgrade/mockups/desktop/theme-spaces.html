@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aki start - Spaces (mockup)</title>
+<link rel="stylesheet" href="tokens.css"><script src="common.js"></script>
+<style>
+  /* Spaces (renamed from "columns"): the only theme that makes spaces the product.
+     Each space is a column with open / resting / playing counts.
+     Fixes from research D section 3: never render invented counts when there is no
+     bridge (the empty state shows one explanatory panel instead), dark mode added. */
+  .wrap{max-width:1100px;margin:0 auto;padding:var(--s-8) var(--s-6)}
+  .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s-6)}
+  .top h1{margin:0;font:500 var(--t-2xl)/var(--lh-tight) var(--font-ui)}
+  .top .meta{color:var(--text-muted);font-size:var(--t-sm)}
+  .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-5)}
+  .col{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-1);overflow:hidden}
+  .ch{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--border);cursor:pointer}
+  .ch:hover{background:var(--surface-2)}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .ch .n{font-weight:500;font-size:var(--t-md)}
+  .ch .c{margin-left:auto;color:var(--text-muted);font-size:var(--t-xs);font-variant-numeric:tabular-nums}
+  .list{padding:var(--s-3) var(--s-3) var(--s-4)}
+  .item{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:var(--s-3);align-items:center;height:var(--row);padding:0 var(--s-3);border-radius:var(--r-sm);text-decoration:none;color:var(--text);font-size:var(--t-sm)}
+  .item:hover{background:var(--surface-2)}
+  .fav{width:18px;height:18px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;font-size:9px;font-weight:500;color:var(--text-muted)}
+  .item .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .st{font-size:var(--t-2xs);color:var(--text-faint)}
+  .st.play{color:var(--accent-text-cyan)}
+  /* honest no-bridge panel: one explanation, no invented tab counts */
+  .explain{display:none;grid-column:1/-1;border:1px dashed var(--border-strong);border-radius:var(--r-lg);padding:var(--s-7);text-align:center;color:var(--text-muted);font-size:var(--t-sm);line-height:var(--lh-body)}
+  .explain b{color:var(--text);font-weight:500}
+  .is-empty .board{grid-template-columns:1fr}
+  .is-empty .col{display:none}
+  .is-empty .explain{display:block}
+  @media (max-width:860px){.board{grid-template-columns:1fr}}
+</style></head><body>
+<main class="wrap">
+  <div class="top"><h1>Spaces</h1><span class="meta">3 spaces &middot; 10 tabs &middot; 4 resting (sample)</span></div>
+  <div class="board">
+    <section class="col"><div class="ch"><i class="dot" style="background:var(--dawn-coral)"></i><span class="n">Work</span><span class="c">5 open &middot; here</span></div>
+      <div class="list">
+        <a class="item" href="#"><span class="fav">L</span><span class="t">Sprint board</span><span class="st">open</span></a>
+        <a class="item" href="#"><span class="fav">I</span><span class="t">Inbox (3)</span><span class="st">open</span></a>
+        <a class="item" href="#"><span class="fav">G</span><span class="t">aki / PR #14</span><span class="st">open</span></a>
+        <a class="item" href="#"><span class="fav">Y</span><span class="t">Build log stream</span><span class="st play">playing</span></a>
+        <a class="item" href="#"><span class="fav">D</span><span class="t">Design spec</span><span class="st">open</span></a>
+      </div></section>
+    <section class="col"><div class="ch"><i class="dot" style="background:var(--dawn-violet)"></i><span class="n">Study</span><span class="c">3 resting</span></div>
+      <div class="list">
+        <a class="item" href="#"><span class="fav">R</span><span class="t">The Rust Book, ch. 8</span><span class="st">resting</span></a>
+        <a class="item" href="#"><span class="fav">N</span><span class="t">DBMS notes</span><span class="st">resting</span></a>
+        <a class="item" href="#"><span class="fav">P</span><span class="t">Past papers 2025</span><span class="st">resting</span></a>
+      </div></section>
+    <section class="col"><div class="ch"><i class="dot" style="background:var(--dawn-cyan)"></i><span class="n">Personal</span><span class="c">2 open</span></div>
+      <div class="list">
+        <a class="item" href="#"><span class="fav">C</span><span class="t">College fee notice</span><span class="st">open</span></a>
+        <a class="item" href="#"><span class="fav">W</span><span class="t">WhatsApp Web</span><span class="st">open</span></a>
+      </div></section>
+    <div class="explain">Your spaces and their tabs show here once Aki is running. <b>Each column is a space</b> &mdash; click a header to switch, and tabs show as open, resting or playing. Nothing is shown until there is something real to show.</div>
+  </div>
+</main>
+<div class="sketch-tag">Sketch &middot; sample content, not live data</div>
+</body></html>
