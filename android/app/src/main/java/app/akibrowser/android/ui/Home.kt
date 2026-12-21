@@ -103,7 +103,7 @@ fun Home(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
                 ProtectionLine()
                 Spacer(Modifier.height(4.dp))
             }
-            SearchBar(app, ui, "Search or enter address", false, onVoice)
+            SearchBar(app, ui, "Search or enter address", Aki.light, onVoice)
             Spacer(Modifier.height(12.dp))
         }
     }

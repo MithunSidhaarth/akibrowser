@@ -63,7 +63,22 @@ fun SettingsScreen(app: AkiApp, ui: Ui) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Settings", color = Aki.Ink, fontSize = 26.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.5).sp, modifier = Modifier.weight(1f))
-            Text("Done", color = Aki.D2, fontSize = 15.sp, modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { ui.overlay = null }.padding(12.dp))
+            Text("Done", color = Aki.accentColor, fontSize = 15.sp, modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { ui.overlay = null }.padding(12.dp))
+        }
+
+        Group("Appearance") {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("system" to "System", "light" to "Light", "dark" to "Dark").forEach { (key, label) ->
+                    Chip(label, s.themeMode == key) { s.setThemeMode(key) }
+                }
+            }
+            Hint("Aki follows your phone's light or dark setting unless you pick one here.")
+            Spacer(Modifier.height(4.dp))
+            MonoLabel("Accent")
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Accent.entries.forEach { a -> Chip(a.label, Aki.accent == a) { s.setAccent(a.name) } }
+            }
         }
 
         Group("Search") {
@@ -169,7 +184,7 @@ private fun Toggle(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
         Text(label, color = Aki.Ink, fontSize = 15.sp, modifier = Modifier.weight(1f))
         Box(
             Modifier.size(44.dp, 26.dp).clip(CircleShape)
-                .then(if (on) Modifier.background(Aki.DawnH) else Modifier.background(Color(0x1FFFFFFF))),
+                .then(if (on) Modifier.background(Aki.accentColor) else Modifier.background(if (Aki.light) Color(0x14000000) else Color(0x1FFFFFFF))),
         ) { Box(Modifier.offset(x = x, y = 2.dp).size(22.dp).background(Color.White, CircleShape)) }
     }
 }
@@ -188,7 +203,7 @@ private fun Field(value: String, placeholder: String, modifier: Modifier, single
     BasicTextField(
         value, onChange, singleLine = single,
         textStyle = TextStyle(color = Aki.Ink, fontSize = 14.sp),
-        cursorBrush = SolidColor(Aki.D2),
+        cursorBrush = SolidColor(Aki.accentColor),
         modifier = modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x40000000)).border(1.dp, Aki.Line, RoundedCornerShape(12.dp)).padding(12.dp),
         decorationBox = { inner -> if (value.isEmpty()) Text(placeholder, color = Aki.Faint, fontSize = 14.sp); inner() },
     )

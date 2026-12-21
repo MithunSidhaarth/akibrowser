@@ -26,6 +26,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,6 +110,17 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
     val browser = app.browser
     val activity = LocalContext.current as MainActivity
 
+    // Resolve the theme once per frame. Reads happen in composition (so a
+    // setting or system-scheme change recomposes); the writes to the shared
+    // Aki state run in SideEffect, never mid-composition.
+    val systemDark = isSystemInDarkTheme()
+    val themeMode = store.themeMode
+    val accentName = store.accent
+    SideEffect {
+        Aki.light = when (themeMode) { "light" -> true; "dark" -> false; else -> !systemDark }
+        Aki.accent = Accent.of(accentName)
+    }
+
     if (!store.welcomed) {
         Welcome(onDone = { store.setWelcomed(true) })
         return
@@ -145,7 +158,7 @@ fun AkiRoot(app: AkiApp, ui: Ui, onVoice: () -> Unit) {
         Sheet(ui.overlay == Overlay.MENU, onDismiss = { ui.overlay = null }) { Menu(app, ui) }
         Sheet(ui.overlay == Overlay.SHIELD, onDismiss = { ui.overlay = null }) { ShieldPanel(app) }
         browser.peek?.let { PeekSheet(app, it) }
-        Toast(browser.toast, false) { browser.toast = null }
+        Toast(browser.toast, Aki.light) { browser.toast = null }
         CrashNotice(app)
         ExternalLinkNotice(app)
     }
@@ -556,7 +569,7 @@ private fun FocusRow(app: AkiApp) {
 fun fmt(ms: Long): String { val s = ms / 1000; return "%d:%02d".format(s / 60, s % 60) }
 
 @Composable
-fun Chip(label: String, on: Boolean, light: Boolean = false, onClick: () -> Unit) {
+fun Chip(label: String, on: Boolean, light: Boolean = Aki.light, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     Box(
         Modifier.height(36.dp).clip(shape)

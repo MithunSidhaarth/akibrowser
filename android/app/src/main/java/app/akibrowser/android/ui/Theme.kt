@@ -11,7 +11,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,27 +36,73 @@ import app.akibrowser.android.data.QuickTab
 import app.akibrowser.android.data.Spaces
 
 object Aki {
-    val Bg = Color(0xFF0B0A10)
-    val Ink = Color(0xFFF3EFF8)
-    val Mute = Color(0xFFA59FB2)
-    val Faint = Color(0xFF8D879A)
-    val Line = Color(0x1AFFFFFF)
+    /**
+     * Light/dark scheme and accent. The root (AkiRoot) sets these each frame
+     * from the saved setting and the system scheme. They are Compose state, so
+     * reading Bg/Ink/accentColor during composition repaints the whole UI the
+     * moment the scheme or accent changes — no call site has to thread it.
+     */
+    var light by mutableStateOf(false)
+    var accent by mutableStateOf(Accent.VIOLET)
+
+    // Dawn brand colours (same in both schemes).
     val D1 = Color(0xFFFF9E7A)
     val D2 = Color(0xFFFF7EB0)
     val D3 = Color(0xFF8D7BFF)
+    val Cyan = Color(0xFF59D0FF)
     val Green = Color(0xFF4ADE80)
+
+    // Dark scheme.
+    private val DarkBg = Color(0xFF0B0A10)
+    private val DarkInk = Color(0xFFF3EFF8)
+    private val DarkMute = Color(0xFFA59FB2)
+    private val DarkFaint = Color(0xFF8D879A)
+    private val DarkLine = Color(0x1AFFFFFF)
+
+    // Light scheme.
     val LightBg = Color(0xFFFBFAF9)
     val LightInk = Color(0xFF1D1A22)
     val LightMute = Color(0xFF6B6575)
+    private val LightFaint = Color(0xFF8A8494)
+    private val LightLine = Color(0x14000000)
+
+    // Scheme-aware tokens — read these, not the Dark*/Light* constants.
+    val Bg: Color get() = if (light) LightBg else DarkBg
+    val Ink: Color get() = if (light) LightInk else DarkInk
+    val Mute: Color get() = if (light) LightMute else DarkMute
+    val Faint: Color get() = if (light) LightFaint else DarkFaint
+    val Line: Color get() = if (light) LightLine else DarkLine
+
     val Dawn = Brush.linearGradient(listOf(D1, D2, D3))
     val DawnH = Brush.horizontalGradient(listOf(D1, D2, D3))
     val Mono = FontFamily.Monospace
 
+    /** The chosen accent as a solid colour, contrast-safe for the current scheme. */
+    val accentColor: Color get() = accent.color(light)
+
     fun spaceColor(space: String) = when (space) { Spaces.JOB -> D1; Spaces.WORK -> D2; else -> D3 }
 }
 
+/** User-selectable accent. Same palette as desktop; Violet is the default. */
+enum class Accent(val label: String) {
+    VIOLET("Violet"), CORAL("Coral"), PINK("Pink"), CYAN("Cyan"), INK("Ink");
+
+    /** Ink is the one accent that must flip with the scheme to stay legible. */
+    fun color(light: Boolean): Color = when (this) {
+        VIOLET -> Color(0xFF8D7BFF)
+        CORAL -> Color(0xFFFF9E7A)
+        PINK -> Color(0xFFFF7EB0)
+        CYAN -> Color(0xFF59D0FF)
+        INK -> if (light) Color(0xFF1D1A22) else Color(0xFFF3EFF8)
+    }
+
+    companion object {
+        fun of(name: String?): Accent = entries.firstOrNull { it.name == name } ?: VIOLET
+    }
+}
+
 /** Glass tile: faint top-lit fill and a hairline edge. No blur, so it costs nothing to draw. */
-fun Modifier.glass(shape: Shape, light: Boolean = false): Modifier =
+fun Modifier.glass(shape: Shape, light: Boolean = Aki.light): Modifier =
     if (light) this.clip(shape)
         .background(Brush.verticalGradient(listOf(Color.White, Color(0x99FFFFFF))))
         .border(1.dp, Color.White, shape)
@@ -137,7 +186,7 @@ fun siteLook(q: QuickTab): SiteLook {
 
 /** A shortcut's icon on a glass tile; unknown sites get a clean initial. */
 @Composable
-fun SiteTile(q: QuickTab, size: Dp, shape: Shape, light: Boolean = false, dim: Boolean = false) {
+fun SiteTile(q: QuickTab, size: Dp, shape: Shape, light: Boolean = Aki.light, dim: Boolean = false) {
     val look = remember(q.url) { siteLook(q) }
     val tint = (if (light) look.deep else look.tint).copy(alpha = if (dim) 0.35f else 1f)
     Box(Modifier.size(size).glass(shape, light), contentAlignment = Alignment.Center) {
