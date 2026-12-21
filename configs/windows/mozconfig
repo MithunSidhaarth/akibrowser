@@ -2,6 +2,12 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+# Aki is privacy-first: don't build or install the Windows default-browser
+# agent. It is a scheduled task that reports default-browser status on a timer,
+# which contradicts that promise. Removing it also drops the installer's
+# "Execute: default-browser-agent.exe register-task" step.
+ac_add_options --disable-default-browser-agent
+
 if test "$ZEN_CROSS_COMPILING"; then
 
   export WINSYSROOT="$(echo ~)/win-cross/vs2026"
