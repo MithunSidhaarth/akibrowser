@@ -212,13 +212,14 @@
       background: rgba(255, 255, 255, 0.08) !important;
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
     }
-    /* A bright 3px dawn carrier is the >=3:1 "selected" marker on graphite.
-       Set an explicit colour: --aki-dawn can be defined-but-transparent (dawn
-       off), and a var fallback only applies when the var is UNSET, so relying
-       on it would leave the carrier invisible. */
+    /* A bright 3px carrier is the >=3:1 "selected" marker on graphite. It tracks
+       the active space's dark-tuned accent (Job #d87ec4 / Work #ff9e7a / Home
+       #8d7bff, set by ZenSpaceIcons), so the carrier carries space identity; the
+       #ff9e7a fallback covers a space with no accent. An explicit value, not
+       var(--aki-dawn) (which can be defined-but-transparent). */
     & .tabbrowser-tab[selected] .tab-background::before {
       width: 3px !important;
-      background: #ff9e7a !important;
+      background: var(--aki-active-carrier-dark, #ff9e7a) !important;
     }
     & #urlbar-background {
       background: #15121d !important;

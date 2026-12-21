@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import {
   isOldSeededDawnFill,
   defaultSpaceAccent,
+  carrierDarkAccent,
   DAWN_SEED,
 } from "../../../src/zen/aki-v2/aki-default-fill.mjs";
 
@@ -79,4 +80,18 @@ test("defaultSpaceAccent returns null for a custom/unknown icon", () => {
   assert.equal(defaultSpaceAccent(""), null);
   assert.equal(defaultSpaceAccent(undefined), null);
   assert.equal(defaultSpaceAccent(null), null);
+});
+
+test("carrierDarkAccent maps default dot colours to the dark palette", () => {
+  assert.equal(carrierDarkAccent("rgb(238, 127, 192)"), "#d87ec4"); // Job
+  assert.equal(carrierDarkAccent("rgb(255, 150, 136)"), "#ff9e7a"); // Work
+  assert.equal(carrierDarkAccent("rgb(170, 125, 230)"), "#8d7bff"); // Home
+});
+
+test("carrierDarkAccent passes a non-default colour through unchanged", () => {
+  // A user-themed space keeps its own accent as the carrier.
+  assert.equal(carrierDarkAccent("rgb(10, 20, 30)"), "rgb(10, 20, 30)");
+  assert.equal(carrierDarkAccent("#123456"), "#123456");
+  assert.equal(carrierDarkAccent(""), null);
+  assert.equal(carrierDarkAccent(null), null);
 });
