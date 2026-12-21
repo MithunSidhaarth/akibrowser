@@ -8,8 +8,12 @@
 # in a tab, fill the message box and wait for you to press Enter.
 
 # Everything: menus, shortcuts, address-bar button, page reader.
+# OFF by default (family.md: a clean install shows no AI; the user opts in with
+# the one switch in Settings -> Appearance). When false, no AI surface renders
+# or runs: the window chrome is hidden by aki-ai.css (:root:not([aki-ai])) and
+# the AkiAI actor is not registered (enablePreference in ZenActorsManager).
 - name: aki.ai.enabled
-  value: true
+  value: false
 
 # Which AI site Screenshot & ask / Rewrite / Send to use:
 # chatgpt | claude | gemini | perplexity
