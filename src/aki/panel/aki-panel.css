@@ -1,0 +1,269 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ *
+ * The Aki panel (src/aki/panel) + its entry mark. Ported from the Designer's
+ * mockup (docs/upgrade/design/features/sidebar.html). Tokens come from
+ * tokens-chrome.css once it ships; the --p-* locals give safe, dark-aware
+ * fallbacks so the panel is never invisible before then. Motion is
+ * transform/opacity only and respects prefers-reduced-motion.
+ * UNVERIFIED in a build. */
+
+/* ---- the entry mark (dawn gradient) -------------------------------------- */
+.aki-entry {
+  appearance: none;
+  -moz-appearance: none;
+  display: grid;
+  place-items: center;
+  width: var(--aki-hit, 32px);
+  height: var(--aki-hit, 32px);
+  min-width: var(--aki-hit, 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--aki-r-md, 8px);
+  background: transparent;
+  cursor: pointer;
+}
+.aki-entry:hover {
+  background: var(--aki-hover, rgba(0, 0, 0, 0.06));
+}
+.aki-entry .mark {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--aki-r-pill, 999px);
+  background: var(--aki-dawn-gradient, linear-gradient(135deg, #ff9e7a, #ff7eb0 55%, #8d7bff));
+}
+.aki-entry:focus-visible {
+  outline: 2px solid var(--aki-focus, #59d0ff);
+  outline-offset: 2px;
+}
+
+/* ---- the panel shell ----------------------------------------------------- */
+panel.aki-panel {
+  appearance: none;
+  -moz-appearance: none;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  --panel-background: transparent;
+  --panel-border-color: transparent;
+  --panel-padding: 0;
+  --panel-shadow: none;
+  --panel-border-radius: var(--aki-r-xl, 16px);
+}
+
+.aki-panel-card {
+  /* dark-aware fallbacks; real values arrive from tokens-chrome.css */
+  --p-surface: var(--aki-surface, #ffffff);
+  --p-surface-2: var(--aki-surface-2, #f1eef4);
+  --p-text: var(--aki-text, #1a1620);
+  --p-muted: var(--aki-text-muted, #6b6472);
+  --p-faint: var(--aki-text-faint, #8b8494);
+  --p-border: var(--aki-border, rgba(0, 0, 0, 0.12));
+  --p-border-strong: var(--aki-border-strong, rgba(0, 0, 0, 0.3));
+  --p-hover: var(--aki-hover, rgba(0, 0, 0, 0.06));
+  --p-accent: var(--aki-accent-fill, #ff7eb0);
+  --p-on-accent: var(--aki-on-accent-fill, #ffffff);
+  --p-dur: var(--aki-dur-fast, 140ms);
+  --p-ease: var(--aki-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  max-height: calc(100vh - 64px);
+  overflow: hidden;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1px solid var(--p-border);
+  border-radius: var(--aki-r-xl, 16px);
+  box-shadow: var(--aki-shadow-2, 0 12px 32px rgba(0, 0, 0, 0.22));
+  font: menu;
+  font-size: 13px;
+}
+
+:root[zen-should-be-dark-mode="true"] .aki-panel-card {
+  --p-surface: var(--aki-surface, #17151c);
+  --p-surface-2: var(--aki-surface-2, #221f2a);
+  --p-text: var(--aki-text, #f2eff6);
+  --p-muted: var(--aki-text-muted, #aaa4b6);
+  --p-faint: var(--aki-text-faint, #7c7689);
+  --p-border: var(--aki-border, rgba(255, 255, 255, 0.12));
+  --p-border-strong: var(--aki-border-strong, rgba(255, 255, 255, 0.3));
+  --p-hover: var(--aki-hover, rgba(255, 255, 255, 0.08));
+}
+
+.aki-panel-card svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+/* header */
+.aki-panel-card .pn-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  flex: 0 0 auto;
+}
+.aki-panel-card .pn-top .mark {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: var(--aki-r-pill, 999px);
+  background: var(--aki-dawn-gradient, linear-gradient(135deg, #ff9e7a, #ff7eb0 55%, #8d7bff));
+}
+.aki-panel-card .pn-titles {
+  min-width: 0;
+}
+.aki-panel-card .pn-top h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.aki-panel-card .pn-top p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--p-muted);
+}
+.aki-panel-card .pn-top .x {
+  appearance: none;
+  -moz-appearance: none;
+  margin-inline-start: auto;
+  width: var(--aki-hit, 32px);
+  height: var(--aki-hit, 32px);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--aki-r-md, 8px);
+  background: transparent;
+  color: var(--p-muted);
+  cursor: pointer;
+}
+.aki-panel-card .pn-top .x:hover {
+  background: var(--p-hover);
+  color: var(--p-text);
+}
+
+/* body (scrolls; header + footer stay put) */
+.aki-panel-card .pn-body {
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+.aki-panel-card .pn-group {
+  padding: 0 8px 8px;
+}
+.aki-panel-card .pn-group[hidden] {
+  display: none;
+}
+.aki-panel-card .pn-group h3 {
+  margin: 8px 8px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--p-faint);
+}
+.aki-panel-card .pn-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border-radius: var(--aki-r-md, 8px);
+}
+.aki-panel-card .pn-item:hover {
+  background: var(--p-hover);
+}
+.aki-panel-card .pn-item .ic {
+  color: var(--p-muted);
+}
+.aki-panel-card .pn-item .txt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.aki-panel-card .pn-item .t {
+  font-weight: 500;
+  color: var(--p-text);
+}
+.aki-panel-card .pn-item .d {
+  font-size: 11px;
+  color: var(--p-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aki-panel-card .pn-note {
+  margin: 0 8px 4px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--p-muted);
+  background: var(--p-hover);
+  border-radius: var(--aki-r-sm, 6px);
+}
+
+/* switch: state is carried by knob POSITION + track fill + a border, never by
+   colour alone, so it survives forced-colors. */
+.aki-panel-card .sw {
+  appearance: none;
+  -moz-appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--p-border-strong);
+  border-radius: var(--aki-r-pill, 999px);
+  background: var(--p-surface-2);
+  cursor: pointer;
+}
+.aki-panel-card .sw::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--aki-r-pill, 999px);
+  background: var(--p-muted);
+  /* Only the knob's slide animates (compositor-safe transform); the track and
+     knob colours flip instantly. */
+  transition: transform var(--p-dur) var(--p-ease);
+}
+.aki-panel-card .sw[aria-checked="true"] {
+  background: var(--p-accent);
+  border-color: var(--p-accent);
+}
+.aki-panel-card .sw[aria-checked="true"]::after {
+  transform: translateX(16px);
+  background: var(--p-on-accent);
+}
+.aki-panel-card .sw:-moz-locale-dir(rtl)[aria-checked="true"]::after {
+  transform: translateX(-16px);
+}
+.aki-panel-card .sw:focus-visible {
+  outline: 2px solid var(--aki-focus, #59d0ff);
+  outline-offset: 2px;
+}
+
+/* footer (pinned) */
+.aki-panel-card .pn-foot {
+  flex: 0 0 auto;
+  padding: 8px 16px 16px;
+  border-top: 1px solid var(--p-border);
+  font-size: 11px;
+  color: var(--p-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aki-panel-card .sw,
+  .aki-panel-card .sw::after {
+    transition: none;
+  }
+}
