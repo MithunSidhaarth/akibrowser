@@ -22,10 +22,76 @@
  *   [aki-load]                 on each tab's .browserStack (aki-rail.mjs)
  *
  * Still to come: the fold-out plate, the window dots in the rail, the 1440px
- * breakpoint with a remembered toggle, and the open-tabs badge.
+ * breakpoint with the remembered fold choice, and the open-tabs badge.
  */
 
 @media -moz-pref("aki.v2.rail") {
+  /* Rail-owned sidebar toggle. aki-rail.mjs injects #aki-rail-toggle as a
+     plain button, outside CustomizableUI, so a corrupted customization state
+     can't hide it the way it can Zen's removable #zen-expand-sidebar-button.
+     Visible in both states; one glyph, the label flips in JS. The :has()
+     guard hides the native button only once ours is actually in place. */
+  #zen-sidebar-foot-buttons:has(#aki-rail-toggle) #zen-expand-sidebar-button {
+    display: none;
+  }
+  .aki-rail-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--aki-hit, 32px);
+    height: var(--aki-hit, 32px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--aki-r-md, 10px);
+    background: transparent;
+    color: var(--aki-text-muted, color-mix(in srgb, currentColor 60%, transparent));
+    cursor: pointer;
+    appearance: none;
+  }
+  .aki-rail-toggle > svg {
+    position: relative; /* above the hover fill */
+  }
+  /* Hover/press fill as an opacity fade on a pseudo, so only opacity animates
+     and stays on the compositor (a background transition is forbidden by
+     quality-bar 3). Glyph colour flips instantly under it. */
+  .aki-rail-toggle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--aki-surface-2, color-mix(in srgb, currentColor 9%, transparent));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms cubic-bezier(.16, 1, .3, 1); /* --dur-fast, --ease-out */
+  }
+  .aki-rail-toggle:hover {
+    color: var(--aki-text, currentColor);
+  }
+  .aki-rail-toggle:hover::before {
+    opacity: 1;
+  }
+  .aki-rail-toggle:active::before {
+    transition-duration: 80ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aki-rail-toggle::before {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .aki-rail-toggle {
+      forced-color-adjust: none;
+      color: ButtonText;
+    }
+    .aki-rail-toggle:hover {
+      color: HighlightText;
+    }
+    .aki-rail-toggle:hover::before {
+      background: Highlight;
+    }
+  }
+
   /* 56px wide. Zen sizes the collapsed toolbox as --tab-min-width plus two
      6px paddings (vertical-tabs.css), so change that input, not max-width.
      The id out-ranks Zen's :root rule whatever order the sheets load in. */

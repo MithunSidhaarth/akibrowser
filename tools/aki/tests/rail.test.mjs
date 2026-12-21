@@ -133,3 +133,116 @@ test("turning the rail off clears the line and ignores loads until it is back", 
   t.frame();
   assert.equal(t.state(), null, "a frame queued before turning off does nothing");
 });
+
+// --- Rail-owned sidebar toggle (aki-rail.mjs) ------------------------------
+// A minimal fake window/document: a foot toolbar to mount into, a
+// documentElement whose zen-sidebar-expanded attribute we flip, and the
+// cmd_zenToggleSidebar command. getElementById is backed by an id map, so a
+// node's remove() must drop itself from it.
+const TOGGLE_ID = "aki-rail-toggle";
+function toggleRig({ rail = true } = {}) {
+  const nodes = new Map();
+  const prefs = { "aki.v2.rail": rail, "zen.view.sidebar-expanded": false };
+  const watchers = [];
+  let commandRuns = 0;
+
+  function node() {
+    const attrs = new Map();
+    const self = {
+      _id: null,
+      kids: [],
+      click: null,
+      hasAttribute: n => attrs.has(n),
+      getAttribute: n => (attrs.has(n) ? attrs.get(n) : null),
+      setAttribute: (n, v) => attrs.set(n, String(v)),
+      removeAttribute: n => attrs.delete(n),
+      append: (...c) => self.kids.push(...c),
+      appendChild: c => (self.kids.push(c), c),
+      prepend: c => self.kids.unshift(c),
+      addEventListener: (t, fn) => {
+        if (t === "click") self.click = fn;
+      },
+      remove: () => {
+        if (self._id) nodes.delete(self._id);
+      },
+    };
+    return self;
+  }
+
+  const foot = node();
+  const documentElement = node();
+  const command = Object.assign(node(), { doCommand: () => commandRuns++ });
+  nodes.set("zen-sidebar-foot-buttons", foot);
+  nodes.set("cmd_zenToggleSidebar", command);
+
+  const h = (tag, cls, attrs) => {
+    const el = node();
+    for (const [k, v] of Object.entries(attrs || {})) {
+      el.setAttribute(k, v);
+    }
+    if (attrs && attrs.id) {
+      el._id = attrs.id;
+      nodes.set(attrs.id, el);
+    }
+    return el;
+  };
+
+  const doc = {
+    documentElement,
+    getElementById: id => nodes.get(id),
+    createElementNS: () => node(),
+    querySelectorAll: () => [],
+  };
+  const win = {
+    gBrowser: { tabContainer: { addEventListener() {}, removeEventListener() {} } },
+    requestAnimationFrame: () => {},
+  };
+  const fire = name => watchers.filter(w => w[0] === name).forEach(w => w[1]());
+
+  initRail({
+    win,
+    doc,
+    h,
+    pref: (name, def) => (name in prefs ? prefs[name] : def),
+    watchPref: (name, fn) => watchers.push([name, fn]),
+  });
+
+  return {
+    get: id => nodes.get(id),
+    click: () => nodes.get(TOGGLE_ID)?.click?.(),
+    commandRuns: () => commandRuns,
+    expand(on) {
+      on ? documentElement.setAttribute("zen-sidebar-expanded", "true") : documentElement.removeAttribute("zen-sidebar-expanded");
+      fire("zen.view.sidebar-expanded");
+    },
+    rail(on) {
+      prefs["aki.v2.rail"] = on;
+      fire("aki.v2.rail");
+    },
+  };
+}
+
+test("rail toggle is injected, labelled by state, and runs Zen's command", () => {
+  const r = toggleRig();
+  const btn = r.get(TOGGLE_ID);
+  assert.ok(btn, "toggle injected when the rail is on");
+  assert.equal(btn.getAttribute("aria-expanded"), "false");
+  assert.equal(btn.getAttribute("aria-label"), "Open sidebar");
+  r.click();
+  assert.equal(r.commandRuns(), 1, "click runs cmd_zenToggleSidebar");
+  assert.equal(btn.getAttribute("aria-expanded"), "true", "label flips optimistically on click");
+  assert.equal(btn.getAttribute("aria-label"), "Fold sidebar");
+  r.expand(true);
+  assert.equal(btn.getAttribute("aria-expanded"), "true", "stays in step when the sidebar opens");
+  r.expand(false);
+  assert.equal(btn.getAttribute("aria-label"), "Open sidebar", "and when it folds again");
+});
+
+test("rail toggle appears only while aki.v2.rail is on", () => {
+  const r = toggleRig({ rail: false });
+  assert.equal(r.get(TOGGLE_ID), undefined, "absent when the rail is off");
+  r.rail(true);
+  assert.ok(r.get(TOGGLE_ID), "appears when the rail turns on");
+  r.rail(false);
+  assert.equal(r.get(TOGGLE_ID), undefined, "removed when the rail turns off");
+});
