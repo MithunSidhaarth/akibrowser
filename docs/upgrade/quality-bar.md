@@ -65,3 +65,23 @@ A change that breaks a budget is a **High** fault. Measure where possible; where
 ## 8. Loop
 Reviewer faults go to the Manager. Manager routes: approach/design fault -> Researcher 1 -> Developer; plain bug -> Developer.
 Repeat until the exit rule holds. Only then run the CI builds (Windows installer, Android APK).
+
+## v2 north star (CEO, 2026-12-21): smoothest + cleanest browser
+
+Every v2 change is reviewed against BOTH. A merge that fails either is sent back.
+
+**Smoothest (performance):**
+- Every interaction (hover, press, focus, tab open/close, space switch, Rail fold, panel open) is 60 fps, compositor-only (transform/opacity), 80–360 ms, reduced-motion fallback.
+- No frame over 16 ms during an interaction; no layout thrash (measure with frame capture).
+- First paint < 100 ms; input response < 50 ms; cold start adds nothing measurable.
+- ZERO idle timers/polling (events only). Startup adds < 50 ms.
+- No animation of width/height/top/left; translate an inner layer instead.
+
+**Cleanest (visual + product):**
+- Tokens only; Dawn is an accent, never a fill; one blur max; system fonts.
+- No clutter: no dead features, no placeholder/sample data, no count theatre, no dead links.
+- No overlap or clipping at 100/125/150% text and 1366–2560 px widths (audit-layout.mjs).
+- Every surface has empty/full/error states; every control ≥ 32 px hit target; contrast per tokens.
+- Honesty: nothing claims a feature works that isn't built.
+
+Reviewer gate: a v2 PR states, per screen, the frame-capture result and the audit-layout result, or says "needs a build to verify" with what will be checked there.
