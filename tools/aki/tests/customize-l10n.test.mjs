@@ -22,7 +22,6 @@ const has = id => new RegExp(`^${id} =`, "m").test(ftl);
 
 test("every customize Fluent id resolves", () => {
   const ids = [
-    "aki-customize-header",
     "aki-customize-lede",
     "aki-customize-presets-label",
     "aki-customize-reset",

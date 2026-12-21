@@ -4,9 +4,9 @@
 
         <html:section id="zen-settings-pane-appearance" class="zen-settings-pane" role="tabpanel" data-pane="appearance" hidden="hidden">
           <html:div id="aki-settings-customize-group" class="zen-settings-group">
-            <html:h2 data-l10n-id="aki-customize-header"/>
-            <!-- The v2 customization picker (presets + dials) is built here by
-                 ZenSettingsCustomize.mjs from the shared model. -->
+            <!-- No static group <h2> here: the picker's own heading row (the
+                 preset name + "edited" badge, built as an <h3>) labels this
+                 block. An invented "Customize" h2 was a non-Designer string. -->
             <html:div id="aki-customize" class="zen-settings-card"/>
           </html:div>
           <html:div class="zen-settings-group">

@@ -312,12 +312,13 @@ aki-settings-v2-shelf = Show the Shelf when I drag something
 
 # Aki v2 customization picker (Settings > Appearance). Copy from the Designer's
 # v2-customize.html. Presets set every dial; editing one shows "edited: N".
-aki-customize-header = Customize
 aki-customize-lede = Presets set every dial below. Change one and the preset reads “edited”; nothing is lost.
-aki-customize-presets-label = Presets
+aki-customize-presets-label =
+    .aria-label = Presets
 aki-customize-reset-all = Reset all
 aki-customize-reset = Reset
-aki-customize-edited = edited: { $count } { $count ->
+# Rendered as a badge after the preset name, e.g. "Focus, edited: 1 change".
+aki-customize-edited = , edited: { $count } { $count ->
     [one] change
    *[other] changes
   }
@@ -339,7 +340,7 @@ aki-customize-group-text = Text
 aki-customize-dial-theme = Theme
 aki-customize-dial-theme-desc = Light, dark, or follow the system.
 aki-customize-dial-accent = Accent
-aki-customize-dial-accent-desc = Used for the focus ring and links. Contrast is checked for you.
+aki-customize-dial-accent-desc = Used for the focus ring and links.
 aki-customize-dial-sidebar = Sidebar
 aki-customize-dial-sidebar-desc = Auto folds to the rail below 1440 px.
 aki-customize-dial-density = Density
