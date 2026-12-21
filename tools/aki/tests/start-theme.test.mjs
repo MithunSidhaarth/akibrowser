@@ -128,12 +128,22 @@ test("R8 non-object top level rejected", () => {
 });
 
 test("R9 prototype pollution rejected and harmless", () => {
-  for (const bad of [{ ["__proto__"]: { polluted: true } }, { constructor: { prototype: {} } }, { prototype: 1 }]) {
+  for (const bad of [
+    { ["__proto__"]: { polluted: true } },
+    { constructor: { prototype: {} } },
+    { prototype: 1 },
+    // Forbidden key buried inside an array (hasForbiddenKey must recurse
+    // through arrays, not skip them): defence in depth even though an
+    // array-typed value is also rejected by the field gates.
+    { widgets: [{ ["__proto__"]: { polluted: true } }] },
+    { theme: [{ constructor: { prototype: {} } }] },
+  ]) {
     const r = validateStartTheme(bad);
     assert.equal(r.ok, false);
   }
   // Also guard the JSON-string path (where __proto__ survives parsing).
   validateStartTheme('{"__proto__":{"polluted":true}}');
+  validateStartTheme('{"widgets":[{"__proto__":{"polluted":true}}]}');
   assert.equal(({}).polluted, undefined);
 });
 

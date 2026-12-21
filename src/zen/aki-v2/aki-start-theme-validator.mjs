@@ -147,7 +147,18 @@ export function clampNumber(value, min, max) {
 }
 
 function hasForbiddenKey(v, depth = 1) {
-  if (depth > MAX_DEPTH || !isPlainObject(v)) {
+  if (depth > MAX_DEPTH) {
+    return false;
+  }
+  // Recurse through arrays too, so a forbidden key buried inside an array
+  // (e.g. [{ __proto__: {...} }]) is still caught. Unreachable today — an
+  // array-typed field is rejected by the enum/size gate before the output is
+  // built — but this is the prototype-pollution guard, so it stays correct
+  // regardless of which fields are added later (defence in depth).
+  if (Array.isArray(v)) {
+    return v.some(x => hasForbiddenKey(x, depth + 1));
+  }
+  if (!isPlainObject(v)) {
     return false;
   }
   for (const k of Object.keys(v)) {
