@@ -71,15 +71,26 @@
   }
 }
 
-/* Day chrome: a light sidebar. A white pill with an ink hairline keeps the
-   dark labels readable; the dawn glow + line stay. Labels and the New Tab
-   button use ink so they are not faint on the pink sidebar. */
+/* Day chrome: a light sidebar. The white pill groups the selected tab, but a
+   white-over-light pill is ~1:1 against the sidebar, so it can't be the thing
+   that signals "selected" (WCAG 1.4.11 wants >=3:1 for a UI state). The
+   carrier is a 3px ink left bar instead: a dark bar clears 3:1 on every day
+   sidebar, white to saturated pink, where a light or dawn-coloured bar can't.
+   This is one system rule with night — the selected carrier always takes the
+   contrasting end of the chrome (ink on light, the light pill+border on dark).
+   Dawn stays the wash and the glow, never the selected carrier.
+   --aki-dawn-ink tracks the dawn phase (a dark plum) so the bar keeps a
+   whisper of hue; the #1d0f17 fallback is pure ink when dawn is off. */
 :root[aki-look="orbit"]:not([zen-should-be-dark-mode="true"]) {
   --toolbar-color: rgba(29, 15, 23, 0.9) !important;
   --toolbarbutton-icon-fill: rgba(29, 15, 23, 0.72) !important;
   & .tabbrowser-tab[selected] .tab-background {
     background: rgba(255, 255, 255, 0.72) !important;
     box-shadow: inset 0 0 0 1px rgba(29, 15, 23, 0.08), 0 0 18px -4px rgba(238, 127, 192, 0.45) !important;
+  }
+  & .tabbrowser-tab[selected] .tab-background::before {
+    width: 3px;
+    background: var(--aki-dawn-ink, #1d0f17);
   }
   & #urlbar-background {
     background: rgba(255, 255, 255, 0.72) !important;
@@ -127,7 +138,7 @@
   list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231d0f17' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5h10M3 8h10M3 11.5h10'/%3E%3C/svg%3E") !important;
   --toolbarbutton-icon-fill-opacity: 1;
 }
-:root[aki-line-icons] :is(#zen-toggle-compact-mode) {
+:root[aki-line-icons] :is(#zen-sidebar-toggle-button, #zen-toggle-compact-mode) {
   list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231d0f17' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='3' width='11' height='10' rx='2'/%3E%3Cpath d='M6.5 3v10'/%3E%3C/svg%3E") !important;
   --toolbarbutton-icon-fill-opacity: 1;
 }
@@ -165,7 +176,7 @@
 :root[aki-line-icons][zen-should-be-dark-mode="true"] :is(#PanelUI-menu-button) {
   list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e9e3f4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5h10M3 8h10M3 11.5h10'/%3E%3C/svg%3E") !important;
 }
-:root[aki-line-icons][zen-should-be-dark-mode="true"] :is(#zen-toggle-compact-mode) {
+:root[aki-line-icons][zen-should-be-dark-mode="true"] :is(#zen-sidebar-toggle-button, #zen-toggle-compact-mode) {
   list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e9e3f4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='3' width='11' height='10' rx='2'/%3E%3Cpath d='M6.5 3v10'/%3E%3C/svg%3E") !important;
 }
 :root[aki-line-icons][zen-should-be-dark-mode="true"] :is(#home-button) {
