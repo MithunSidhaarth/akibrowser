@@ -41,8 +41,10 @@
       height: 32px;
     }
 
-    /* One highlight for the active space. It moves; the cells stay put. */
-    &::before {
+    /* One highlight for the active space. It moves; the cells stay put.
+       ::after, not ::before: the expanded switcher (aki-sidebar.css) owns
+       ::before, and sharing one box would slide it diagonally on fold. */
+    &::after {
       content: "";
       position: absolute;
       top: 0;
@@ -61,14 +63,14 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #main-window:not([zen-sidebar-expanded="true"]) #zen-workspaces-button::before {
+    #main-window:not([zen-sidebar-expanded="true"]) #zen-workspaces-button::after {
       transition: none;
     }
   }
 
   /* Forced colours: no fill, and the edge stays visible as Highlight. */
   @media (forced-colors: active) {
-    #main-window:not([zen-sidebar-expanded="true"]) #zen-workspaces-button::before {
+    #main-window:not([zen-sidebar-expanded="true"]) #zen-workspaces-button::after {
       forced-color-adjust: none;
       border-inline-start-color: Highlight;
       background: transparent;
