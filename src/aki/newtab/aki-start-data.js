@@ -247,13 +247,6 @@
       if (AkiData.live) return { sample: false, title: "Nothing playing", from: "Audio from any tab shows here" };
       return { sample: true, title: "Lo-fi mornings", from: "from Music space" };
     },
-
-    /** Developer data (localhost ports, PRs). Hidden unless the bridge has it. */
-    dev() {
-      refresh();
-      if (bridge && bridge.dev) return { sample: false, ...bridge.dev };
-      return { sample: true, ports: [], prs: [] };
-    },
   };
 
   window.AkiData = AkiData;
