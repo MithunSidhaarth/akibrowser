@@ -26,8 +26,10 @@
 
 # Space light: the window takes a faint wash (7% light, 6% dark) of the
 # active space's colour. Drops to 3%, then off, if text contrast would suffer.
+# Aki default OFF: "Dawn is an accent, never a fill" — the space colour lives in
+# the dot, the pill and the selected-tab edge, not as a surface wash. Opt-in.
 - name: aki.design.space-light
-  value: true
+  value: false
 
 # Design polish (src/aki/design/aki-polish.css): tab rhythm, quiet address
 # bar, space hues, one depth, one spring, type and spacing. Off = Zen look.
