@@ -253,6 +253,53 @@ async function run(m, outDir) {
     }
   });
 
+  // uBlock's own filter counts, read off its dashboard. A healthy install
+  // carries ~100k+ network filters; far fewer means lists didn't load. Open
+  // the dashboard as a privileged chrome tab, switch to its content window,
+  // open the 3rd-party-filters pane (an iframe), and read its text. Done last
+  // of the ad checks because it leaves us inside that iframe.
+  const WARN_MIN_NETWORK_FILTERS = 100000;
+  await step("adblock-filter-count", async () => {
+    await m.context("chrome");
+    const host = await m.js(`return WebExtensionPolicy.getByID("uBlock0@raymondhill.net")?.mozExtensionHostname || null;`);
+    if (!host) {
+      throw new Error("uBlock not found (no extension host)");
+    }
+    await m.js(
+      `gBrowser.selectedTab = gBrowser.addTab("moz-extension://" + arguments[0] + "/dashboard.html",
+        { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });`,
+      [host]
+    );
+    await sleep(8000);
+    // Find the window showing the dashboard and switch to it.
+    await m.context("content");
+    for (const h of (await m.send("WebDriver:GetWindowHandles")) || []) {
+      await m.send("WebDriver:SwitchToWindow", { handle: h });
+      if (((await m.send("WebDriver:GetCurrentURL")) || "").startsWith("moz-extension:")) {
+        break;
+      }
+    }
+    await sleep(500);
+    await m.js(`document.querySelector('[data-pane="3p-filters.html"]')?.click();`);
+    await sleep(4000);
+    await m.send("WebDriver:SwitchToFrame", { id: 0 });
+    const text = await m.js(`return document.body.innerText.slice(0, 1200);`);
+    const num = re => {
+      const hit = text.match(re);
+      return hit ? parseInt(hit[1].replace(/,/g, ""), 10) : null;
+    };
+    const networkFilters = num(/([\d,]+)\s+network filters/i);
+    const cosmeticFilters = num(/([\d,]+)\s+cosmetic filters/i);
+    const low = networkFilters != null && networkFilters < WARN_MIN_NETWORK_FILTERS;
+    ad.filters = { networkFilters, cosmeticFilters, low, raw: text }; // set before any throw, so it's saved
+    if (low) {
+      console.log(`WARN  ad-block network filters low: ${networkFilters} (< ${WARN_MIN_NETWORK_FILTERS})`);
+    }
+    if (networkFilters == null && cosmeticFilters == null) {
+      throw new Error("could not read filter counts from the dashboard (see ad.filters.raw)");
+    }
+  });
+
   // Private window last — it takes focus, so nothing after it would be shot.
   await step("private", async () => {
     await m.context("chrome");

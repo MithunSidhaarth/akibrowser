@@ -130,6 +130,11 @@ the real ad was stopped. A request the blocker cancels makes `fetch()` reject,
 so it's the honest signal. `ad.ublock` is uBlock's own state (running, allowed
 in private windows).
 
+`ad.filters` is read off uBlock's dashboard: `networkFilters` and
+`cosmeticFilters`. A healthy install carries ~100k+ network filters; the step
+prints a `WARN` and sets `ad.filters.low` if it's under that — a sign the filter
+lists didn't load, even though the extension is "running".
+
 ## 6. If it won't connect
 
 - "failed to connect" → the build isn't running, or not with `-marionette`.
