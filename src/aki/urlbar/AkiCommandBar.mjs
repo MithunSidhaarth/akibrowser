@@ -20,13 +20,15 @@
  * build.
  */
 
-const SCOPE_PREF = "aki.urlbar.scope";
-const SCOPES = ["space", "all", "history"];
-const LABELS = { space: "This space", all: "All spaces", history: "History" };
+import {
+  SCOPES,
+  nextScope,
+  normalizeScope,
+  showsChips,
+} from "chrome://browser/content/aki/aki-commandbar-scope.mjs";
 
-function normalize(scope) {
-  return SCOPES.includes(scope) ? scope : "space";
-}
+const SCOPE_PREF = "aki.urlbar.scope";
+const LABELS = { space: "This space", all: "All spaces", history: "History" };
 
 class AkiCommandBarController {
   #row = null;
@@ -58,11 +60,11 @@ class AkiCommandBarController {
   }
 
   #scope() {
-    return normalize(Services.prefs.getStringPref(SCOPE_PREF, "space"));
+    return normalizeScope(Services.prefs.getStringPref(SCOPE_PREF, "space"));
   }
 
   #setScope(scope) {
-    Services.prefs.setStringPref(SCOPE_PREF, normalize(scope));
+    Services.prefs.setStringPref(SCOPE_PREF, normalizeScope(scope));
     this.#drawChips();
     // Re-run the current query so the new scope takes effect immediately.
     try {
@@ -79,14 +81,67 @@ class AkiCommandBarController {
     }
     event.preventDefault();
     event.stopPropagation();
-    const i = SCOPES.indexOf(this.#scope());
-    this.#setScope(SCOPES[(i + 1) % SCOPES.length]);
+    this.#setScope(nextScope(this.#scope()));
   };
+
+  // Tabs open in spaces other than the active one (essentials show in every
+  // space, so they don't count). Reliable from the DOM.
+  #otherTabCount() {
+    try {
+      const active = window.gZenWorkspaces?.activeWorkspace;
+      const activeId = active?.uuid ?? active;
+      if (!activeId) {
+        return 0;
+      }
+      let n = 0;
+      for (const tab of window.gBrowser?.tabs || []) {
+        if (
+          tab.hasAttribute("zen-empty-tab") ||
+          tab.hasAttribute("zen-essential")
+        ) {
+          continue;
+        }
+        const ws = tab.getAttribute("zen-workspace-id");
+        if (ws && ws !== activeId) {
+          n++;
+        }
+      }
+      return n;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  // Best-effort, build-only: the view's visible-result count stands in for
+  // "this profile has history to scope". When it can't be read we return 5 so
+  // showsChips() never HIDES the row wrongly — we only hide when we positively
+  // see a near-empty profile (few results AND no other-space tabs). Exact
+  // history counting needs a real build.
+  #historyCount() {
+    try {
+      const n = window.gURLBar?.view?.visibleResults?.length;
+      return Number.isInteger(n) ? n : 5;
+    } catch (e) {
+      return 5;
+    }
+  }
 
   #drawChips() {
     const view = window.gURLBar?.view;
     const body = view?.panel?.querySelector(".urlbarView-body-inner") || view?.panel;
     if (!body) {
+      return;
+    }
+    // First-run / empty-profile hiding (design: chips are pointless when
+    // there's nothing to scope). See #historyCount for the build-only caveat.
+    if (
+      !showsChips({
+        historyCount: this.#historyCount(),
+        otherTabCount: this.#otherTabCount(),
+      })
+    ) {
+      this.#row?.remove();
+      this.#row = null;
       return;
     }
     if (!this.#row || !this.#row.isConnected) {
