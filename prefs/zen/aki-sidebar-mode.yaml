@@ -1,0 +1,7 @@
+# Aki v2 customization: sidebar mode mirror. "rail" and "expanded" track
+# zen.view.sidebar-expanded (the dial reads that live). "auto" (responsive) is
+# withheld until it folds to the rail. Default is the Quiet preset's "expanded"
+# (matches zen.view.sidebar-expanded's default true, so a fresh profile reads
+# 0 edited). UNVERIFIED until a build.
+- name: aki.sidebar.mode
+  value: "expanded"

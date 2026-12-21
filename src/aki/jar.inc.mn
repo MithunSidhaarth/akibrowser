@@ -51,3 +51,6 @@
         content/browser/aki/aki-v2-pages.css                                                (../../aki/v2/aki-v2-pages.css)
         content/browser/aki/aki-library.html                                                (../../aki/v2/aki-library.html)
         content/browser/aki/aki-library.js                                                  (../../aki/v2/aki-library.js)
+# Aki v2 customization model (pure; imported by the Settings picker).
+        content/browser/aki/customize/aki-customize-model.mjs                               (../../aki/customize/aki-customize-model.mjs)
+        content/browser/aki/customize/aki-customize-apply.mjs                               (../../aki/customize/aki-customize-apply.mjs)

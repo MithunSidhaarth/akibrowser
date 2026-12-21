@@ -2,6 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import { ZenSettingsCustomize } from "./ZenSettingsCustomize.mjs";
+
 const kSingleToolbarPref = "zen.view.use-single-toolbar";
 const kExpandedSidebarPref = "zen.view.sidebar-expanded";
 const kBackdropPref = "widget.windows.mica.toplevel-backdrop";
@@ -15,6 +17,9 @@ export class ZenSettingsAppearance {
     this.#initBackdrop();
     this.#initAkiStartPage();
     this.#initAkiAI();
+    // v2 curated customization picker (presets + dials). No-ops if its
+    // container isn't in the pane.
+    this.customize = new ZenSettingsCustomize(settings);
   }
 
   // Aki AI: "Clear Recall" forgets the on-device page index.

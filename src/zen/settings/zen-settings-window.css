@@ -1228,3 +1228,231 @@
   /* scale is set from ZenSettingsAppearance to fit the row width */
   pointer-events: none;
 }
+
+/* --- Aki v2 customization picker (Settings > Appearance) -----------------
+   Design: docs/upgrade/design/features/v2-customize.html. Built by
+   ZenSettingsCustomize.mjs. Quality bar: >=32 px targets, Reset slot always
+   reserved (no row jump), motion compositor-only, Dawn accent never a fill. */
+#aki-customize {
+  display: flex;
+  flex-direction: column;
+  gap: var(--zen-space-6);
+}
+.aki-customize-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--zen-space-4);
+}
+#aki-customize-title {
+  margin: 0;
+  font-size: var(--zen-settings-font-size-heading);
+  color: var(--zen-settings-text-color);
+}
+.aki-customize-title-edited {
+  margin-inline-start: var(--zen-space-2);
+  font-weight: normal;
+  color: var(--zen-settings-muted-color);
+  font-size: var(--zen-settings-font-size-small);
+}
+.aki-customize-lede {
+  margin: 0;
+  color: var(--zen-settings-muted-color);
+  font-size: var(--zen-settings-font-size-small);
+}
+/* Reset (per-dial) and Reset all: text buttons in the accent, >=32 px tall. */
+.aki-customize-reset,
+.aki-customize-reset-all {
+  min-height: 32px;
+  padding: 0 var(--zen-space-2);
+  border: 0;
+  background: none;
+  border-radius: var(--zen-border-radius-6);
+  color: AccentColor;
+  font: inherit;
+  cursor: pointer;
+}
+.aki-customize-reset:hover,
+.aki-customize-reset-all:hover {
+  background: var(--zen-settings-hover-background);
+}
+.aki-customize-reset:focus-visible,
+.aki-customize-reset-all:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 1px;
+}
+/* The slot is reserved; the button only shows when the dial is edited. */
+.aki-customize-reset {
+  visibility: hidden;
+}
+.aki-customize-reset.is-shown {
+  visibility: visible;
+}
+
+/* Preset cards. */
+.aki-customize-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--zen-space-4);
+}
+.aki-customize-preset {
+  display: grid;
+  gap: var(--zen-space-2);
+  align-content: start;
+  padding: var(--zen-space-4);
+  border: 1px solid var(--zen-settings-separator-color);
+  border-radius: var(--zen-border-radius-10);
+  background: var(--zen-settings-button-background);
+  color: var(--zen-settings-text-color);
+  text-align: start;
+  cursor: pointer;
+}
+.aki-customize-preset:hover {
+  background: var(--zen-settings-button-background-hover);
+}
+.aki-customize-preset.on {
+  box-shadow: 0 0 0 2px var(--zen-settings-text-color);
+}
+.aki-customize-preset:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+.aki-customize-preset b {
+  font-weight: var(--font-weight-semibold);
+}
+.aki-customize-preset span {
+  color: var(--zen-settings-muted-color);
+  font-size: var(--zen-settings-font-size-small);
+}
+/* Token-drawn thumbnails: a rail bar + a content block, varied per preset so
+   they never go stale against the theme. */
+.aki-customize-thumb {
+  position: relative;
+  display: block;
+  height: 48px;
+  border-radius: var(--zen-border-radius-8);
+  background: var(--zen-settings-background);
+  border: 1px solid var(--zen-settings-separator-color);
+  overflow: hidden;
+}
+.aki-customize-thumb::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 10px;
+  background: var(--zen-settings-separator-color);
+}
+.aki-customize-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 6px 6px 6px 16px;
+  border-radius: 5px;
+  background: var(--zen-settings-button-background);
+  border: 1px solid var(--zen-settings-separator-color);
+}
+.aki-customize-thumb-focus::before { width: 6px; }
+.aki-customize-thumb-roomy::before { width: 22px; }
+.aki-customize-thumb-high-contrast::after { border-radius: 2px; }
+
+/* Dial groups and rows. */
+.aki-customize-group h5 {
+  margin: 0 0 var(--zen-space-2);
+  font-size: var(--zen-settings-font-size-small);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--zen-settings-muted-color);
+}
+.aki-customize-dial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--zen-space-4);
+  min-height: 56px;
+  padding: var(--zen-space-2) 0;
+  border-top: 1px solid var(--zen-settings-separator-color);
+}
+.aki-customize-dial-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.aki-customize-dial-text b {
+  font-weight: var(--font-weight-semibold);
+  color: var(--zen-settings-text-color);
+}
+.aki-customize-dial-text span {
+  color: var(--zen-settings-muted-color);
+  font-size: var(--zen-settings-font-size-small);
+}
+.aki-customize-dial-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--zen-space-3);
+  flex: none;
+}
+
+/* Segmented control: the whole 32 px segment is the target. */
+.aki-customize-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--zen-border-radius-8);
+  background: var(--zen-settings-button-background);
+}
+.aki-customize-seg span {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 0 var(--zen-space-3);
+  border-radius: var(--zen-border-radius-6);
+  color: var(--zen-settings-muted-color);
+  font-size: var(--zen-settings-font-size-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aki-customize-seg span.on {
+  background: var(--zen-settings-background);
+  color: var(--zen-settings-text-color);
+  box-shadow: 0 0 0 1px var(--zen-settings-separator-color);
+}
+.aki-customize-seg span:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 1px;
+}
+
+/* Accent swatches. */
+.aki-customize-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--zen-space-2);
+  max-width: 260px;
+}
+.aki-customize-swatch {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 44px;
+  padding: var(--zen-space-2);
+  border: 1px solid var(--zen-settings-separator-color);
+  border-radius: var(--zen-border-radius-8);
+  background: var(--zen-settings-button-background);
+  color: var(--zen-settings-text-color);
+  cursor: pointer;
+}
+.aki-customize-swatch i {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--zen-border-radius-round);
+}
+.aki-customize-swatch b {
+  font-weight: normal;
+  font-size: var(--zen-settings-font-size-small);
+}
+.aki-customize-swatch.on {
+  box-shadow: 0 0 0 2px var(--zen-settings-text-color);
+}
+.aki-customize-swatch:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 1px;
+}

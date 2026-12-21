@@ -2,8 +2,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+# Aki default: the Violet fill, so the Quiet preset (the shipped default) reads
+# 0 edited on a fresh profile and Aki links/focus stay coherent with v1.2.
 - name: zen.theme.accent-color
-  value: "AccentColor"
+  value: "#8d7bff"
 
 - name: zen.theme.content-element-separation
   value: 8
@@ -26,8 +28,10 @@
   mirror: once
   type: static
 
+# Aki default: off, so the Quiet preset (Blur off) reads 0 edited on a fresh
+# profile and the default is "one blur max, off" per the v2 north star.
 - name: zen.theme.acrylic-sidebar
-  value: "@IS_TWILIGHT@"
+  value: false
   cpptype: bool
   mirror: once
   type: static
@@ -54,6 +58,7 @@
 # ==== Mark: border radius ====
 
 # -1 will use platform-native values
-# Set to a positive value to override with a custom radius
+# Aki default: 10 px ("Soft"), so the Quiet preset reads 0 edited on a fresh
+# profile. Set to another positive value for a custom radius.
 - name: zen.theme.border-radius
-  value: -1
+  value: 10
