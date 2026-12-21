@@ -5,8 +5,6 @@
  "anim-noncompositor|src/aki/design/aki-polish.css|transition on background-color, ease), filter, ease) | transition:\n        background-color 180ms var(--aki-spring, ease),",
  "anim-noncompositor|src/aki/media/aki-media.css|@keyframes aki-wave-bounce animates height",
  "anim-noncompositor|src/aki/newtab/aki-live-widgets.css|transition on stroke-dashoffset | transition: stroke-dashoffset 1s linear",
- "anim-noncompositor|src/aki/newtab/aki-live-widgets.css|transition on width | transition: width 1s linear",
- "anim-noncompositor|src/aki/v2/aki-looks.css|transition on background-image | transition: background-image var(--aki-dur-3) ease",
  "anim-noncompositor|src/aki/v2/aki-v2.css|transition on ease) | transition: opacity var(--aki-dur-2, 180ms) ease, transform var(--aki-",
  "anim-noncompositor|src/aki/window-controls/aki-window-controls.css|transition on background-color | transition: background-color 60ms ease",
  "infinite-animation|src/aki/design/aki-design.css|animation: aki-splash-drift 48s ease-in-out infinite alternate;",
