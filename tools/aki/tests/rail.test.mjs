@@ -336,6 +336,7 @@ function foldRig({ rail = true, fold = 0, narrow = true, zenExpanded = true } = 
     folded: () => mainWindow.hasAttribute("aki-rail-folded"),
     zenExpanded: () => prefs["zen.view.sidebar-expanded"],
     choice: () => prefs["aki.v2.rail.fold"],
+    watched: name => watchers.some(w => w[0] === name),
     toggleAria: () => nodes.get(TOGGLE_ID)?.getAttribute("aria-expanded"),
     click: () => nodes.get(TOGGLE_ID)?.click?.(),
     resize(isNarrow) {
@@ -375,6 +376,23 @@ test("the toggle flips the fold, remembers it, and updates aria", () => {
   r.click();
   assert.equal(r.choice(), 1, "remembers folded");
   assert.equal(r.folded(), true);
+});
+
+test("the fold choice is per-window: the fold pref is not observed (F2)", () => {
+  const r = foldRig({ fold: 0, narrow: true });
+  // Observing aki.v2.rail.fold is what folded every open window at once; the
+  // choice is now kept per-window and the pref only seeds new windows.
+  assert.equal(r.watched("aki.v2.rail.fold"), false, "fold pref must not be observed");
+  // The rail-enable pref is still observed — it has to react live.
+  assert.equal(r.watched("aki.v2.rail"), true);
+});
+
+test("a manual choice survives breakpoint changes without re-reading the pref", () => {
+  const r = foldRig({ fold: 0, narrow: true }); // auto, starts folded
+  r.click(); // manual -> expanded (2), per this window
+  assert.equal(r.folded(), false);
+  r.resize(true); // a narrow resize must not re-fold a window set to expanded
+  assert.equal(r.folded(), false, "the per-window manual choice holds");
 });
 
 test("the rail holds Zen expanded while on, and folds nothing while off", () => {
