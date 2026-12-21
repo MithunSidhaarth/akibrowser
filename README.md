@@ -83,7 +83,7 @@ Status is stated honestly, with three levels:
 | Rebrand user-visible text, docs and CI to AkiBrowser | Done |
 | Rename build identity: binary `aki`, app id `aki`, profile `~/.aki`, vendor, Flatpak id | Done |
 | Update URLs point away from Zen (`.invalid` host + release links) | Done |
-| Aki "Dawn arc" icons and logo | Done |
+| Aki "a" mark and wordmark (icons and logo) | Done |
 | Rename internal code names (`src/zen`, `zen.*` prefs, `Zen*` classes) | Not planned (kept for upstream merges) |
 | Windows installer builds on CI under the Aki name (release, en-US, ~108 MB) | Done |
 | Verified Windows/Linux builds run correctly under the Aki name (click-through QA) | Planned |
@@ -119,7 +119,7 @@ This is a design idea, not a feature. None of it is implemented.
 
 - **Engine:** Gecko, the Firefox engine, downloaded and built by [Surfer](https://github.com/zen-browser/surfer), the tool Zen uses to manage a Firefox fork.
 - **This repository does not contain Firefox itself.** It holds the patches, branding, preferences, locale files and scripts that Surfer applies on top of a downloaded Firefox source tree.
-- **Changes versus upstream Zen, so far:** all user-visible branding (window and About names, locale strings, installer and desktop entry), the build identity (binary name, app id, profile folder, vendor, distribution id, Flatpak id), update and release-notes URLs (pointed at a non-resolving `.invalid` host and this repo), the "Dawn arc" icons and logo, and CI (renamed, with Zen's scheduled jobs paused and its publish jobs repo-gated off). Internal code names (`src/zen`, `zen.*` preferences, `Zen*` JavaScript classes) are deliberately kept so fixes from upstream Zen still merge cleanly.
+- **Changes versus upstream Zen, so far:** all user-visible branding (window and About names, locale strings, installer and desktop entry), the build identity (binary name, app id, profile folder, vendor, distribution id, Flatpak id), update and release-notes URLs (pointed at a non-resolving `.invalid` host and this repo), the Aki "a" mark and wordmark (icons and logo), and CI (renamed, with Zen's scheduled jobs paused and its publish jobs repo-gated off). Internal code names (`src/zen`, `zen.*` preferences, `Zen*` JavaScript classes) are deliberately kept so fixes from upstream Zen still merge cleanly.
 - **New Aki features in the repository** (all **Built\***, i.e. they compile and package but are not yet click-through verified — see the Roadmap and [docs/aki-features.md](docs/aki-features.md)): strict privacy defaults and tab auto-unload; a 9-theme start page with a Settings picker; the "Sleep Saver" resting-tab experience; design-distinction touches (dawn time-of-day accent, floating content canvas, tinted space pills, one spring-motion curve); Mac-style window controls; and Chrome-extension compatibility tooling plus an "Add from Chrome Web Store" install flow ([docs/chrome-extensions.md](docs/chrome-extensions.md)). Beyond these, the browser's behaviour is still upstream Zen.
 
 ## Build and run

@@ -106,7 +106,7 @@ chrome CSS/JS only take effect in a build. Check each in a running build:
 
 **Branding / identity**
 - [ ] App runs as **Aki** (binary `aki.exe` — confirmed present in the build log).
-- [ ] Dawn-arc icon shows on the app, taskbar, and **the installer.exe wrapper**
+- [ ] Aki "a" mark icon shows on the app, taskbar, and **the installer.exe wrapper**
       (the SFX stub icon is swapped via rcedit in `windows-installer.yml`; the
       earlier "installer icon wrong" report should now be fixed — verify).
 - [ ] No "Zen"/Firefox trademark names surface in UI; "Based on Zen Browser"
