@@ -44,6 +44,7 @@
         content/browser/aki/aki-v2.css                                                      (../../aki/v2/aki-v2.css)
 # Aki Settings helpers (src/aki/settings).
         content/browser/aki/aki-policy-banner-logic.mjs                                     (../../aki/settings/aki-policy-banner-logic.mjs)
+        content/browser/aki/aki-prefs-banner.js                                             (../../aki/settings/aki-prefs-banner.js)
         content/browser/aki/aki-looks.css                                                   (../../aki/v2/aki-looks.css)
         content/browser/aki/aki-shield.css                                                  (../../aki/v2/aki-shield.css)
         content/browser/aki/aki-rail.css                                                    (../../aki/v2/aki-rail.css)
