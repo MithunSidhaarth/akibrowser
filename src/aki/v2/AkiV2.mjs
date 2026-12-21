@@ -24,6 +24,7 @@ import { initSpaces } from "chrome://browser/content/aki/aki-spaces-plus.mjs";
 import { initTools } from "chrome://browser/content/aki/aki-tools.mjs";
 import { initLooks } from "chrome://browser/content/aki/aki-looks.mjs";
 import { initShield } from "chrome://browser/content/aki/aki-shield.mjs";
+import { initRail } from "chrome://browser/content/aki/aki-rail.mjs";
 
 function makeBus() {
   const handlers = new Map();
@@ -80,6 +81,7 @@ async function start() {
     ["spaces", () => initSpaces(U, bus, ctx)],
     ["tools", () => initTools(U, bus, ctx)],
     ["shield", () => initShield(U, bus)],
+    ["rail", () => initRail(U)],
   ];
   for (const [name, fn] of steps) {
     try {
