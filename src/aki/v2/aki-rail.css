@@ -111,17 +111,20 @@
     /* Stack the spaces vertically ourselves: Zen is held expanded, so its own
        collapsed vertical stacking doesn't apply. The highlight below rides on
        a 36px pitch, so this must be a column. position:relative anchors it. */
+    /* !important: clean-sidebar sets display:grid !important on this button
+       while expanded (aki-sidebar.css), and we hold Zen expanded, so the
+       folded column must out-rank it or the spaces overlap at 56px. */
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px; /* 32px cells on a 36px pitch */
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important; /* 32px cells on a 36px pitch */
 
     & toolbarbutton {
       z-index: 1; /* paint the icons above the highlight */
-      width: 32px;
-      max-width: 32px;
-      height: 32px;
+      width: 32px !important;
+      max-width: 32px !important;
+      height: 32px !important;
     }
 
     /* One highlight for the active space. It moves; the cells stay put.
