@@ -385,7 +385,7 @@ SURF.dark = "#17151c";
 const textFor = (c, t) => { let x = c, p = 0; const to = t === "light" ? "#000000" : "#ffffff"; while (cr(x, SURF[t]) < 4.5 && p < 1) { p += .02; x = mix(c, to, p); } return { x, r: cr(x, SURF[t]), moved: p > 0 }; };
 const ACC = [["Coral", "#ff9e7a"], ["Pink", "#ff7eb0"], ["Violet", "#8d7bff"], ["Cyan", "#59d0ff"], ["Moss", "#6aa07a"], ["Graphite", "#4a4553"]];
 const accRows = ACC.map(([n, c]) => { const l = textFor(c, "light"), d = textFor(c, "dark"); const fillInk = cr(c, "#17131f"), fillWhite = cr(c, "#ffffff"); const lab = fillInk >= fillWhite ? "ink" : "white"; return { n, c, l, d, lab, fr: Math.max(fillInk, fillWhite) }; });
-const swatch = (t) => accRows.map((a, i) => `<span class="cs${i === 0 ? " on" : ""}" title="${a[t === "light" ? "l" : "d"].r.toFixed(1)}:1"><i style="background:${a.c}"></i><b>${a.n}</b></span>`).join("");
+const swatch = (t) => accRows.map((a, i) => `<span class="cs${i === 2 ? " on" : ""}" title="${a[t === "light" ? "l" : "d"].r.toFixed(1)}:1"><i style="background:${a.c}"></i><b>${a.n}</b></span>`).join("");
 const seg = (items, on) => `<div class="cg" role="radiogroup">${items.map((x, i) => `<span role="radio" aria-checked="${i === on}" class="${i === on ? "on" : ""}">${x}</span>`).join("")}</div>`;
 const dial = (name, desc, ctl, changed = false) => `<div class="cd"><div class="cdt"><b>${name}</b><span>${desc}</span></div><div class="cdc">${ctl}<button class="cr" style="visibility:${changed ? "visible" : "hidden"}" ${changed ? "" : 'tabindex="-1" aria-hidden="true"'}>Reset</button></div></div>`;
 const thumb = (k) => `<span class="th th${k}"><i></i><b></b></span>`;
@@ -427,7 +427,7 @@ ${table(["", "Quiet (default)", "Focus", "Roomy", "High contrast"], [
   ["Compact mode", "Off", "On", "Off", "Off"],
   ["Corners", "Soft (10)", "Soft (10)", "Round (14)", "Sharp (6)"],
   ["Blur", "Off", "Off", "Off", "Off"],
-  ["Accent", "Coral", "Graphite", "Coral", "Graphite (ink)"],
+  ["Accent", "Violet", "Graphite", "Violet", "Graphite (ink)"],
   ["Text size", "100%", "100%", "110%", "125%"],
 ], ["16%", "22%", "20%", "20%", "22%"])}
 
@@ -455,7 +455,14 @@ ${list([
 ${needs([
   "Every pref named in <code>research/v2/customization.md</code> behaves as stated on Aki's tree; several are Zen-flagged experimental.",
   "Density and corner dials driving the rail and sidebar tokens at all three text sizes.",
-  "Live apply without a restart for each dial.",
+  "Live apply without a restart for each dial. (The Blur dial writes <code>acrylic-*</code>, which apply at startup today, so it likely needs a restart until that changes.)",
+  "<b>The Accent dial must drive links and the focus ring.</b> Today it only sets Zen's primary colour; the Aki link/focus tokens stay violet regardless. Wire the dial to a contrast-clamped Aki accent-text token (the adjusted per-surface value in the table) so the \u201ccontrast is checked for you\u201d promise is actually true, and use that token for the Reset text \u2014 never the system <code>AccentColor</code>, which can fail AA.",
+  "<b>Fresh profile must read as Quiet with nothing edited.</b> Seed the Quiet defaults (accent \u2192 violet, corners, compact off) so a new user doesn't open Appearance to \u201cedited: 3\u201d with dials unselected.",
 ])}
-${honesty(["The accent ratios are calculated from the token values on this page; they have not been checked on a rendered browser.", "Preset contents are proposals; the Researcher's dial list is the source for which prefs exist."])}`, BASE + CUS_CSS));
+${honesty([
+  "The accent ratios are calculated from the token values on this page; they have not been checked on a rendered browser.",
+  "The default accent is <b>Violet</b>, to match v1.2's shipped links and focus ring; it was shown as Coral in an earlier draft.",
+  "\u201cContrast is checked for you\u201d is the target: it needs the Accent dial wired to the clamped token (see the build list). It is not true in the current build.",
+  "Preset contents are proposals; the Researcher's dial list is the source for which prefs exist.",
+])}`, BASE + CUS_CSS));
 console.log("written v2-rail, v2-moments, v2-customize");
