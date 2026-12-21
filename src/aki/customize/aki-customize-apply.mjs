@@ -55,14 +55,14 @@ export function writesFor(dialId, optionId) {
     ];
   }
   if (d.id === "sidebar") {
-    // aki.sidebar.mode is the source of truth; keep the Zen bool in step
-    // (expanded only when the mode is "expanded"; auto + rail are not).
+    // zen.view.sidebar-expanded is the real state; mirror it to aki.sidebar.mode
+    // so a future "Auto" has a home. Expanded => true, Rail => false.
     return [
       { pref: d.pref, value: o.id },
       { pref: d.also[0], value: o.id === "expanded" },
     ];
   }
-  // single-pref enum carrying `value` (theme/density/corners/textSize)
+  // single-pref enum carrying `value` (theme / corners)
   return [{ pref: d.pref, value: "value" in o ? o.value : o.id }];
 }
 
@@ -155,8 +155,9 @@ export function optionFromPrefs(dialId, get) {
     return o ? o.id : null;
   }
   if (d.id === "sidebar") {
-    const o = d.options.find(x => x.id === get(d.pref));
-    return o ? o.id : null;
+    // Read the live Zen state, not the aki.sidebar.mode mirror, so a direct
+    // Zen sidebar toggle (expand/collapse) isn't shown stale here. #13
+    return get(d.also[0]) ? "expanded" : "rail";
   }
   const val = get(d.pref);
   const o = d.options.find(x => ("value" in x ? x.value : x.id) === val);

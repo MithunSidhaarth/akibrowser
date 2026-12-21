@@ -18,19 +18,21 @@
  * dialog, compositor-only motion, no timers).
  *
  * VERIFIED here: every pref a dial touches is declared in prefs/zen/*.yaml
- * (aki.density / aki.sidebar.mode / aki.ui-text-scale are new, shipped by this
- * change). UNVERIFIED until a build: each pref's runtime effect, the enum
- * value semantics (theme scheme ints are proposed), the accent contrast clamp,
- * and live-apply.
+ * (aki.sidebar.mode is new, shipped by this change). The Density and
+ * Interface-text-size dials are withheld until something reads aki.density /
+ * aki.ui-text-scale. UNVERIFIED until a build: each pref's runtime effect, the
+ * enum value semantics (theme scheme ints are proposed), the accent contrast
+ * clamp, and live-apply.
  */
 
-export const GROUPS = ["look", "layout", "window", "text"];
+// "text" is withheld with the Interface-text-size dial until a consumer reads
+// aki.ui-text-scale; shipping a dial that does nothing fails the honesty bar.
+export const GROUPS = ["look", "layout", "window"];
 
 export const GROUP_LABELS = {
   look: "Look",
   layout: "Layout",
   window: "Window",
-  text: "Text",
 };
 
 // Six accents, pre-clamped to AA by the Designer (ratios computed against the
@@ -68,20 +70,14 @@ export const DIALS = [
     // options are ACCENTS; the stored value is the accent `fill`.
   },
   {
+    // Rail vs Expanded is just zen.view.sidebar-expanded; aki.sidebar.mode
+    // carries the same so a future "Auto" (responsive, build-only) has a home.
+    // "Auto" is withheld until it actually folds to the rail.
     id: "sidebar", group: "layout", kind: "enum", pref: "aki.sidebar.mode",
     also: ["zen.view.sidebar-expanded"],
     options: [
-      { id: "auto", label: "Auto" }, // responsive: folds to the rail under 1440 px (new, build-only)
       { id: "rail", label: "Rail" },
       { id: "expanded", label: "Expanded" },
-    ],
-  },
-  {
-    id: "density", group: "layout", kind: "enum", pref: "aki.density",
-    options: [
-      { id: "compact", label: "Compact", row: 32 },
-      { id: "comfortable", label: "Comfortable", row: 40 },
-      { id: "roomy", label: "Roomy", row: 48 },
     ],
   },
   {
@@ -109,28 +105,26 @@ export const DIALS = [
     ],
   },
   {
+    // One blur, not two: the dial owns the sidebar acrylic only. The urlbar
+    // acrylic is left to its own default (off), so "On" is never two blurs.
     id: "blur", group: "window", kind: "bool",
-    pref: "zen.theme.acrylic-sidebar", also: ["zen.theme.acrylic-urlbar"],
-  },
-  {
-    id: "textSize", group: "text", kind: "enum", pref: "aki.ui-text-scale",
-    options: [
-      { id: "100", label: "100%", value: 100 },
-      { id: "110", label: "110%", value: 110 },
-      { id: "125", label: "125%", value: 125 },
-    ],
+    pref: "zen.theme.acrylic-sidebar",
   },
 ];
 
 // The four presets, from v2-customize.html "What each preset sets". Each sets
-// eight dials; Window dots is independent and never set by a preset. "Reset
-// all" returns to Quiet. High contrast forces colours and ignores the accent
-// at render time (build-only), though it still records graphite.
+// six dials; Window dots is independent and never set by a preset. "Reset all"
+// returns to Quiet. Default accent is Violet (#8d7bff) — it matches v1.2's
+// violet links/focus, where Coral would make Zen's primary coral while Aki
+// links stayed violet (incoherent). Quiet's values equal the shipped defaults
+// so a fresh profile reads 0 edited (see prefs/zen/aki-customize-defaults).
+// High contrast forces colours at render time (build-only); it records
+// graphite, the highest-contrast accent.
 export const PRESETS = {
-  quiet: { theme: "system", sidebar: "auto", density: "comfortable", compact: false, corners: "soft", blur: false, accent: "coral", textSize: "100" },
-  focus: { theme: "system", sidebar: "rail", density: "compact", compact: true, corners: "soft", blur: false, accent: "graphite", textSize: "100" },
-  roomy: { theme: "system", sidebar: "expanded", density: "roomy", compact: false, corners: "round", blur: false, accent: "coral", textSize: "110" },
-  "high-contrast": { theme: "system", sidebar: "expanded", density: "comfortable", compact: false, corners: "sharp", blur: false, accent: "graphite", textSize: "125" },
+  quiet: { theme: "system", sidebar: "expanded", compact: false, corners: "soft", blur: false, accent: "violet" },
+  focus: { theme: "system", sidebar: "rail", compact: true, corners: "soft", blur: false, accent: "graphite" },
+  roomy: { theme: "system", sidebar: "expanded", compact: false, corners: "round", blur: false, accent: "violet" },
+  "high-contrast": { theme: "system", sidebar: "expanded", compact: false, corners: "sharp", blur: false, accent: "graphite" },
 };
 
 export const PRESET_IDS = Object.keys(PRESETS);

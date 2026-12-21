@@ -30,8 +30,8 @@ test("enum with a value writes the backing pref", () => {
   assert.deepEqual(writesFor("corners", "soft"), [
     { pref: "zen.theme.border-radius", value: 10 },
   ]);
-  assert.deepEqual(writesFor("textSize", "125"), [
-    { pref: "aki.ui-text-scale", value: 125 },
+  assert.deepEqual(writesFor("corners", "round"), [
+    { pref: "zen.theme.border-radius", value: 14 },
   ]);
 });
 
@@ -41,14 +41,17 @@ test("swatch writes the accent fill hex", () => {
   ]);
 });
 
-test("bool writes primary + sibling prefs together", () => {
+test("bool compact writes both hide prefs; blur writes one (one blur max)", () => {
   assert.deepEqual(writesFor("compact", true), [
     { pref: "zen.view.compact.hide-tabbar", value: true },
     { pref: "zen.view.compact.hide-toolbar", value: true },
   ]);
+  // Blur owns the sidebar acrylic ONLY — never a second urlbar blur.
+  assert.deepEqual(writesFor("blur", true), [
+    { pref: "zen.theme.acrylic-sidebar", value: true },
+  ]);
   assert.deepEqual(writesFor("blur", false), [
     { pref: "zen.theme.acrylic-sidebar", value: false },
-    { pref: "zen.theme.acrylic-urlbar", value: false },
   ]);
 });
 
@@ -76,10 +79,6 @@ test("sidebar keeps the Zen expanded bool in step", () => {
     { pref: "aki.sidebar.mode", value: "rail" },
     { pref: "zen.view.sidebar-expanded", value: false },
   ]);
-  assert.deepEqual(writesFor("sidebar", "auto"), [
-    { pref: "aki.sidebar.mode", value: "auto" },
-    { pref: "zen.view.sidebar-expanded", value: false },
-  ]);
 });
 
 test("unknown dial/option throw (no silent no-op write)", () => {
@@ -88,20 +87,22 @@ test("unknown dial/option throw (no silent no-op write)", () => {
   assert.throws(() => writesFor("accent", "amber"));
 });
 
-test("presetWrites expands Quiet to its eight dials, never windowDots", () => {
+test("presetWrites expands Quiet to its six dials, never windowDots", () => {
   const writes = presetWrites("quiet");
   const prefs = writes.map(w => w.pref);
-  // 8 dials; compact/blur/sidebar each add a sibling pref -> 11 writes.
-  assert.equal(writes.length, 11);
+  // 6 dials; compact adds a sibling and sidebar adds a sibling -> 8 writes
+  // (blur is one pref now). theme/accent/corners are one each.
+  assert.equal(writes.length, 8);
   assert.ok(!prefs.includes("zen.view.hide-window-controls"), "no windowDots");
   assert.ok(prefs.includes("zen.theme.accent-color"));
-  assert.ok(prefs.includes("aki.density"));
+  assert.ok(!prefs.includes("aki.density"), "density dial is withheld");
+  assert.ok(!prefs.includes("zen.theme.acrylic-urlbar"), "blur is one pref");
 });
 
 test("reset: per-dial returns the active preset's value; reset-all is Quiet", () => {
-  // In Focus, density resets to compact.
-  assert.deepEqual(resetWrites("focus", "density"), [
-    { pref: "aki.density", value: "compact" },
+  // In Focus, accent resets to graphite.
+  assert.deepEqual(resetWrites("focus", "accent"), [
+    { pref: "zen.theme.accent-color", value: "#4a4553" },
   ]);
   // windowDots is not in any preset -> no reset writes.
   assert.deepEqual(resetWrites("focus", "windowDots"), []);
@@ -131,8 +132,19 @@ test("optionFromPrefs is the inverse of writesFor", () => {
   assert.equal(choose("compact", true), true);
   assert.equal(choose("blur", false), false);
   assert.equal(choose("windowDots", "left"), "left");
-  assert.equal(choose("sidebar", "auto"), "auto");
-  assert.equal(choose("textSize", "125"), "125");
+  // Sidebar reads the live Zen bool (zen.view.sidebar-expanded), not the mirror.
+  assert.equal(choose("sidebar", "expanded"), "expanded");
+  assert.equal(choose("sidebar", "rail"), "rail");
+});
+
+test("sidebar reflects a direct Zen toggle, not the stale aki mirror (#13)", () => {
+  // Mirror says "expanded" but the real Zen bool was flipped to collapsed:
+  // the dial must follow the Zen bool.
+  const store = new Map([
+    ["aki.sidebar.mode", "expanded"],
+    ["zen.view.sidebar-expanded", false],
+  ]);
+  assert.equal(optionFromPrefs("sidebar", p => store.get(p)), "rail");
 });
 
 test("optionFromPrefs returns null for a custom/unmatched accent", () => {
@@ -140,12 +152,12 @@ test("optionFromPrefs returns null for a custom/unmatched accent", () => {
 });
 
 test("editedDials/countEdited compare current against the active preset", () => {
-  // Start from Focus; user switched density to roomy and accent to pink.
+  // Start from Focus; user switched accent to pink and corners to round.
   const current = {
-    theme: "system", accent: "pink", sidebar: "rail", density: "roomy",
-    compact: true, corners: "soft", blur: false, textSize: "100",
+    theme: "system", accent: "pink", sidebar: "rail",
+    compact: true, corners: "round", blur: false,
   };
-  assert.deepEqual(editedDials("focus", current).sort(), ["accent", "density"]);
+  assert.deepEqual(editedDials("focus", current).sort(), ["accent", "corners"]);
   assert.equal(countEdited("focus", current), 2);
   // windowDots differences are ignored (not part of the preset).
   assert.equal(countEdited("focus", { ...current, windowDots: "left" }), 2);

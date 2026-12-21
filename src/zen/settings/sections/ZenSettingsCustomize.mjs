@@ -13,12 +13,11 @@
  * jump, motion is CSS compositor-only (see aki-customize.css), and the Dawn
  * accent is never used as a fill on the pane.
  *
- * STATUS: written; the pane and live apply are UNVERIFIED until a build. The
- * six dials on existing Zen prefs (theme/accent/compact/windowDots/corners/
- * blur) have consumers today; the three new prefs (aki.density,
- * aki.ui-text-scale, aki.sidebar.mode "auto") still need their token/behaviour
- * consumers — a separate follow-up — so those dials write a real pref but do
- * not yet change the window.
+ * STATUS: written; the pane and live apply are UNVERIFIED until a build. All
+ * seven dials (theme/accent/sidebar/compact/windowDots/corners/blur) write Zen
+ * prefs that have consumers today. Density, Interface-text-size and the
+ * Sidebar "Auto" mode are WITHHELD from the UI until their token/behaviour
+ * consumers land, so the pane never shows a dial that does nothing.
  */
 
 import {

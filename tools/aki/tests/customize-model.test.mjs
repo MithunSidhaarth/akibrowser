@@ -2,9 +2,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 // Guards the v2 customization data model against the Designer's spec
-// (v2-customize.html): 9 dials in 4 groups (Look/Layout/Window/Text), the
-// exact dial set, 4 presets with the authoritative values, 6 AA accents, and
-// that every pref a dial touches exists in prefs/zen/*.yaml (no dead prefs).
+// (v2-customize.html): 7 dials in 3 groups (Look/Layout/Window) — Density,
+// Interface-text-size and Sidebar "Auto" are withheld until a consumer reads
+// their prefs — the 4 presets with the authoritative values, 6 AA accents,
+// and that every pref a dial touches exists in prefs/zen/*.yaml (no dead prefs).
 // Runtime behaviour needs a build.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -18,24 +19,39 @@ import {
   ACCENTS,
   dial,
   dialPrefs,
+  optionIds,
   unknownDialsIn,
 } from "../../../src/aki/customize/aki-customize-model.mjs";
 
-test("nine dials in the four spec groups, in order", () => {
-  assert.deepEqual(GROUPS, ["look", "layout", "window", "text"]);
+test("seven dials in the three live groups, in order", () => {
+  assert.deepEqual(GROUPS, ["look", "layout", "window"]);
   assert.deepEqual(
     DIALS.map(d => d.id),
-    ["theme", "accent", "sidebar", "density", "compact", "windowDots", "corners", "blur", "textSize"]
+    ["theme", "accent", "sidebar", "compact", "windowDots", "corners", "blur"]
   );
   assert.deepEqual(
     DIALS.map(d => d.group),
-    ["look", "look", "layout", "layout", "layout", "window", "window", "window", "text"]
+    ["look", "look", "layout", "layout", "window", "window", "window"]
   );
 });
 
-test("the dropped dials are NOT present (toolbar, start-page)", () => {
+test("withheld + dropped dials are NOT present", () => {
+  // Withheld until their consumers land (honesty bar: no dial that does nothing).
+  assert.equal(dial("density"), undefined);
+  assert.equal(dial("textSize"), undefined);
+  // Never shipped.
   assert.equal(dial("toolbar"), undefined);
   assert.equal(dial("startTheme"), undefined);
+  // "text" group is gone with its only dial.
+  assert.ok(!GROUPS.includes("text"));
+});
+
+test("sidebar offers only Rail/Expanded — Auto is withheld", () => {
+  assert.deepEqual(optionIds(dial("sidebar")), ["rail", "expanded"]);
+});
+
+test("blur owns one pref only (one blur max, no urlbar acrylic)", () => {
+  assert.deepEqual(dialPrefs(dial("blur")), ["zen.theme.acrylic-sidebar"]);
 });
 
 test("four presets, default is quiet, each references only known dials", () => {
@@ -46,25 +62,26 @@ test("four presets, default is quiet, each references only known dials", () => {
   }
 });
 
-test("presets set the eight look/layout/window/text dials but never windowDots", () => {
-  const expected = ["theme", "accent", "sidebar", "density", "compact", "corners", "blur", "textSize"].sort();
+test("presets set the six look/layout/window dials but never windowDots", () => {
+  const expected = ["theme", "accent", "sidebar", "compact", "corners", "blur"].sort();
   for (const id of PRESET_IDS) {
     assert.deepEqual(Object.keys(PRESETS[id]).sort(), expected, id);
     assert.ok(!("windowDots" in PRESETS[id]), `${id} must not set windowDots`);
   }
 });
 
-test("preset values match the Designer's table", () => {
-  assert.equal(PRESETS.quiet.density, "comfortable");
-  assert.equal(PRESETS.focus.density, "compact");
-  assert.equal(PRESETS.roomy.density, "roomy");
+test("preset values match the Designer's table (default accent is violet)", () => {
+  assert.equal(PRESETS.quiet.sidebar, "expanded");
+  assert.equal(PRESETS.focus.sidebar, "rail");
   assert.equal(PRESETS.focus.compact, true);
   assert.equal(PRESETS.quiet.compact, false);
   assert.equal(PRESETS["high-contrast"].corners, "sharp");
   assert.equal(PRESETS.roomy.corners, "round");
+  // Default accent is Violet, not Coral (coherent with v1.2 violet links/focus).
+  assert.equal(PRESETS.quiet.accent, "violet");
+  assert.equal(PRESETS.roomy.accent, "violet");
   assert.equal(PRESETS.focus.accent, "graphite");
-  assert.equal(PRESETS.quiet.accent, "coral");
-  assert.equal(PRESETS["high-contrast"].textSize, "125");
+  assert.equal(PRESETS["high-contrast"].accent, "graphite");
   // Blur is off in every preset (north star: one blur max, default off).
   for (const id of PRESET_IDS) {
     assert.equal(PRESETS[id].blur, false, id);
@@ -83,10 +100,10 @@ test("six AA accents, graphite not amber, each with clamped text + ratios", () =
   }
 });
 
-test("every enum dial offers exactly three options; bools none", () => {
+test("enum dials offer two or three options; bools none", () => {
   for (const d of DIALS) {
     if (d.kind === "enum") {
-      assert.equal(d.options.length, 3, `${d.id} options`);
+      assert.ok(d.options.length >= 2 && d.options.length <= 3, `${d.id} options`);
     }
     if (d.kind === "bool") {
       assert.ok(!d.options, `${d.id} is a toggle, no options`);
