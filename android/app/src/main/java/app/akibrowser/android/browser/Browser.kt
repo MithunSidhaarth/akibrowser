@@ -127,6 +127,7 @@ class Browser(private val app: AkiApp) {
         app.adBlocker.gate.whenOpen { if (tab in tabs) tab.session.loadUri(url) }
         if (target != space && !private) toast = "Opened in $target"
         app.handoff.tabsChanged()
+        snapshot()
         return tab
     }
 
@@ -248,9 +249,45 @@ class Browser(private val app: AkiApp) {
         if (current == tab) select(null)
         closeLater(tab.session)
         app.handoff.tabsChanged()
+        snapshot()
     }
 
     fun closeAll(space: String) { tabsIn(space).forEach { close(it) } }
+
+    // ---------- session restore (URL-level) ----------
+    // Device-only: these touch GeckoSessions, so they're unverified here.
+
+    /**
+     * Saves the open non-private tabs so the next cold start can reopen them.
+     * Writes only when the list actually changed, so repeated navigation events
+     * (redirects, same-page updates) don't keep hitting disk.
+     */
+    fun snapshot() {
+        val s = SessionSnapshot.encode(tabs.filter { !it.private }.map { TabRef(it.url, it.space) })
+        if (s != store.savedTabs) store.setSavedTabs(s)
+    }
+
+    /**
+     * Reopens the tabs from the last run, once, at startup. Private tabs were
+     * never saved, so they never come back. Leaves the user on the home page in
+     * the space they left in; the pages load through the ad-block gate like any
+     * other. ponytail: URL-level only — scroll/form/history is the later
+     * GeckoSession.SessionState upgrade.
+     */
+    fun restore() {
+        try {
+            val saved = SessionSnapshot.decode(store.savedTabs)
+            if (saved.isEmpty()) return
+            val wasIn = store.currentSpace
+            saved.forEach { open(it.url, it.space) }
+            store.setSpace(wasIn)
+            select(null)
+        } catch (t: Throwable) {
+            // A corrupt or hostile saved list must never crash startup into a
+            // loop. Clear it and carry on with no restored tabs.
+            store.setSavedTabs("")
+        }
+    }
 
     /** Leaves the open page and shows the home page; the tab stays open. */
     fun goHome() = select(null)
@@ -451,6 +488,7 @@ class Browser(private val app: AkiApp) {
             override fun onLocationChange(session: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
                 tab.url = url ?: ""
                 app.handoff.tabsChanged()
+                snapshot()
             }
             override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) { tab.canGoBack = canGoBack }
             override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) { tab.canGoForward = canGoForward }
