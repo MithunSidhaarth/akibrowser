@@ -45,6 +45,8 @@ class Tab(val id: Long, val space: String, val private: Boolean, session: GeckoS
     var canGoBack by mutableStateOf(false)
     var canGoForward by mutableStateOf(false)
     var lastUsed = System.currentTimeMillis()
+    /** A restored tab that hasn't loaded yet: its page loads on first switch-to. Null once loaded. */
+    var pendingUrl: String? = null
     /** Hosts the tracker shield blocked on the current page, newest last. */
     val blocked = mutableStateListOf<String>()
     val host: String get() = hostOf(url)
@@ -241,7 +243,16 @@ class Browser(private val app: AkiApp) {
     fun select(tab: Tab?) {
         current?.session?.setActive(false)
         current = tab
-        tab?.let { it.lastUsed = System.currentTimeMillis(); it.session.setActive(true) }
+        if (tab != null) {
+            tab.lastUsed = System.currentTimeMillis()
+            tab.session.setActive(true)
+            // A restored tab loads its page the first time it's opened, not at startup.
+            val pending = tab.pendingUrl
+            if (pending != null) {
+                tab.pendingUrl = null
+                app.adBlocker.gate.whenOpen { if (tab in tabs) tab.session.loadUri(pending) }
+            }
+        }
     }
 
     fun close(tab: Tab) {
@@ -268,20 +279,28 @@ class Browser(private val app: AkiApp) {
     }
 
     /**
-     * Reopens the tabs from the last run, once, at startup. Private tabs were
-     * never saved, so they never come back. Leaves the user on the home page in
-     * the space they left in; the pages load through the ad-block gate like any
-     * other. ponytail: URL-level only — scroll/form/history is the later
-     * GeckoSession.SessionState upgrade.
+     * Rebuilds the tab list from the last run, once, at startup, without loading
+     * any page: each tab loads only when the user first switches to it. Private
+     * tabs were never saved, so they never come back. ponytail: URL-level only —
+     * scroll/form/history is the later GeckoSession.SessionState upgrade, and the
+     * empty sessions are created eagerly (lazy session creation if that matters).
      */
     fun restore() {
         try {
             val saved = SessionSnapshot.decode(store.savedTabs)
             if (saved.isEmpty()) return
-            val wasIn = store.currentSpace
-            saved.forEach { open(it.url, it.space) }
-            store.setSpace(wasIn)
-            select(null)
+            // Rebuild the tab list but load nothing: each tab's page loads only
+            // when the user first switches to it (select()). This keeps a restore
+            // of many tabs from spinning up dozens of live content processes.
+            saved.forEach { ref ->
+                val tab = Tab(nextId++, ref.space, false, newSession(ref.space, false))
+                tab.url = ref.url
+                tab.pendingUrl = ref.url
+                attach(tab)
+                tabs.add(tab)
+            }
+            app.handoff.tabsChanged()
+            // Stay on the home page; nothing is selected, so nothing loads yet.
         } catch (t: Throwable) {
             // A corrupt or hostile saved list must never crash startup into a
             // loop. Clear it and carry on with no restored tabs.
@@ -347,7 +366,7 @@ class Browser(private val app: AkiApp) {
      * reload there would cancel that load, and uBO now filters the rest of it.
      */
     fun reloadUnfiltered() {
-        val pages = tabs.filter { needsLateReload(it.url) }
+        val pages = tabs.filter { it.pendingUrl == null && needsLateReload(it.url) }
         pages.forEach { it.session.reload() }
         val peeked = peek?.takeIf { needsLateReload(it.url) }?.also { it.session.reload() }
         lateReloadNote(pages.size + (if (peeked != null) 1 else 0))?.let { toast = it }
@@ -358,7 +377,7 @@ class Browser(private val app: AkiApp) {
      * pages that loaded unfiltered until now, so the cleared warning is true.
      */
     fun reloadPrivateTabs() {
-        tabs.filter { needsPrivateRefilter(it.private, it.url) }.forEach { it.session.reload() }
+        tabs.filter { it.pendingUrl == null && needsPrivateRefilter(it.private, it.url) }.forEach { it.session.reload() }
     }
 
     // ---------- self-switching spaces ----------
