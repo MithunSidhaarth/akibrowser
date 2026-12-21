@@ -385,7 +385,7 @@ SURF.dark = "#17151c";
 const textFor = (c, t) => { let x = c, p = 0; const to = t === "light" ? "#000000" : "#ffffff"; while (cr(x, SURF[t]) < 4.5 && p < 1) { p += .02; x = mix(c, to, p); } return { x, r: cr(x, SURF[t]), moved: p > 0 }; };
 const ACC = [["Coral", "#ff9e7a"], ["Pink", "#ff7eb0"], ["Violet", "#8d7bff"], ["Cyan", "#59d0ff"], ["Moss", "#6aa07a"], ["Graphite", "#4a4553"]];
 const accRows = ACC.map(([n, c]) => { const l = textFor(c, "light"), d = textFor(c, "dark"); const fillInk = cr(c, "#17131f"), fillWhite = cr(c, "#ffffff"); const lab = fillInk >= fillWhite ? "ink" : "white"; return { n, c, l, d, lab, fr: Math.max(fillInk, fillWhite) }; });
-const swatch = (t) => accRows.map((a, i) => `<span class="cs${i === 2 ? " on" : ""}" title="${a[t === "light" ? "l" : "d"].r.toFixed(1)}:1"><i style="background:${a.c}"></i><b>${a.n}</b></span>`).join("");
+const swatch = (t) => accRows.map((a, i) => `<span class="cs${i === 2 ? " on" : ""}" title="${a[t === "light" ? "l" : "d"].r.toFixed(1)}:1"><i style="background:${a.c}"></i><b>${a.n}</b></span>`).join("") + `<span class="cs" title="${t === "light" ? "18.4" : "15.6"}:1"><i style="background:${t === "light" ? "#16131c" : "#f0edf5"}"></i><b>Ink</b></span>`;
 const seg = (items, on) => `<div class="cg" role="radiogroup">${items.map((x, i) => `<span role="radio" aria-checked="${i === on}" class="${i === on ? "on" : ""}">${x}</span>`).join("")}</div>`;
 const dial = (name, desc, ctl, changed = false) => `<div class="cd"><div class="cdt"><b>${name}</b><span>${desc}</span></div><div class="cdc">${ctl}<button class="cr" style="visibility:${changed ? "visible" : "hidden"}" ${changed ? "" : 'tabindex="-1" aria-hidden="true"'}>Reset</button></div></div>`;
 const thumb = (k) => `<span class="th th${k}"><i></i><b></b></span>`;
@@ -435,6 +435,7 @@ ${table(["", "Quiet (default)", "Focus", "Roomy", "High contrast"], [
 <p class="rxcap" style="font-size:var(--t-sm);color:var(--text-muted)">Accent colours are used as <b>text</b> (links, focus) and as a <b>fill</b> (primary button). Each accent is darkened in light mode, or lightened in dark mode, until text on the surface reaches 4.5:1. The ratios below are computed, not estimated, against the token surfaces (#ffffff light, #17151c dark).</p>
 ${table(["Accent", "Swatch", "Text on light", "Text on dark", "Fill + label"], accRows.map(a => [a.n, `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${a.c};vertical-align:-2px"></span> ${a.c}`, `${a.l.x} · ${a.l.r.toFixed(2)}:1${a.l.moved ? " (adjusted)" : ""}`, `${a.d.x} · ${a.d.r.toFixed(2)}:1${a.d.moved ? " (adjusted)" : ""}`, `${a.lab} label · ${a.fr.toFixed(2)}:1`]), ["14%", "20%", "26%", "26%", "14%"])}
 <p class="rxcap">“Adjusted” means the chosen hue was moved to the nearest passing value. The picker shows the passing ratio so the number on the swatch is what the user gets.</p>
+<p class="rxcap">A seventh accent, <b>Ink</b>, is the maximum-contrast neutral and the one accent whose value differs by scheme: <b>#16131c</b> on light (18.4:1) and <b>#f0edf5</b> on dark (15.6:1). It is what the <b>High contrast</b> preset selects, and it keeps your light/dark scheme rather than forcing light. It sits after Graphite in the row; Graphite is the soft neutral, Ink is the hard one.</p>
 
 <h2>Rules</h2>
 ${list([
