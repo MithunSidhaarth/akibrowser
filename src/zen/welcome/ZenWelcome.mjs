@@ -424,16 +424,22 @@
       Services.prefs.setBoolPref(kSeededPref, true);
       // Only destinations that exist in the build. Import and keyboard
       // shortcuts have no standalone page, so they are deliberately left out.
-      const links = [
-        "about:preferences", // Settings
-        "about:preferences#privacy", // What Aki keeps private
+      const items = [
+        { url: "about:preferences", label: "Settings" },
+        { url: "about:preferences#privacy", label: "What Aki keeps private" },
       ];
-      const tabs = links.map(url =>
-        gBrowser.addTrustedTab(url, {
+      const tabs = items.map(({ url, label }) => {
+        const tab = gBrowser.addTrustedTab(url, {
           inBackground: true,
           createLazyBrowser: true,
-        })
-      );
+        });
+        // A lazy tab otherwise shows the raw URL until clicked, and once
+        // loaded both about:preferences URLs resolve to document.title
+        // "Settings" (the #privacy anchor doesn't change the title in Gecko).
+        // An explicit label keeps the folder readable before and after click.
+        gBrowser.setInitialTabTitle(tab, label, { isContentTitle: true });
+        return tab;
+      });
       gZenFolders.createFolder(tabs, {
         renameFolder: false,
         label: "Getting started",
