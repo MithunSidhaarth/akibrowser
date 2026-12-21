@@ -55,6 +55,16 @@ test("every action names a known group and a valid run (or none, keys-only)", ()
   }
 });
 
+test("every ai: action is marked ai:true, so AI-off hiding catches it", () => {
+  // Regression: "Tidy tabs" (run ai:tidy) once lacked ai:true and sat in a
+  // mixed group, so it stayed visible when AI was off with a no-op Open button.
+  for (const r of [...TOGGLES, ...ACTIONS]) {
+    if (typeof r.run === "string" && r.run.startsWith("ai:")) {
+      assert.equal(r.ai, true, `${r.title} runs ${r.run} but is not marked ai:true`);
+    }
+  }
+});
+
 test("Video tools is keys-only (no chrome action to open)", () => {
   const vt = ACTIONS.find(a => a.title === "Video tools");
   assert.ok(vt, "Video tools row expected");

@@ -97,7 +97,7 @@ export const ACTIONS = [
   {
     group: "Tabs & spaces", icon: "sort", title: "Tidy tabs",
     desc: "Group and sort what's open",
-    run: "ai:tidy",
+    run: "ai:tidy", ai: true,
   },
   {
     group: "Tabs & spaces", icon: "camera", title: "Space snapshots",

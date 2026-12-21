@@ -201,6 +201,9 @@ class AkiPanelController {
 
   #row(toggle) {
     const row = this.#h("div", "pn-item");
+    // An AI row inside a MIXED group must hide too when AI is off, not only
+    // whole AI-only groups (see #applyAiVisibility).
+    if (toggle.ai) row.classList.add("pn-ai-row");
     const ic = this.#icon(toggle.icon);
     ic.classList.add("ic");
     row.appendChild(ic);
@@ -226,6 +229,7 @@ class AkiPanelController {
 
   #actionRow(action) {
     const row = this.#h("div", "pn-item");
+    if (action.ai) row.classList.add("pn-ai-row");
     const ic = this.#icon(action.icon);
     ic.classList.add("ic");
     row.appendChild(ic);
@@ -298,6 +302,10 @@ class AkiPanelController {
     if (!this.#panel) return;
     const aiOn = Services.prefs.getBoolPref(AI_PREF, false);
     for (const g of this.#panel.querySelectorAll(".pn-ai-group")) g.hidden = !aiOn;
+    // Also hide AI rows that live in a mixed group (e.g. Tidy tabs under
+    // "Tabs & spaces"), so no AI row shows an Open button that no-ops when
+    // AI is off.
+    for (const r of this.#panel.querySelectorAll(".pn-ai-row")) r.hidden = !aiOn;
   }
 
   #open() {
