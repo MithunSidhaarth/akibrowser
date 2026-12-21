@@ -95,7 +95,7 @@ fun TabsScreen(app: AkiApp, ui: Ui) {
         ) {
             if (showPrivate) {
                 item(span = { GridItemSpan(2) }) { PrivateBanner() }
-                if (privateTabs.isEmpty()) emptyState("No private tabs", "Open one from the + above. They leave no history.")
+                if (privateTabs.isEmpty()) emptyState("No private tabs", "Open one from the + above. Private tabs are forgotten when you close them.")
                 items(privateTabs, key = { it.id }) { t -> TabCard(t, t == b.current, b) { b.select(t); ui.overlay = null } }
             } else {
                 if (normal.isEmpty() && remote.isEmpty()) emptyState("No open tabs", "Tabs you open appear here, grouped by space.")
