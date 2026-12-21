@@ -37,8 +37,7 @@
   }
   & #zen-workspaces-button toolbarbutton {
     transition: background-color var(--aki-spring-duration) var(--aki-spring),
-      transform var(--aki-spring-duration) var(--aki-spring),
-      box-shadow var(--aki-spring-duration) var(--aki-spring);
+      transform var(--aki-spring-duration) var(--aki-spring);
   }
   /* Sidebar reveal and the command palette */
   & #navigator-toolbox,
