@@ -45,10 +45,11 @@ this branch:
   non-compositor hit with *changed text*, which un-grandfathers it from the
   sim's `baseline.json`. A swap only stays green when the result is fully
   compositor (like the scaleX one). So §2's box-shadow/filter swaps need the
-  Reviewer to re-run `--update-baseline` — handed to them, not pushed red here.
+  Reviewer to re-run `--update-baseline` — now applied on
+  `dev1/compositor-swaps` (`043b9fa`) for the Reviewer to re-baseline and merge.
 - **File ownership:** `aki-looks.css` is Dev 3's and has an in-flight branch, so
-  the alternate-scale (§1) and the `background-image` swap (§2) are handed to
-  Dev 3 rather than edited here, to avoid a collision.
+  the alternate-scale (§1) and the `background-image` swap (§2) went to Dev 3 —
+  now landed on `dev3/space-default-fill` (`8f190f6`).
 
 ---
 
@@ -64,9 +65,9 @@ off-token timing:
 **Fix (Designer-blessed):** `dur-1→140`, `dur-2→220`, `dur-3→360`. Note the
 canonical `--dur-*` tokens live only in the newtab content stylesheet, so in
 chrome the mapping sets the literal values on `--aki-dur-1/2/3` (not
-`var(--dur-*)`, which would resolve to empty). **Status: handed to Dev 3**
-(owns `aki-looks.css`). The `aki-v2.css:186` fallback `180ms` → `220ms` rides
-with it.
+`var(--dur-*)`, which would resolve to empty). **Status: LANDED** on
+`dev3/space-default-fill` (`8f190f6`) — `--aki-dur-1/2/3` = 140/220/360 literal
+with a "mirrors canonical" comment; the `aki-v2.css:186` fallback rode with it.
 
 ## 2. Non-compositor property animations (paint)
 
@@ -76,19 +77,25 @@ frame; none can be a pure transform/opacity swap, so none is auto-fixed.
 - `src/aki/design/aki-design.css:41` — the spring block transitions
   **box-shadow** on the workspaces button. **Designer: SWAP** — drop box-shadow
   from the transition (keep background-color + transform); a lift, if wanted,
-  goes on a `::after` cross-faded by opacity. **Status: ready, pending Reviewer
-  `--update-baseline`** (keeps background-color, so the line text shifts).
+  goes on a `::after` cross-faded by opacity. **Status: APPLIED** on
+  `dev1/compositor-swaps` (`043b9fa`) — box-shadow dropped; the switcher edge is
+  now a static `::before` from P1, so the animation was dead. Keeps
+  background-color + transform. Pending Reviewer `--update-baseline` (the
+  background-color line is unchanged, so no new ratchet fault from this file).
 - `src/aki/design/aki-polish.css:40-41` — transitions **background-color 180ms**
   + **filter 260ms !important** (behind `aki.design.polish`). **Designer: SWAP** —
   remove `filter 260ms` from the transition; keep the background-color fade and
   the static drop-shadow on `[visuallyselected]` (selection is discrete, so the
-  260ms fade is imperceptible). **Status: ready, pending Reviewer
-  `--update-baseline`.**
+  260ms fade is imperceptible). **Status: APPLIED** on `dev1/compositor-swaps`
+  (`043b9fa`) — filter removed; the collapse changed the background-color line's
+  text, so the sim ratchet shows **1 new fault** (that line), strict total
+  unchanged at 2. Pending Reviewer `--update-baseline`.
 - `src/aki/v2/aki-looks.css:35` — transitions **background-image**, not
   interpolable (instant in Gecko). **Designer: SWAP** — move the tint to a
   `::before` on `#navigator-toolbox` carrying the gradient and cross-fade its
-  opacity over `--dur-base`, or drop the transition. **Status: handed to Dev 3**
-  (their file).
+  opacity over `--dur-base`, or drop the transition. **Status: LANDED** on
+  `dev3/space-default-fill` (`8f190f6`) — the no-op `background-image` transition
+  was dropped (the site-tint wash is default-OFF now, so a cross-fade was moot).
 
 > Note: `background-color`/`color` transitions are allowed by the quality bar
 > and sim, so pure-colour fades (e.g. `aki-ai.css:35`,
@@ -143,6 +150,8 @@ checked:
 
 `src/aki/v2/aki-rail.{css,mjs}` are on `dev1/v2-rail`, not this branch. Audited
 there: all easings on-token (OPEN `--ease-out`, CLOSE `--ease-in`); durations
-80/140/220/360 except the **documented 600ms load-line draw** (intentional
-progress curve); no layout-property transitions (Dev 3 owns width via
-`aki-rail-columns.css`); no idle timers.
+80/140/220/360 (the load-line draw was snapped from 600ms to 360ms in RAIL-02,
+`dev1/rail-polish`); no layout-property transitions (Dev 3 owns width via
+`aki-rail-columns.css`); no idle timers. The rail-polish pass also named the
+load-line dawn colours (RAIL-03), AA-clamped the space edge (RAIL-04), and made
+the fold per-window (F2).
