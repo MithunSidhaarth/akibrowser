@@ -5,6 +5,7 @@
         "installation_mode": "normal_installed",
         "private_browsing": true
       }
-    }
+    },
+    "NoDefaultBookmarks": true
   }
 }

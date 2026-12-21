@@ -37,6 +37,36 @@ export class ZenSettingsGeneral {
     this.#initDownloads();
     this.#initSync();
     this.#initUpdates();
+    this.#suppressOrgBannerForAkiDefaults();
+  }
+
+  /**
+   * Hide Firefox's "Your browser is being managed by your organization" banner
+   * when the ONLY active enterprise policies are Aki's own shipped defaults
+   * (uBlock force-on + private, and NoDefaultBookmarks). A real admin's policy
+   * still shows the banner. Fails open: on any doubt (the policy API threw, or
+   * the active set isn't exactly ours) the banner stays. The decision is the
+   * unit-tested akiPoliciesOnly(); here we only read policies and hide the box.
+   * Needs a build to verify: the #policies-container selector and the import.
+   */
+  #suppressOrgBannerForAkiDefaults() {
+    let active;
+    try {
+      active = Services.policies.getActivePolicies();
+    } catch (ex) {
+      return; // can't tell -> leave the banner showing
+    }
+    import("chrome://browser/content/aki/aki-policy-banner-logic.mjs")
+      .then(({ akiPoliciesOnly }) => {
+        if (!akiPoliciesOnly(active)) {
+          return;
+        }
+        const banner = document.getElementById("policies-container");
+        if (banner) {
+          banner.hidden = true;
+        }
+      })
+      .catch(() => {});
   }
 
   get actions() {
