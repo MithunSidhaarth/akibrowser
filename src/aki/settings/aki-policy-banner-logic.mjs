@@ -8,9 +8,17 @@
  * bookmarks. These are product defaults, not an IT admin's deployment — so the
  * "managed by your organization" banner should not treat them as a managed setup.
  *
- * KEEP THIS IN EXACT SYNC WITH policies.json. If they drift, the structural
- * compare below stops matching and the banner simply shows (fail open) — safe,
- * but the suppression stops working until they line up again.
+ * These are the policy keys Aki is allowed to set. The check below is a SUBSET
+ * test (not exact equality): every active policy must be one of these, with
+ * Aki's exact value. We can't require an exact match because the policy engine
+ * does not reflect every shipped policy back — NoDefaultBookmarks is a one-time
+ * action applied at profile creation and never appears in getActivePolicies()
+ * (verified over Marionette on build 5826f8f: active = ExtensionSettings only).
+ * An exact-equality check therefore always failed and the banner always showed.
+ *
+ * Keep the VALUES here in sync with policies.json for the keys the engine does
+ * reflect (ExtensionSettings); extra keys here that never reflect (like
+ * NoDefaultBookmarks) are harmless — they just widen the allow-list.
  */
 export const AKI_POLICY_BASELINE = {
   ExtensionSettings: {
@@ -38,15 +46,27 @@ export function deepEqual(a, b) {
 }
 
 /**
- * True when the active enterprise policies are EXACTLY Aki's shipped defaults, so
- * the "managed by your organization" banner may be hidden. Any extra, missing or
- * changed policy returns false — a real admin is managing the browser, so the
- * banner must show. Non-object input (the policy API was unavailable or threw)
- * returns false too: fail open, never hide on doubt.
+ * True when every active enterprise policy is one of Aki's own shipped defaults
+ * (with Aki's exact value), so the "managed by your organization" banner may be
+ * hidden. Any policy key Aki doesn't ship, or any of Aki's keys with a changed
+ * value (an admin overriding uBlock, adding an extension, etc.) returns false —
+ * a real admin is managing the browser, so the banner must show.
+ *
+ * This is a SUBSET check, not deep equality: a baseline key that never appears
+ * in the active set (NoDefaultBookmarks) must not force a mismatch. Non-object
+ * input, or no active policies at all, returns false: fail open, never hide on
+ * doubt (and with no policies Firefox wouldn't show the banner anyway).
  */
 export function akiPoliciesOnly(active, baseline = AKI_POLICY_BASELINE) {
   if (!active || typeof active !== "object" || Array.isArray(active)) {
     return false;
   }
-  return deepEqual(active, baseline);
+  const keys = Object.keys(active);
+  if (keys.length === 0) {
+    return false;
+  }
+  return keys.every(
+    (k) =>
+      Object.prototype.hasOwnProperty.call(baseline, k) && deepEqual(active[k], baseline[k])
+  );
 }
