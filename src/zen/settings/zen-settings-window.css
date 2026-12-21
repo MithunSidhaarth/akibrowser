@@ -1306,7 +1306,6 @@
   color: var(--zen-settings-text-color);
   text-align: start;
   cursor: pointer;
-  transition: box-shadow 0.15s ease, background-color 0.15s ease;
 }
 .aki-customize-preset:hover {
   background: var(--zen-settings-button-background-hover);
@@ -1403,14 +1402,13 @@
 .aki-customize-seg span {
   display: grid;
   place-items: center;
-  min-height: 28px;
+  min-height: 32px;
   padding: 0 var(--zen-space-3);
   border-radius: var(--zen-border-radius-6);
   color: var(--zen-settings-muted-color);
   font-size: var(--zen-settings-font-size-small);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 .aki-customize-seg span.on {
   background: var(--zen-settings-background);
@@ -1441,7 +1439,6 @@
   background: var(--zen-settings-button-background);
   color: var(--zen-settings-text-color);
   cursor: pointer;
-  transition: box-shadow 0.15s ease;
 }
 .aki-customize-swatch i {
   width: 16px;
@@ -1458,12 +1455,4 @@
 .aki-customize-swatch:focus-visible {
   outline: var(--focus-outline);
   outline-offset: 1px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aki-customize-preset,
-  .aki-customize-seg span,
-  .aki-customize-swatch {
-    transition: none;
-  }
 }
