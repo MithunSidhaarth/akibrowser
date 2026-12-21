@@ -51,15 +51,16 @@ export const ACCENTS = [
 // pref; `also` are siblings kept in step. `options` lists the stored values
 // for enum/segmented dials in display order; bool dials omit it.
 //
-// Build-only value semantics are flagged inline. Theme scheme ints are
-// PROPOSED (system=2 matches the current pref default; light/dark to confirm).
+// Theme scheme ints are from Zen's code (ZenMenubar WINDOW_SCHEME_MAPPING
+// {dark:0, light:1}, ZenUBGlobalActions, zen-theme.css): 0 dark, 1 light,
+// 2 system (the pref default).
 export const DIALS = [
   {
     id: "theme", group: "look", kind: "enum", pref: "zen.view.window.scheme",
     options: [
       { id: "system", label: "System", value: 2 },
-      { id: "light", label: "Light", value: 0 }, // value build-only, to confirm
-      { id: "dark", label: "Dark", value: 1 }, // value build-only, to confirm
+      { id: "light", label: "Light", value: 1 },
+      { id: "dark", label: "Dark", value: 0 },
     ],
   },
   {

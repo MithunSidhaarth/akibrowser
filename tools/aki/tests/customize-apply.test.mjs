@@ -11,6 +11,7 @@ import {
   resetAllWrites,
   editedDials,
   countEdited,
+  optionFromPrefs,
 } from "../../../src/aki/customize/aki-customize-apply.mjs";
 
 test("enum with a value writes the backing pref", () => {
@@ -94,6 +95,36 @@ test("reset: per-dial returns the active preset's value; reset-all is Quiet", ()
   assert.deepEqual(resetWrites("focus", "windowDots"), []);
   // Reset all == apply Quiet.
   assert.deepEqual(resetAllWrites(), presetWrites("quiet"));
+});
+
+test("theme scheme ints follow Zen's code: system 2, light 1, dark 0", () => {
+  assert.deepEqual(writesFor("theme", "system"), [{ pref: "zen.view.window.scheme", value: 2 }]);
+  assert.deepEqual(writesFor("theme", "light"), [{ pref: "zen.view.window.scheme", value: 1 }]);
+  assert.deepEqual(writesFor("theme", "dark"), [{ pref: "zen.view.window.scheme", value: 0 }]);
+});
+
+test("optionFromPrefs is the inverse of writesFor", () => {
+  // Build a fake pref store, apply a choice's writes, read the option back.
+  const store = new Map();
+  const get = p => store.get(p);
+  const choose = (dialId, opt) => {
+    for (const w of writesFor(dialId, opt)) {
+      store.set(w.pref, w.value);
+    }
+    return optionFromPrefs(dialId, get);
+  };
+  assert.equal(choose("corners", "round"), "round");
+  assert.equal(choose("theme", "dark"), "dark");
+  assert.equal(choose("accent", "cyan"), "cyan");
+  assert.equal(choose("compact", true), true);
+  assert.equal(choose("blur", false), false);
+  assert.equal(choose("windowDots", "left"), "left");
+  assert.equal(choose("sidebar", "auto"), "auto");
+  assert.equal(choose("textSize", "125"), "125");
+});
+
+test("optionFromPrefs returns null for a custom/unmatched accent", () => {
+  assert.equal(optionFromPrefs("accent", () => "#123456"), null);
 });
 
 test("editedDials/countEdited compare current against the active preset", () => {

@@ -114,3 +114,39 @@ export function editedDials(presetId, current) {
 export function countEdited(presetId, current) {
   return editedDials(presetId, current).length;
 }
+
+/**
+ * The option id currently selected for a dial, read from live prefs. `get` is
+ * a function pref-name -> value (the controller passes a Services.prefs reader
+ * of the right type). Returns null when the prefs don't match any option (e.g.
+ * a custom accent, or an experimental pref in an unexpected state) so the UI
+ * can show "no preset option selected" rather than a wrong one. Inverse of
+ * writesFor.
+ */
+export function optionFromPrefs(dialId, get) {
+  const d = dial(dialId);
+  if (!d) {
+    throw new Error(`unknown dial: ${dialId}`);
+  }
+  if (d.kind === "bool") {
+    return !!get(d.pref);
+  }
+  if (d.kind === "swatch") {
+    const fill = get(d.pref);
+    const a = ACCENTS.find(x => x.fill === fill);
+    return a ? a.id : null;
+  }
+  if (d.id === "windowDots") {
+    const hide = !!get(d.pref);
+    const left = !!get(d.also[0]);
+    const o = d.options.find(x => x.hide === hide && x.left === left);
+    return o ? o.id : null;
+  }
+  if (d.id === "sidebar") {
+    const o = d.options.find(x => x.id === get(d.pref));
+    return o ? o.id : null;
+  }
+  const val = get(d.pref);
+  const o = d.options.find(x => ("value" in x ? x.value : x.id) === val);
+  return o ? o.id : null;
+}
