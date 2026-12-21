@@ -257,9 +257,14 @@ class Browser(private val app: AkiApp) {
     // ---------- session restore (URL-level) ----------
     // Device-only: these touch GeckoSessions, so they're unverified here.
 
-    /** Saves the open non-private tabs so the next cold start can reopen them. */
+    /**
+     * Saves the open non-private tabs so the next cold start can reopen them.
+     * Writes only when the list actually changed, so repeated navigation events
+     * (redirects, same-page updates) don't keep hitting disk.
+     */
     fun snapshot() {
-        store.setSavedTabs(SessionSnapshot.encode(tabs.filter { !it.private }.map { TabRef(it.url, it.space) }))
+        val s = SessionSnapshot.encode(tabs.filter { !it.private }.map { TabRef(it.url, it.space) })
+        if (s != store.savedTabs) store.setSavedTabs(s)
     }
 
     /**
@@ -270,12 +275,18 @@ class Browser(private val app: AkiApp) {
      * GeckoSession.SessionState upgrade.
      */
     fun restore() {
-        val saved = SessionSnapshot.decode(store.savedTabs)
-        if (saved.isEmpty()) return
-        val wasIn = store.currentSpace
-        saved.forEach { open(it.url, it.space) }
-        store.setSpace(wasIn)
-        select(null)
+        try {
+            val saved = SessionSnapshot.decode(store.savedTabs)
+            if (saved.isEmpty()) return
+            val wasIn = store.currentSpace
+            saved.forEach { open(it.url, it.space) }
+            store.setSpace(wasIn)
+            select(null)
+        } catch (t: Throwable) {
+            // A corrupt or hostile saved list must never crash startup into a
+            // loop. Clear it and carry on with no restored tabs.
+            store.setSavedTabs("")
+        }
     }
 
     /** Leaves the open page and shows the home page; the tab stays open. */
