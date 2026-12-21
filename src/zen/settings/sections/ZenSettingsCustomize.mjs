@@ -36,6 +36,7 @@ import {
   resetAllWrites,
   editedDials,
   optionFromPrefs,
+  normalizePreset,
 } from "chrome://browser/content/aki/customize/aki-customize-apply.mjs";
 
 const kPresetPref = "aki.customize.preset";
@@ -89,7 +90,13 @@ export class ZenSettingsCustomize {
   }
 
   #preset() {
-    return Services.prefs.getStringPref(kPresetPref, DEFAULT_PRESET);
+    // The stored pref is untrusted (hand-edited about:config, a renamed preset
+    // on upgrade/downgrade). An unknown id would throw in editedDials inside
+    // the synchronous watchPrefs callback and blank the whole Settings window,
+    // so clamp to a real preset here.
+    return normalizePreset(
+      Services.prefs.getStringPref(kPresetPref, DEFAULT_PRESET)
+    );
   }
 
   #applyWrites(writes) {

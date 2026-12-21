@@ -66,6 +66,18 @@ export function writesFor(dialId, optionId) {
   return [{ pref: d.pref, value: "value" in o ? o.value : o.id }];
 }
 
+/**
+ * A valid preset id: the stored one if it's a real preset, else the default.
+ * Pref values are untrusted (hand-edited about:config, a renamed preset on
+ * upgrade, a downgrade), so the controller MUST route the stored pref through
+ * this before passing it to anything that throws on an unknown preset —
+ * otherwise an unknown id throws in the synchronous watchPrefs callback and
+ * blanks the whole Settings window.
+ */
+export function normalizePreset(id) {
+  return Object.hasOwn(PRESETS, id) ? id : DEFAULT_PRESET;
+}
+
 /** All pref writes for a preset (flattened, in dial order). */
 export function presetWrites(presetId) {
   const preset = PRESETS[presetId];

@@ -12,7 +12,19 @@ import {
   editedDials,
   countEdited,
   optionFromPrefs,
+  normalizePreset,
 } from "../../../src/aki/customize/aki-customize-apply.mjs";
+
+test("normalizePreset clamps an unknown stored preset to the default", () => {
+  // Guards the crash: an unknown id reaching editedDials throws inside the
+  // synchronous watchPrefs callback and blanks the whole Settings window.
+  assert.equal(normalizePreset("quiet"), "quiet");
+  assert.equal(normalizePreset("bogus"), "quiet");
+  assert.equal(normalizePreset(undefined), "quiet");
+  assert.equal(normalizePreset(""), "quiet");
+  // and the clamped id must be safe to feed the throwing path
+  assert.doesNotThrow(() => editedDials(normalizePreset("bogus"), {}));
+});
 
 test("enum with a value writes the backing pref", () => {
   assert.deepEqual(writesFor("corners", "soft"), [
