@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — four ways to begin</title>
+<style>
+:root{
+  --mx:0; --my:0; --accent:#ff9e7a;
+  --ink:#f6f1fb; --dim:#c3b8d4; --mute:#8c82a0;
+  --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff; --mint:#6fe3c4;
+  --dawn:linear-gradient(104deg,#ffb38f,#ff7eb0 48%,#9b7bff);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+*{margin:0;box-sizing:border-box}
+body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+
+/* depth field */
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.far{position:absolute;inset:-8%;filter:blur(34px);transform:translate3d(calc(var(--mx)*-8px),calc(var(--my)*-6px),0);
+  background:
+    radial-gradient(44% 48% at 68% 88%, color-mix(in srgb,var(--accent) 86%,#fff), color-mix(in srgb,var(--accent) 60%,#ff7eb0) 26%, transparent 60%),
+    radial-gradient(58% 58% at 26% 12%, #6d58c4aa, transparent 62%),
+    radial-gradient(120% 90% at 50% 120%, #22143a, #0b0716 72%, #07050c 100%)}
+.bloom{position:absolute;left:66%;top:50%;width:58vw;height:58vw;translate:-50% -50%;mix-blend-mode:screen;pointer-events:none;filter:blur(8px);
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 55%,#ffd9c0) 0%,color-mix(in srgb,var(--accent) 40%,#ff9ec4) 22%,transparent 56%);opacity:.5;transition:background .6s var(--ease)}
+.shafts{position:absolute;left:64%;top:-6%;width:150vh;height:150vh;translate:-50% 0;transform:rotate(-22deg);transform-origin:center top;
+  mix-blend-mode:screen;opacity:.16;filter:blur(7px)}
+.shafts i{position:absolute;left:50%;top:0;width:3vw;height:100%;background:linear-gradient(#fff5ee,#ff9ec455 42%,transparent 78%)}
+.shafts i:nth-child(1){transform:translateX(-50%) rotate(-12deg) scaleX(.6)}
+.shafts i:nth-child(2){transform:translateX(-50%) rotate(-3deg)}
+.shafts i:nth-child(3){transform:translateX(-50%) rotate(6deg) scaleX(1.3);opacity:.8}
+.vign{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(135% 100% at 54% 44%,transparent 52%,#07050c 100%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.wrap{position:relative;z-index:3;max-width:1200px;margin:0 auto;padding:0 clamp(22px,5vw,60px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(#07050cdd,transparent);backdrop-filter:blur(5px)}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:78px}
+.brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:26px;margin-inline:auto;font-size:14.5px}
+.links a{color:var(--dim);text-decoration:none}.links a.on{color:var(--ink)}
+.dl{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:40px;background:var(--ink);color:#15101c;font-weight:600;font-size:14px;text-decoration:none}
+
+/* editorial head */
+.head{position:relative;z-index:3;text-align:center;max-width:760px;margin:0 auto;padding:128px 20px 6px}
+.eyebrow{font:500 12px/1.8 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.h1{margin:16px 0 0;font-family:var(--sans);font-weight:200;letter-spacing:-.055em;line-height:.84;font-size:clamp(46px,8vw,104px);color:#efe7f7}
+.h1 b{display:inline-block;font-weight:800;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;
+  padding-bottom:.14em;margin-bottom:-.14em;background-size:100% 150%;background-position:left top}
+.lead{margin:20px auto 0;max-width:30em;color:var(--dim);font-size:clamp(14px,1.2vw,17px)}
+
+/* the glass device showing the selected start page */
+.devwrap{position:relative;z-index:3;display:grid;place-items:center;perspective:1600px;padding:36px 0 10px}
+.device{position:relative;width:min(70vw,900px);aspect-ratio:16/10;transform-style:preserve-3d;
+  transform:translateX(calc(var(--mx)*10px)) translateY(calc(var(--my)*7px)) rotateY(calc(var(--mx)*7deg)) rotateX(calc(var(--my)*-5deg));
+  transition:transform .2s linear}
+.glass{position:absolute;inset:0;border-radius:24px;overflow:hidden;
+  background:linear-gradient(135deg,#ffffff22,#ffffff08 42%,#ffffff04);backdrop-filter:blur(14px) saturate(1.4) brightness(1.08);
+  box-shadow:inset 1.5px 1.5px 0 #ffffff80, inset 3px 3px 14px #ffffff2e, inset -1.5px -1.5px 0 #00000040, inset -10px -16px 40px #1a0f2e66, 0 50px 120px #000a, 0 0 0 1px #ffffff1f}
+.glass::before{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;z-index:7;box-shadow:inset 2px 0 0 #59d0ff2b, inset -2px 0 0 #ff5fa52b}
+.gspec{position:absolute;top:-20%;left:-6%;width:44%;height:150%;transform:rotate(20deg);mix-blend-mode:screen;z-index:8;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#ffffffc0,transparent);filter:blur(11px);opacity:.35}
+.screen{position:absolute;inset:11px;border-radius:16px;overflow:hidden;background:#0c0814;display:grid;grid-template-rows:32px 1fr;z-index:5}
+.topbar{display:flex;align-items:center;gap:7px;padding:0 13px;background:#0a0713;border-bottom:1px solid #ffffff10}
+.topbar i{width:9px;height:9px;border-radius:50%}
+.topbar i:nth-child(1){background:var(--coral)}.topbar i:nth-child(2){background:var(--pink)}.topbar i:nth-child(3){background:var(--violet)}
+.topbar .u{margin-left:12px;height:17px;flex:1;max-width:280px;border-radius:17px;background:#ffffff0e}
+.stageview{position:relative}
+.view{position:absolute;inset:0;padding:clamp(18px,3vw,38px);opacity:0;transition:opacity .5s var(--ease)}
+.view.on{opacity:1}
+
+/* Launchpad */
+.lp-top{display:flex;justify-content:space-between;align-items:flex-start}
+.lp-greet{font:600 clamp(18px,2.2vw,28px)/1.1 var(--sans)}.lp-greet span{display:block;font:400 clamp(11px,1.1vw,14px)/1.3;color:#9a92a8;margin-top:4px}
+.lp-mark{width:34px;height:34px;border-radius:11px;background:var(--dawn)}
+.lp-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.2vw,14px);margin-top:clamp(16px,3vh,32px)}
+.lp-tiles i{aspect-ratio:1.5;border-radius:12px;background:#ffffff0e;border:1px solid #ffffff10}
+.lp-stat{display:flex;gap:clamp(12px,2vw,26px);margin-top:clamp(16px,3vh,30px);color:#9a92a8;font-size:clamp(11px,1.1vw,13px)}
+.lp-stat b{color:var(--ink);font-weight:600}
+
+/* Quiet */
+.qt{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4vh,22px);text-align:center}
+.qt-clock{font:200 clamp(44px,7vw,84px)/1 var(--sans);letter-spacing:-.04em}
+.qt-bar{width:min(60%,420px);height:46px;border-radius:40px;background:#ffffff0c;border:1px solid #ffffff16}
+.qt-date{font-size:clamp(12px,1.2vw,15px);color:#9a92a8}
+
+/* Columns */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.4vw,34px);height:100%;align-content:start}
+.col .h{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#9a94a8;margin-bottom:12px}
+.col .l{height:9px;border-radius:5px;background:#ffffff12;margin-top:10px}
+.col .l.s{width:62%}
+
+/* Workbench */
+.wb{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:clamp(10px,1.6vw,18px);height:100%}
+.wb .w{border-radius:14px;background:#ffffff0a;border:1px solid #ffffff12;padding:clamp(12px,1.6vw,18px);display:flex;flex-direction:column;justify-content:space-between}
+.wb .k{font:700 clamp(16px,2vw,24px)/1 var(--sans);letter-spacing:-.01em}
+.wb .k2{font-size:clamp(10px,1vw,12px);color:#9a92a8;margin-top:6px}
+
+/* switcher */
+.switch{position:relative;z-index:3;display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.pill{height:44px;padding:0 20px;border-radius:40px;background:#ffffff0f;border:1px solid #ffffff1c;color:var(--dim);
+  font:500 14px/1 var(--sans);display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .3s var(--ease)}
+.pill:hover{background:#ffffff18;color:var(--ink)}
+.pill.on{background:var(--dawn);color:#1a1020;border-color:transparent;font-weight:600}
+.pill .d{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.85}
+.pill b{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+
+.foot{position:relative;z-index:3;text-align:center;color:var(--mute);font:500 11px/1.8 var(--mono);letter-spacing:.14em;
+  padding:40px 20px 52px;text-transform:uppercase}
+
+@media(max-width:820px){
+  .device{width:92vw;aspect-ratio:4/5}
+  .lp-tiles{grid-template-columns:repeat(2,1fr)}
+  .links{display:none}
+}
+@media(prefers-reduced-motion:reduce){.device,.view,.bloom{transition:none}}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="far"></div>
+  <div class="shafts"><i></i><i></i><i></i></div>
+  <div class="bloom"></div>
+</div>
+<div class="vign"></div><div class="grain"></div>
+
+<svg width="0" height="0"><defs>
+  <linearGradient id="navmg" x1="7.5" y1="6.5" x2="24.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb38f"/><stop offset=".55" stop-color="#ff7eb0"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
+</defs></svg>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32"><g fill="none" stroke="url(#navmg)" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg>aki</a>
+  <div class="links"><a href="#">Features</a><a href="#" class="on">Start pages</a><a href="#">Download</a><a href="#">About</a><a href="#">Privacy</a></div>
+  <a class="dl" href="#">Download</a>
+</div></nav>
+
+<header class="head">
+  <div class="eyebrow">Start pages · four designs</div>
+  <h1 class="h1">Four ways<br><b>to begin.</b></h1>
+  <p class="lead">Every new tab opens on one you chose. Pick it below, switch any time in Settings — four designs, each one finished.</p>
+</header>
+
+<div class="devwrap">
+  <div class="device">
+    <div class="glass">
+      <div class="screen">
+        <div class="topbar"><i></i><i></i><i></i><div class="u"></div></div>
+        <div class="stageview">
+          <!-- Launchpad -->
+          <div class="view on" data-i="0">
+            <div class="lp-top"><div class="lp-greet">Good morning.<span>A calm place to begin.</span></div><div class="lp-mark"></div></div>
+            <div class="lp-tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="lp-stat"><div><b>3</b> tabs resting</div><div><b>12°</b> Bengaluru</div><div><b>2</b> new in inbox</div></div>
+          </div>
+          <!-- Quiet -->
+          <div class="view" data-i="1">
+            <div class="qt"><div class="qt-clock">7:02</div><div class="qt-bar"></div><div class="qt-date">Thursday · nothing urgent</div></div>
+          </div>
+          <!-- Columns -->
+          <div class="view" data-i="2">
+            <div class="cols">
+              <div class="col"><div class="h">Work</div><div class="l"></div><div class="l"></div><div class="l s"></div><div class="l"></div></div>
+              <div class="col"><div class="h">Read</div><div class="l"></div><div class="l s"></div><div class="l"></div></div>
+              <div class="col"><div class="h">Home</div><div class="l"></div><div class="l"></div><div class="l s"></div></div>
+            </div>
+          </div>
+          <!-- Workbench -->
+          <div class="view" data-i="3">
+            <div class="wb">
+              <div class="w"><div class="k">12°</div><div class="k2">Bengaluru · clear</div></div>
+              <div class="w"><div class="k">3 resting</div><div class="k2">idle tabs · tap to wake</div></div>
+              <div class="w"><div class="k">Inbox</div><div class="k2">2 new</div></div>
+              <div class="w"><div class="k">Notes</div><div class="k2">pinned</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="gspec"></div>
+    </div>
+  </div>
+</div>
+
+<div class="switch" id="switch">
+  <button class="pill on" data-i="0" data-c="#ff9e7a"><span class="d"></span>Launchpad <b>Tiles</b></button>
+  <button class="pill" data-i="1" data-c="#8d7bff"><span class="d"></span>Quiet <b>Minimal</b></button>
+  <button class="pill" data-i="2" data-c="#59d0ff"><span class="d"></span>Columns <b>Links</b></button>
+  <button class="pill" data-i="3" data-c="#ff7eb0"><span class="d"></span>Workbench <b>Widgets</b></button>
+</div>
+<div class="foot">New tab · home page · switch any time in Settings</div>
+
+<script>
+(function(){
+  const root=document.documentElement, q=new URLSearchParams(location.search);
+  const views=[...document.querySelectorAll('.view')], pills=[...document.querySelectorAll('.pill')];
+  function pick(i){
+    views.forEach(v=>v.classList.toggle('on',+v.dataset.i===i));
+    pills.forEach(p=>p.classList.toggle('on',+p.dataset.i===i));
+    root.style.setProperty('--accent',pills[i].dataset.c);
+  }
+  pills.forEach((p,i)=>p.onclick=()=>pick(i));
+  pick(parseInt(q.get('theme')||'0',10));
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches && matchMedia('(pointer:fine)').matches && !q.has('theme')){
+    addEventListener('pointermove',e=>{
+      root.style.setProperty('--mx',((e.clientX/innerWidth)-.5).toFixed(3));
+      root.style.setProperty('--my',((e.clientY/innerHeight)-.5).toFixed(3));
+    },{passive:true});
+  }
+})();
+</script>
+</body>
+</html>
