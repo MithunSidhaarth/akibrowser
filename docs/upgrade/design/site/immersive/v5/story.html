@@ -51,8 +51,8 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 .stage{position:fixed;inset:0;z-index:2;display:grid;grid-template-columns:40% 60%;align-items:center}
 
 /* editorial caption (left) — cross-fades per scene */
-.caps{position:relative;padding-left:clamp(22px,4vw,60px);height:46vh}
-.cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.caps{position:relative;height:46vh}
+.cap{position:absolute;inset:0;padding-left:clamp(22px,4vw,56px);display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .cap.on{opacity:1;transform:none}
 .cnum{font:500 12px/1 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
 .cbig{margin:16px 0 14px;font-family:var(--sans);letter-spacing:-.05em;line-height:.86;font-weight:200;font-size:clamp(40px,6.6vw,96px);color:#efe7f7}
@@ -145,8 +145,8 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
   <!-- captions -->
   <div class="caps" id="caps">
     <div class="cap" data-i="0"><div class="cnum">01 — The sidebar</div><div class="cbig">one quiet<b>rail.</b></div><p class="ctext">Tabs, tools and spaces in a single calm sidebar — nothing stacked on top of your page.</p></div>
-    <div class="cap" data-i="1"><div class="cnum">02 — Spaces</div><div class="cbig">a room for<b>each mind.</b></div><p class="ctext">Keep Work, Study and Home apart. Switch, and the whole window re-tints to the space.</p></div>
-    <div class="cap" data-i="2"><div class="cnum">03 — Sleep Saver</div><div class="cbig">idle tabs<b>rest.</b></div><p class="ctext">Tabs you haven't touched unload when memory runs low. One tap brings them back.</p><div class="cnote">~100 MB/tab is an estimate.</div></div>
+    <div class="cap" data-i="1"><div class="cnum">02 — Spaces</div><div class="cbig">a room for<b>each mind.</b></div><p class="ctext">Keep Job, Work and Home apart. Switch, and the whole window re-tints to the space.</p></div>
+    <div class="cap" data-i="2"><div class="cnum">03 — Sleep Saver</div><div class="cbig">idle tabs<b>rest.</b></div><p class="ctext">Tabs you haven't touched unload when memory runs low. One tap brings them back.</p><div class="cnote">Nothing is closed — resting tabs reload where you left them.</div></div>
     <div class="cap" data-i="3"><div class="cnum">04 — Start pages</div><div class="cbig">open on<b>your light.</b></div><p class="ctext">Every new tab opens on a start page you chose — four designs, each finished.</p></div>
   </div>
 
@@ -159,15 +159,15 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
           <div class="body">
             <div class="sb">
               <div class="ic" data-sp0>+</div>
+              <div class="ic" data-spj>J</div>
               <div class="ic on" data-spw>W</div>
-              <div class="ic" data-sps>S</div>
               <div class="ic" data-sph>H</div>
               <div class="ring" id="sbring"></div>
             </div>
             <!-- views -->
             <div class="view on" data-i="0"><div class="vtitle">Work</div><div class="vsub">6 tabs · calm sidebar</div><div class="grid3"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-            <div class="view" data-i="1"><div class="vtitle" id="v1t">Study</div><div class="vsub">switched space · re-tinted</div><div class="tabs"><div class="tab"><span class="f"></span>Notes</div><div class="tab"><span class="f"></span>Lecture 7</div><div class="tab"><span class="f"></span>Library</div></div><div class="grid3" style="margin-top:10px"><i></i><i></i><i></i></div></div>
-            <div class="view" data-i="2"><div class="vtitle">Work</div><div class="vsub">three tabs idle a while</div><div class="tabs"><div class="tab"><span class="f"></span>Live doc</div><div class="tab rest"><span class="f"></span>Spec</div><div class="tab rest"><span class="f"></span>Tickets</div><div class="tab rest"><span class="f"></span>Old PR</div></div><div class="note"><span class="z">z</span><span><b>3 tabs resting</b> · ~300 MB freed</span><span class="u2">Undo</span></div></div>
+            <div class="view" data-i="1"><div class="vtitle">Job</div><div class="vsub">switched space · re-tinted</div><div class="tabs"><div class="tab"><span class="f"></span>Calendar</div><div class="tab"><span class="f"></span>Inbox</div><div class="tab"><span class="f"></span>Standup notes</div></div><div class="grid3" style="margin-top:10px"><i></i><i></i><i></i></div></div>
+            <div class="view" data-i="2"><div class="vtitle">Work</div><div class="vsub">three tabs idle a while</div><div class="tabs"><div class="tab"><span class="f"></span>Live doc</div><div class="tab rest"><span class="f"></span>Spec</div><div class="tab rest"><span class="f"></span>Tickets</div><div class="tab rest"><span class="f"></span>Old PR</div></div><div class="note"><span class="z">z</span><span><b>3 tabs are resting.</b></span><span class="u2">Undo</span></div></div>
             <div class="view" data-i="3"><div class="sgreet">Good morning.<span>A calm place to begin.</span></div><div class="stiles"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="vsub" style="margin-top:10px">Launchpad · Quiet · Columns · Workbench</div></div>
           </div>
         </div>
@@ -186,14 +186,14 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
   const root=document.documentElement, q=new URLSearchParams(location.search);
   const caps=[...document.querySelectorAll('.cap')], views=[...document.querySelectorAll('.view')], dots=[...document.querySelectorAll('.pdots i')];
   const ring=document.getElementById('sbring'), accents=['#8d7bff','#59d0ff','#8d7bff','#ff7eb0'];
-  const spw=document.querySelector('[data-spw]'),sps=document.querySelector('[data-sps]'),sph=document.querySelector('[data-sph]'),v1t=document.getElementById('v1t');
+  const spw=document.querySelector('[data-spw]'),spj=document.querySelector('[data-spj]'),sph=document.querySelector('[data-sph]');
   function setScene(i){
     caps.forEach(c=>c.classList.toggle('on',+c.dataset.i===i));
     views.forEach(v=>v.classList.toggle('on',+v.dataset.i===i));
     dots.forEach(d=>d.classList.toggle('on',+d.dataset.d===i));
     root.style.setProperty('--accent',accents[i]);
     ring.style.opacity=i===0?1:0;                       // scene 1 highlights the sidebar
-    spw.classList.toggle('on',i!==1); sps.classList.toggle('on',i===1); sph.classList.toggle('on',false);
+    spw.classList.toggle('on',i!==1); spj.classList.toggle('on',i===1); sph.classList.toggle('on',false);
   }
   function fromP(p){ return Math.max(0,Math.min(3,Math.floor(p*4 - 1e-6 + (p>=1?-.0001:0)))); }
   function apply(p){ root.style.setProperty('--p',p); setScene(fromP(p)); }
