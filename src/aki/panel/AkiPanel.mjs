@@ -91,11 +91,15 @@ class AkiPanelController {
   // -- the entry mark ----------------------------------------------------------
   #mountEntry() {
     if (document.getElementById("aki-panel-entry-button")) return;
-    // Dev 3 leaves #aki-panel-entry in the sidebar top area (the contract). Until
-    // that lands, fall back to the sidebar foot so the panel is reachable in a
-    // build. ponytail: temporary mount, the top slot wins once it exists.
+    // The Aki mark sits at the RIGHT END of the sidebar SEARCH row (#nav-bar),
+    // just after the address bar: appended to #nav-bar, the flexible
+    // urlbar-container shrinks to make room, so a 32px mark fits at every
+    // sidebar width (measured: fits with no overflow at 176 and 236; the nav
+    // row — #zen-sidebar-top-buttons — already overflows at 176, so it is not
+    // used). Developer 1 owns this mount — Dev 3 must NOT add another entry.
+    // Fall back to the foot toolbar only if the search row is somehow absent.
     const host =
-      document.getElementById("aki-panel-entry") ||
+      document.getElementById("nav-bar") ||
       document.getElementById("zen-sidebar-foot-buttons");
     if (!host) return;
     const btn = this.#h("button", "aki-entry", {
