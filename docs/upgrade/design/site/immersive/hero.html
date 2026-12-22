@@ -73,6 +73,14 @@ body{background:var(--bg0);color:var(--ink);font:400 17px/1.6 var(--sans);-webki
 .eyebrow .px{color:var(--coral)}
 .h1{margin:18px 0 0;font:650 clamp(52px,8.4vw,112px)/.96 var(--sans);letter-spacing:-.035em}
 .h1 .g{background:var(--dawn-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* split-word reveal: each word rises out of a clip mask, staggered, after the text has painted */
+.h1 .word{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.04em}
+.h1 .w{display:inline-block;transform:translateY(112%) rotate(3deg);animation:wordrise .68s var(--ease) both;animation-delay:calc(var(--i,0)*.06s + .12s)}
+@keyframes wordrise{to{transform:none}}
+
+/* scroll progress rail */
+.prail{position:fixed;top:0;right:0;width:2px;height:100vh;z-index:6;background:#ffffff14}
+.prail i{position:absolute;inset:0;background:var(--dawn-grad);transform:scaleY(var(--sp,.02));transform-origin:top;will-change:transform}
 .lead{margin-top:26px;max-width:30em;font-size:clamp(17px,1.5vw,20px);color:var(--dim)}
 .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
 .btn{display:inline-flex;align-items:center;gap:10px;height:54px;padding:0 26px;border-radius:40px;font-weight:600;font-size:16px;
@@ -103,6 +111,7 @@ body{background:var(--bg0);color:var(--ink);font:400 17px/1.6 var(--sans);-webki
 
 @media (prefers-reduced-motion: reduce){
   .blob,.mark{animation:none}
+  .h1 .w{animation:none;transform:none}
   html{scroll-behavior:auto}
 }
 </style>
@@ -114,6 +123,7 @@ body{background:var(--bg0);color:var(--ink);font:400 17px/1.6 var(--sans);-webki
   <div class="horizon"></div>
 </div>
 <div class="grain"></div>
+<div class="prail"><i></i></div>
 
 <svg width="0" height="0"><defs>
   <linearGradient id="dawn" x1="0" y1="0" x2="1" y2="1">
@@ -135,7 +145,7 @@ body{background:var(--bg0);color:var(--ink);font:400 17px/1.6 var(--sans);-webki
 <header class="hero wrap">
   <div class="copy">
     <div class="eyebrow">AKI — DAWN<br>ENGINE <b>GECKO</b> · BASED ON <b>ZEN</b> · <span class="px">PREVIEW</span></div>
-    <h1 class="h1">The web, at<br><span class="g">first light.</span></h1>
+    <h1 class="h1"><span class="word" style="--i:0"><span class="w">The</span></span> <span class="word" style="--i:1"><span class="w">web,</span></span> <span class="word" style="--i:2"><span class="w">at</span></span><br><span class="word" style="--i:3"><span class="w g">first</span></span> <span class="word" style="--i:4"><span class="w g">light.</span></span></h1>
     <p class="lead">A calm, private browser. It rests the tabs you aren't using, blocks what follows you around, and opens to a start page you'll actually like.</p>
     <div class="cta">
       <a class="btn btn-p" href="#">Download for Windows</a>
@@ -183,6 +193,11 @@ if(!reduce){
     root.style.setProperty('--dawn',(0.18+p*0.82).toFixed(3));
   },{passive:true});
 }
+// progress rail (works with or without reduced motion — it's a transform)
+addEventListener('scroll',()=>{
+  const max=document.documentElement.scrollHeight-innerHeight;
+  root.style.setProperty('--sp',(max>0?scrollY/max:0.02).toFixed(3));
+},{passive:true});
 </script>
 </body>
 </html>
