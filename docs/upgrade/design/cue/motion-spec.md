@@ -291,10 +291,27 @@ heights. No real waveform here. Restyle only.
   sung-fill; neighbours are clearly dimmer. Measured from the render (pixel
   sample vs the glass `#121519`): active word `#f4f5f7` = **16.8:1** at 0–50 %
   progress, `#6fe3c4` (fully sung mint) = **11.7:1** at 100 % — so the first
-  frame of every word is ≥ 4.5:1. Neighbours ladder by distance (opacity
-  d1 .85 / d2 .72 / d3 .64 on `--txt3`) to a **~2:1 floor** — measured
-  3.07 / 2.48 / 2.12:1 — so they recede but stay legible (Manager's nit), while
-  the active word stays dominant at 16.8:1. Glow side lines sit at 2.0:1.
+  frame of every word is ≥ 4.5:1. Glow side lines measure 2.0:1.
+
+  **Neighbour ladder — asymmetric (matches the code's `.cin-past` / `.cin-next`
+  split) with a ≥ 2:1 floor.** Distance (d1>d2>d3) carries the recede via **size
+  + blur**; side (past>next) carries anticipation via **opacity**. Full per-class
+  spec on `--txt3` over glass `#121519` — all three properties matter, because
+  **blur lowers the brightest glyph pixel**, so an opacity-only estimate
+  overshoots (e.g. `.62` at 1.9 px blur measured only 1.74:1, not ~2.0):
+
+  | class | size | blur | opacity | measured |
+  |---|---|---|---|---|
+  | `.past .d1` | 27px | 0.8 | .85 | **2.90:1** |
+  | `.past .d2` | 25px | 1.1 | .76 | **2.67:1** |
+  | `.past .d3` | 23px | 1.4 | .72 | **2.30:1** |
+  | `.next .d1` | 27px | 0.8 | .74 | **2.53:1** |
+  | `.next .d2` | 25px | 1.1 | .68 | **2.37:1** |
+  | `.next .d3` | 23px | 1.4 | .64 | **2.22:1** |
+
+  past > next at every distance; d1 > d2 > d3 within each; faintest 2.22:1 ≥ the
+  2:1 floor; active word 16.78:1 stays dominant. Match the **whole row** (not just
+  opacity) or the floor won't hold at the code's blur.
   (Caveat fixed here: the Cinema span is `.w.now`, not `.word.now`, so its fill
   rule must live on `.cin-words .w.now` — otherwise it falls through to the dim
   `--txt3` base, which is the mid-grey defect to avoid.) Net: Cinema moves from

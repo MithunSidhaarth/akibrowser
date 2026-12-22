@@ -163,9 +163,19 @@ body{background:#060709;color:var(--txt);font:15px/1.5 -apple-system,"Segoe UI",
 .v-cinema{display:flex;flex-direction:column;overflow:hidden}
 .cin-words{flex:1;display:flex;align-items:center;justify-content:center;gap:18px;position:relative}
 .cin-words .w{color:var(--txt3);font-weight:750;line-height:1;position:relative;z-index:2}
-.cin-words .w.d3{opacity:.64;font-size:22px;filter:blur(1.3px)}
-.cin-words .w.d2{opacity:.72;font-size:27px;filter:blur(.8px)}
-.cin-words .w.d1{opacity:.85;font-size:32px;filter:blur(.3px)}
+/* asymmetric: past (sung trail) brighter, next (upcoming) fainter.
+   distance (d1>d2>d3) carries the recede via size+blur (matching the code's
+   26→23 / 0.8→1.6 steps); side (past>next) carries anticipation via opacity.
+   opacity floored so the faintest glyph still clears ~2:1 WITH the blur applied. */
+.cin-words .w.d1{font-size:27px;filter:blur(.8px)}
+.cin-words .w.d2{font-size:25px;filter:blur(1.1px)}
+.cin-words .w.d3{font-size:23px;filter:blur(1.4px)}
+.cin-words .w.past.d1{opacity:.85}
+.cin-words .w.past.d2{opacity:.76}
+.cin-words .w.past.d3{opacity:.72}
+.cin-words .w.next.d1{opacity:.74}
+.cin-words .w.next.d2{opacity:.68}
+.cin-words .w.next.d3{opacity:.64}
 .cin-words .w.now{font-size:60px;letter-spacing:-.01em;transform:scale(1.04);
   background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--txt) calc(var(--p,0)*100%));
   -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -291,9 +301,9 @@ body.film #island{display:none}
     <div class="view v-cinema" data-view="cinema">
       <div class="cin-words">
         <div class="cin-glow"></div>
-        <span class="w d3">THE</span><span class="w d2">CITY</span><span class="w d1">IS</span>
+        <span class="w past d3">THE</span><span class="w past d2">CITY</span><span class="w past d1">IS</span>
         <span class="w now" style="--p:.58">MY&nbsp;CHURCH</span>
-        <span class="w d1">IT</span><span class="w d2">WRAPS</span><span class="w d3">ME</span>
+        <span class="w next d1">IT</span><span class="w next d2">WRAPS</span><span class="w next d3">ME</span>
       </div>
       <div class="cin-waveband"><svg class="cin-wave" preserveAspectRatio="none" viewBox="0 0 1000 40"><path d=""/></svg></div>
     </div>
