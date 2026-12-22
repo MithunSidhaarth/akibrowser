@@ -357,6 +357,9 @@ async function run(m, outDir) {
   await step("adblock-verdict", async () => {
     const v = evaluateAdblock(ad);
     ad.verdict = v;
+    for (const n of v.info || []) {
+      console.log(`INFO  ad-block: ${n.code} — ${n.detail}`);
+    }
     for (const w of v.warnings) {
       console.log(`WARN  ad-block: ${w.code} — ${w.detail}`);
     }
