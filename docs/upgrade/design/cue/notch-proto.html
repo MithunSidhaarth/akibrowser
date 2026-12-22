@@ -136,7 +136,8 @@ body{background:#060709;color:var(--txt);font:15px/1.5 -apple-system,"Segoe UI",
 /* the per-word sung fill — Dev 1's --p background-clip mechanism, kept identical */
 .word{color:var(--txt3)}
 .word.sung{color:var(--accent)}
-.word.now{background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--txt3) calc(var(--p,0)*100%));
+/* unsung portion of the ACTIVE word is near-white (the brightest element); sung fills with mint */
+.word.now{background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--txt) calc(var(--p,0)*100%));
   -webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* --- compact music bar (320×40) --- */
@@ -158,20 +159,22 @@ body{background:#060709;color:var(--txt);font:15px/1.5 -apple-system,"Segoe UI",
 .gl.cur{font-size:19px;font-weight:650}
 
 /* --- Cinema letterbox karaoke (1040×176) — heaviest surface, re-specced --- */
-.v-cinema{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
-.cin-words{display:flex;align-items:baseline;justify-content:center;gap:18px;height:100px;position:relative;z-index:2}
-.cin-words .w{color:var(--txt3);font-weight:750;line-height:1}
-.cin-words .w.d3{opacity:.18;font-size:22px;filter:blur(1.6px)}
-.cin-words .w.d2{opacity:.32;font-size:27px;filter:blur(1px)}
-.cin-words .w.d1{opacity:.55;font-size:32px;filter:blur(.4px)}
-.cin-words .w.now{font-size:68px;letter-spacing:-.01em;transform:scale(1.04)}
+/* two bands: lyrics (centred, fills the panel) + a separate waveform strip below */
+.v-cinema{display:flex;flex-direction:column;overflow:hidden}
+.cin-words{flex:1;display:flex;align-items:center;justify-content:center;gap:18px;position:relative}
+.cin-words .w{color:var(--txt3);font-weight:750;line-height:1;position:relative;z-index:2}
+.cin-words .w.d3{opacity:.16;font-size:22px;filter:blur(1.6px)}
+.cin-words .w.d2{opacity:.3;font-size:27px;filter:blur(1px)}
+.cin-words .w.d1{opacity:.5;font-size:32px;filter:blur(.4px)}
+.cin-words .w.now{font-size:60px;letter-spacing:-.01em;transform:scale(1.04)}
 /* STATIC pre-blurred glow sprite behind the sung word — opacity/scale only, NOT per-frame drop-shadow */
-.cin-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-56%);width:300px;height:150px;z-index:1;
-  background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 50%,transparent),transparent 72%);
-  filter:blur(6px);pointer-events:none}
-/* waveform: decoupled ~30fps, simple stroke, no filter */
-.cin-wave{position:absolute;left:0;right:0;bottom:14px;height:34px;opacity:.5;z-index:0}
-.cin-wave path{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round}
+.cin-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:132px;z-index:1;
+  background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 42%,transparent),transparent 72%);
+  filter:blur(8px);pointer-events:none}
+/* waveform: its OWN band below the lyrics (no strikethrough). decoupled ~30fps, simple stroke, no filter */
+.cin-waveband{height:28px;flex:none;display:flex;align-items:center;padding:0 2px}
+.cin-wave{width:100%;height:100%;opacity:.3}
+.cin-wave path{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round}
 
 /* ===== HUD (measured frame times — Manager's ask) ===== */
 #hud{position:fixed;left:20px;bottom:20px;z-index:40;background:rgba(10,12,16,.82);
@@ -284,13 +287,13 @@ body.film #island{display:none}
 
     <!-- Cinema letterbox karaoke (1040×176) — heaviest -->
     <div class="view v-cinema" data-view="cinema">
-      <div class="cin-glow"></div>
       <div class="cin-words">
+        <div class="cin-glow"></div>
         <span class="w d3">THE</span><span class="w d2">CITY</span><span class="w d1">IS</span>
         <span class="w now" style="--p:.58">MY&nbsp;CHURCH</span>
         <span class="w d1">IT</span><span class="w d2">WRAPS</span><span class="w d3">ME</span>
       </div>
-      <svg class="cin-wave" preserveAspectRatio="none" viewBox="0 0 1000 40"><path d=""/></svg>
+      <div class="cin-waveband"><svg class="cin-wave" preserveAspectRatio="none" viewBox="0 0 1000 40"><path d=""/></svg></div>
     </div>
   </div>
 </div>

@@ -284,7 +284,11 @@ heights. No real waveform here. Restyle only.
   3. **decouple the SVG waveform** to its own ≤30 fps loop, 1.5–2 px stroke, no
      filter — reads identical, off the karaoke hot path.
   Keep: neighbour distance classes `d1/d2/d3` (static blur), and the `--p`
-  background-clip fill on the single active word. Net: Cinema moves from
+  background-clip fill on the single active word. Two layout/contrast rules the
+  mock locks: the **waveform sits in its own band below the lyrics** (never
+  through the text — it must not read as strikethrough), and the **active word is
+  the highest-contrast element** — near-white base (`--txt`, ≥ 4.5:1 on glass)
+  with the mint sung-fill; neighbours are clearly dimmer. Net: Cinema moves from
   per-frame reflow + 26 px filter re-blur + full-rate 1040 px waveform to
   transform/opacity + one capped stroke — the biggest budget win on the board.
   Dev 1 will measure before/after when wiring.
