@@ -112,6 +112,12 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
 .est{display:inline-block;margin-top:12px;height:23px;padding:0 10px;border-radius:22px;color:#ffc879;background:#ffc87921;border:1px solid #ffc87940;font:600 10px/23px var(--mono);letter-spacing:.07em;text-transform:uppercase;position:relative;z-index:5}
 
 /* 3 blocking */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:13px;align-items:stretch;position:relative;z-index:5}
+.bacol{display:flex;flex-direction:column}
+.bacol .mini{flex:1}.bacol .page{height:100%}
+.balabel{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.balabel::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff7eb0}
+.balabel.on{color:var(--mint)}.balabel.on::before{background:var(--mint)}
 .page{padding:16px}
 .plines{height:8px;border-radius:5px;background:#ffffff14;margin:10px 0}
 .plines.s{width:62%}
@@ -132,12 +138,19 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
 .tcols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:4px}.tcols .l{height:6px;border-radius:4px;background:#ffffff12;margin-top:7px}.tcols .h{font:600 8px/1 var(--mono);color:#9a94a8;letter-spacing:.12em;text-transform:uppercase}
 .tboard{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tboard .w{border-radius:10px;background:#ffffff0b;border:1px solid #ffffff12;padding:9px}.tboard .k{font:700 13px/1}.tboard .k2{font-size:8.5px;color:#8b8598;margin-top:4px}
 
-/* 5 AI */
-.aibox{text-align:center}
-.aisurface{margin-top:16px;max-height:0;opacity:0;overflow:hidden;transition:.4s var(--ease);position:relative;z-index:5}
-.on-ai .aisurface{max-height:220px;opacity:1}
-.airow{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:12px}
-.aichip{height:32px;padding:0 13px;border-radius:30px;background:#ffffff0e;border:1px solid #ffffff16;font:500 12px/32px var(--sans);color:var(--dim)}
+/* 5 AI — right-click menu; the Aki AI group appears when you flip it on */
+.aihead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:5;margin-bottom:14px}
+.aihint{font:500 11px/1.4 var(--mono);color:var(--mute);max-width:15em;text-align:right}
+.menu{position:relative;z-index:5;width:min(300px,100%);margin:0 auto;border-radius:12px;background:#120d1cf2;border:1px solid #ffffff14;padding:7px;box-shadow:0 24px 50px #0009}
+.mi{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:7px;font:500 13px/1 var(--sans);color:var(--dim)}
+.mi .k{width:15px;height:15px;border-radius:4px;background:#ffffff14;flex:none}
+.sep{height:1px;background:#ffffff12;margin:6px 8px}
+.aigroup{max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .35s var(--ease)}
+.on-ai .aigroup{max-height:220px;opacity:1}
+.aigroup .glabel{font:600 9.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--violet);padding:4px 10px 6px}
+.mi.ai{color:var(--ink)}.mi.ai .k{background:var(--dawn)}
+.mi.ai:hover{background:color-mix(in srgb,var(--violet) 20%,transparent)}
+.ainote{font:500 11px/1.5 var(--mono);color:var(--mute);text-align:center;margin-top:12px;position:relative;z-index:5}
 
 .foot{position:relative;z-index:3;text-align:center;color:var(--mute);font:500 11px/1.8 var(--mono);letter-spacing:.14em;
   padding:48px 20px 56px;text-transform:uppercase;border-top:1px solid #ffffff10;max-width:1160px;margin:48px auto 0}
@@ -221,18 +234,29 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
     <div class="copy">
       <div class="cnum">03 — Blocking, built in</div>
       <h2 class="cbig">the ads and trackers<b>don't load.</b></h2>
-      <p class="cbody">uBlock Origin ships on by default and works in private windows — pages come in lighter and quieter, with less following you between sites.</p>
+      <p class="cbody">uBlock Origin ships on by default and works in private windows — fewer trackers and ads load, with less following you between sites.</p>
       <p class="cnote">Honest edge: server-inserted and sponsor-read ads can still slip through, and YouTube isn't verified. It's strong, not magic.</p>
     </div>
-    <div class="glasswrap"><div class="glass" id="blockdemo"><div class="demotag">Before / After</div>
-      <div class="mini"><div class="page">
-        <div class="plines"></div><div class="plines s"></div>
-        <div class="adslot">Ad</div>
-        <div class="plines"></div><div class="plines"></div><div class="plines s"></div>
-        <div class="adslot">Sponsored</div>
-        <div class="plines"></div><div class="plines s"></div>
-      </div></div>
-      <label class="toggle on-sw" id="blocktoggle"><span class="sw"></span><span id="blocklabel">Blocking on</span></label>
+    <div class="glasswrap"><div class="glass"><div class="demotag">Before / After</div>
+      <div class="ba">
+        <div class="bacol"><div class="balabel">Blocking off</div>
+          <div class="mini"><div class="page">
+            <div class="plines"></div><div class="plines s"></div>
+            <div class="adslot">Ad</div>
+            <div class="plines"></div><div class="plines s"></div>
+            <div class="adslot">Sponsored</div>
+            <div class="plines"></div><div class="plines s"></div>
+          </div></div>
+        </div>
+        <div class="bacol"><div class="balabel on">Blocking on</div>
+          <div class="mini"><div class="page">
+            <div class="plines"></div><div class="plines s"></div>
+            <div class="plines"></div><div class="plines"></div>
+            <div class="plines s"></div><div class="plines"></div>
+            <div class="plines s"></div>
+          </div></div>
+        </div>
+      </div>
       <div class="gspec"></div>
     </div></div>
   </section>
@@ -243,7 +267,7 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
       <div class="cnum">04 — Four start pages</div>
       <h2 class="cbig">open on<b>your light.</b></h2>
       <p class="cbody">Every new tab opens on a start page you chose — Launchpad, Quiet, Columns or Workbench. Four designs, each finished, switchable any time.</p>
-      <p class="cnote">Four, done well — not sixteen for show.</p>
+      <p class="cnote">Four, done well — each one finished, not filler.</p>
     </div>
     <div class="glasswrap"><div class="glass"><div class="demotag">Live</div>
       <div class="thwrap" id="thwrap">
@@ -265,13 +289,25 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
       <p class="cbody">A clean install has no AI anywhere. Turn it on with one switch and you get a few opt-in helpers — screenshot-and-ask, TL;DR, tidy tabs — that use the assistant you choose and never send anything on their own.</p>
       <p class="cnote">Nothing leaves the page unless you press the button.</p>
     </div>
-    <div class="glasswrap"><div class="glass aibox" id="aidemo"><div class="demotag">Opt-in</div>
-      <label class="toggle" id="aitoggle" style="justify-content:center"><span class="sw"></span><span id="ailabel">AI is off</span></label>
-      <div class="aisurface">
-        <div style="font-size:13px;color:var(--dim);margin-top:8px">One opt-in surface appears:</div>
-        <div class="airow"><span class="aichip">Screenshot &amp; ask</span><span class="aichip">TL;DR</span><span class="aichip">Tidy tabs</span><span class="aichip">Rewrite</span></div>
-        <div class="freedcap" style="margin-top:14px">You pick the assistant. It never auto-sends.</div>
+    <div class="glasswrap"><div class="glass" id="aidemo"><div class="demotag">Opt-in</div>
+      <div class="aihead">
+        <label class="toggle" id="aitoggle"><span class="sw"></span><span id="ailabel">AI is off</span></label>
+        <div class="aihint">Flip it → the menu grows an Aki&nbsp;AI group</div>
       </div>
+      <div class="menu">
+        <div class="mi"><span class="k"></span>Back</div>
+        <div class="mi"><span class="k"></span>Reload</div>
+        <div class="mi"><span class="k"></span>Save page as…</div>
+        <div class="sep"></div>
+        <div class="aigroup">
+          <div class="glabel">Aki AI</div>
+          <div class="mi ai"><span class="k"></span>Screenshot &amp; ask</div>
+          <div class="mi ai"><span class="k"></span>Ask this page</div>
+          <div class="mi ai"><span class="k"></span>TL;DR</div>
+          <div class="mi ai"><span class="k"></span>Tidy tabs</div>
+        </div>
+      </div>
+      <div class="ainote">You pick the assistant. It never auto-sends.</div>
       <div class="gspec"></div>
     </div></div>
   </section>
@@ -299,10 +335,7 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
     sc.forEach((c,i)=>{c.classList.toggle('rest',i<rest);c.classList.toggle('idle',i>=rest&&i<n);});
     const mb=rest*100;sfreed.textContent=mb>=1000?'~'+(mb/1000).toFixed(1)+' GB':'~'+mb+' MB';}
   ssl.oninput=sleep;sleep();
-  // 3 block
-  const bd=document.getElementById('blockdemo'),bt=document.getElementById('blocktoggle'),bl=document.getElementById('blocklabel');
-  bd.classList.add('blocked');
-  bt.onclick=()=>{const on=bt.classList.toggle('on-sw');bd.classList.toggle('blocked',on);bl.textContent=on?'Blocking on':'Blocking off';};
+  // 3 blocking is a static before/after — no JS
   // 4 start themes
   const ths=[...document.querySelectorAll('.th')],tpills=[...document.querySelectorAll('#ch-start .pill')];
   function theme(t){ths.forEach(e=>e.classList.toggle('on',+e.dataset.t===t));tpills.forEach(e=>e.classList.toggle('on',+e.dataset.t===t));}
@@ -332,7 +365,6 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
   // static poses for screenshots
   if(q.get('space')) space(q.get('space'),{job:'#59d0ff',work:'#8d7bff',home:'#ff7eb0'}[q.get('space')]);
   if(q.get('theme')) theme(+q.get('theme'));
-  if(q.has('unblocked')) bt.click();
   if(q.has('ai')) at.click();
 })();
 </script>
