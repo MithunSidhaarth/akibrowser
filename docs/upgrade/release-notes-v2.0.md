@@ -1,5 +1,7 @@
 <!-- DRAFT for the pre-release page. Researcher 1, 2026-12-21.
-     Sources: git log v1.2.0-preview.1..origin/release/v2.0-next (tip f5cf506), prefs/zen/*.yaml on that branch,
+     Final candidate (per Manager, 2026-12-22): commit 220ecb4, shipping as 2.0.0. The Aki-panel, search-fallback,
+     not-implemented and ~100 MB lines come from the Manager's message; I did not re-verify them in the code.
+     Sources: git log v1.2.0-preview.1..origin/release/v2.0-next (tip f5cf506 when first drafted), prefs/zen/*.yaml on that branch,
      docs/aki-features.md, docs/upgrade/review/*.
      MANAGER: delete this comment before publishing. Three things to check first:
      1. The AI bullet is written for the OFF-by-default state (W6, Dev 2, feat/ai-off-default). It is NOT yet true on
@@ -20,8 +22,14 @@ Version 2.0.0. This is a **pre-release**: please test it and report what breaks.
 - **No Mozilla or Firefox branding on first-run surfaces.** The Settings fox is replaced by the Aki mark, and Firefox's default bookmarks are gone from a fresh profile. The "managed by your organization" banner is hidden for Aki's own settings.
 - **Start-page themes you can safely change.** Theme settings are checked against a fixed schema before they are applied.
 - **Android:** tabs restore after a restart (they load only when you first switch to one), with protection against restore crash loops.
+- **An Aki panel** with toggles and "Open" rows for Aki's own features. It has a "Volume boost" control (no speed booster).
+- **Search fallback.** If the default search engine can't be resolved, the start page uses DuckDuckGo.
 - **Smaller and simpler.** We removed the Skip-silence video tool, the GitHub and weather start-page widgets, and the dev-server port scan.
 - **Identity.** Aki 2.0.0, vendor "Aki". Not affiliated with Mozilla.
+
+## Not in 2.0
+
+These were planned or mocked up but are **not implemented**: Rewind, Page Watch, Capture studio, Ghost spaces, and a speed booster (only "Volume boost" ships).
 
 ## What's off by default
 
@@ -33,7 +41,7 @@ Version 2.0.0. This is a **pre-release**: please test it and report what breaks.
 
 ## Known limits
 
-- **YouTube ads are not verified.** Ad blocking has not been tested on a real PC and phone yet. Expect most ads on the web to be blocked. Ads inserted by the server, sponsored segments read by the creator, and the YouTube app are not covered.
+- **YouTube ads are not verified.** Ad blocking has not been tested on a real PC and phone yet. (See "Manual build checks" below.) Expect most ads on the web to be blocked. Ads inserted by the server, sponsored segments read by the creator, and the YouTube app are not covered.
 - **The Rail is unproven in a real build.** That is why it is off.
 - **The URL-bar frost can't be turned off from the picker.** The Blur dial controls only the sidebar. The address bar stays frosted (`zen.theme.acrylic-urlbar`, default on). Fix is planned.
 - **The Android Ink colour differs slightly from desktop** (about #F3EFF8 vs #f0edf5 in dark).
@@ -41,13 +49,18 @@ Version 2.0.0. This is a **pre-release**: please test it and report what breaks.
 - **Not all of v2 has run on a real device.** v1.2 was checked in a real build. The v2 changes have passed reviewer checks and unit tests, and many of them (anything in the browser window) still need confirming in a build.
 - **Auto-update is off.** The update address is a placeholder, so you install new versions by hand.
 
+## Manual build checks (internal; remove before publishing)
+
+- **NOT DONE:** Load a real ad-laden page in a headed build and eyeball blocked vs rendered slots (https://dp-testpages.adblockplus.org/en/index, or the root of https://canyoublockit.com/), and play a YouTube video with ads. No result is claimed here. Record the outcome in `docs/upgrade/review/adblock-test.md` before changing any ad-blocking wording.
+- **NOT DONE:** confirm the AI-off-by-default change (W6) is in the build (see the comment in "What's off by default").
+
 ## Upgrading
 
 Your profile is kept. Aki 2.0 uses the same profile folder as 1.2 (`%APPDATA%\aki` on Windows; the reviewer confirmed the old folder exists and a new one does not), so tabs, spaces and settings carry over. The appearance picker starts on Quiet for a fresh profile. Keep a copy of the profile folder before you try a pre-release.
 
 ## Install
 
-- **Windows:** download the installer from the pre-release page on GitHub (`MithunSidhaarth/akibrowser`, Releases) and run it. *[Manager: confirm whether this build is code-signed; if not, add "Windows SmartScreen may warn you".]*
+- **Windows:** the installer is about 100 MB. Download it from the pre-release page on GitHub (`MithunSidhaarth/akibrowser`, Releases) and run it. *[Manager: confirm whether this build is code-signed; if not, add "Windows SmartScreen may warn you".]*
 - **Android:** download the APK from the same page. *[Manager: confirm file names and links.]*
 
 ## Credits and licence
