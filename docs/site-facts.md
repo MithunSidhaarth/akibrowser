@@ -11,7 +11,7 @@ Source of truth is the code, not the handoff docs. Checked on branch
 
 ---
 
-## 1. "~402k ad & tracker filter rules" — **Measured (not re-verified here)**
+## 1. "~402k ad & tracker filter rules" — **Measured live: 408,767 network filters**
 
 - **What ships:** one extension, uBlock Origin, installed by policy —
   [`src/zen/distribution/policies.json`](src/zen/distribution/policies.json):
@@ -21,15 +21,22 @@ Source of truth is the code, not the handoff docs. Checked on branch
   Quick fixes, Unbreak), **EasyList**, **EasyPrivacy**, **Peter Lowe's Ad and
   tracking server list**, and the browser-language regional default. On-by-
   default and allowed in private windows — both true per the policy above.
-- **The 402k number:** a **runtime network-filter count**, measured by the
-  Manager in a real Marionette run (not reproducible in this doc env — no
-  build). It is not a static number in the repo; it moves as the upstream
-  lists change.
+- **The number, measured live (2026-12-23):** launched the Aki 2.0.0 build
+  headless over Marionette on a throwaway profile and read uBlock Origin's own
+  dashboard (the `tools/aki/qa/smoke.mjs` `adblock-filter-count` step):
+  **408,767 network filters + 44,502 cosmetic filters**, `low: false`,
+  **uBO 1.77.4**, active and allowed in private windows.
+  - **Caveat:** the build measured was sha **`220ecb4`** (BuildID
+    20261221211344), **not `31d60fa`** — I did not have the 31d60fa artifact
+    locally. The count is driven by the bundled uBO version + its default
+    lists, not by Aki's own sha, so `31d60fa` should read the same unless it
+    changed the uBO bundle; Dev 3 / Reviewer confirm on the shipping build.
+  - It is a **runtime** number, not static in the repo — it drifts a little as
+    the upstream lists update.
 - **How the site must label it:** "ad & tracker filter rules, from uBlock
-  Origin's default lists." **Dev 3 re-confirms the exact count against the
-  shipping build before launch** — do not hard-code 402k if the launch build
-  reports a different number. Say "~400k" if you want a figure that survives
-  small list drift.
+  Origin's default lists." **~402k is honest** (live reading ~409k). To survive
+  list drift, prefer **"over 400,000"** or "~400k" rather than a pinned exact
+  figure. Dev 3 re-confirms against the launch build before go-live.
 - **Watch out:** this is a *filter-rule* count, not "trackers blocked." Don't
   conflate the two on the site.
 
@@ -111,7 +118,7 @@ Source of truth is the code, not the handoff docs. Checked on branch
 
 | Site number | Status | Safe to print as-is? |
 |---|---|---|
-| ~402k filter rules | Measured (Manager's run) | Yes, as "~400k from uBO default lists"; Dev 3 re-confirms exact |
+| ~402k filter rules | **Measured live: 408,767** (uBO 1.77.4, build 220ecb4) | Yes — prefer "over 400,000 from uBO default lists"; Dev 3 re-confirms on 31d60fa |
 | 4 start themes | Verified | Yes — Quiet/Launchpad/Columns/Workbench |
 | AI 0 auto-sends / off by default | Verified | Yes |
 | Aki for Android 2.0 | Built, unverified; unreleased | Yes, as "preview" — not "on the store" |
