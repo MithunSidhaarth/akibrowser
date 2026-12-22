@@ -36,7 +36,7 @@
 *Aki* (暁) means **dawn**. The idea is a browser that feels like the first quiet hour of the day: nothing shouting at you, nothing slowing you down.
 
 - **It rests what you're not using.** Idle tabs go to sleep to free memory, and a small note tells you how much came back.
-- **It blocks what follows you around.** uBlock Origin ships built in with a large filter set. Strict tracking protection and Total Cookie Protection are on by default.
+- **It blocks what follows you around.** uBlock Origin ships built in with a large filter set. Total Cookie Protection is on by default, along with Gecko's cryptominer, fingerprinter and social-tracker blocking.
 - **It opens somewhere nice.** A fast, switchable start page with its own search box, quick tabs and spaces.
 - **It tells you what it does.** One Aki panel lists the features, each with an on/off switch or a button that actually does something.
 - **It's open.** MPL 2.0, built on Gecko, no account needed.
@@ -50,12 +50,12 @@ Status of each is in the [Status](#status) table: some are verified on a real bu
 | | |
 | --- | --- |
 | **Sleep Saver** | Rests idle tabs, shows "N tabs resting" and lets you undo it. |
-| **Built-in ad and tracker blocking** | uBlock Origin bundled and on by default, plus strict Gecko tracking protection. Blocks ad-network requests we tested. See [what is not verified](#status). |
+| **Built-in ad and tracker blocking** | uBlock Origin bundled and on by default, plus Total Cookie Protection and Gecko's cryptominer/fingerprinter/social-tracker blocking. Blocks the ad-network requests we tested. See [what is not verified](#status). |
 | **Spaces and vertical tabs** | Job, Work and Home spaces out of the box, with a clean sidebar that stays readable in dark and light. |
 | **Start page themes** | Switch the look from Settings. Real data: quick tabs, spaces, recent sites. |
 | **Aki panel** | One place for the privacy switches and quick actions: media hub, shelf, space snapshots, volume boost. |
 | **Privacy by default** | Clean links (tracking parameters stripped), cookie-banner hiding, expiring permissions, safe downloads, password health. |
-| **Chrome extensions** | Compatibility tooling plus an "Add from Chrome Web Store" flow. |
+| **Chrome extensions** | Compatibility tooling (manifest check and CRX convert). |
 | **Aki AI (optional, off by default)** | Ask about a page, summaries, tidy tabs. Nothing is sent anywhere until you turn it on and use it. |
 | **Aki for Android** | The same calm browser on GeckoView, with uBlock Origin. |
 
@@ -116,7 +116,7 @@ Aki is licensed under the [Mozilla Public License 2.0](./LICENSE). It is based o
 - **Engine:** Gecko, the Firefox engine, downloaded and built by [Surfer](https://github.com/zen-browser/surfer), the tool Zen uses to manage a Firefox fork.
 - **This repository does not contain Firefox itself.** It holds the patches, branding, preferences, locale files and scripts that Surfer applies on top of a downloaded Firefox source tree.
 - **Android** lives in [`android/`](android/README.md): a GeckoView app with its own build.
-- **Changes versus upstream Zen:** all user-visible branding, the build identity (binary `aki`, profile folder `aki`, vendor Aki), update URLs pointed at a non-resolving `.invalid` host, the Aki "a" mark and wordmark, strict privacy defaults, bundled uBlock Origin, the start page, Sleep Saver, the Aki panel and the v2 privacy and media tools. Internal code names (`src/zen`, `zen.*` preferences, `Zen*` classes) are kept on purpose, so fixes from upstream Zen still merge cleanly.
+- **Changes versus upstream Zen:** all user-visible branding, the build identity (binary `aki`, profile folder `aki`, vendor Aki), update URLs pointed at a non-resolving `.invalid` host, the Aki "a" mark and wordmark, privacy defaults (Total Cookie Protection), bundled uBlock Origin, the start page, Sleep Saver, the Aki panel and the v2 privacy and media tools. Internal code names (`src/zen`, `zen.*` preferences, `Zen*` classes) are kept on purpose, so fixes from upstream Zen still merge cleanly.
 - **Brand:** the mark is a single-story lowercase "a" in a sunrise gradient. See [docs/brand.md](docs/brand.md).
 
 ## Build and run
@@ -179,7 +179,7 @@ Issues and pull requests: <https://github.com/MithunSidhaarth/akibrowser>
 It is a preview. The Windows installer and the Android app build on CI and we check them on real builds, but treat it as early software and keep your main browser around.
 
 **Does it block ads?**
-It blocks ads and trackers by default, using uBlock Origin and strict tracking protection. We verified it blocks ad-network requests. We have **not** verified YouTube video ads, so we don't claim they're gone.
+It blocks ads and trackers by default, using uBlock Origin, with Total Cookie Protection as a second layer. We verified it blocks the ad-network requests we tested. We have **not** verified YouTube video ads, so we don't claim they're gone.
 
 **Does it limit RAM?**
 It rests idle tabs under memory pressure. A user-set hard RAM/CPU cap is Planned.
