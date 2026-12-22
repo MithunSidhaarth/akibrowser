@@ -287,8 +287,14 @@ heights. No real waveform here. Restyle only.
   background-clip fill on the single active word. Two layout/contrast rules the
   mock locks: the **waveform sits in its own band below the lyrics** (never
   through the text — it must not read as strikethrough), and the **active word is
-  the highest-contrast element** — near-white base (`--txt`, ≥ 4.5:1 on glass)
-  with the mint sung-fill; neighbours are clearly dimmer. Net: Cinema moves from
+  the highest-contrast element** — near-white base (`--txt`) with the mint
+  sung-fill; neighbours are clearly dimmer. Measured from the render (pixel
+  sample vs the glass `#121519`): active word `#f4f5f7` = **16.8:1** at 0–50 %
+  progress, `#6fe3c4` (fully sung mint) = **11.7:1** at 100 % — so the first
+  frame of every word is ≥ 4.5:1; dim neighbours sit at ~1.4:1.
+  (Caveat fixed here: the Cinema span is `.w.now`, not `.word.now`, so its fill
+  rule must live on `.cin-words .w.now` — otherwise it falls through to the dim
+  `--txt3` base, which is the mid-grey defect to avoid.) Net: Cinema moves from
   per-frame reflow + 26 px filter re-blur + full-rate 1040 px waveform to
   transform/opacity + one capped stroke — the biggest budget win on the board.
   Dev 1 will measure before/after when wiring.

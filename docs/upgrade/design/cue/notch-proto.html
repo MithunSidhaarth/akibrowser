@@ -166,7 +166,9 @@ body{background:#060709;color:var(--txt);font:15px/1.5 -apple-system,"Segoe UI",
 .cin-words .w.d3{opacity:.16;font-size:22px;filter:blur(1.6px)}
 .cin-words .w.d2{opacity:.3;font-size:27px;filter:blur(1px)}
 .cin-words .w.d1{opacity:.5;font-size:32px;filter:blur(.4px)}
-.cin-words .w.now{font-size:60px;letter-spacing:-.01em;transform:scale(1.04)}
+.cin-words .w.now{font-size:60px;letter-spacing:-.01em;transform:scale(1.04);
+  background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--txt) calc(var(--p,0)*100%));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
 /* STATIC pre-blurred glow sprite behind the sung word — opacity/scale only, NOT per-frame drop-shadow */
 .cin-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:132px;z-index:1;
   background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 42%,transparent),transparent 72%);
@@ -485,6 +487,7 @@ function pose(n){
 // ---- boot ----
 const q=new URLSearchParams(location.search);
 fillDecor();
+if(q.has('pp'))document.querySelectorAll('.now').forEach(w=>w.style.setProperty('--p',q.get('pp')));
 if(q.get('filmstrip')==='open') buildFilmstrip();
 else if(q.has('frame')) pose(parseInt(q.get('frame'),10)||0);
 else if(q.has('state')){ // static settled pose of a real view, for review shots
