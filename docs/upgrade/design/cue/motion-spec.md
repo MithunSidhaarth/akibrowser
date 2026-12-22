@@ -7,8 +7,11 @@ Tock character. Content shown in the prototype is illustrative — the real view
 and their controls come from the repo unchanged.
 
 Repo: `MithunSidhaarth/cue-notch` (Tauri + Rust + vanilla TS). Prototype +
-filmstrip live beside this file: `cue/notch-proto.html`,
-`cue/shots/notch-open-*.png`.
+shots live beside this file: `cue/notch-proto.html` (interactive — Open / Home /
+Music / Sing / Cinema / Close + reduced-motion), and `cue/shots/`:
+`notch-filmstrip.png` (open sequence), `notch-{home,expanded,music,singing,glow,cinema}.png`.
+The prototype carries a live frame-time HUD and `?state=<view>` / `?frame=0..5` /
+`?filmstrip=open` static poses for shooting.
 
 Grounded in Dev 1's profiling (authoritative): the lag is **not** layout —
 headless is 16.67 ms avg, 0 dropped frames, 0.43 ms layout/frame for the
@@ -182,10 +185,119 @@ Cue is a separate product. Neutral, dark, calm — no dawn gradient.
 
 ---
 
-## 7. Open questions for Dev 1
+## 7. Per-state window sizing (locked with Dev 1)
 
-1. The **exact view inventory** (what each state contains) so the visual redesign
-   maps onto real controls, not placeholders. Prototype content is illustrative.
-2. ~~Real WebView2 frame times~~ — **answered:** 0 dropped / worst 18.3 ms,
-   Plan B dropped (§1, §4).
-3. ~~Neutral mint direction~~ — **confirmed** neutral dark, dawn stays out of Cue.
+The OS window is **sized per state, once per target change** — never per frame.
+Dev 1 hooks the resize onto the island's existing `width.target`/`height.target`
+signal, so every state/view gets a correct window automatically. Grow before
+open, shrink after close, cancel the shrink if a new open arrives.
+
+**Margin constant: +128 on each dimension** (= 14 px sprite pad + ~50 px blur
+tail, both sides). The notch is glued to the screen's top edge (island at y=0),
+so the sprite's top tail is clipped by the monitor edge — fine for a
+top-mounted notch; the +128 gives the full **bottom** tail room (90 px below the
+sprite box vs a ~50 px tail → no clip).
+
+| State | Island rect | Window (rect + 128) |
+|---|---|---|
+| idle / compact | 320×40 | 448×168 |
+| live-activity (max, agent card) | 460×132 | 588×260 |
+| Cinema letterbox | 1040×176 | 1168×304 |
+| home (tall, max) | 1040×660 | 1168×788 |
+| expanded views | 640×(≤312) | fit inside the home window |
+
+## 8. Components — the visual system every view inherits
+
+The restyle is a **system**, not 25 bespoke screens. Every view is built from
+these, on the neutral-dark glass:
+
+- **Glass** — `#15171c` @ ~86%, 1 px hairline `rgba(255,255,255,.09)`, 20 px
+  backdrop-blur. Radius per state (notch 17 / compact 22 / expanded 28 /
+  home 34 / cinema 20).
+- **Nav tabs** (home) — pill tabs, active = `rgba(255,255,255,.09)`; trailing
+  icon buttons (pin / Yours / Settings) at 30 px.
+- **Cards / tiles** — `rgba(255,255,255,.035)` fill, 18 px radius, hairline,
+  hover lift. Section label + mint dot + value + muted meta lines.
+- **Pills** — 34 px, neutral; active = 16 % mint tint + mint dot.
+- **Transport** — round buttons; play = 44 px mint fill on `#06211a`. Progress =
+  4 px track, mint fill + knob. Times in muted mono.
+- **24-bar equalizer** (`hm-viz`) — mint bars, `align-items:flex-end`, animate
+  heights (compositor-cheap; small count).
+- **Sliders** (volume / brightness), **SVG ring** (Focus) — mint track on
+  neutral, label-centered.
+- **Tock** — soft mint blob, two calm eyes; idle blink at ≤30 fps (§5), `pop`
+  on arrival.
+- **Lyric surfaces** — three, see §10.
+
+Text: `#f4f5f7` / `#a7adb8` / muted. Accent **mint `#6fe3c4`**, used only for
+life + active state. One accent, never a fill.
+
+## 9. View → component map
+
+Every real view (from Dev 1's inventory) inherits the system; only the heavy /
+signature ones get a bespoke mock. `★` = mocked in the prototype.
+
+| View | Size | Built from |
+|---|---|---|
+| compact music bar ★ | 320×40 | cover + title/artist + equalizer |
+| singing line ★ | 340–640 | one `.sline`, per-word `--p` fill, translateX slide |
+| LyricGlow (Media tile) ★ | 3-slot | prev/cur/next slots, `.in` fade |
+| Cinema letterbox ★ | 1040×176 | karaoke words + glow sprite + waveform (§10) |
+| home / tall ★ | 980×500 / 1040×660 | nav tabs + tiles (Media/Cue/Today/To-do/Focus/Agents/System) |
+| question / error / finished / confused | 640×160 | who + text + option/action pills |
+| upload / uploading / choose | 640×176 | drop frame + type chips + progress |
+| prompt (chat) | 640×240–300 | context chip + log + model picker + input |
+| settings | 640×160 | sound switch + slider + segmented auto-close |
+| recap | 640×184 | stat chips + meta + Share/OK (drawn once) |
+| focus / todo / inbox | 640×160 | ring+dial / check-rows / message rows |
+| note / mail / searching / result | 640×160–240 | single line / placeholders |
+| live-activity / agent line / card / split | 336–460 | meters / status line / session card |
+| greeting | 640×150 | launch canvas (unchanged) |
+
+Legacy `overview / empty / approval` → remapped to home by `cueView()`, **never
+shown → skipped.**
+
+## 10. Music & lyrics motion (the heavy surfaces)
+
+Dev 1 confirmed all three are **behaviour-preserving** — functions unchanged.
+
+**Music (Media tile + bar).** Album art static; transport static (hover/press
+only); progress updates ~4×/s (not per frame); the 24-bar equalizer animates
+heights. No real waveform here. Restyle only.
+
+**Lyrics — three surfaces, each kept functionally identical:**
+- **A · compact singing line** — the whole line already slides on
+  `transform: translateX` to keep the sung word ~60 % across; new line enters via
+  a translateY+blur keyframe. **Keep the mechanism; tune easing + the 100 ms
+  line-swap only.** Per-word fill = the existing `--p` background-clip gradient.
+- **B · LyricGlow 3-slot** (prev/cur/next) — active line changes by rebuilding
+  the current line's word spans, in via `.in` (opacity + translateY 5 px,
+  260 ms). This fires **once per line (~seconds), not per frame** → cheap; so
+  **keep the rebuild**, restyle + tune the `.in` easing. No translateY rewrite.
+- **C · Cinema karaoke** — the heaviest surface. Keep word-by-word karaoke +
+  the waveform, but **three render changes** (Dev 1 to wire; all preserve
+  behaviour):
+  1. active word grows via **`transform: scale`**, not `font-size` 64→92 px
+     (font-size reflows + re-blurs every frame; scale is GPU-only).
+  2. active-word glow = a **static pre-blurred radial sprite** behind the word
+     (opacity + scale), **not** `drop-shadow(0 0 26px)` recomputed per frame.
+  3. **decouple the SVG waveform** to its own ≤30 fps loop, 1.5–2 px stroke, no
+     filter — reads identical, off the karaoke hot path.
+  Keep: neighbour distance classes `d1/d2/d3` (static blur), and the `--p`
+  background-clip fill on the single active word. Net: Cinema moves from
+  per-frame reflow + 26 px filter re-blur + full-rate 1040 px waveform to
+  transform/opacity + one capped stroke — the biggest budget win on the board.
+  Dev 1 will measure before/after when wiring.
+
+## 11. Status — all resolved with Dev 1
+
+1. ~~View inventory~~ — **received**; mapped in §9. Mocks cover the heavy/signature
+   views; the rest inherit the §8 system.
+2. ~~Real WebView2 frame times~~ — **0 dropped / worst 18.3 ms**, Plan B dropped
+   (§1, §4).
+3. ~~Neutral mint direction~~ — **confirmed** neutral dark; dawn stays out of Cue.
+4. ~~Per-state window dims~~ — **locked**, +128 constant (§7).
+
+Remaining for the build (Dev 1 owns): wire the three Cinema render changes (§10)
+and measure before/after; apply the §8 system across the non-mocked views; cap
+Tock idle redraw to ~30 fps (§5).
