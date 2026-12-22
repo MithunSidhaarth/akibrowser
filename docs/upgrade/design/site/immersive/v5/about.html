@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — what it is, and what it isn't</title>
+<style>
+:root{
+  --mx:0; --my:0; --accent:#8d7bff;
+  --ink:#f6f1fb; --dim:#c3b8d4; --mute:#8c82a0;
+  --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff; --mint:#6fe3c4;
+  --dawn:linear-gradient(104deg,#ffb38f,#ff7eb0 48%,#9b7bff);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+*{margin:0;box-sizing:border-box}
+body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.far{position:absolute;inset:-8%;filter:blur(36px);transform:translate3d(calc(var(--mx)*-7px),calc(var(--my)*-5px),0);
+  background:
+    radial-gradient(42% 46% at 78% 14%, #ffb38f, #ff7eb0 26%, transparent 60%),
+    radial-gradient(54% 54% at 16% 6%, #6d58c4aa, transparent 62%),
+    radial-gradient(120% 90% at 50% 120%, #1c1130, #0b0716 72%, #07050c 100%)}
+.shafts{position:absolute;left:74%;top:-8%;width:150vh;height:150vh;translate:-50% 0;transform:rotate(-22deg);transform-origin:center top;
+  mix-blend-mode:screen;opacity:.13;filter:blur(7px)}
+.shafts i{position:absolute;left:50%;top:0;width:3vw;height:100%;background:linear-gradient(#fff5ee,#ff9ec455 42%,transparent 78%)}
+.shafts i:nth-child(1){transform:translateX(-50%) rotate(-12deg) scaleX(.6)}
+.shafts i:nth-child(2){transform:translateX(-50%) rotate(-3deg)}
+.shafts i:nth-child(3){transform:translateX(-50%) rotate(6deg) scaleX(1.3);opacity:.8}
+.vign{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(135% 100% at 56% 30%,transparent 54%,#07050c 100%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.wrap{position:relative;z-index:3;max-width:960px;margin:0 auto;padding:0 clamp(22px,5vw,56px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(#07050cdd,transparent);backdrop-filter:blur(5px)}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:78px;max-width:1160px}
+.brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:26px;margin-inline:auto;font-size:14.5px}
+.links a{color:var(--dim);text-decoration:none}.links a.on{color:var(--ink)}
+.dl{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:40px;background:var(--ink);color:#15101c;font-weight:600;font-size:14px;text-decoration:none}
+
+.head{max-width:780px;padding:138px 0 10px}
+.eyebrow{font:500 12px/1.8 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.h1{margin:18px 0 0;font-family:var(--sans);font-weight:200;letter-spacing:-.055em;line-height:.86;font-size:clamp(44px,7.2vw,104px);color:#efe7f7}
+.h1 b{display:inline-block;font-weight:800;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;
+  padding-bottom:.14em;margin-bottom:-.14em;background-size:100% 150%;background-position:left top}
+.lead{margin:24px 0 0;color:var(--dim);max-width:34em;font-size:clamp(15px,1.3vw,18px)}
+
+/* principles — editorial numbered list */
+.principles{margin-top:clamp(50px,9vh,104px);display:flex;flex-direction:column}
+.pr{display:grid;grid-template-columns:72px 1fr;gap:clamp(16px,3vw,40px);align-items:baseline;padding:clamp(26px,4vh,40px) 0;border-top:1px solid #ffffff0e}
+.pr .n{font:500 13px/1 var(--mono);color:var(--mute);letter-spacing:.1em}
+.pr h2{font-family:var(--sans);font-weight:200;letter-spacing:-.04em;line-height:.98;font-size:clamp(24px,3.1vw,42px);color:#efe7f7;margin-bottom:12px}
+.pr h2 b{font-weight:800;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+.pr p{color:var(--dim);max-width:40em;font-size:clamp(14px,1.15vw,16.5px)}
+
+/* lineage — baked-frost glass panel */
+.lineage{margin-top:clamp(50px,9vh,96px);position:relative;border-radius:22px;overflow:hidden;padding:clamp(26px,4vw,42px);
+  background:linear-gradient(135deg,#ffffff20,#ffffff0c 42%,#ffffff05), radial-gradient(140% 120% at 24% 6%, #ffffff14, transparent 58%), #15101d70;
+  box-shadow:inset 1.5px 1.5px 0 #ffffff70, inset -1.5px -1.5px 0 #00000040, inset -10px -16px 44px #1a0f2e5e, 0 40px 100px #0009, 0 0 0 1px #ffffff18}
+.lineage::before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;box-shadow:inset 2px 0 0 #59d0ff22, inset -2px 0 0 #ff5fa522}
+.lhead{font:500 12px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.ltext{margin-top:16px;color:var(--dim);max-width:46em;font-size:clamp(14px,1.2vw,17px)}
+.ltext b{color:var(--ink);font-weight:600}
+.chips{display:flex;gap:9px;margin-top:22px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:30px;background:#ffffff0c;border:1px solid #ffffff18;
+  font:500 12px/1 var(--mono);letter-spacing:.04em;color:var(--dim)}
+.chip .d{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+
+.closing{margin:clamp(44px,7vh,80px) 0 0;font-family:var(--sans);font-weight:200;letter-spacing:-.03em;line-height:1.08;
+  font-size:clamp(22px,2.8vw,36px);color:#efe7f7;max-width:22em}
+.closing b{font-weight:800;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+
+.foot{position:relative;z-index:3;text-align:center;color:var(--mute);font:500 11px/1.8 var(--mono);letter-spacing:.14em;
+  padding:60px 20px 56px;text-transform:uppercase;margin-top:clamp(40px,7vh,72px)}
+
+@media(max-width:760px){
+  .pr{grid-template-columns:1fr;gap:6px;padding:28px 0}.pr .n{color:var(--accent)}
+  .links{display:none}
+}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="far"></div>
+  <div class="shafts"><i></i><i></i><i></i></div>
+</div>
+<div class="vign"></div><div class="grain"></div>
+
+<svg width="0" height="0"><defs>
+  <linearGradient id="navmg" x1="7.5" y1="6.5" x2="24.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb38f"/><stop offset=".55" stop-color="#ff7eb0"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
+</defs></svg>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32"><g fill="none" stroke="url(#navmg)" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg>aki</a>
+  <div class="links"><a href="#">Features</a><a href="#">Start pages</a><a href="#">Download</a><a href="#" class="on">About</a><a href="#">Privacy</a></div>
+  <a class="dl" href="#">Download</a>
+</div></nav>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">About</div>
+    <h1 class="h1">Built to get<br><b>out of your way.</b></h1>
+    <p class="lead">Aki is a privacy-first, resource-light browser with an optional AI agent. It keeps the engine you already trust and spends its effort on the part you actually touch — a calmer surface that asks less of your machine and less of your attention.</p>
+  </header>
+
+  <section class="principles">
+    <div class="pr"><div class="n">01</div><div>
+      <h2>Privacy <b>by default.</b></h2>
+      <p>uBlock Origin ships enabled and Total Cookie Protection is on from the first launch — ads and trackers don't load, and sites can't follow you from one to the next. Telemetry and data reporting are off by default, so nothing is phoning home while you read this.</p>
+    </div></div>
+    <div class="pr"><div class="n">02</div><div>
+      <h2>Light on <b>your machine.</b></h2>
+      <p>Tabs you haven't touched rest when memory runs low and give the RAM back, so a wall of open tabs doesn't become a wall of memory. One tap wakes them where you left off.</p>
+    </div></div>
+    <div class="pr"><div class="n">03</div><div>
+      <h2>Calm, <b>not loud.</b></h2>
+      <p>One quiet sidebar holds your tabs, tools and spaces. Switch a space and the whole window re-tints to it. Every new tab opens on a start page you chose. Nothing is competing for your attention.</p>
+    </div></div>
+    <div class="pr"><div class="n">04</div><div>
+      <h2>AI only <b>if you ask.</b></h2>
+      <p>A clean install has no AI anywhere. Turn it on with a single switch and you get a few opt-in helpers that use the assistant you pick — and never send anything on their own.</p>
+    </div></div>
+    <div class="pr"><div class="n">05</div><div>
+      <h2>Honest about <b>the edges.</b></h2>
+      <p>This is a preview. Blocking is strong but not perfect, some things aren't verified yet, and we say so plainly rather than promising more than we've shipped.</p>
+    </div></div>
+  </section>
+
+  <section class="lineage">
+    <div class="lhead">Where Aki comes from</div>
+    <p class="ltext">Aki is a fork of <b>Zen Browser</b>, which itself builds on Firefox's <b>Gecko</b> engine. We keep Gecko — the same renderer behind Firefox — and focus our work on the surface: a calmer interface, real resource discipline, and an optional agent. Aki is <b>not affiliated with Mozilla</b> and doesn't use Mozilla or Firefox trademarks as its name or logo. The source is open under the <b>Mozilla Public License 2.0</b>, and the "Based on Zen Browser" credit stays.</p>
+    <div class="chips"><span class="chip"><span class="d"></span>Gecko engine</span><span class="chip"><span class="d"></span>Fork of Zen Browser</span><span class="chip"><span class="d"></span>MPL 2.0 · open source</span></div>
+  </section>
+
+  <p class="closing">A browser should feel like a quiet room, <b>not a billboard.</b> That's the whole idea.</p>
+</div>
+
+<div class="foot">Aki · preview · based on Zen Browser · engine Gecko · MPL 2.0</div>
+
+<script>
+(function(){
+  const root=document.documentElement;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches && matchMedia('(pointer:fine)').matches){
+    addEventListener('pointermove',e=>{
+      root.style.setProperty('--mx',((e.clientX/innerWidth)-.5).toFixed(3));
+      root.style.setProperty('--my',((e.clientY/innerHeight)-.5).toFixed(3));
+    },{passive:true});
+  }
+})();
+</script>
+</body>
+</html>
