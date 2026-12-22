@@ -1,4 +1,4 @@
-# Aki website (v2.0) — design spec
+# Aki website — design spec
 
 Written for: the site devs (repo `MithunSidhaarth/aki-website`, React 19 + Vite +
 motion + lenis + three + animejs). Mockups are the visual truth — port them, don't
@@ -24,13 +24,22 @@ The site's angle IS honesty ("Only claims what it does"). Copy comes **only** fr
 - A **speed booster** — only **Volume boost** ships.
 - The **Rail**, **AI memory (Recall)**, **start-theme MCP** — off by default; don't
   present as live features.
+- The **Chrome Web Store "Add to Aki" flow**, the **Aki cursor**, **Compare tabs**,
+  **"Now playing"** — all cut; keep off the site.
+- **"16 themes"** — only **4** ship (launchpad / quiet / columns / board). Say four.
+- **Window controls** are optional and the default is **Aki's Dawn dots** — don't claim
+  mac traffic lights "on every system."
+- No **"macOS / Linux later"** promise and no dated competitor line (e.g. "Arc closes…").
 - Don't imply auto-update works (it's a dead placeholder) or that the build is
   code-signed (add the SmartScreen caveat) unless the Manager confirms otherwise.
+- The launch animation is **~1.2 s** and skippable — don't oversell it.
+- **No version number or SHA on the site.** The download is labelled **"preview"**; don't
+  design around a specific version — no tag exists yet.
 
 **Lead with:** ad/tracker blocking (uBlock + strict ETP), calm dawn-as-accent design,
 AI off until asked, the Appearance picker, light/fast (~100 MB, Gecko), Android tab
-restore. All are "ships in 2.0" per the notes; the whole build is still pre-release, so
-the download page says so plainly.
+restore. All ship in this build per the notes; the whole thing is still a preview, so the
+download page says so plainly.
 
 ## 2. Brand
 
@@ -47,7 +56,7 @@ the download page says so plainly.
 |---|---|---|
 | index (hero) | the pitch + product window + trust strip | `hero.html` ✓ |
 | features | scroll story, 6 honest features + "what we didn't ship" | `features.html` ✓ |
-| download | platform cards + pre-release honesty | `download.html` ✓ |
+| download | platform cards + preview honesty | `download.html` ✓ |
 | start-pages | the 4 shipping themes (launchpad/quiet/columns/board) | reuse `src/aki/newtab/thumbs/` |
 | about | Based-on-Zen story, team, honesty ethos | — |
 | privacy | plain-language privacy page (on-device AI, no telemetry claims only if true) | — |
@@ -106,7 +115,7 @@ are solid `--text`.
 - Full `prefers-reduced-motion` and `forced-colors` fallbacks are in `site.css`.
 - Dark + light both ship; respect `prefers-color-scheme`, with a manual toggle.
 
-## 8. Not in these mockups (build-side / v2.1)
+## 8. Not in these mockups (build-side / later)
 
 start-pages, about and privacy pages; real download links + SHA-256; the optional three
 backdrop; i18n. The hero's "scroll story" in the mockup uses reveals; the real build adds
