@@ -35,7 +35,7 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
 .wrap{position:relative;z-index:3;max-width:1160px;margin:0 auto;padding:0 clamp(22px,5vw,60px)}
 
 /* nav */
-.nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(#07050cdd,transparent);backdrop-filter:blur(5px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(#07050ce8,#07050c80 60%,transparent)}
 .nav .wrap{display:flex;align-items:center;gap:22px;height:78px}
 .brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none}
 .brand svg{width:26px;height:26px}
@@ -71,17 +71,17 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
 
 /* the recurring glass device — demo lives inside */
 .glasswrap{perspective:1700px}
+/* baked frost — no backdrop-filter on the (hover-)rotating slab */
 .glass{position:relative;border-radius:22px;overflow:hidden;padding:18px;min-height:300px;
   transform:rotateY(var(--ry,-4deg));transition:transform .6s var(--ease);
-  background:linear-gradient(135deg,#ffffff22,#ffffff08 42%,#ffffff04);
-  backdrop-filter:blur(13px) saturate(1.35) brightness(1.06);
+  background:linear-gradient(135deg,#ffffff2a,#ffffff10 42%,#ffffff06), radial-gradient(150% 130% at 28% 8%, #ffffff18, transparent 56%), #16111f55;
   box-shadow:inset 1.5px 1.5px 0 #ffffff80, inset 3px 3px 14px #ffffff26, inset -1.5px -1.5px 0 #00000040, inset -10px -16px 40px #1a0f2e66, 0 44px 110px #000a, 0 0 0 1px #ffffff1f}
 .chapter:nth-child(even) .glass{--ry:4deg}
 .glass:hover{--ry:0deg}
 .glass::before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:7;
   box-shadow:inset 2px 0 0 #59d0ff26, inset -2px 0 0 #ff5fa526}
-.gspec{position:absolute;top:-24%;left:-8%;width:44%;height:150%;transform:rotate(20deg);mix-blend-mode:screen;z-index:6;pointer-events:none;
-  background:linear-gradient(90deg,transparent,#ffffffb3,transparent);filter:blur(12px);opacity:.35}
+.gspec{position:absolute;top:-24%;left:-8%;width:46%;height:150%;transform:rotate(20deg);mix-blend-mode:screen;z-index:6;pointer-events:none;
+  background:linear-gradient(100deg,transparent 28%,#ffffffa6 50%,transparent 72%);opacity:.35}
 .demotag{position:absolute;right:16px;top:14px;z-index:8;font:500 10px/1 var(--mono);letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
 .mini{position:relative;z-index:5;border-radius:13px;background:#0d0916f2;border:1px solid #ffffff12;overflow:hidden}
 

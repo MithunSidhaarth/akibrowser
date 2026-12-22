@@ -42,7 +42,7 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 
 /* nav */
 .nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:22px;height:78px;padding:0 clamp(22px,4vw,60px);
-  background:linear-gradient(#07050cd9,transparent);backdrop-filter:blur(4px)}
+  background:linear-gradient(#07050ce6,#07050c80 60%,transparent)}
 .brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none}
 .brand svg{width:26px;height:26px}
 .navlabel{margin-left:auto;font:500 11px/1 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
@@ -73,8 +73,8 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
   background:linear-gradient(135deg,#ffffff22,#ffffff08 40%,#ffffff04);
   box-shadow:inset 1.5px 1.5px 0 #ffffff80, inset -1.5px -1.5px 0 #00000040, inset -10px -16px 40px #1a0f2e66, 0 50px 120px #000a, 0 0 0 1px #ffffff1f}
 .glass::before{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;box-shadow:inset 2px 0 0 #59d0ff2b, inset -2px 0 0 #ff5fa52b}
-.spec{position:absolute;top:-20%;left:-6%;width:46%;height:150%;transform:rotate(20deg);mix-blend-mode:screen;
-  background:linear-gradient(90deg,transparent,#ffffffcc,transparent);filter:blur(10px);opacity:.4;z-index:6}
+.spec{position:absolute;top:-20%;left:-6%;width:48%;height:150%;transform:rotate(20deg);mix-blend-mode:screen;
+  background:linear-gradient(100deg,transparent 28%,#ffffffb3 50%,transparent 72%);opacity:.4;z-index:6}
 
 /* the browser screen inside the glass */
 .screen{position:absolute;inset:10px;border-radius:16px;overflow:hidden;background:#0d0916e6;display:grid;grid-template-rows:30px 1fr}
@@ -104,7 +104,7 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 .stiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.stiles i{height:30px;border-radius:8px;background:#ffffff0e}
 
 /* scene reflection of the device on the dawn floor */
-.reflect{position:absolute;left:0;right:0;top:101%;height:46%;transform:scaleY(-1);opacity:.14;filter:blur(3px);-webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%)}
+.reflect{position:absolute;left:0;right:0;top:101%;height:46%;transform:scaleY(-1);opacity:.12;-webkit-mask-image:linear-gradient(#000,transparent 66%);mask-image:linear-gradient(#000,transparent 66%)}
 
 /* progress rail + dots */
 .prail{position:fixed;top:0;right:0;width:2px;height:100vh;z-index:15;background:#ffffff12}

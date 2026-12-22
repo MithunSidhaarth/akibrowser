@@ -59,7 +59,7 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 
 /* ============ nav ============ */
 .nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:22px;height:78px;padding:0 clamp(22px,4vw,60px);
-  background:linear-gradient(#07050cd9,#07050c66 60%,transparent);backdrop-filter:blur(4px)}
+  background:linear-gradient(#07050ce6,#07050c80 60%,transparent)}
 .brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none;letter-spacing:-.01em}
 .brand svg{width:26px;height:26px}
 .navlabel{margin-left:auto;font:500 11px/1 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
@@ -94,36 +94,36 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 .cta{display:flex;gap:14px;margin-top:22px;flex-wrap:wrap}
 .btn{height:52px;padding:0 24px;border-radius:40px;font:600 15px/52px var(--sans);text-decoration:none;cursor:pointer}
 .btn-p{background:var(--dawn);color:#1a1020;box-shadow:0 12px 40px #ff7eb04d}
-.btn-g{color:var(--ink);border:1px solid #ffffff2e;background:#ffffff0d;backdrop-filter:blur(8px)}
+.btn-g{color:var(--ink);border:1px solid #ffffff2e;background:#ffffff16}
 
 /* ============ the refractive glass object (mid plane, orbit-able) ============ */
 .object{position:absolute;right:clamp(-28px,1vw,46px);top:57%;z-index:2;width:min(41vw,500px);aspect-ratio:3/4;
   transform:translateY(-46%) translateY(calc(var(--p)*-4vh)) perspective(1400px)
     rotateY(calc(-13deg + var(--mx)*12deg)) rotateX(calc(6deg + var(--my)*-8deg)) scale(calc(1 + var(--p)*.06));
   transform-style:preserve-3d;transition:transform .2s linear}
+/* baked frost — translucent gradients + falloff, NO backdrop-filter/blur on this
+   rotating slab (true refraction is reserved for the lazy WebGL chunk) */
 .glass{position:absolute;inset:0;border-radius:30px;overflow:hidden;
-  background:linear-gradient(135deg,#ffffff26,#ffffff08 40%,#ffffff03);
-  backdrop-filter:blur(14px) saturate(1.4) brightness(1.08);
+  background:linear-gradient(135deg,#ffffff2e,#ffffff10 40%,#ffffff06), radial-gradient(150% 130% at 28% 8%, #ffffff1c, transparent 56%), #16111f55;
   /* real edge highlights: bright light-facing top-left, dark bottom-right */
   box-shadow:
     inset 1.5px 1.5px 0 #ffffff80, inset 3px 3px 14px #ffffff2e,
     inset -1.5px -1.5px 0 #00000040, inset -10px -16px 40px #1a0f2e66,
     0 50px 120px #000a, 0 0 0 1px #ffffff1f;
-  /* chromatic fringe on the slab edges */
   outline:1px solid transparent}
 .glass::before{content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;
   box-shadow:inset 2px 0 0 #59d0ff30, inset -2px 0 0 #ff5fa530}
-/* inner caustic bloom — kept in the LOWER half so the mark reads on clear glass above */
-.caustic{position:absolute;left:28%;top:48%;width:74%;height:60%;border-radius:50%;filter:blur(32px);mix-blend-mode:screen;
-  background:radial-gradient(circle,#ffd9c0cc,#ff7eb055 40%,transparent 70%);opacity:calc(.4 + var(--p)*.2)}
-/* specular streak across the glass */
-.spec{position:absolute;top:-20%;left:-10%;width:50%;height:160%;transform:rotate(22deg);mix-blend-mode:screen;
-  background:linear-gradient(90deg,transparent,#ffffffcc,transparent);filter:blur(8px);opacity:.5}
+/* inner caustic bloom — soft radial, no blur() (gradient falloff does the softening) */
+.caustic{position:absolute;left:28%;top:48%;width:74%;height:60%;border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(circle,#ffd9c0cc,#ff7eb04d 38%,transparent 68%);opacity:calc(.4 + var(--p)*.2)}
+/* specular streak — wide soft gradient stops instead of filter:blur */
+.spec{position:absolute;top:-20%;left:-10%;width:52%;height:160%;transform:rotate(22deg);mix-blend-mode:screen;
+  background:linear-gradient(100deg,transparent 26%,#ffffffb3 50%,transparent 74%);opacity:.5}
 /* refracted Aki "a" mark inside the glass — upper-centre, on a dark halo for contrast */
 .inmark{position:absolute;left:0;right:0;top:20%;display:grid;place-items:center;z-index:1}
-.inmark::before{content:"";position:absolute;width:80%;height:62%;border-radius:50%;
-  background:radial-gradient(ellipse,#0b0716e0,#0b071640 52%,transparent 72%);filter:blur(8px)}
-.inmark svg{position:relative;width:64%;filter:drop-shadow(0 8px 26px #ff7eb088) drop-shadow(0 1px 2px #00000080)}
+.inmark::before{content:"";position:absolute;width:82%;height:64%;border-radius:50%;
+  background:radial-gradient(ellipse,#0b0716e6,#0b071655 48%,transparent 74%)}
+.inmark svg{position:relative;width:64%}
 .ioverlay{position:absolute;inset:0;background:linear-gradient(160deg,transparent 40%,#ff7eb01a);mix-blend-mode:screen}
 
 /* progress rail */
@@ -169,7 +169,7 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 
 <header class="hero">
   <div class="ml tl">AKI — DAWN<br>ENGINE <b>GECKO</b> · BASED ON <b>ZEN</b></div>
-  <div class="ml coord">N 12.97° · E 77.59°<br>FIRST LIGHT 06:12</div>
+  <div class="ml coord">N 12.97° · E 77.59°<br>BENGALURU</div>
 
   <h1 class="display">
     <span class="l thin">The web,</span>

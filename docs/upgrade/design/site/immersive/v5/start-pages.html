@@ -36,7 +36,7 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 .wrap{position:relative;z-index:3;max-width:1200px;margin:0 auto;padding:0 clamp(22px,5vw,60px)}
-.nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(#07050cdd,transparent);backdrop-filter:blur(5px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(#07050ce8,#07050c80 60%,transparent)}
 .nav .wrap{display:flex;align-items:center;gap:22px;height:78px}
 .brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none}
 .brand svg{width:26px;height:26px}
@@ -57,12 +57,13 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 .device{position:relative;width:min(70vw,900px);aspect-ratio:16/10;transform-style:preserve-3d;
   transform:translateX(calc(var(--mx)*10px)) translateY(calc(var(--my)*7px)) rotateY(calc(var(--mx)*7deg)) rotateX(calc(var(--my)*-5deg));
   transition:transform .2s linear}
+/* baked frost — no backdrop-filter on the rotating device */
 .glass{position:absolute;inset:0;border-radius:24px;overflow:hidden;
-  background:linear-gradient(135deg,#ffffff22,#ffffff08 42%,#ffffff04);backdrop-filter:blur(14px) saturate(1.4) brightness(1.08);
+  background:linear-gradient(135deg,#ffffff2c,#ffffff10 42%,#ffffff06), radial-gradient(150% 130% at 28% 8%, #ffffff1a, transparent 56%), #16111f55;
   box-shadow:inset 1.5px 1.5px 0 #ffffff80, inset 3px 3px 14px #ffffff2e, inset -1.5px -1.5px 0 #00000040, inset -10px -16px 40px #1a0f2e66, 0 50px 120px #000a, 0 0 0 1px #ffffff1f}
 .glass::before{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;z-index:7;box-shadow:inset 2px 0 0 #59d0ff2b, inset -2px 0 0 #ff5fa52b}
-.gspec{position:absolute;top:-20%;left:-6%;width:44%;height:150%;transform:rotate(20deg);mix-blend-mode:screen;z-index:8;pointer-events:none;
-  background:linear-gradient(90deg,transparent,#ffffffc0,transparent);filter:blur(11px);opacity:.35}
+.gspec{position:absolute;top:-20%;left:-6%;width:46%;height:150%;transform:rotate(20deg);mix-blend-mode:screen;z-index:8;pointer-events:none;
+  background:linear-gradient(100deg,transparent 28%,#ffffffb3 50%,transparent 72%);opacity:.35}
 .screen{position:absolute;inset:11px;border-radius:16px;overflow:hidden;background:#0c0814;display:grid;grid-template-rows:32px 1fr;z-index:5}
 .topbar{display:flex;align-items:center;gap:7px;padding:0 13px;background:#0a0713;border-bottom:1px solid #ffffff10}
 .topbar i{width:9px;height:9px;border-radius:50%}
