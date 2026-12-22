@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — features</title>
+<link rel="stylesheet" href="site.css">
+<style>
+.intro{padding-block:clamp(72px,10vw,140px) clamp(24px,4vw,48px)}
+.intro h2{font:var(--w-bold) var(--fs-h2)/var(--lh-head) var(--font);letter-spacing:var(--track-head);max-width:16ch}
+.intro p{margin-top:var(--s4);max-width:48ch;font-size:var(--fs-lead);color:var(--text-2)}
+
+/* a feature step: text + a visual, alternating sides */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,88px);align-items:center;
+  padding-block:clamp(48px,8vw,104px);border-top:1px solid var(--border-2)}
+.feat:nth-child(even) .feat-vis{order:-1}
+@media(max-width:900px){.feat{grid-template-columns:1fr;gap:32px}.feat:nth-child(even) .feat-vis{order:0}}
+.feat .num{font:var(--w-bold) var(--fs-sm)/1 var(--mono);color:var(--accent-text);letter-spacing:.1em}
+.feat h3{margin-top:var(--s3);font:var(--w-bold) var(--fs-h2)/var(--lh-head) var(--font);letter-spacing:var(--track-head);max-width:14ch}
+.feat p{margin-top:var(--s4);max-width:42ch;font-size:var(--fs-lead);color:var(--text-2)}
+.feat .fine{margin-top:var(--s3);font-size:var(--fs-sm);color:var(--text-3);max-width:42ch}
+
+/* visuals */
+.vis{position:relative;aspect-ratio:4/3;border-radius:var(--r-xl);overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--card-shadow);
+  display:grid;place-items:center;padding:clamp(20px,3vw,36px)}
+.vis.tint::before{content:"";position:absolute;inset:0;background:var(--glow);pointer-events:none}
+.vis svg{stroke:var(--text);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* 1 — blocking: a page with ad slots struck out */
+.page{width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px}
+.ln{height:10px;border-radius:6px;background:var(--surface-2)}
+.ln.s{width:60%}.ln.m{width:85%}
+.adslot{height:56px;border-radius:10px;border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;
+  color:var(--text-3);font-size:var(--fs-xs);position:relative}
+.adslot span{text-decoration:line-through}
+.adslot .chip{position:absolute;right:8px;top:8px;font-size:11px;color:var(--accent-text);text-decoration:none;
+  background:color-mix(in srgb,var(--accent-text) 14%,transparent);padding:2px 7px;border-radius:999px}
+.shieldwrap{display:flex;align-items:center;gap:var(--s3);margin-top:4px;font-size:var(--fs-sm);color:var(--text-2)}
+.shieldwrap svg{width:18px;height:18px;stroke:var(--dawn-cyan)}
+
+/* 2 — calm sidebar */
+.side{width:168px;border-radius:14px;background:var(--surface);border:1px solid var(--border-2);padding:10px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--card-shadow)}
+.side .r{height:26px;border-radius:7px;display:flex;align-items:center;gap:8px;padding-inline:8px;font-size:12px;color:var(--text-2)}
+.side .r.on{background:var(--surface-2);color:var(--text);position:relative}
+.side .r.on::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:9px;background:var(--dawn-violet)}
+.side .d{width:8px;height:8px;border-radius:50%;background:var(--surface-2)}
+.side .d.v{background:var(--dawn-violet)}
+
+/* 3 — AI switch */
+.switchcard{text-align:center}
+.bigswitch{width:88px;height:48px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);margin:0 auto;position:relative}
+.bigswitch::after{content:"";position:absolute;top:4px;left:4px;width:38px;height:38px;border-radius:50%;background:var(--text-3)}
+.switchcard .lbl{margin-top:var(--s4);font-size:var(--fs-sm);color:var(--text-2)}
+.switchcard .lbl b{color:var(--text)}
+
+/* 4 — picker */
+.picker{width:100%;max-width:280px;display:flex;flex-direction:column;gap:12px}
+.swatches{display:flex;gap:8px}
+.sw{width:30px;height:30px;border-radius:9px}
+.sw.on{outline:2px solid var(--text);outline-offset:2px}
+.dials{display:flex;flex-direction:column;gap:10px}
+.dial{display:flex;align-items:center;gap:10px}
+.dial .k{font-size:12px;color:var(--text-2);width:64px}
+.dial .track{flex:1;height:6px;border-radius:999px;background:var(--surface-2);position:relative}
+.dial .track::after{content:"";position:absolute;left:0;top:-4px;height:14px;width:14px;border-radius:50%;background:var(--dawn)}
+.dial .track.a::after{left:60%}.dial .track.b::after{left:35%}
+
+/* 5 — resting tabs */
+.rest{width:100%;max-width:260px;display:flex;flex-direction:column;gap:9px}
+.rtab{height:34px;border-radius:9px;background:var(--surface-2);display:flex;align-items:center;gap:9px;padding-inline:10px;font-size:12px;color:var(--text-2)}
+.rtab.z{opacity:.5}
+.rtab .fv{width:14px;height:14px;border-radius:4px;background:var(--border)}
+.rest .note{margin-top:4px;font-size:var(--fs-xs);color:var(--text-3)}
+
+/* 6 — light/engine */
+.weigh{text-align:center}
+.weigh .big{font:var(--w-bold) clamp(44px,6vw,72px)/1 var(--font);letter-spacing:-.03em}
+.weigh .big .unit{font-size:.4em;color:var(--text-3);font-weight:var(--w-semi)}
+.weigh .cap{margin-top:var(--s2);font-size:var(--fs-sm);color:var(--text-2)}
+
+/* honest footnote strip */
+.honest{border-top:1px solid var(--border-2);padding-block:clamp(40px,6vw,72px)}
+.honest .wrap{display:grid;grid-template-columns:auto 1fr;gap:var(--s4) var(--s5);align-items:start}
+.honest .g{width:40px;height:40px;border-radius:12px;background:var(--dawn)}
+.honest h3{font:var(--w-bold) var(--fs-h3)/1.2 var(--font)}
+.honest p{margin-top:var(--s2);max-width:60ch;color:var(--text-2);font-size:var(--fs-body)}
+.honest .cols{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3) var(--s6);margin-top:var(--s4)}
+@media(max-width:700px){.honest .cols{grid-template-columns:1fr}}
+.honest li{list-style:none;font-size:var(--fs-sm);color:var(--text-3);padding-left:20px;position:relative}
+.honest li::before{content:"—";position:absolute;left:0;color:var(--text-3)}
+.honest ul{margin:0;padding:0}
+</style>
+</head>
+<body>
+<section class="intro wrap">
+  <span class="eyebrow rv">What Aki does</span>
+  <h2 class="rv rv-2">Fewer features. Each one honest.</h2>
+  <p class="rv rv-3">Every claim below is something that ships in 2.0. The things we cut or haven't built, we don't put on this page.</p>
+</section>
+
+<main class="wrap">
+  <section class="feat">
+    <div class="feat-copy rv"><div class="num">01 / PRIVACY</div>
+      <h3>Ads and trackers, blocked by default.</h3>
+      <p>uBlock Origin ships inside the installer, on by default — even in private windows. Strict tracking protection stays on as a second layer.</p>
+      <p class="fine">We don't promise "zero ads." Server-inserted and sponsor-read ads can still get through, and YouTube isn't verified yet.</p>
+    </div>
+    <div class="feat-vis rv rv-2"><div class="vis tint">
+      <div class="page">
+        <div class="ln m"></div><div class="ln s"></div>
+        <div class="adslot"><span>Advertisement</span><i class="chip">blocked</i></div>
+        <div class="ln m"></div><div class="ln"></div>
+        <div class="adslot"><span>Advertisement</span><i class="chip">blocked</i></div>
+        <div class="shieldwrap"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>uBlock Origin · on</div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="feat">
+    <div class="feat-copy rv"><div class="num">02 / DESIGN</div>
+      <h3>Dawn is an accent, never a fill.</h3>
+      <p>The sidebar is paper in the day and graphite at night. Your space colour shows on the active tab and a single dot — it never floods the window.</p>
+    </div>
+    <div class="feat-vis rv rv-2"><div class="vis">
+      <div class="side">
+        <div class="r"><span class="d v"></span>Home</div>
+        <div class="r on"><span class="d"></span>Inbox</div>
+        <div class="r"><span class="d"></span>Reading list</div>
+        <div class="r"><span class="d"></span>Docs</div>
+        <div class="r"><span class="d"></span>Notes</div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="feat">
+    <div class="feat-copy rv"><div class="num">03 / AI</div>
+      <h3>AI that waits to be asked.</h3>
+      <p>A clean install shows no AI — no menus, no buttons, no shortcuts. One switch in Settings turns it on. After that, it runs on your device and does nothing until you ask.</p>
+      <p class="fine">Screenshot &amp; ask and Rewrite open your chosen assistant in a tab and wait for you to press Enter. Nothing is sent on its own.</p>
+    </div>
+    <div class="feat-vis rv rv-2"><div class="vis switchcard">
+      <div class="bigswitch"></div>
+      <div class="lbl">AI features: <b>Off</b> — turn on in Settings</div>
+    </div></div>
+  </section>
+
+  <section class="feat">
+    <div class="feat-copy rv"><div class="num">04 / YOURS</div>
+      <h3>Tune it to your taste.</h3>
+      <p>Settings → Appearance: pick a preset, choose an accent, and nudge about a dozen dials — each with a Reset. Keyboard-reachable, and the high-contrast preset keeps your scheme.</p>
+    </div>
+    <div class="feat-vis rv rv-2"><div class="vis">
+      <div class="picker">
+        <div class="swatches"><span class="sw" style="background:var(--dawn-coral)"></span><span class="sw" style="background:var(--dawn-pink)"></span><span class="sw on" style="background:var(--dawn-violet)"></span><span class="sw" style="background:var(--dawn-cyan)"></span></div>
+        <div class="dials">
+          <div class="dial"><span class="k">Corners</span><span class="track a"></span></div>
+          <div class="dial"><span class="k">Density</span><span class="track b"></span></div>
+          <div class="dial"><span class="k">Blur</span><span class="track"></span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="feat">
+    <div class="feat-copy rv"><div class="num">05 / MEMORY</div>
+      <h3>Light tabs. Lighter memory.</h3>
+      <p>Sleep Saver rests tabs you haven't touched, freeing memory and leaving a quiet note you can undo. They wake the moment you click back.</p>
+    </div>
+    <div class="feat-vis rv rv-2"><div class="vis">
+      <div class="rest">
+        <div class="rtab"><span class="fv"></span>Inbox</div>
+        <div class="rtab z"><span class="fv"></span>Figma</div>
+        <div class="rtab z"><span class="fv"></span>Spec doc</div>
+        <div class="rtab z"><span class="fv"></span>Dashboard</div>
+        <div class="note">3 tabs resting · ~300 MB freed · Undo</div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="feat">
+    <div class="feat-copy rv"><div class="num">06 / LIGHT</div>
+      <h3>Small download. Familiar engine.</h3>
+      <p>About a 100 MB installer, en-US, no debug baggage. Built on Firefox's engine (Gecko), so the web renders the way you expect — and your extensions come from AMO.</p>
+    </div>
+    <div class="feat-vis rv rv-2"><div class="vis weigh">
+      <div><div class="big">~100<span class="unit"> MB</span></div><div class="cap">Windows installer</div></div>
+    </div></div>
+  </section>
+</main>
+
+<section class="honest"><div class="wrap">
+  <span class="g"></span>
+  <div>
+    <h3>What we didn't ship</h3>
+    <p>Some things were mocked up and then cut, so they're not in 2.0 and not on this site. Keeping the list short is the point.</p>
+    <ul class="cols">
+      <li>Rewind &amp; Page Watch — not implemented</li>
+      <li>Ghost spaces &amp; Capture studio — not implemented</li>
+      <li>A speed booster — only Volume boost ships</li>
+      <li>The Rail &amp; AI memory — off by default until proven</li>
+    </ul>
+  </div>
+</div></section>
+
+<script>
+const q=new URLSearchParams(location.search);
+document.documentElement.setAttribute("aki-theme", q.get("theme")||"light");
+const io=new IntersectionObserver((es)=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")),{threshold:.12});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
