@@ -79,18 +79,23 @@ Source of truth is the code, not the handoff docs. Checked on branch
 - **Watch out:** don't list cut desktop features (Rewind, Rail, etc.) as
   Android features. Android has *two* parity items, not the full desktop set.
 
-## 5. Installer size — **Pending (latest CI in progress)**
+## 5. Installer size — **Measured on 31d60fa: 99,998,547 bytes (~100 MB)**
 
-- **Last measured:** **88.3 MB** (92,614,123 bytes zipped), run 47460941148,
-  sha `d628691`, 2026-12-05, release / en-US only / no debug symbols
-  (CLAUDE.md §7). That is at the Gecko engine floor.
-- **Current builds:** everything after `6ffdf20` is unbuilt; the latest
-  installer CI run is in progress. **The Manager will send the exact
-  latest-artifact size.** Until then: **do not print a hard number** — use
-  "about 90 MB (preview build)" or leave the figure out.
-- **Spec inconsistency to fix:** the immersive spec says both "~100 MB"
-  (hero meta) and "~90 MB" (download card). Pick one once CI reports, and
-  match it to the real artifact. The only *measured* number so far is 88.3 MB.
+- **Current build (`31d60fa`):** the installer (`AkiBrowser-Setup.exe`) is
+  **99,998,547 bytes = ~100.0 MB (decimal) / 95.4 MiB**. Source: Dev 3's CI
+  measurement, recorded in `aki-website` `dev3/site-v2` `src/content.ts`
+  (`INSTALLER_SIZE='~100 MB'`, `INSTALLER_SIZE_VERIFIED=true`), corroborated by
+  Reviewer 1. Formal confirmation from Reviewer's run **51135997335** + the
+  published `SHA256SUMS.txt` is the final gate before go-live.
+- **Units rule (Manager, 2026-12-23):** the site shows **decimal MB** — "about
+  100 MB" — everywhere. Use `RELEASE.sizeMB=100` and the exact bytes for the
+  checksum text; **do not mix** the MiB figure (95) into display copy.
+- **Earlier measurement (superseded):** 88.3 MB (92,614,123 bytes), run
+  47460941148, sha `d628691`, 2026-12-05 — an older, smaller build; not the v2
+  installer.
+- **For the site:** "~100 MB" is now backed. Hold the hero size behind
+  `SHOW_HERO_SIZE` until the 31d60fa installer is actually published (see
+  `docs/upgrade/release-site-links.md`).
 
 ## 6. "~100 MB freed per resting tab" — **Estimated (external, not measured by Aki)**
 
@@ -122,7 +127,7 @@ Source of truth is the code, not the handoff docs. Checked on branch
 | 4 start themes | Verified | Yes — Quiet/Launchpad/Columns/Workbench |
 | AI 0 auto-sends / off by default | Verified | Yes |
 | Aki for Android 2.0 | Built, unverified; unreleased | Yes, as "preview" — not "on the store" |
-| Installer size | **Pending** | **No** — wait for the Manager's latest-artifact figure |
+| Installer size | **Measured: 99,998,547 B (~100 MB) on 31d60fa** | Yes, as "about 100 MB" (decimal); hero size gated until the build is published; confirm vs published SHA256SUMS |
 | ~100 MB freed/tab | Estimated (external) | Only with an "Estimated" chip and stated assumptions |
 
 **Why:** the site can claim anything the build actually does — but only that.
