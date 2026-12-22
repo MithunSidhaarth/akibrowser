@@ -27,11 +27,28 @@
 .aki-entry:hover {
   background: var(--aki-hover, rgba(0, 0, 0, 0.06));
 }
+@media (prefers-color-scheme: dark) {
+  .aki-entry:hover {
+    background: var(--aki-hover, rgba(255, 255, 255, 0.08));
+  }
+}
 .aki-entry .mark {
-  width: 16px;
-  height: 16px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
   border-radius: var(--aki-r-pill, 999px);
   background: var(--aki-dawn-gradient, linear-gradient(135deg, #ff9e7a, #ff7eb0 55%, #8d7bff));
+  /* the "a" glyph */
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  /* compositor-only; gives the button a tactile hover without a repaint */
+  transition: transform var(--aki-dur-fast, 140ms);
+}
+.aki-entry:hover .mark {
+  transform: scale(1.08);
 }
 .aki-entry:focus-visible {
   outline: 2px solid var(--aki-focus, #59d0ff);
@@ -82,15 +99,21 @@ panel.aki-panel {
   font-size: 13px;
 }
 
-:root[zen-should-be-dark-mode="true"] .aki-panel-card {
-  --p-surface: var(--aki-surface, #17151c);
-  --p-surface-2: var(--aki-surface-2, #221f2a);
-  --p-text: var(--aki-text, #f2eff6);
-  --p-muted: var(--aki-text-muted, #aaa4b6);
-  --p-faint: var(--aki-text-faint, #7c7689);
-  --p-border: var(--aki-border, rgba(255, 255, 255, 0.12));
-  --p-border-strong: var(--aki-border-strong, rgba(255, 255, 255, 0.3));
-  --p-hover: var(--aki-hover, rgba(255, 255, 255, 0.08));
+/* Dark mode keys on prefers-color-scheme (which tracks the chrome theme's
+   darkness), NOT the zen-should-be-dark-mode attribute: that attribute is only
+   set for some custom themes, so it is absent under the default theme and the
+   panel would otherwise render a white card in a dark window. */
+@media (prefers-color-scheme: dark) {
+  .aki-panel-card {
+    --p-surface: var(--aki-surface, #17151c);
+    --p-surface-2: var(--aki-surface-2, #221f2a);
+    --p-text: var(--aki-text, #f2eff6);
+    --p-muted: var(--aki-text-muted, #aaa4b6);
+    --p-faint: var(--aki-text-faint, #7c7689);
+    --p-border: var(--aki-border, rgba(255, 255, 255, 0.12));
+    --p-border-strong: var(--aki-border-strong, rgba(255, 255, 255, 0.3));
+    --p-hover: var(--aki-hover, rgba(255, 255, 255, 0.08));
+  }
 }
 
 .aki-panel-card svg {
@@ -318,6 +341,7 @@ panel.aki-panel {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .aki-entry .mark,
   .aki-panel-card .sw,
   .aki-panel-card .sw::after {
     transition: none;

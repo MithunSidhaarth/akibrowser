@@ -101,11 +101,15 @@ class AkiPanelController {
     const btn = this.#h("button", "aki-entry", {
       id: "aki-panel-entry-button",
       type: "button",
-      title: "Aki — features & controls",
+      title: "Aki",
+      tooltiptext: "Aki", // XUL tooltip; HTML title is unreliable in chrome
+      "aria-label": "Aki",
       "aria-haspopup": "dialog",
       "aria-expanded": "false",
     });
-    btn.appendChild(this.#h("span", "mark"));
+    // The Aki "a" mark inside the dawn circle, so it reads as a control (the
+    // Aki button) rather than a stray coloured dot.
+    btn.appendChild(this.#h("span", "mark", { "aria-hidden": "true" }, "a"));
     btn.addEventListener("click", () => this.#open());
     host.appendChild(btn);
     this.#button = btn;

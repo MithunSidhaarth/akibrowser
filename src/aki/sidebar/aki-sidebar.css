@@ -123,7 +123,11 @@
       inset-block: 0;
       inset-inline-start: 0;
       width: calc((100% - (var(--aki-space-count, 1) - 1) * var(--aki-s-3, 8px)) / var(--aki-space-count, 1));
-      border-radius: var(--zen-border-radius-round, 10px);
+      /* Fixed modest radius, NOT --zen-border-radius-round: that token is 50%
+         (for round avatars), which on a narrow cell renders the pill as a
+         vertical ellipse/crescent. A px radius stays a tidy rounded rect at any
+         cell width. */
+      border-radius: var(--aki-r-md, 8px);
       /* Wash: the raw space colour at 16% — this is the ONLY place the pale
          accent is used. */
       background: color-mix(in srgb, var(--aki-active-space-color, var(--aki-dawn-accent, #ff9e7a)) 16%, transparent);
