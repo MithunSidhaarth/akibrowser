@@ -9,7 +9,7 @@
 :root{
   --dawn: .18;                 /* 0 = night · 1 = risen. scroll/?dawn drives this */
   --bg0:#0a0710; --bg1:#140b1c; --bg2:#1d1230;
-  --ink:#f4eff8; --dim:#bcb0cc; --mute:#7b7190;
+  --ink:#f4eff8; --dim:#bcb0cc; --mute:#8c82a0;  /* mono labels: AA (~5:1) on the dark glass */
   --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff;
   --dawn-grad:linear-gradient(100deg,#ff9e7a,#ff7eb0 50%,#8d7bff);
   --ease:cubic-bezier(.16,1,.3,1); --ease-in:cubic-bezier(.7,0,.84,0);
@@ -126,7 +126,7 @@ body{background:var(--bg0);color:var(--ink);font:400 17px/1.6 var(--sans);-webki
 </defs></svg>
 
 <nav class="nav"><div class="wrap">
-  <a class="brand" href="#"><svg class="m" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="url(#dawn)" stroke-width="4" stroke-linecap="round" stroke-dasharray="56 20" transform="rotate(130 16 16)"/></svg>aki</a>
+  <a class="brand" href="#"><svg class="m" viewBox="0 0 32 32"><g fill="none" stroke="url(#dawn)" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg>aki</a>
   <div class="links"><a href="#">Features</a><a href="#">Start pages</a><a href="#">Download</a><a href="#">About</a><a href="#">Privacy</a></div>
   <div class="meter"><span>DAWN</span><span class="arc"></span></div>
   <a class="dl" href="#">Download</a>
@@ -134,36 +134,37 @@ body{background:var(--bg0);color:var(--ink);font:400 17px/1.6 var(--sans);-webki
 
 <header class="hero wrap">
   <div class="copy">
-    <div class="eyebrow">AKI · 曦 — DAWN<br>ENGINE <b>GECKO</b> · BASED ON <b>ZEN</b> · <span class="px">PREVIEW</span></div>
+    <div class="eyebrow">AKI — DAWN<br>ENGINE <b>GECKO</b> · BASED ON <b>ZEN</b> · <span class="px">PREVIEW</span></div>
     <h1 class="h1">The web, at<br><span class="g">first light.</span></h1>
     <p class="lead">A calm, private browser. It rests the tabs you aren't using, blocks what follows you around, and opens to a start page you'll actually like.</p>
     <div class="cta">
       <a class="btn btn-p" href="#">Download for Windows</a>
       <a class="btn btn-g" href="#">Now on Android</a>
     </div>
-    <div class="metarow"><span>INSTALLER <b>~90 MB</b></span><span>WINDOWS · ANDROID</span><span>PREVIEW BUILD</span></div>
+    <div class="metarow"><span>INSTALLER <b>~100 MB</b></span><span>WINDOWS · ANDROID</span><span>PREVIEW BUILD</span></div>
   </div>
 
   <div class="stage">
     <div class="mark">
       <div class="glow"></div>
-      <svg viewBox="0 0 300 300">
+      <svg viewBox="0 0 128 128">
         <!-- self-shadow -->
-        <circle cx="152" cy="156" r="110" fill="none" stroke="#2a0f28" stroke-width="40" stroke-linecap="round" stroke-dasharray="520 170" transform="rotate(128 150 150)" opacity=".5" filter="url(#soft)"/>
-        <!-- body -->
-        <circle cx="150" cy="150" r="110" fill="none" stroke="url(#dawn)" stroke-width="40" stroke-linecap="round" stroke-dasharray="520 170" transform="rotate(128 150 150)"/>
-        <!-- inner hook (the 'a' curl) -->
-        <path d="M150 108 a42 42 0 1 0 42 42 v-30" fill="none" stroke="url(#dawn)" stroke-width="30" stroke-linecap="round"/>
-        <!-- specular highlight -->
-        <circle cx="150" cy="150" r="110" fill="none" stroke="url(#spec)" stroke-width="12" stroke-linecap="round" stroke-dasharray="150 390" transform="rotate(150 150 150)" opacity=".8"/>
+        <g transform="translate(2.5 4)" opacity=".45" filter="url(#soft)" stroke="#2a0f28" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <circle cx="60.25" cy="64" r="26"/><path d="M93.75 38V90"/>
+        </g>
+        <!-- body: the Aki 'a' (bowl + stem) -->
+        <g stroke="url(#dawn)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <circle cx="60.25" cy="64" r="26"/><path d="M93.75 38V90"/>
+        </g>
+        <!-- specular highlights -->
+        <circle cx="60.25" cy="64" r="26" fill="none" stroke="url(#spec)" stroke-width="5" stroke-linecap="round" stroke-dasharray="30 150" transform="rotate(-125 60.25 64)" opacity=".85"/>
+        <path d="M93.75 40V56" fill="none" stroke="url(#spec)" stroke-width="5" stroke-linecap="round" opacity=".7"/>
       </svg>
     </div>
     <div class="refl"></div>
-    <div class="hint">⌃ MOVE UP TO RAISE THE SUN</div>
+    <div class="hint">↓ SCROLL TO RAISE THE SUN</div>
   </div>
 </header>
-
-<div class="scroll">SCROLL<i></i></div>
 
 <script>
 const root=document.documentElement;

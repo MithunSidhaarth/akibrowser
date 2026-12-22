@@ -50,6 +50,9 @@ coral horizon as you scroll. Dawn gradient (`#ff9e7a→#ff7eb0→#8d7bff`) is th
 accent — the mark, the headline word, section numerals, primary buttons. Cyan
 `#59d0ff` for technical labels. Monospace micro-type for the editorial texture,
 a big tight sans for headlines. **Dawn is light on dark, never a flat fill.**
+Mono micro-labels use `--mute #8c82a0` (≈5:1 on the dark glass — AA for small
+text); don't drop label colour below that. The brand mark everywhere is the Aki
+"a" (bowl + stem), never the retired arc.
 
 ---
 
@@ -57,12 +60,14 @@ a big tight sans for headlines. **Dawn is light on dark, never a flat fill.**
 
 ### Hero (built — `hero.html`)
 Dark dawn sky (CSS: deep radial base + a rising `.sun` bloom + 3 drifting dawn
-blobs `screen`-blended + grain + vignette), a glossy dawn-arc **mark** (SVG:
-gradient body + self-shadow + specular + outer glow, floating, mouse-parallax),
-dawn-gradient headline "The web, at **first light.**", mono labels
+blobs `screen`-blended + grain + vignette), a glossy **Aki "a" mark** (brand
+bowl+stem from `branding-src/aki-mark.svg`: gradient body + self-shadow +
+specular + outer glow, floating, mouse-parallax — *retired "Dawn arc" shape is
+gone*), dawn-gradient headline "The web, at **first light.**", mono labels
 (`AKI · 曦 — DAWN` / `ENGINE GECKO · BASED ON ZEN · PREVIEW`), honest lead
 (rests tabs / blocks trackers / start page), CTAs (Windows · Android),
-meta (`INSTALLER ~90 MB · PREVIEW BUILD`), nav dawn-meter, `SCROLL` cue.
+meta (`INSTALLER ~100 MB · PREVIEW BUILD`), nav dawn-meter, one `↓ SCROLL TO
+RAISE THE SUN` cue (scrolling down raises it). Eyebrow kanji removed.
 `--dawn` (0 night → 1 risen) drives the sun height + a warm horizon; scroll
 raises it. Everything transform/opacity; reduced-motion freezes it.
 
@@ -80,7 +85,8 @@ Numerals `01–04`, mono captions. The morph is cross-faded fixed-layout states
 "**Four** ways to begin." A 3D **fanned hand** of the four theme cards (CSS 3D
 `rotateY`/`translateZ`, cheap), glide to browse, click to bring one forward
 full-size. A **live theme switcher** (Launchpad / Quiet / Columns / Board) swaps
-the featured card and recolours the page accent. Honest: four, not sixteen.
+the featured card and recolours the page accent. Themes: Launchpad / Quiet /
+Columns / **Workbench**. Honest: four, not sixteen.
 
 ### By the numbers (`stats.html`)
 Kept and upgraded from the live site's count-up stats + "Try it with your tabs"
@@ -91,18 +97,18 @@ on paint, small live visual behind each) + a full-width **tab calculator**
 
 | Number | Chip | Basis |
 |---|---|---|
-| **~90 MB** installer, en-US | Verified | measured on CI (release, no debug symbols). *Live site's "90 MB" ≈ our measured 88.3 MB — do **not** inflate to 100.* |
-| **4** start-page designs | Built | Launchpad, Quiet, Columns, Board (live site's "16" is false) |
-| **402k** ad & tracker filter rules | Verified | uBlock Origin default lists, on by default *(Manager-supplied; Dev 3 to re-confirm the exact count against the shipped lists before launch)* |
+| **~100 MB** installer, en-US | **Measured on CI** | latest CI build (release, no debug symbols). *Manager's ruling: 88.3 MB was the old d628691 build; current builds ~100 MB. Swap in the exact latest-artifact size when the Manager sends it.* |
+| **4** start-page designs | Built | Launchpad, Quiet, Columns, **Workbench** (live site's "16" is false) |
+| **402k** ad & tracker filter rules | Verified | uBlock Origin default lists, on by default (Manager measured ~402k network filters in a real run; Dev 3 re-confirms before launch) |
 | **0** sends without asking | Built | AI off by default; nothing leaves the page until opt-in |
 | **~100 MB** freed per resting tab | **Estimated** | per-tab memory varies by page — labelled an estimate, not a measurement |
 | **2.0** Aki for Android | Built | GeckoView + Compose |
 
 No invented speed or memory numbers. Dropped the live site's stale "macOS and
-Linux later". The calculator output is always prefixed `~` and chipped
-**Estimated · ~100 MB / tab**, with a disclaimer line. *Open: reconcile the
-installer figure (I used ~90 MB on the 88.3 MB measurement; Manager asked for
-~100) and verify the 402k rule count before this goes live.*
+Linux later". The calculator assumes **about two in three idle tabs rest at
+~100 MB each** (18 tabs → ~1.2 GB), states that on screen, prefixes output `~`,
+and chips **Estimated · ~2 in 3 rest · ~100 MB each**. The four theme names are
+**Launchpad, Quiet, Columns, Workbench** (not "Board").
 
 ### Features / Download / About / Privacy
 Carry the v2 honest copy into the dark dawn system: alternating feature rows with
@@ -111,6 +117,10 @@ the mark numerals, the "what we didn't ship" strip, the preview download cards
 the honesty checklist. Headlines keep the live taglines ("Every feature, up
 close.", "Made at first light.", "Private by default. Private by design.") —
 they're on-brand and true. Download h1 = "Download Aki · preview" (no version).
+
+**Mobile nav (build task):** the full link row + Download CTA don't fit ~390 px;
+Dev 3 to add a hamburger/sheet under ~720 px (the mock keeps the desktop row).
+The start-page fan already collapses to a centered stacked deck under 760 px.
 
 ---
 
