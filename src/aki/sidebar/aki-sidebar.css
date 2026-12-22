@@ -109,6 +109,10 @@
     gap: var(--aki-s-3, 8px);
     flex: 1 1 auto; /* fill the footer; the "+" stays fixed beside it */
     min-width: 0;
+    /* Override Zen's overflow:auto — a horizontal scroll strip that pinned the
+       switcher narrow and scrolled the space cells out of view. With the equal
+       1fr cells below, the cells share the switcher width and never overflow. */
+    overflow: visible !important;
     position: relative;
     padding: 0;
 
@@ -123,7 +127,11 @@
       inset-block: 0;
       inset-inline-start: 0;
       width: calc((100% - (var(--aki-space-count, 1) - 1) * var(--aki-s-3, 8px)) / var(--aki-space-count, 1));
-      border-radius: var(--zen-border-radius-round, 10px);
+      /* Fixed modest radius, NOT --zen-border-radius-round: that token is 50%
+         (for round avatars), which on a narrow cell renders the pill as a
+         vertical ellipse/crescent. A px radius stays a tidy rounded rect at any
+         cell width. */
+      border-radius: var(--aki-r-md, 8px);
       /* Wash: the raw space colour at 16% — this is the ONLY place the pale
          accent is used. */
       background: color-mix(in srgb, var(--aki-active-space-color, var(--aki-dawn-accent, #ff9e7a)) 16%, transparent);
@@ -145,8 +153,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      flex: 1 1 0; /* equal 1fr cells */
-      min-width: var(--aki-hit, 32px); /* never below the hit target */
+      flex: 1 1 0; /* equal 1fr cells that share the switcher width */
+      /* No 32px floor here: three cells land at ~26px at a 176px sidebar and
+         ~30px by 236px, reaching the hit target at wider widths. A floor would
+         make the cells overflow the row again at 176px (accepted deviation from
+         the 32px bar at the minimum width — Manager, 2026-12-22). */
+      min-width: 0;
       min-height: var(--aki-hit, 32px);
       margin: 0 !important;
       padding: 0 !important;
@@ -179,6 +191,16 @@
     & > #zen-expand-sidebar-button,
     & > #aki-sidebar-settings-button {
       display: none;
+    }
+    /* The downloads anchor (#zen-library-download-list) is an invisible,
+       full-width box; left in flow it consumed the whole row so the switcher
+       collapsed to a scroll strip. Take it out of flow (it stays a valid anchor
+       for the downloads panel) so the switcher can fill. */
+    & > #zen-library-download-list {
+      position: absolute !important;
+      inset-inline-start: 0;
+      width: 0 !important;
+      min-width: 0 !important;
     }
     & > #zen-create-new-button {
       flex: 0 0 auto;
