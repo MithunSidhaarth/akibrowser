@@ -29,7 +29,7 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
     radial-gradient(60% 60% at 30% 16%, #6d58c4aa, transparent 62%),
     radial-gradient(120% 90% at 50% 120%, #1a0f2e, #0b0716 70%, #07050c 100%)}
 /* the dawn source bloom */
-.bloom{position:absolute;left:66%;top:74%;width:60vw;height:60vw;z-index:0;translate:-50% -50%;mix-blend-mode:screen;pointer-events:none;
+.bloom{position:absolute;left:66%;top:66%;width:60vw;height:60vw;z-index:0;translate:-50% -50%;mix-blend-mode:screen;pointer-events:none;
   background:radial-gradient(circle,#ffd9c0 0%,#ff9ec4 20%,#ff7eb000 55%);
   opacity:calc(.5 + var(--p)*.5);transform:translateY(calc(var(--p)*-16vh)) scale(calc(1 + var(--p)*.25))}
 /* VOLUMETRIC LIGHT SHAFTS — fanned, screen-blended, blurred */
@@ -44,12 +44,22 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 .shafts i:nth-child(4){transform:translateX(-50%) rotate(8deg)}
 .shafts i:nth-child(5){transform:translateX(-50%) rotate(15deg) scaleX(.5)}
 /* fine grain + vignette on the whole scene (near) */
+/* dawn light pooling on an implied floor — gives the lower frame purpose, not dead black */
+.ground{position:fixed;left:0;right:0;bottom:0;height:34vh;z-index:0;mix-blend-mode:screen;pointer-events:none;
+  background:radial-gradient(70% 150% at 60% 118%, #ff7eb066, #9b7bff22 42%, transparent 72%);opacity:calc(.32 + var(--p)*.3)}
+/* a thin dawn horizon the light pools onto */
+.horizonline{position:fixed;left:0;right:0;bottom:30vh;height:1px;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#ff9ec4 34%,#ffd9c0 55%,#ff9ec4 72%,transparent);opacity:calc(.28 + var(--p)*.4);filter:blur(.4px)}
+.cue{position:fixed;left:50%;translate:-50% 0;bottom:26px;z-index:6;font:500 11px/1 var(--mono);letter-spacing:.22em;color:var(--mute);
+  display:flex;flex-direction:column;align-items:center;gap:10px;text-transform:uppercase}
+.cue i{width:1px;height:30px;background:linear-gradient(var(--mute),transparent)}
 .grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .vign{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(130% 100% at 58% 46%,transparent 52%,#07050c 100%)}
 
 /* ============ nav ============ */
-.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:22px;height:78px;padding:0 clamp(22px,4vw,60px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:22px;height:78px;padding:0 clamp(22px,4vw,60px);
+  background:linear-gradient(#07050cd9,#07050c66 60%,transparent);backdrop-filter:blur(4px)}
 .brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none;letter-spacing:-.01em}
 .brand svg{width:26px;height:26px}
 .navlabel{margin-left:auto;font:500 11px/1 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
@@ -57,12 +67,14 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 /* ============ editorial hero composition (asymmetric, full-bleed) ============ */
 .hero{position:relative;z-index:2;min-height:100vh;padding:0 clamp(22px,4vw,60px);overflow:hidden}
 /* giant display headline — bleeds left, mixed weights, tight tracking */
-.display{position:absolute;left:clamp(14px,3.4vw,52px);top:clamp(150px,20vh,230px);
-  transform:translate3d(calc(var(--mx)*6px),calc(var(--p)*-9vh),0);font-family:var(--sans);letter-spacing:-.055em;line-height:.82}
+.display{position:absolute;left:clamp(14px,3.4vw,52px);top:clamp(160px,21vh,236px);
+  transform:translate3d(calc(var(--mx)*6px),0,0);font-family:var(--sans);letter-spacing:-.055em;line-height:.82}
 .display .l{display:block}
 .display .thin{font-weight:200;font-size:clamp(44px,9vw,138px);color:#efe7f7}
 .display .thin.i{font-style:italic;font-weight:200}
 .display .black{font-weight:800;font-size:clamp(60px,13vw,188px);background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;
+  /* pad the box AND oversize the gradient so descenders (the g in 'light') stay filled, not transparent */
+  display:inline-block;padding-bottom:.28em;margin-bottom:-.28em;background-size:100% 150%;background-position:left top;
   /* chromatic fringe on the display word */
   text-shadow:1.5px 0 0 #59d0ff22,-1.5px 0 0 #ff5fa522}
 .display .outline{font-weight:700;font-size:clamp(46px,10vw,150px);color:transparent;-webkit-text-stroke:1.3px #ffffff4d}
@@ -77,7 +89,7 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 .ml.coord{right:clamp(22px,4vw,60px);top:116px;text-align:right;color:var(--mute)}
 
 /* lead + CTA, lower-left, generous whitespace */
-.under{position:absolute;left:clamp(14px,3.4vw,52px);bottom:15vh;max-width:30em;z-index:3;transform:translateY(calc(var(--p)*-6vh))}
+.under{position:absolute;left:clamp(14px,3.4vw,52px);bottom:16vh;max-width:30em;z-index:3}
 .under .lead{font-size:clamp(15px,1.3vw,18px);color:var(--dim);max-width:27em}
 .cta{display:flex;gap:14px;margin-top:22px;flex-wrap:wrap}
 .btn{height:52px;padding:0 24px;border-radius:40px;font:600 15px/52px var(--sans);text-decoration:none;cursor:pointer}
@@ -101,15 +113,17 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
   outline:1px solid transparent}
 .glass::before{content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;
   box-shadow:inset 2px 0 0 #59d0ff30, inset -2px 0 0 #ff5fa530}
-/* inner caustic bloom */
-.caustic{position:absolute;left:30%;top:24%;width:70%;height:70%;border-radius:50%;filter:blur(30px);mix-blend-mode:screen;
-  background:radial-gradient(circle,#ffd9c0cc,#ff7eb055 40%,transparent 70%);opacity:calc(.42 + var(--p)*.22)}
+/* inner caustic bloom — kept in the LOWER half so the mark reads on clear glass above */
+.caustic{position:absolute;left:28%;top:48%;width:74%;height:60%;border-radius:50%;filter:blur(32px);mix-blend-mode:screen;
+  background:radial-gradient(circle,#ffd9c0cc,#ff7eb055 40%,transparent 70%);opacity:calc(.4 + var(--p)*.2)}
 /* specular streak across the glass */
 .spec{position:absolute;top:-20%;left:-10%;width:50%;height:160%;transform:rotate(22deg);mix-blend-mode:screen;
   background:linear-gradient(90deg,transparent,#ffffffcc,transparent);filter:blur(8px);opacity:.5}
-/* refracted mark inside the glass */
-.inmark{position:absolute;inset:0;display:grid;place-items:center;opacity:.9;filter:blur(.3px)}
-.inmark svg{width:52%;height:52%;filter:drop-shadow(0 10px 30px #ff7eb055)}
+/* refracted Aki "a" mark inside the glass — upper-centre, on a dark halo for contrast */
+.inmark{position:absolute;left:0;right:0;top:20%;display:grid;place-items:center;z-index:1}
+.inmark::before{content:"";position:absolute;width:58%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#0b0716cc,#0b071633 55%,transparent 72%);filter:blur(6px)}
+.inmark svg{position:relative;width:62%;filter:drop-shadow(0 8px 26px #ff7eb088)}
 .ioverlay{position:absolute;inset:0;background:linear-gradient(160deg,transparent 40%,#ff7eb01a);mix-blend-mode:screen}
 
 /* progress rail */
@@ -137,8 +151,11 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
   <div class="far"></div>
   <div class="bloom"></div>
   <div class="shafts"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ground"></div>
+  <div class="horizonline"></div>
 </div>
 <div class="vign"></div><div class="grain"></div>
+<div class="cue">SCROLL<i></i></div>
 <div class="prail"><i></i></div>
 
 <svg width="0" height="0"><defs>
@@ -163,14 +180,14 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
   <div class="object">
     <div class="glass">
       <div class="caustic"></div>
-      <div class="inmark"><svg viewBox="0 0 128 128"><g fill="none" stroke="url(#dawn)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><circle cx="60.25" cy="64" r="26"/><path d="M93.75 38V90"/></g></svg></div>
+      <div class="inmark"><svg viewBox="0 0 128 128"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#ffffffe6" stroke-width="17"><circle cx="60.25" cy="64" r="26"/><path d="M93.75 38V90"/></g><g stroke="url(#dawn)" stroke-width="12"><circle cx="60.25" cy="64" r="26"/><path d="M93.75 38V90"/></g></g></svg></div>
       <div class="ioverlay"></div>
       <div class="spec"></div>
     </div>
   </div>
 
   <div class="under">
-    <p class="lead">It rests the tabs you aren't using, blocks what follows you around, and opens to a start page you'll actually like.</p>
+    <p class="lead">It rests idle tabs when memory runs low, blocks what follows you around, and opens to a start page you'll actually like.</p>
     <div class="cta"><a class="btn btn-p" href="#" data-magnetic>Download for Windows</a><a class="btn btn-g" href="#">Now on Android</a></div>
   </div>
 
@@ -178,8 +195,6 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
     <span>INSTALLER <b>~100 MB</b></span><span>WINDOWS · ANDROID</span><span>PREVIEW BUILD</span>
   </div>
 </header>
-
-<div style="height:120vh"></div>
 
 <script>
 const root=document.documentElement, q=new URLSearchParams(location.search);
