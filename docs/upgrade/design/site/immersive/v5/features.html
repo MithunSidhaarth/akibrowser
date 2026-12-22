@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — every feature, up close</title>
+<style>
+:root{
+  --mx:0; --my:0; --accent:#8d7bff;
+  --ink:#f6f1fb; --dim:#c3b8d4; --mute:#8c82a0;
+  --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff; --mint:#6fe3c4;
+  --dawn:linear-gradient(104deg,#ffb38f,#ff7eb0 48%,#9b7bff);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+*{margin:0;box-sizing:border-box}
+body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:radial-gradient(130% 80% at 60% -6%, #1a1030 0%, #120b22 36%, #0b0716 70%, #07050c 100%)}
+
+/* fixed atmospheric field (re-tints to each chapter's accent) */
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bloom{position:absolute;left:72%;top:26%;width:62vw;height:62vw;translate:-50% -50%;mix-blend-mode:screen;filter:blur(10px);
+  transform:translate3d(calc(var(--mx)*-16px),calc(var(--my)*-12px),0);transition:background .8s var(--ease),left .8s var(--ease),top .8s var(--ease);
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 60%,#ffd9c0) 0%,color-mix(in srgb,var(--accent) 40%,#ff9ec4) 22%,transparent 58%);opacity:.5}
+.shafts{position:absolute;left:70%;top:-10%;width:150vh;height:150vh;translate:-50% 0;transform:rotate(-22deg);transform-origin:center top;
+  mix-blend-mode:screen;opacity:.16;filter:blur(7px)}
+.shafts i{position:absolute;left:50%;top:0;width:3vw;height:100%;background:linear-gradient(#fff5ee,#ff9ec455 42%,transparent 78%)}
+.shafts i:nth-child(1){transform:translateX(-50%) rotate(-12deg) scaleX(.6)}
+.shafts i:nth-child(2){transform:translateX(-50%) rotate(-3deg)}
+.shafts i:nth-child(3){transform:translateX(-50%) rotate(6deg) scaleX(1.3);opacity:.8}
+.vign{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(135% 100% at 60% 30%,transparent 52%,#07050c 100%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.wrap{position:relative;z-index:3;max-width:1160px;margin:0 auto;padding:0 clamp(22px,5vw,60px)}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(#07050cdd,transparent);backdrop-filter:blur(5px)}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:78px}
+.brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:26px;margin-inline:auto;font-size:14.5px}
+.links a{color:var(--dim);text-decoration:none}.links a.on{color:var(--ink)}
+.dl{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:40px;background:var(--ink);color:#15101c;font-weight:600;font-size:14px;text-decoration:none}
+
+/* editorial header */
+.head{padding:140px 0 10px;max-width:900px}
+.eyebrow{font:500 12px/1.8 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.h1{margin:18px 0 0;font-family:var(--sans);font-weight:200;letter-spacing:-.055em;line-height:.86;font-size:clamp(46px,8.4vw,120px);color:#efe7f7}
+.h1 b{display:inline-block;font-weight:800;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;
+  padding-bottom:.14em;margin-bottom:-.14em;background-size:100% 150%;background-position:left top}
+.lead{margin:22px 0 0;color:var(--dim);max-width:30em;font-size:clamp(15px,1.3vw,18px)}
+
+/* chapters — asymmetric, alternating */
+.chapter{position:relative;display:grid;grid-template-columns:0.92fr 1.08fr;gap:clamp(30px,5vw,80px);align-items:center;
+  padding:clamp(56px,10vh,120px) 0;border-top:1px solid #ffffff0d}
+.chapter:nth-child(even){grid-template-columns:1.08fr 0.92fr}
+.chapter:nth-child(even) .copy{order:2}
+.chapter::before{content:"";position:absolute;z-index:0;top:50%;right:-4%;width:54%;aspect-ratio:1;translate:0 -50%;
+  pointer-events:none;border-radius:50%;filter:blur(48px);opacity:.22;
+  background:radial-gradient(circle,var(--ca,#8d7bff) 0%,transparent 66%)}
+.chapter:nth-child(even)::before{right:auto;left:-4%}
+.copy,.glasswrap{position:relative;z-index:1}
+
+.cnum{font:500 12px/1 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.cbig{margin:18px 0 16px;font-family:var(--sans);font-weight:200;letter-spacing:-.05em;line-height:.88;font-size:clamp(34px,4.6vw,66px);color:#efe7f7}
+.cbig b{display:block;font-weight:800;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;
+  padding-bottom:.1em;margin-bottom:-.1em;background-size:100% 150%;background-position:left top}
+.cbody{color:var(--dim);max-width:28em;font-size:clamp(14px,1.15vw,16.5px)}
+.cnote{margin-top:16px;font:500 12.5px/1.55 var(--mono);color:var(--mute);border-left:2px solid #ffffff22;padding-left:12px;max-width:30em}
+
+/* the recurring glass device — demo lives inside */
+.glasswrap{perspective:1700px}
+.glass{position:relative;border-radius:22px;overflow:hidden;padding:18px;min-height:300px;
+  transform:rotateY(var(--ry,-4deg));transition:transform .6s var(--ease);
+  background:linear-gradient(135deg,#ffffff22,#ffffff08 42%,#ffffff04);
+  backdrop-filter:blur(13px) saturate(1.35) brightness(1.06);
+  box-shadow:inset 1.5px 1.5px 0 #ffffff80, inset 3px 3px 14px #ffffff26, inset -1.5px -1.5px 0 #00000040, inset -10px -16px 40px #1a0f2e66, 0 44px 110px #000a, 0 0 0 1px #ffffff1f}
+.chapter:nth-child(even) .glass{--ry:4deg}
+.glass:hover{--ry:0deg}
+.glass::before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:7;
+  box-shadow:inset 2px 0 0 #59d0ff26, inset -2px 0 0 #ff5fa526}
+.gspec{position:absolute;top:-24%;left:-8%;width:44%;height:150%;transform:rotate(20deg);mix-blend-mode:screen;z-index:6;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#ffffffb3,transparent);filter:blur(12px);opacity:.35}
+.demotag{position:absolute;right:16px;top:14px;z-index:8;font:500 10px/1 var(--mono);letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.mini{position:relative;z-index:5;border-radius:13px;background:#0d0916f2;border:1px solid #ffffff12;overflow:hidden}
+
+/* 1 sidebar / spaces */
+.win{display:grid;grid-template-columns:54px 1fr;min-height:214px}
+.wside{background:#0a0713;border-right:1px solid #ffffff0e;display:flex;flex-direction:column;align-items:center;gap:8px;padding:13px 0}
+.wsp{width:30px;height:30px;border-radius:9px;background:#ffffff0e;display:grid;place-items:center;font:600 12px/1 var(--sans);color:var(--dim);cursor:pointer;transition:.35s var(--ease)}
+.wsp.on{background:var(--dawn);color:#1a1020}
+.wmain{padding:18px}
+.wtitle{font:600 15px/1 var(--sans)}.wsub{font-size:11px;color:#8b8598;margin-top:3px}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.wgrid i{height:40px;border-radius:9px;background:color-mix(in srgb,var(--accent) 18%,#ffffff0b);transition:background .4s var(--ease)}
+.pills{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.pill{height:36px;padding:0 15px;border-radius:30px;background:#ffffff10;border:1px solid #ffffff18;color:var(--dim);font:500 13px/34px var(--sans);cursor:pointer;transition:.3s var(--ease)}
+.pill.on{background:var(--dawn);color:#1a1020;border-color:transparent;font-weight:600}
+
+/* 2 sleep saver */
+.srow{font-size:13px;color:var(--dim);position:relative;z-index:5;margin-bottom:4px}
+.slider{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;background:#ffffff1a;margin-top:8px;position:relative;z-index:5}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--cyan);cursor:pointer}
+.slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--cyan);cursor:pointer}
+.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:18px;position:relative;z-index:5}
+.dots i{aspect-ratio:1;border-radius:50%;background:#ffffff12;transition:.25s var(--ease)}
+.dots i.rest{background:color-mix(in srgb,var(--cyan) 70%,var(--violet))}
+.dots i.idle{background:#ffffff2e}
+.freed{margin-top:18px;font:700 32px/1 var(--sans);letter-spacing:-.02em;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:5}
+.freedcap{font-size:12px;color:var(--mute);position:relative;z-index:5}
+.est{display:inline-block;margin-top:12px;height:23px;padding:0 10px;border-radius:22px;color:#ffc879;background:#ffc87921;border:1px solid #ffc87940;font:600 10px/23px var(--mono);letter-spacing:.07em;text-transform:uppercase;position:relative;z-index:5}
+
+/* 3 blocking */
+.page{padding:16px}
+.plines{height:8px;border-radius:5px;background:#ffffff14;margin:10px 0}
+.plines.s{width:62%}
+.adslot{border:1px dashed #ff7eb066;border-radius:9px;background:#ff7eb014;color:#ff9ab6;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;display:grid;place-items:center;height:48px;margin:11px 0;transition:.38s var(--ease);overflow:hidden}
+.blocked .adslot{height:0;margin:0;opacity:0;border-width:0}
+.toggle{display:inline-flex;align-items:center;gap:11px;margin-top:14px;cursor:pointer;font-size:13px;color:var(--dim);position:relative;z-index:5}
+.sw{width:44px;height:25px;border-radius:25px;background:#ffffff1e;position:relative;transition:.25s var(--ease)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.25s var(--ease)}
+.on-sw .sw{background:var(--mint)}.on-sw .sw::after{left:22px}
+
+/* 4 start themes */
+.thwrap{position:relative;height:168px;border-radius:13px;overflow:hidden;background:#0d0916f2;border:1px solid #ffffff12;margin-bottom:13px;z-index:5}
+.th{position:absolute;inset:0;opacity:0;transition:.4s var(--ease);padding:18px}
+.th.on{opacity:1}
+.tgreet{font:600 16px/1.1 var(--sans)}.tgreet span{display:block;font:400 11px/1.3;color:#8b8598;margin-top:3px}
+.ttiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.ttiles i{height:32px;border-radius:9px;background:#ffffff0e}
+.tclock{font:300 34px/1 var(--sans);text-align:center;margin-top:22px;letter-spacing:-.02em}
+.tcols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:4px}.tcols .l{height:6px;border-radius:4px;background:#ffffff12;margin-top:7px}.tcols .h{font:600 8px/1 var(--mono);color:#9a94a8;letter-spacing:.12em;text-transform:uppercase}
+.tboard{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tboard .w{border-radius:10px;background:#ffffff0b;border:1px solid #ffffff12;padding:9px}.tboard .k{font:700 13px/1}.tboard .k2{font-size:8.5px;color:#8b8598;margin-top:4px}
+
+/* 5 AI */
+.aibox{text-align:center}
+.aisurface{margin-top:16px;max-height:0;opacity:0;overflow:hidden;transition:.4s var(--ease);position:relative;z-index:5}
+.on-ai .aisurface{max-height:220px;opacity:1}
+.airow{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.aichip{height:32px;padding:0 13px;border-radius:30px;background:#ffffff0e;border:1px solid #ffffff16;font:500 12px/32px var(--sans);color:var(--dim)}
+
+.foot{position:relative;z-index:3;text-align:center;color:var(--mute);font:500 11px/1.8 var(--mono);letter-spacing:.14em;
+  padding:48px 20px 56px;text-transform:uppercase;border-top:1px solid #ffffff10;max-width:1160px;margin:48px auto 0}
+
+@media(max-width:860px){
+  .chapter,.chapter:nth-child(even){grid-template-columns:1fr;gap:24px;padding:52px 0}
+  .chapter:nth-child(even) .copy{order:0}
+  .glass,.chapter:nth-child(even) .glass{--ry:0deg}
+  .links{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.glass{--ry:0deg!important}}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="shafts"><i></i><i></i><i></i></div>
+  <div class="bloom"></div>
+</div>
+<div class="vign"></div><div class="grain"></div>
+
+<svg width="0" height="0"><defs>
+  <linearGradient id="navmg" x1="7.5" y1="6.5" x2="24.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb38f"/><stop offset=".55" stop-color="#ff7eb0"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
+</defs></svg>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32"><g fill="none" stroke="url(#navmg)" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg>aki</a>
+  <div class="links"><a href="#" class="on">Features</a><a href="#">Start pages</a><a href="#">Download</a><a href="#">About</a><a href="#">Privacy</a></div>
+  <a class="dl" href="#">Download</a>
+</div></nav>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Features</div>
+    <h1 class="h1">Every feature,<br><b>up close.</b></h1>
+    <p class="lead">Not a list of promises — the real things, each one you can try right here. Honest about the edges, too.</p>
+  </header>
+
+  <!-- 1 -->
+  <section class="chapter" id="ch-side" data-accent="#8d7bff">
+    <div class="copy">
+      <div class="cnum">01 — Sidebar &amp; Spaces</div>
+      <h2 class="cbig">one quiet rail,<b>a room for each mind.</b></h2>
+      <p class="cbody">Tabs, tools and spaces live in a single calm sidebar — nothing stacked on top of your page. Keep Job, Work and Home apart; switch, and the whole window re-tints to that space.</p>
+      <p class="cnote">Try it → click a space.</p>
+    </div>
+    <div class="glasswrap"><div class="glass"><div class="demotag">Live</div>
+      <div class="mini"><div class="win">
+        <div class="wside">
+          <div class="wsp" data-sp="job" data-c="#59d0ff">J</div>
+          <div class="wsp on" data-sp="work" data-c="#8d7bff">W</div>
+          <div class="wsp" data-sp="home" data-c="#ff7eb0">H</div>
+        </div>
+        <div class="wmain"><div class="wtitle" id="wtitle">Work</div><div class="wsub" id="wsub">6 tabs · tinted violet</div>
+          <div class="wgrid"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div></div>
+      <div class="pills"><span class="pill" data-sp="job" data-c="#59d0ff">Job</span><span class="pill on" data-sp="work" data-c="#8d7bff">Work</span><span class="pill" data-sp="home" data-c="#ff7eb0">Home</span></div>
+      <div class="gspec"></div>
+    </div></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="chapter" id="ch-sleep" data-accent="#59d0ff">
+    <div class="copy">
+      <div class="cnum">02 — Sleep Saver</div>
+      <h2 class="cbig">idle tabs<b>rest.</b></h2>
+      <p class="cbody">Tabs you haven't touched quietly unload when memory runs low, and the note tells you how many are resting. Nothing is closed — one tap reloads them where you left off.</p>
+      <p class="cnote">The browser doesn't claim megabytes freed — the tab's process is already gone. The figure below is this page's own rough estimate.</p>
+    </div>
+    <div class="glasswrap"><div class="glass"><div class="demotag">Try it</div>
+      <div class="srow">Your idle tabs: <b id="stab">18</b></div>
+      <input class="slider" type="range" min="2" max="36" value="18" id="ssl" aria-label="Idle tabs">
+      <div class="dots" id="sdots"></div>
+      <div class="freed" id="sfreed">~1.2 GB</div><div class="freedcap">roughly how much memory comes back</div>
+      <span class="est">Estimate · ~2 in 3 rest · ~100 MB each</span>
+      <div class="gspec"></div>
+    </div></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="chapter" id="ch-block" data-accent="#6fe3c4">
+    <div class="copy">
+      <div class="cnum">03 — Blocking, built in</div>
+      <h2 class="cbig">the ads and trackers<b>don't load.</b></h2>
+      <p class="cbody">uBlock Origin ships on by default and works in private windows — pages come in lighter and quieter, with less following you between sites.</p>
+      <p class="cnote">Honest edge: server-inserted and sponsor-read ads can still slip through, and YouTube isn't verified. It's strong, not magic.</p>
+    </div>
+    <div class="glasswrap"><div class="glass" id="blockdemo"><div class="demotag">Before / After</div>
+      <div class="mini"><div class="page">
+        <div class="plines"></div><div class="plines s"></div>
+        <div class="adslot">Ad</div>
+        <div class="plines"></div><div class="plines"></div><div class="plines s"></div>
+        <div class="adslot">Sponsored</div>
+        <div class="plines"></div><div class="plines s"></div>
+      </div></div>
+      <label class="toggle on-sw" id="blocktoggle"><span class="sw"></span><span id="blocklabel">Blocking on</span></label>
+      <div class="gspec"></div>
+    </div></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="chapter" id="ch-start" data-accent="#ff7eb0">
+    <div class="copy">
+      <div class="cnum">04 — Four start pages</div>
+      <h2 class="cbig">open on<b>your light.</b></h2>
+      <p class="cbody">Every new tab opens on a start page you chose — Launchpad, Quiet, Columns or Workbench. Four designs, each finished, switchable any time.</p>
+      <p class="cnote">Four, done well — not sixteen for show.</p>
+    </div>
+    <div class="glasswrap"><div class="glass"><div class="demotag">Live</div>
+      <div class="thwrap" id="thwrap">
+        <div class="th on" data-t="0"><div class="tgreet">Good morning.<span>A calm place to begin.</span></div><div class="ttiles"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="th" data-t="1"><div class="tclock">7:02</div><div class="freedcap" style="text-align:center">Thursday · nothing urgent</div></div>
+        <div class="th" data-t="2"><div class="tcols"><div><div class="h">Work</div><div class="l"></div><div class="l"></div><div class="l"></div></div><div><div class="h">Read</div><div class="l"></div><div class="l"></div></div><div><div class="h">Home</div><div class="l"></div><div class="l"></div></div></div></div>
+        <div class="th" data-t="3"><div class="tboard"><div class="w"><div class="k">12°</div><div class="k2">Bengaluru</div></div><div class="w"><div class="k">3 resting</div><div class="k2">idle tabs</div></div><div class="w"><div class="k">Inbox</div><div class="k2">2 new</div></div><div class="w"><div class="k">Notes</div><div class="k2">pinned</div></div></div></div>
+      </div>
+      <div class="pills"><span class="pill on" data-t="0">Launchpad</span><span class="pill" data-t="1">Quiet</span><span class="pill" data-t="2">Columns</span><span class="pill" data-t="3">Workbench</span></div>
+      <div class="gspec"></div>
+    </div></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="chapter" id="ch-ai" data-accent="#8d7bff">
+    <div class="copy">
+      <div class="cnum">05 — AI, off by default</div>
+      <h2 class="cbig">no AI<b>until you ask.</b></h2>
+      <p class="cbody">A clean install has no AI anywhere. Turn it on with one switch and you get a few opt-in helpers — screenshot-and-ask, TL;DR, tidy tabs — that use the assistant you choose and never send anything on their own.</p>
+      <p class="cnote">Nothing leaves the page unless you press the button.</p>
+    </div>
+    <div class="glasswrap"><div class="glass aibox" id="aidemo"><div class="demotag">Opt-in</div>
+      <label class="toggle" id="aitoggle" style="justify-content:center"><span class="sw"></span><span id="ailabel">AI is off</span></label>
+      <div class="aisurface">
+        <div style="font-size:13px;color:var(--dim);margin-top:8px">One opt-in surface appears:</div>
+        <div class="airow"><span class="aichip">Screenshot &amp; ask</span><span class="aichip">TL;DR</span><span class="aichip">Tidy tabs</span><span class="aichip">Rewrite</span></div>
+        <div class="freedcap" style="margin-top:14px">You pick the assistant. It never auto-sends.</div>
+      </div>
+      <div class="gspec"></div>
+    </div></div>
+  </section>
+</div>
+
+<div class="foot">Based on Zen Browser · engine Gecko · MPL 2.0 · preview build</div>
+
+<script>
+(function(){
+  const root=document.documentElement, q=new URLSearchParams(location.search);
+  // 1 spaces
+  const spNames={job:['Job','4 tabs · tinted cyan'],work:['Work','6 tabs · tinted violet'],home:['Home','3 tabs · tinted pink']};
+  function space(sp,c){
+    document.querySelectorAll('[data-sp]').forEach(e=>e.classList.toggle('on',e.dataset.sp===sp));
+    root.style.setProperty('--accent',c);
+    document.getElementById('wtitle').textContent=spNames[sp][0];
+    document.getElementById('wsub').textContent=spNames[sp][1];
+  }
+  document.querySelectorAll('[data-sp]').forEach(e=>e.onclick=()=>space(e.dataset.sp,e.dataset.c));
+  // 2 sleep — site-side estimate only (the browser never reports MB freed)
+  const ssl=document.getElementById('ssl'),sdots=document.getElementById('sdots'),stab=document.getElementById('stab'),sfreed=document.getElementById('sfreed');
+  for(let i=0;i<36;i++) sdots.appendChild(document.createElement('i'));
+  const sc=[...sdots.children];
+  function sleep(){const n=+ssl.value;stab.textContent=n;const rest=Math.round(n*2/3);
+    sc.forEach((c,i)=>{c.classList.toggle('rest',i<rest);c.classList.toggle('idle',i>=rest&&i<n);});
+    const mb=rest*100;sfreed.textContent=mb>=1000?'~'+(mb/1000).toFixed(1)+' GB':'~'+mb+' MB';}
+  ssl.oninput=sleep;sleep();
+  // 3 block
+  const bd=document.getElementById('blockdemo'),bt=document.getElementById('blocktoggle'),bl=document.getElementById('blocklabel');
+  bd.classList.add('blocked');
+  bt.onclick=()=>{const on=bt.classList.toggle('on-sw');bd.classList.toggle('blocked',on);bl.textContent=on?'Blocking on':'Blocking off';};
+  // 4 start themes
+  const ths=[...document.querySelectorAll('.th')],tpills=[...document.querySelectorAll('#ch-start .pill')];
+  function theme(t){ths.forEach(e=>e.classList.toggle('on',+e.dataset.t===t));tpills.forEach(e=>e.classList.toggle('on',+e.dataset.t===t));}
+  tpills.forEach(e=>e.onclick=()=>theme(+e.dataset.t));
+  // 5 AI
+  const ad=document.getElementById('aidemo'),at=document.getElementById('aitoggle'),al=document.getElementById('ailabel');
+  at.onclick=()=>{const on=ad.classList.toggle('on-ai');at.classList.toggle('on-sw',on);al.textContent=on?'AI is on':'AI is off';};
+
+  // atmosphere: bloom follows the chapter in view + mouse parallax
+  const chapters=[...document.querySelectorAll('.chapter')];
+  chapters.forEach(c=>c.style.setProperty('--ca',c.dataset.accent));   // per-chapter ambient glow (paints in place)
+  const spots=[[72,26],[30,30],[70,60],[32,58],[66,40]];
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const bloom=document.querySelector('.bloom');
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{
+      if(e.isIntersecting){const i=chapters.indexOf(e.target);
+        root.style.setProperty('--accent',e.target.dataset.accent);
+        bloom.style.left=spots[i][0]+'%';bloom.style.top=spots[i][1]+'%';}
+    });},{threshold:.5});
+    chapters.forEach(c=>io.observe(c));
+    if(matchMedia('(pointer:fine)').matches) addEventListener('pointermove',e=>{
+      root.style.setProperty('--mx',((e.clientX/innerWidth)-.5).toFixed(3));
+      root.style.setProperty('--my',((e.clientY/innerHeight)-.5).toFixed(3));
+    },{passive:true});
+  }
+
+  // static poses for screenshots
+  if(q.get('space')) space(q.get('space'),{job:'#59d0ff',work:'#8d7bff',home:'#ff7eb0'}[q.get('space')]);
+  if(q.get('theme')) theme(+q.get('theme'));
+  if(q.has('unblocked')) bt.click();
+  if(q.has('ai')) at.click();
+})();
+</script>
+</body>
+</html>
