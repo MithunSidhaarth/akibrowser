@@ -291,7 +291,10 @@ heights. No real waveform here. Restyle only.
   sung-fill; neighbours are clearly dimmer. Measured from the render (pixel
   sample vs the glass `#121519`): active word `#f4f5f7` = **16.8:1** at 0–50 %
   progress, `#6fe3c4` (fully sung mint) = **11.7:1** at 100 % — so the first
-  frame of every word is ≥ 4.5:1; dim neighbours sit at ~1.4:1.
+  frame of every word is ≥ 4.5:1. Neighbours ladder by distance (opacity
+  d1 .85 / d2 .72 / d3 .64 on `--txt3`) to a **~2:1 floor** — measured
+  3.07 / 2.48 / 2.12:1 — so they recede but stay legible (Manager's nit), while
+  the active word stays dominant at 16.8:1. Glow side lines sit at 2.0:1.
   (Caveat fixed here: the Cinema span is `.w.now`, not `.word.now`, so its fill
   rule must live on `.cin-words .w.now` — otherwise it falls through to the dim
   `--txt3` base, which is the mid-grey defect to avoid.) Net: Cinema moves from
