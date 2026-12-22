@@ -72,32 +72,58 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 .view{position:absolute;inset:0;padding:clamp(18px,3vw,38px);opacity:0;transition:opacity .5s var(--ease)}
 .view.on{opacity:1}
 
+/* shared mini bits (strings match the real themes) */
+.msearch{height:clamp(38px,4.8vh,50px);border-radius:12px;background:#ffffff0c;border:1px solid #ffffff12;display:flex;align-items:center;gap:10px;padding:0 15px;color:#8b8598;font-size:clamp(11px,1.1vw,13px)}
+.msearch svg{width:15px;height:15px;flex:none;opacity:.7}
+.mlabel{font:600 10px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#9a94a8;margin:clamp(12px,2.2vh,22px) 0 10px}
+
 /* Launchpad */
-.lp-top{display:flex;justify-content:space-between;align-items:flex-start}
-.lp-greet{font:600 clamp(18px,2.2vw,28px)/1.1 var(--sans)}.lp-greet span{display:block;font:400 clamp(11px,1.1vw,14px)/1.3;color:#9a92a8;margin-top:4px}
-.lp-mark{width:34px;height:34px;border-radius:11px;background:var(--dawn)}
-.lp-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.2vw,14px);margin-top:clamp(16px,3vh,32px)}
-.lp-tiles i{aspect-ratio:1.5;border-radius:12px;background:#ffffff0e;border:1px solid #ffffff10}
-.lp-stat{display:flex;gap:clamp(12px,2vw,26px);margin-top:clamp(16px,3vh,30px);color:#9a92a8;font-size:clamp(11px,1.1vw,13px)}
-.lp-stat b{color:var(--ink);font-weight:600}
+.lp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.lp-greet{font:600 clamp(18px,2.2vw,28px)/1.1 var(--sans)}
+.lp-pulse{display:flex;gap:14px;margin-top:9px;font:500 clamp(10px,1vw,12px)/1 var(--mono);color:#9a92a8;flex-wrap:wrap}
+.lp-pulse span{display:flex;align-items:center;gap:7px}.lp-pulse i{width:7px;height:7px;border-radius:50%;background:var(--mint)}
+.lp-mark{width:34px;height:34px;border-radius:11px;background:var(--dawn);flex:none}
+.lp-search{margin-top:clamp(14px,2.6vh,24px)}
+.lp-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(7px,1vw,11px)}
+.lp-tiles i{aspect-ratio:1;border-radius:11px;background:#ffffff0e;border:1px solid #ffffff10}
+.lp-row2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:clamp(12px,2.4vh,22px)}
+.lp-card{border-radius:12px;border:1px solid #ffffff12;padding:13px}
+.lp-sps{display:flex;flex-direction:column;gap:7px}
+.lp-sp{height:28px;border-radius:8px;background:#ffffff0e;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:11px;color:var(--dim)}
+.lp-sp .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.lp-focus{display:flex;align-items:center;gap:12px}
+.lp-ring{width:48px;height:48px;border-radius:50%;border:4px solid #ffffff16;border-top-color:var(--pink);border-right-color:var(--pink);transform:rotate(45deg);flex:none}
+.lp-focus .t{font:600 15px/1 var(--mono);transform:none}
 
-/* Quiet */
-.qt{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4vh,22px);text-align:center}
-.qt-clock{font:200 clamp(44px,7vw,84px)/1 var(--sans);letter-spacing:-.04em}
-.qt-bar{width:min(60%,420px);height:46px;border-radius:40px;background:#ffffff0c;border:1px solid #ffffff16}
-.qt-date{font-size:clamp(12px,1.2vw,15px);color:#9a92a8}
+/* Quiet — wordmark + one bar + quick tabs */
+.qt{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,26px)}
+.qt-wm{font:650 clamp(26px,3.4vw,40px)/1 var(--sans);letter-spacing:-.03em;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+.qt-bar{width:min(72%,460px)}
+.qt-chips{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;max-width:72%}
+.qt-chips i{width:clamp(44px,6vw,64px);height:clamp(44px,6vw,64px);border-radius:12px;background:#ffffff0e;border:1px solid #ffffff10}
+.qt-status{display:flex;align-items:center;gap:8px;font:500 11px/1 var(--mono);color:#8b8598}
+.qt-status svg{width:14px;height:14px;opacity:.8}
 
-/* Columns */
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.4vw,34px);height:100%;align-content:start}
-.col .h{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#9a94a8;margin-bottom:12px}
+/* Columns — search + quick tabs + spaces as columns */
+.cl-quick{display:flex;gap:8px;margin-top:12px}.cl-quick i{width:34px;height:34px;border-radius:9px;background:#ffffff0e;border:1px solid #ffffff10}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2.2vw,30px);margin-top:clamp(12px,2.4vh,22px);align-content:start}
+.col .h{font:600 11px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#9a94a8;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.col .h .dot{width:7px;height:7px;border-radius:50%}
 .col .l{height:9px;border-radius:5px;background:#ffffff12;margin-top:10px}
 .col .l.s{width:62%}
 
-/* Workbench */
-.wb{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:clamp(10px,1.6vw,18px);height:100%}
-.wb .w{border-radius:14px;background:#ffffff0a;border:1px solid #ffffff12;padding:clamp(12px,1.6vw,18px);display:flex;flex-direction:column;justify-content:space-between}
-.wb .k{font:700 clamp(16px,2vw,24px)/1 var(--sans);letter-spacing:-.01em}
-.wb .k2{font-size:clamp(10px,1vw,12px);color:#9a92a8;margin-top:6px}
+/* Workbench — a command palette */
+.wb{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,18px)}
+.wb-pal{width:min(82%,520px);border-radius:14px;background:#ffffff0a;border:1px solid #ffffff16;box-shadow:0 30px 60px #0008;overflow:hidden}
+.wb-in{height:clamp(44px,5vh,54px);display:flex;align-items:center;gap:11px;padding:0 16px;border-bottom:1px solid #ffffff12;color:#8b8598;font-size:clamp(12px,1.2vw,14px)}
+.wb-in svg{width:16px;height:16px;opacity:.7;flex:none}
+.wb-res{padding:7px}
+.wb-r{height:34px;border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 11px;font-size:11.5px;color:var(--dim)}
+.wb-r.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}
+.wb-r .k{width:16px;height:16px;border-radius:4px;background:#ffffff14;flex:none}
+.wb-r.on .k{background:var(--dawn)}
+.wb-foot{display:flex;gap:16px;font:500 10px/1 var(--mono);color:#8b8598;flex-wrap:wrap;justify-content:center}
+.wb-foot b{color:var(--dim)}
 
 /* switcher */
 .switch{position:relative;z-index:3;display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
@@ -113,7 +139,7 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 
 @media(max-width:820px){
   .device{width:92vw;aspect-ratio:4/5}
-  .lp-tiles{grid-template-columns:repeat(2,1fr)}
+  .lp-row2{grid-template-columns:1fr}
   .links{display:none}
 }
 @media(prefers-reduced-motion:reduce){.device,.view,.bloom{transition:none}}
@@ -149,31 +175,61 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
       <div class="screen">
         <div class="topbar"><i></i><i></i><i></i><div class="u"></div></div>
         <div class="stageview">
-          <!-- Launchpad -->
+          <!-- Launchpad: greeting + trackers/resting pulse, search, quick tabs, spaces + focus -->
           <div class="view on" data-i="0">
-            <div class="lp-top"><div class="lp-greet">Good morning.<span>A calm place to begin.</span></div><div class="lp-mark"></div></div>
-            <div class="lp-tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="lp-stat"><div><b>3</b> tabs resting</div><div><b>12°</b> Bengaluru</div><div><b>2</b> new in inbox</div></div>
-          </div>
-          <!-- Quiet -->
-          <div class="view" data-i="1">
-            <div class="qt"><div class="qt-clock">7:02</div><div class="qt-bar"></div><div class="qt-date">Thursday · nothing urgent</div></div>
-          </div>
-          <!-- Columns -->
-          <div class="view" data-i="2">
-            <div class="cols">
-              <div class="col"><div class="h">Work</div><div class="l"></div><div class="l"></div><div class="l s"></div><div class="l"></div></div>
-              <div class="col"><div class="h">Read</div><div class="l"></div><div class="l s"></div><div class="l"></div></div>
-              <div class="col"><div class="h">Home</div><div class="l"></div><div class="l"></div><div class="l s"></div></div>
+            <div class="lp-top">
+              <div><div class="lp-greet">Good morning</div>
+                <div class="lp-pulse"><span><i></i>128 trackers blocked</span><span>3 tabs rested today</span></div>
+              </div>
+              <div class="lp-mark"></div>
+            </div>
+            <div class="msearch lp-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search, type an address, or jump to a shortcut</div>
+            <div class="mlabel">Quick tabs · press 1–9 to open</div>
+            <div class="lp-tiles"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="lp-row2">
+              <div class="lp-card"><div class="mlabel" style="margin:0 0 10px">Jump back into a space</div>
+                <div class="lp-sps">
+                  <div class="lp-sp"><span class="dot" style="background:#59d0ff"></span>Job</div>
+                  <div class="lp-sp"><span class="dot" style="background:#8d7bff"></span>Work</div>
+                  <div class="lp-sp"><span class="dot" style="background:#ff7eb0"></span>Home</div>
+                </div>
+              </div>
+              <div class="lp-card"><div class="mlabel" style="margin:0 0 10px">Focus</div>
+                <div class="lp-focus"><div class="lp-ring"></div><div class="t">25:00</div></div>
+              </div>
             </div>
           </div>
-          <!-- Workbench -->
+          <!-- Quiet: wordmark + one search bar + quick tabs + shield status -->
+          <div class="view" data-i="1">
+            <div class="qt">
+              <div class="qt-wm">aki</div>
+              <div class="msearch qt-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search or enter address</div>
+              <div class="qt-chips"><i></i><i></i><i></i><i></i></div>
+              <div class="qt-status"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.6 14 4.5v4c0 3.2-2.1 5.4-5 6.9-2.9-1.5-5-3.7-5-6.9v-4z"/></svg>128 trackers blocked today</div>
+            </div>
+          </div>
+          <!-- Columns: search + quick tabs + spaces as columns -->
+          <div class="view" data-i="2">
+            <div class="msearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search every space, or type a site</div>
+            <div class="cl-quick"><i></i><i></i><i></i><i></i></div>
+            <div class="cols">
+              <div class="col"><div class="h"><span class="dot" style="background:#59d0ff"></span>Job</div><div class="l"></div><div class="l"></div><div class="l s"></div></div>
+              <div class="col"><div class="h"><span class="dot" style="background:#8d7bff"></span>Work</div><div class="l"></div><div class="l s"></div><div class="l"></div></div>
+              <div class="col"><div class="h"><span class="dot" style="background:#ff7eb0"></span>Home</div><div class="l"></div><div class="l"></div><div class="l s"></div></div>
+            </div>
+          </div>
+          <!-- Workbench: a command palette -->
           <div class="view" data-i="3">
             <div class="wb">
-              <div class="w"><div class="k">12°</div><div class="k2">Bengaluru · clear</div></div>
-              <div class="w"><div class="k">3 resting</div><div class="k2">idle tabs · tap to wake</div></div>
-              <div class="w"><div class="k">Inbox</div><div class="k2">2 new</div></div>
-              <div class="w"><div class="k">Notes</div><div class="k2">pinned</div></div>
+              <div class="wb-pal">
+                <div class="wb-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search, open a tab, or type /</div>
+                <div class="wb-res">
+                  <div class="wb-r on"><span class="k"></span>Switch to space · Work</div>
+                  <div class="wb-r"><span class="k"></span>Open a tab you had open</div>
+                  <div class="wb-r"><span class="k"></span>New tab</div>
+                </div>
+              </div>
+              <div class="wb-foot"><span><b>↑↓</b> move</span><span><b>Enter</b> open</span><span><b>/</b> commands</span><span><b>Esc</b> clear</span></div>
             </div>
           </div>
         </div>
@@ -184,10 +240,10 @@ body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-f
 </div>
 
 <div class="switch" id="switch">
-  <button class="pill on" data-i="0" data-c="#ff9e7a"><span class="d"></span>Launchpad <b>Tiles</b></button>
+  <button class="pill on" data-i="0" data-c="#ff9e7a"><span class="d"></span>Launchpad <b>Home</b></button>
   <button class="pill" data-i="1" data-c="#8d7bff"><span class="d"></span>Quiet <b>Minimal</b></button>
-  <button class="pill" data-i="2" data-c="#59d0ff"><span class="d"></span>Columns <b>Links</b></button>
-  <button class="pill" data-i="3" data-c="#ff7eb0"><span class="d"></span>Workbench <b>Widgets</b></button>
+  <button class="pill" data-i="2" data-c="#59d0ff"><span class="d"></span>Columns <b>Spaces</b></button>
+  <button class="pill" data-i="3" data-c="#ff7eb0"><span class="d"></span>Workbench <b>Command</b></button>
 </div>
 <div class="foot">New tab · home page · switch any time in Settings</div>
 

@@ -128,15 +128,36 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.25s var(--ease)}
 .on-sw .sw{background:var(--mint)}.on-sw .sw::after{left:22px}
 
-/* 4 start themes */
-.thwrap{position:relative;height:168px;border-radius:13px;overflow:hidden;background:#0d0916f2;border:1px solid #ffffff12;margin-bottom:13px;z-index:5}
-.th{position:absolute;inset:0;opacity:0;transition:.4s var(--ease);padding:18px}
+/* 4 start themes — each preview matches the real theme */
+.thwrap{position:relative;height:176px;border-radius:13px;overflow:hidden;background:#0d0916f2;border:1px solid #ffffff12;margin-bottom:13px;z-index:5}
+.th{position:absolute;inset:0;opacity:0;transition:.4s var(--ease);padding:15px}
 .th.on{opacity:1}
-.tgreet{font:600 16px/1.1 var(--sans)}.tgreet span{display:block;font:400 11px/1.3;color:#8b8598;margin-top:3px}
-.ttiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.ttiles i{height:32px;border-radius:9px;background:#ffffff0e}
-.tclock{font:300 34px/1 var(--sans);text-align:center;margin-top:22px;letter-spacing:-.02em}
-.tcols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:4px}.tcols .l{height:6px;border-radius:4px;background:#ffffff12;margin-top:7px}.tcols .h{font:600 8px/1 var(--mono);color:#9a94a8;letter-spacing:.12em;text-transform:uppercase}
-.tboard{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tboard .w{border-radius:10px;background:#ffffff0b;border:1px solid #ffffff12;padding:9px}.tboard .k{font:700 13px/1}.tboard .k2{font-size:8.5px;color:#8b8598;margin-top:4px}
+.sbar{height:30px;border-radius:9px;background:#ffffff0e;border:1px solid #ffffff10;display:flex;align-items:center;gap:8px;padding:0 11px;color:#8b8598;font-size:10px}
+.sbar svg{width:13px;height:13px;opacity:.7;flex:none}
+/* launchpad */
+.t-lp .g{font:600 14px/1 var(--sans)}
+.t-lp .p{font:500 9.5px/1 var(--mono);color:#9a92a8;margin:6px 0 11px}
+.t-lp .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:11px}.t-lp .tiles i{aspect-ratio:1;border-radius:8px;background:#ffffff0e}
+/* quiet */
+.t-qt{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:13px}
+.t-qt .wm{font:650 22px/1 var(--sans);letter-spacing:-.02em;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t-qt .sbar{width:84%}
+.t-qt .chips{display:flex;gap:7px}.t-qt .chips i{width:30px;height:30px;border-radius:8px;background:#ffffff0e}
+/* columns */
+.t-cl .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.t-cl .h{font:600 9px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#9a94a8;display:flex;gap:6px;align-items:center;margin-bottom:9px}
+.t-cl .h .d{width:6px;height:6px;border-radius:50%}
+.t-cl .l{height:6px;border-radius:4px;background:#ffffff12;margin-top:7px}.t-cl .l.s{width:60%}
+/* workbench palette */
+.t-wb{display:flex;flex-direction:column;justify-content:center;height:100%;gap:10px}
+.t-wb .pal{border-radius:10px;background:#ffffff0a;border:1px solid #ffffff14;overflow:hidden}
+.t-wb .in{height:32px;display:flex;align-items:center;gap:8px;padding:0 11px;border-bottom:1px solid #ffffff12;color:#8b8598;font-size:10px}
+.t-wb .in svg{width:13px;height:13px;opacity:.7;flex:none}
+.t-wb .r{height:25px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:10px;color:var(--dim);margin:5px 5px 0}
+.t-wb .r.on{background:color-mix(in srgb,var(--violet) 24%,transparent);border-radius:7px;color:var(--ink)}
+.t-wb .r .k{width:13px;height:13px;border-radius:4px;background:#ffffff16;flex:none}.t-wb .r.on .k{background:var(--dawn)}
+.t-wb .foot{display:flex;gap:13px;font:500 8.5px/1 var(--mono);color:#8b8598;justify-content:center;margin-top:3px}
+.t-wb .foot b{color:var(--dim)}
 
 /* 5 AI — right-click menu; the Aki AI group appears when you flip it on */
 .aihead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:5;margin-bottom:14px}
@@ -271,10 +292,32 @@ body{color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antia
     </div>
     <div class="glasswrap"><div class="glass"><div class="demotag">Live</div>
       <div class="thwrap" id="thwrap">
-        <div class="th on" data-t="0"><div class="tgreet">Good morning.<span>A calm place to begin.</span></div><div class="ttiles"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-        <div class="th" data-t="1"><div class="tclock">7:02</div><div class="freedcap" style="text-align:center">Thursday · nothing urgent</div></div>
-        <div class="th" data-t="2"><div class="tcols"><div><div class="h">Work</div><div class="l"></div><div class="l"></div><div class="l"></div></div><div><div class="h">Read</div><div class="l"></div><div class="l"></div></div><div><div class="h">Home</div><div class="l"></div><div class="l"></div></div></div></div>
-        <div class="th" data-t="3"><div class="tboard"><div class="w"><div class="k">12°</div><div class="k2">Bengaluru</div></div><div class="w"><div class="k">3 resting</div><div class="k2">idle tabs</div></div><div class="w"><div class="k">Inbox</div><div class="k2">2 new</div></div><div class="w"><div class="k">Notes</div><div class="k2">pinned</div></div></div></div>
+        <div class="th on t-lp" data-t="0">
+          <div class="g">Good morning</div><div class="p">128 trackers blocked · 3 tabs rested today</div>
+          <div class="sbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search, type an address, or jump to a shortcut</div>
+          <div class="tiles"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="th t-qt" data-t="1">
+          <div class="wm">aki</div>
+          <div class="sbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search or enter address</div>
+          <div class="chips"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="th t-cl" data-t="2">
+          <div class="sbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search every space, or type a site</div>
+          <div class="cols">
+            <div><div class="h"><span class="d" style="background:#59d0ff"></span>Job</div><div class="l"></div><div class="l s"></div></div>
+            <div><div class="h"><span class="d" style="background:#8d7bff"></span>Work</div><div class="l"></div><div class="l"></div></div>
+            <div><div class="h"><span class="d" style="background:#ff7eb0"></span>Home</div><div class="l"></div><div class="l s"></div></div>
+          </div>
+        </div>
+        <div class="th t-wb" data-t="3">
+          <div class="pal">
+            <div class="in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search, open a tab, or type /</div>
+            <div class="r on"><span class="k"></span>Switch to space · Work</div>
+            <div class="r"><span class="k"></span>New tab</div>
+          </div>
+          <div class="foot"><span><b>↑↓</b> move</span><span><b>Enter</b> open</span><span><b>/</b> commands</span><span><b>Esc</b> clear</span></div>
+        </div>
       </div>
       <div class="pills"><span class="pill on" data-t="0">Launchpad</span><span class="pill" data-t="1">Quiet</span><span class="pill" data-t="2">Columns</span><span class="pill" data-t="3">Workbench</span></div>
       <div class="gspec"></div>
