@@ -36,7 +36,7 @@ These were planned or mocked up but are **not implemented**: Rewind, Page Watch,
 - **uBlock Origin can't be turned off** (it is force-installed so it can't fail silently); you can pause it per site. Settings doesn't say so yet.
 - **Protection level is fixed to Strict.** Tracking protection can't be lowered in Settings; Strict can break a few sites. (You can still pause uBlock Origin per site.)
 - **The installer is not code-signed yet.** Windows SmartScreen may warn the first time — choose "More info" > "Run anyway".
-- **Not all of v2 has run on a real device.** v1.2 was checked in a real build. The v2 changes have passed reviewer checks and unit tests, and many of them (anything in the browser window) still need confirming in a build.
+- **Not all of v2 has run on a real device.** A v2 build (7c8c928) confirmed strict Enhanced Tracking Protection is locked on, the "managed by your organization" banner is hidden, private windows don't leak normal-profile history, uBlock Origin is bundled, and the installer builds. The rest — the Rail, YouTube ad-blocking, Android on a real device, and most in-browser v2 features — has passed reviewer checks and unit tests but still needs confirming in a build.
 - **Auto-update is off.** The update address is a placeholder, so you install new versions by hand.
 
 ## Upgrading
