@@ -4,9 +4,10 @@
 
 /**
  * The enterprise policies Aki ships by default (src/zen/distribution/policies.json):
- * uBlock Origin force-on + allowed in private windows, and no Firefox default
- * bookmarks. These are product defaults, not an IT admin's deployment — so the
- * "managed by your organization" banner should not treat them as a managed setup.
+ * uBlock Origin force-on + allowed in private windows, strict Enhanced Tracking
+ * Protection (EnableTrackingProtection), and no Firefox default bookmarks. These
+ * are product defaults, not an IT admin's deployment — so the "managed by your
+ * organization" banner should not treat them as a managed setup.
  *
  * These are the policy keys Aki is allowed to set. The check below is a SUBSET
  * test (not exact equality): every active policy must be one of these, with
@@ -17,8 +18,11 @@
  * An exact-equality check therefore always failed and the banner always showed.
  *
  * Keep the VALUES here in sync with policies.json for the keys the engine does
- * reflect (ExtensionSettings); extra keys here that never reflect (like
- * NoDefaultBookmarks) are harmless — they just widen the allow-list.
+ * reflect (ExtensionSettings, EnableTrackingProtection); extra keys here that
+ * never reflect (like NoDefaultBookmarks) are harmless — they just widen the
+ * allow-list. NOTE: EnableTrackingProtection's reflected shape must be confirmed
+ * against a real build (getActivePolicies()); if the engine adds default fields
+ * the deepEqual here would fail and the banner would show — adjust to match.
  */
 export const AKI_POLICY_BASELINE = {
   ExtensionSettings: {
@@ -26,6 +30,10 @@ export const AKI_POLICY_BASELINE = {
       installation_mode: "normal_installed",
       private_browsing: true,
     },
+  },
+  EnableTrackingProtection: {
+    Value: true,
+    Category: "strict",
   },
   NoDefaultBookmarks: true,
 };

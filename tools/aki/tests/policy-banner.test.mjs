@@ -46,11 +46,26 @@ test("a baseline key absent from the active set -> still hidden (the real case)"
 });
 
 test("the actual active policies from a build (Marionette, 5826f8f) -> hidden", () => {
-  // Exactly what Services.policies.getActivePolicies() returns on a shipped build.
+  // What getActivePolicies() returned before EnableTrackingProtection was added.
+  // Still a valid subset case (the baseline may carry extra keys).
   const active = {
     ExtensionSettings: {
       "uBlock0@raymondhill.net": { installation_mode: "normal_installed", private_browsing: true },
     },
+  };
+  assert.equal(akiPoliciesOnly(active), true);
+});
+
+test("active set with the strict ETP policy (expected post-fix/etp-strict-policy) -> hidden", () => {
+  // The expected getActivePolicies() shape once EnableTrackingProtection ships.
+  // VERIFY against a real build: if the engine reflects extra default fields,
+  // update AKI_POLICY_BASELINE.EnableTrackingProtection to match, or this + the
+  // live banner check will fail.
+  const active = {
+    ExtensionSettings: {
+      "uBlock0@raymondhill.net": { installation_mode: "normal_installed", private_browsing: true },
+    },
+    EnableTrackingProtection: { Value: true, Category: "strict" },
   };
   assert.equal(akiPoliciesOnly(active), true);
 });
