@@ -160,6 +160,21 @@
     }
   }
 
+  // True when this start page is in a private window. Used to keep normal-profile
+  // history (Places frecency, via readTiles) off a private window's start page,
+  // where anyone at the screen would otherwise see the user's top sites.
+  function isPrivateWindow() {
+    try {
+      const { PrivateBrowsingUtils } = ChromeUtils.importESModule(
+        "resource://gre/modules/PrivateBrowsingUtils.sys.mjs"
+      );
+      return PrivateBrowsingUtils.isContentWindowPrivate(window);
+    } catch (e) {
+      console.error("aki-newtab: private check", e);
+      return true; // fail safe: never surface history when privacy is uncertain
+    }
+  }
+
   function navigate(url, postData) {
     const browser = hostBrowser();
     const win = (browser && browser.ownerGlobal) || mostRecentWindow();
@@ -355,7 +370,12 @@
   }
 
   function build() {
-    const win = Services.wm.getMostRecentWindow("navigator:browser");
+    // Use the window that actually HOSTS this start page, not merely the
+    // frontmost one — otherwise a private window's start page could read the
+    // normal window's tabs/spaces/continue (their titles and hosts) whenever a
+    // normal window happens to be frontmost. Same pattern as navigate() above.
+    const hb = hostBrowser();
+    const win = (hb && hb.ownerGlobal) || Services.wm.getMostRecentWindow("navigator:browser");
     const bridge = {};
     try {
       const spaces = readSpaces(win);
@@ -400,10 +420,15 @@
   }
 
   build();
-  readTiles().then((tiles) => {
-    window.__akiNewtab.tiles = tiles;
-    notify();
-  }, (e) => console.error("aki-newtab: tiles", e));
+  // Private windows must never show normal-profile history tiles. Saved quick
+  // tabs still work (localStorage is partitioned per window); only the
+  // history-derived tiles are suppressed here.
+  if (!isPrivateWindow()) {
+    readTiles().then((tiles) => {
+      window.__akiNewtab.tiles = tiles;
+      notify();
+    }, (e) => console.error("aki-newtab: tiles", e));
+  }
 
   // Spaces and tabs change while this page sits in the background.
   document.addEventListener("visibilitychange", () => {
