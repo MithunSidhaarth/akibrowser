@@ -56,18 +56,24 @@ test("the actual active policies from a build (Marionette, 5826f8f) -> hidden", 
   assert.equal(akiPoliciesOnly(active), true);
 });
 
-test("active set with the strict ETP policy (expected post-fix/etp-strict-policy) -> hidden", () => {
-  // The expected getActivePolicies() shape once EnableTrackingProtection ships.
-  // VERIFY against a real build: if the engine reflects extra default fields,
-  // update AKI_POLICY_BASELINE.EnableTrackingProtection to match, or this + the
-  // live banner check will fail.
+test("the VERIFIED active set from build 2c89013 (Marionette) -> hidden", () => {
+  // Exactly what getActivePolicies() returned on the 2.0.0 candidate. Note the
+  // engine-added SitePolicies: [] — the reason the banner showed before this fix.
   const active = {
     ExtensionSettings: {
       "uBlock0@raymondhill.net": { installation_mode: "normal_installed", private_browsing: true },
     },
     EnableTrackingProtection: { Value: true, Category: "strict" },
+    NoDefaultBookmarks: true,
+    SitePolicies: [],
   };
   assert.equal(akiPoliciesOnly(active), true);
+});
+
+test("a real admin's non-empty SitePolicies -> banner shown", () => {
+  const active = clone(AKI_POLICY_BASELINE);
+  active.SitePolicies = [{ origin: "https://example.com", cookiePolicy: "reject" }];
+  assert.equal(akiPoliciesOnly(active), false);
 });
 
 test("API unavailable or errored -> banner shown (fail open)", () => {
