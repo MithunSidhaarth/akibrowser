@@ -370,7 +370,12 @@
   }
 
   function build() {
-    const win = Services.wm.getMostRecentWindow("navigator:browser");
+    // Use the window that actually HOSTS this start page, not merely the
+    // frontmost one — otherwise a private window's start page could read the
+    // normal window's tabs/spaces/continue (their titles and hosts) whenever a
+    // normal window happens to be frontmost. Same pattern as navigate() above.
+    const hb = hostBrowser();
+    const win = (hb && hb.ownerGlobal) || Services.wm.getMostRecentWindow("navigator:browser");
     const bridge = {};
     try {
       const spaces = readSpaces(win);
