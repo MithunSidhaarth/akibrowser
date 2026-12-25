@@ -164,13 +164,13 @@ only the three branding **asset swaps** below were confirmed in a real runner.
   (added to `src/zen/moz.build` DIRS); `chrome-ua-overrides.json` served via
   `src/zen/chrome-compat/jar.inc.mn`; both `init()` once from
   `ZenPreloadedScripts.js`.
-- **Start page: 4 switchable themes** (RC1: the other 14 themes were cut on 2026-12-20; kept `launchpad` (default), `quiet`, `columns`, `board`). Originally 9 themes: (`src/aki/newtab/`, chrome
+- **Start page: 4 switchable themes** (RC1: the other 14 themes were cut on 2026-12-20; kept `quiet` (default), `launchpad`, `columns`, `workbench`). Originally 9 themes: (`src/aki/newtab/`, chrome
   `chrome://browser/content/aki-newtab/`): all 9 ported from the mockups
   (Spatial A–E, Future 2+4, Dev 1+4 — the user's choice); live-data bridge;
   home page + new tab (`AboutNewTab.newTabURL`); **Settings → Appearance →
   Start page** picker with thumbnails + live preview (`src/zen/settings/`);
   prefs in `prefs/zen/aki-newtab.yaml` (`aki.newtab.theme` default
-  `launchpad`, synced; `aki.newtab.enabled`). Old `src/aki/aki-start/`
+  `quiet`, synced; `aki.newtab.enabled`). Old `src/aki/aki-start/`
   removed. Details: `docs/aki-features.md` §1.
 - **Design features 1, 2, 4** (`src/aki/design/`, `prefs/zen/aki-design.yaml`):
   dawn time-of-day accent + chrome tint, floating content canvas, one spring
@@ -179,8 +179,11 @@ only the three branding **asset swaps** below were confirmed in a real runner.
   sidebar: done by the sidebar thread, `src/aki/sidebar/`, `docs/aki-features.md` §4.
 - **Design feature 5 / Sleep Saver** (`src/aki/sleep-saver/AkiSleepSaver.mjs`):
   hooks `TabBrowserDiscarded` → setting/resting states + batch note
-  "N tabs resting · ~X freed · Undo"; `window.AkiStats.summary()` for the start
-  page. Memory per tab is an estimate (~100 MB). `docs/aki-features.md` §2.
+  "N tabs are resting. Undo"; `window.AkiStats.summary()` publishes tabs-rested
+  and trackers-blocked for the start page. The note shows **no MB figure**: the
+  tab's process is gone by the discard event, so the code deliberately counts
+  tabs only, never "MB freed" (see the file header). Any "~100 MB per tab" number
+  is an external estimate, not something Aki measures. `docs/aki-features.md` §2.
 - **REMOVED in RC1 (2026-12-20).** **"Add to Aki" button** (history): `AkiWebStore` JSWindowActor,
   `src/zen/chrome-compat/actors/AkiWebStore{Child,Parent}.sys.mjs`, shipped via
   `FINAL_TARGET_FILES.actors`, registered in `ZenActorsManager.sys.mjs` for
