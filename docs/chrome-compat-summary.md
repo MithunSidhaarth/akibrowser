@@ -14,8 +14,8 @@ Gecko stays the engine. **RC1 (2026-12-20): the in-browser Web Store installer, 
 
 ## 2.1b Add from Chrome Web Store — REMOVED in RC1 (history below)
 - `tools/chrome-compat/crx-format.mjs` — CRX2/CRX3 header strip → ZIP, Web Store
-  id parse, ondemand `.crx` download URL. Unit-tested
-  (`tools/chrome-compat/tests/crx.test.mjs`, 5/5).
+  id parse, ondemand `.crx` download URL. **File and its test removed** after the
+  flow was cut and nothing else imported them.
 - `src/zen/chrome-compat/AkiWebStoreInstall.sys.mjs` — engine: sends a Chrome UA
   on `chromewebstore.google.com` so the store drops the "Switch to Chrome"
   banner, then downloads → converts (with the shim) → repacks → sideloads via
