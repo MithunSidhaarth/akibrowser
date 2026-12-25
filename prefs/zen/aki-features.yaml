@@ -7,9 +7,17 @@
 # Deeper features (cosmetic ad element-hiding, a hard RAM cap) need engine work
 # and are tracked as Planned in docs/product-roadmap.md.
 
-## Privacy — Brave-style built-in blocking (strict Enhanced Tracking Protection)
-## This blocks tracking ads, trackers, cryptominers and fingerprinters using
-## Gecko's built-in Disconnect lists. It is real blocking, on by default.
+## Privacy — built-in ad/tracker blocking.
+## Strict Enhanced Tracking Protection is applied by the enterprise policy in
+## src/zen/distribution/policies.json (EnableTrackingProtection {Value:true,
+## Category:"strict"}), which LOCKS the category and the strict sub-pref recipe.
+## That is required because a default-branch category does not stick on its own:
+## Gecko's content-blocking controller overrides it to "standard" at startup
+## (verified on build 31d60fa). The pref values below are annotation/support
+## only — they do not themselves make ETP strict.
+## NOT YET VERIFIED in a build with the policy in place; until the CI build
+## confirms it (about:config category locked+strict, about:policies, Settings
+## radio), do not advertise "strict" anywhere.
 - name: browser.contentblocking.category
   value: "strict"
 - name: privacy.trackingprotection.enabled
@@ -22,7 +30,8 @@
   value: true
 - name: privacy.trackingprotection.emailtracking.enabled
   value: true
-# Annotate against the strict tracker list (needed for strict-mode blocking).
+# Annotate against the strict tracker list (supports the policy-applied strict
+# mode above; annotation only).
 - name: privacy.annotate_channels.strict_list.enabled
   value: true
 # Total Cookie Protection: isolate cookies per site and reject known trackers.
