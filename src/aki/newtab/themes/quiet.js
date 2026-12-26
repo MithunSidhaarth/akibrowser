@@ -37,7 +37,20 @@
     if (list.length && addable) { const p = document.createElement("button"); p.type = "button"; p.className = "tile"; p.setAttribute("aria-label", "Add quick tab"); const pl = document.createElement("span"); pl.className = "lt"; pl.setAttribute("aria-hidden", "true"); pl.textContent = "+"; const pn = document.createElement("span"); pn.className = "nm"; pn.textContent = "Add"; p.append(pl, pn); p.addEventListener("click", showAdd); box.appendChild(p); }
   }
   function showAdd() { $("addform").hidden = false; $("none").hidden = true; $("addin").focus(); }
-  $("addbtn").addEventListener("click", showAdd);
+
+  // Empty-state line: "Ad blocking is on", plus the real 7-day tracker count
+  // when (and only when) the bridge gives a true weekly number. The bridge
+  // currently exposes today's count only, not a 7-day total, so the phrase
+  // stays hidden — the spec says never estimate.
+  function adblock() {
+    let t = "Ad blocking is on";
+    const s = L.live ? L.stats() : null;
+    const week = s && !s.sample ? Number(s.trackersWeek) : NaN;
+    if (Number.isFinite(week) && week > 0) {
+      t += " · Trackers stopped, last 7 days: " + week.toLocaleString();
+    }
+    $("adblock").textContent = t;
+  }
   $("addform").addEventListener("submit", (e) => {
     e.preventDefault();
     const r = L.quick.add($("addin").value);
@@ -58,6 +71,6 @@
   L.wireBar($("q"), $("sugs"));
   L.wireKeys($("q"));
   $("barform").addEventListener("submit", (e) => e.preventDefault());
-  render(true); status();
-  L.onChange(() => { render(); status(); });
+  render(true); status(); adblock();
+  L.onChange(() => { render(); status(); adblock(); });
 })();
