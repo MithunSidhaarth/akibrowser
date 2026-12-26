@@ -225,7 +225,7 @@
     cell.style.display = n > 0 ? "" : "none"; // inline: .pulse span{display:flex} out-specifies [hidden]
     if (n > 0) {
       $("blocked").textContent =
-        n.toLocaleString() + (n === 1 ? " tracker connection blocked" : " tracker connections blocked");
+        n.toLocaleString() + (n === 1 ? " tracker connection blocked today" : " tracker connections blocked today");
     }
     $("rested").textContent = st.tabsRested ? st.tabsRested + (st.tabsRested === 1 ? " tab rested today" : " tabs rested today") : "";
   }
