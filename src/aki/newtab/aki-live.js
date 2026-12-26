@@ -72,7 +72,7 @@
     try { const u = new URL(v); return /^https?:$/.test(u.protocol) ? u.href : null; } catch (e) { return null; }
   }
   function host(url) { try { return new URL(url).host.replace(/^www\./, ""); } catch (e) { return String(url || ""); } }
-  function prettyName(url) { const h = host(url).split(".")[0] || url; return h.charAt(0).toUpperCase() + h.slice(1); }
+  function prettyName(url) { return d.siteName(url); }
   // page-icon: only yields a real favicon once Places has cached one; before
   // that it serves a generic globe, which rendered as a blank square. Gate on
   // hasIcon so the coloured letter shows until a real icon lands (emit re-renders).
@@ -418,7 +418,7 @@
     clock() { return d.clock(); },
     focus, note, todo, ui, go, matches, wireTile, wireBar, wireKeys,
     toggleEdit() { document.body.classList.toggle("lv-edit"); emit(); return document.body.classList.contains("lv-edit"); },
-    util: { host, ago, mmss, normalizeUrl, countIn, pairFor, iconFor },
+    util: { host, ago, mmss, normalizeUrl, countIn, pairFor, iconFor, siteName: prettyName },
   };
   window.AkiLive = AkiLive;
 

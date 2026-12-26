@@ -25,7 +25,7 @@
         const p = readPins(), list = p[keyOf(s)] || [];
         if (list.length >= 8) return "8 pins per space. Remove one first.";
         if (list.some((x) => x.url === u)) return "Already pinned here.";
-        list.push({ url: u, name: v.name.trim() || L.util.host(u).split(".")[0].replace(/^./, (c) => c.toUpperCase()) });
+        list.push({ url: u, name: v.name.trim() || L.util.siteName(u) });
         p[keyOf(s)] = list; writePins(p); added = true; return "";
       },
     });

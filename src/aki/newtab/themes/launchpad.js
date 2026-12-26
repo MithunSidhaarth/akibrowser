@@ -57,10 +57,7 @@
   function host(url) {
     try { return new URL(url).host.replace(/^www\./, ""); } catch (e) { return url; }
   }
-  function prettyName(s) {
-    const h = host(s).split(".")[0] || s;
-    return h.charAt(0).toUpperCase() + h.slice(1);
-  }
+  function prettyName(s) { return d.siteName(s); }
   function open(url) { d.open(url); }
 
   // ---------- dock ----------

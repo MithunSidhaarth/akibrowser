@@ -107,6 +107,33 @@
     return (n < 10 ? "0" : "") + n;
   }
 
+  // A friendly site name from a URL (or a bare host). Drops www and the public
+  // suffix, special-cases well-known brands, else capitalises. Replaces the old
+  // host.split(".")[0] mangling that turned "en.wikipedia.org" into "En" and
+  // "bbc.com" into "Bbc".
+  const SITE_NAMES = {
+    github: "GitHub", gitlab: "GitLab", youtube: "YouTube", bbc: "BBC",
+    stackoverflow: "Stack Overflow", linkedin: "LinkedIn", npmjs: "npm",
+    wikipedia: "Wikipedia", mdn: "MDN", whatsapp: "WhatsApp", figma: "Figma",
+    openai: "OpenAI", duckduckgo: "DuckDuckGo", reddit: "Reddit",
+  };
+  // Two-part public suffixes, so "example.co.uk" -> "Example", not "Co".
+  const COMPOUND_TLD = new Set([
+    "co.uk", "ac.uk", "gov.uk", "org.uk", "co.in", "co.jp", "com.au", "com.br", "co.nz",
+  ]);
+  function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function siteName(url) {
+    let h;
+    try { h = new URL(/^[a-z]+:\/\//i.test(url) ? url : "https://" + url).hostname; }
+    catch (e) { return cap(String(url || "")); }
+    h = h.replace(/^www\./, "");
+    const labels = h.split(".");
+    if (labels.length <= 1) return cap(labels[0] || h);
+    const tld = COMPOUND_TLD.has(labels.slice(-2).join(".")) ? 2 : 1;
+    const base = labels[labels.length - 1 - tld] || labels[0];
+    return SITE_NAMES[base.toLowerCase()] || cap(base);
+  }
+
   // Does the browser have a real favicon for this site? page-icon: serves a
   // generic globe for sites you haven't visited, which made every quick tab
   // look the same; until Places has a real icon we keep the coloured letter.
@@ -134,6 +161,7 @@
 
   const AkiData = {
     hasIcon,
+    siteName,
     reducedMotion:
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
