@@ -107,7 +107,7 @@
       const pl = W.el("div", "pins");
       (pins[keyOf(s)] || []).forEach((p, i) => {
         const b = W.el("button", "pin", null, { type: "button", title: p.url });
-        b.append(W.face({ letter: p.name.charAt(0).toUpperCase(), icon: L.live ? "page-icon:" + new URL(p.url).origin + "/" : "" }), W.el("span", null, p.name), W.el("span", "x", "×"));
+        b.append(W.face({ letter: p.name.charAt(0).toUpperCase(), icon: L.util.iconFor(p.url) }), W.el("span", null, p.name), W.el("span", "x", "×"));
         b.addEventListener("click", () => (document.body.classList.contains("lv-edit") ? removePin(s, i) : openPin(s, p)));
         pl.appendChild(b);
       });
@@ -122,7 +122,8 @@
         for (const t of own.slice(0, 8)) {
           const r = W.el("div", "lw-row lw-tab");
           const ic = W.el("span", "lw-fav");
-          if (t.icon) { const i = W.el("img", null, null, { alt: "" }); i.src = t.icon; ic.appendChild(i); } else ic.textContent = (t.host || "?").charAt(0).toUpperCase();
+          const letter = (t.host || "?").charAt(0).toUpperCase();
+          if (t.icon) { const i = W.el("img", null, null, { alt: "" }); i.addEventListener("error", () => { i.remove(); ic.textContent = letter; }); i.src = t.icon; ic.appendChild(i); } else ic.textContent = letter;
           const b = W.el("button", "lw-plain", null, { type: "button", title: t.title });
           b.append(W.el("span", "lw-ellipsis lw-strong lw-block", t.title), W.el("span", "lw-ellipsis lw-mute lw-small lw-block", [t.host, t.playing ? "playing" : t.resting ? "resting" : L.util.ago(t.lastAccessed)].join(" · ")));
           b.addEventListener("click", () => L.selectTab(t.id));

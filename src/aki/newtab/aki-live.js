@@ -73,6 +73,14 @@
   }
   function host(url) { try { return new URL(url).host.replace(/^www\./, ""); } catch (e) { return String(url || ""); } }
   function prettyName(url) { const h = host(url).split(".")[0] || url; return h.charAt(0).toUpperCase() + h.slice(1); }
+  // page-icon: only yields a real favicon once Places has cached one; before
+  // that it serves a generic globe, which rendered as a blank square. Gate on
+  // hasIcon so the coloured letter shows until a real icon lands (emit re-renders).
+  function iconFor(url) {
+    try {
+      return AkiLive.live && d.hasIcon(url, emit) ? "page-icon:" + new URL(url).origin + "/" : "";
+    } catch (e) { return ""; }
+  }
   const PAIRS = [["#ff9e7a", "#e0566b"], ["#ff7eb0", "#c2408a"], ["#8d7bff", "#5440d6"], ["#59d0ff", "#2b7fd6"],
     ["#5fd38d", "#1f9a5c"], ["#ffcf5a", "#e08a1f"], ["#c38bff", "#7a3fd1"], ["#ff8a65", "#c73f3f"]];
   function pairFor(url) { let h = 0; for (const c of host(url)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAIRS[h % PAIRS.length]; }
@@ -120,7 +128,7 @@
           i, url: s.url, name: s.name || prettyName(s.url), host: h, badge, c1, c2,
           letter: (s.name || h).charAt(0).toUpperCase(),
           key: i < 9 ? String(i + 1) : "",
-          icon: AkiLive.live && d.hasIcon(s.url, emit) ? "page-icon:" + new URL(s.url).origin + "/" : "",
+          icon: iconFor(s.url),
           openTab: open[0] || null,
           playing: open.some((t) => t.playing),
         };
@@ -410,7 +418,7 @@
     clock() { return d.clock(); },
     focus, note, todo, ui, go, matches, wireTile, wireBar, wireKeys,
     toggleEdit() { document.body.classList.toggle("lv-edit"); emit(); return document.body.classList.contains("lv-edit"); },
-    util: { host, ago, mmss, normalizeUrl, countIn, pairFor },
+    util: { host, ago, mmss, normalizeUrl, countIn, pairFor, iconFor },
   };
   window.AkiLive = AkiLive;
 
