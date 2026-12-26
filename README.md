@@ -36,7 +36,7 @@
 *Aki* (暁) means **dawn**. The idea is a browser that feels like the first quiet hour of the day: nothing shouting at you, nothing slowing you down.
 
 - **It rests what you're not using.** Idle tabs go to sleep to free memory, and a small note tells you how much came back.
-- **It blocks what follows you around.** uBlock Origin ships built in with a large filter set. Total Cookie Protection is on by default, along with Gecko's cryptominer, fingerprinter and social-tracker blocking.
+- **It blocks what follows you around.** uBlock Origin ships built in with a large filter set. Strict Enhanced Tracking Protection is on by default and locked on, in normal and private windows, with Total Cookie Protection. Gecko's cryptominer, fingerprinter and social-tracker blocking are on too. The protection level is fixed to Strict, so a few sites may break.
 - **It opens somewhere nice.** A fast, switchable start page with its own search box, quick tabs and spaces.
 - **It tells you what it does.** One Aki panel lists the features, each with an on/off switch or a button that actually does something.
 - **It's open.** MPL 2.0, built on Gecko, no account needed.
@@ -50,7 +50,7 @@ Status of each is in the [Status](#status) table: some are verified on a real bu
 | | |
 | --- | --- |
 | **Sleep Saver** | Rests idle tabs, shows "N tabs resting" and lets you undo it. |
-| **Built-in ad and tracker blocking** | uBlock Origin bundled and on by default, plus Total Cookie Protection and Gecko's cryptominer/fingerprinter/social-tracker blocking. Blocks the ad-network requests we tested. See [what is not verified](#status). |
+| **Built-in ad and tracker blocking** | uBlock Origin bundled and on by default, plus strict Enhanced Tracking Protection (locked on) — Total Cookie Protection and Gecko's cryptominer/fingerprinter/social-tracker blocking. Blocks the ad-network requests we tested. See [what is not verified](#status). |
 | **Spaces and vertical tabs** | Job, Work and Home spaces out of the box, with a clean sidebar that stays readable in dark and light. |
 | **Start page themes** | Switch the look from Settings. Real data: quick tabs, spaces, recent sites. |
 | **Aki panel** | One place for the privacy switches and quick actions: media hub, shelf, space snapshots, volume boost. |
@@ -83,6 +83,7 @@ Three levels, stated plainly:
 | Android APK builds on CI (version 2.0.0) | Verified (not yet run on a device) |
 | Readable sidebar in OS dark and light | Verified on test builds |
 | uBlock Origin active, 400k+ network filters, blocks ad-network requests | Verified on test builds |
+| Strict Enhanced Tracking Protection on by default and locked (normal + private windows); Total Cookie Protection; fresh and upgraded profiles both land on strict | Verified on build (CI run 51802416479, SHA 7c8c928) |
 | YouTube video ads | **Not verified** |
 | Start page search box | Fixed, needs the final build to confirm |
 | Sleep Saver actually resting tabs | Built, needs the final build to confirm |
@@ -179,7 +180,7 @@ Issues and pull requests: <https://github.com/MithunSidhaarth/akibrowser>
 It is a preview. The Windows installer and the Android app build on CI and we check them on real builds, but treat it as early software and keep your main browser around.
 
 **Does it block ads?**
-It blocks ads and trackers by default, using uBlock Origin, with Total Cookie Protection as a second layer. We verified it blocks the ad-network requests we tested. We have **not** verified YouTube video ads, so we don't claim they're gone.
+It blocks ads and trackers by default, using uBlock Origin, with strict Enhanced Tracking Protection (locked on, Total Cookie Protection included) as a second layer. We verified it blocks the ad-network requests we tested. We have **not** verified YouTube video ads, so we don't claim they're gone.
 
 **Does it limit RAM?**
 It rests idle tabs under memory pressure. A user-set hard RAM/CPU cap is Planned.

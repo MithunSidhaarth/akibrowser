@@ -5,7 +5,7 @@ Version 2.0.0. This is a **pre-release**: please test it and report what breaks.
 
 ## What's new
 
-- **Ad and tracker blocking built in.** uBlock Origin ships inside the installer, on by default, including in private windows. Firefox's built-in protections stay on as a second layer: Total Cookie Protection, plus cryptominer, fingerprinter and social-tracker blocking. It blocks ads and trackers by default. It does not promise "zero ads" (see Known limits).
+- **Ad and tracker blocking built in.** uBlock Origin ships inside the installer, on by default, including in private windows. Strict Enhanced Tracking Protection is on by default and locked on, in normal and private windows — Total Cookie Protection, plus cryptominer, fingerprinter and social-tracker blocking. It blocks ads and trackers by default. It does not promise "zero ads" (see Known limits).
 - **A Settings > Appearance picker.** Pick a preset (it starts on Quiet), choose an accent (the default is violet), and adjust about a dozen dials, each with a Reset. The picker is keyboard-reachable, and the high-contrast preset keeps your light or dark scheme.
 - **A calmer sidebar and start page.** The sidebar is paper/graphite with the Dawn colours as an accent, not a fill. The start page has a paper light surface and calmer empty states. The private-window banner is a single line that keeps the privacy caveat.
 - **No Mozilla or Firefox branding on first-run surfaces.** The Settings fox is replaced by the Aki mark, and Firefox's default bookmarks are gone from a fresh profile. The "managed by your organization" banner is hidden for Aki's own settings.
@@ -34,7 +34,9 @@ These were planned or mocked up but are **not implemented**: Rewind, Page Watch,
 - **The URL-bar frost can't be turned off from the picker.** The Blur dial controls only the sidebar. The address bar stays frosted (`zen.theme.acrylic-urlbar`, default on). Fix is planned.
 - **The Android Ink colour differs slightly from desktop** (about #F3EFF8 vs #f0edf5 in dark).
 - **uBlock Origin can't be turned off** (it is force-installed so it can't fail silently); you can pause it per site. Settings doesn't say so yet.
-- **Not all of v2 has run on a real device.** v1.2 was checked in a real build. The v2 changes have passed reviewer checks and unit tests, and many of them (anything in the browser window) still need confirming in a build.
+- **Protection level is fixed to Strict.** Tracking protection can't be lowered in Settings; Strict can break a few sites. (You can still pause uBlock Origin per site.)
+- **The installer is not code-signed yet.** Windows SmartScreen may warn the first time — choose "More info" > "Run anyway".
+- **Not all of v2 has run on a real device.** A v2 build (7c8c928) confirmed strict Enhanced Tracking Protection is locked on, the "managed by your organization" banner is hidden, private windows don't leak normal-profile history, uBlock Origin is bundled, and the installer builds. The rest — the Rail, YouTube ad-blocking, Android on a real device, and most in-browser v2 features — has passed reviewer checks and unit tests but still needs confirming in a build.
 - **Auto-update is off.** The update address is a placeholder, so you install new versions by hand.
 
 ## Upgrading
