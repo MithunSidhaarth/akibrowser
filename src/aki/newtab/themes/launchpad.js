@@ -15,10 +15,15 @@
   const $ = (id) => document.getElementById(id);
 
   // ---------- storage ----------
+  // chrome:// localStorage is shared with private windows, so never read or
+  // write saved quick tabs / the scratch note there (would leak most-visited
+  // sites into a private window). d.private fails safe to true when unknown.
   function load(key, fallback) {
+    if (d.private) return fallback;
     try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; }
   }
   function save(key, v) {
+    if (d.private) return;
     try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
   }
 

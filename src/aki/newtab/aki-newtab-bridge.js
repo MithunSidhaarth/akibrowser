@@ -396,6 +396,10 @@
       if (r) bridge.reading = r;
     } catch (e) { console.error("aki-newtab: continue", e); }
     bridge.actions = actions;
+    // Let themes suppress profile-wide data (saved quick tabs, scratch note)
+    // in a private window. chrome:// localStorage is NOT partitioned by private
+    // browsing, so themes must check this rather than trust storage isolation.
+    bridge.private = isPrivateWindow();
     if (window.__akiNewtab && window.__akiNewtab.tiles) bridge.tiles = window.__akiNewtab.tiles;
     window.__akiNewtab = bridge;
 
@@ -420,9 +424,9 @@
   }
 
   build();
-  // Private windows must never show normal-profile history tiles. Saved quick
-  // tabs still work (localStorage is partitioned per window); only the
-  // history-derived tiles are suppressed here.
+  // Private windows must never show normal-profile history tiles. (Saved quick
+  // tabs and the scratch note are suppressed too, by the themes, via
+  // bridge.private — chrome:// localStorage is shared across private windows.)
   if (!isPrivateWindow()) {
     readTiles().then((tiles) => {
       window.__akiNewtab.tiles = tiles;

@@ -17,9 +17,12 @@
  */
 (function () {
   const d = window.AkiData;
+  // chrome:// localStorage is shared with private windows, so saved quick tabs,
+  // the scratch note and other per-profile state must stay out of a private
+  // window (they would reveal most-visited sites). d.private fails safe to true.
   const LS = {
-    get(k, f) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch (e) { return f; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    get(k, f) { if (d.private) return f; try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch (e) { return f; } },
+    set(k, v) { if (d.private) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
   const K = {
     quick: "aki.launchpad.shortcuts",

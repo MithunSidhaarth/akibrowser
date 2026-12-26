@@ -144,6 +144,17 @@
       return !!(bridge && bridge.actions);
     },
 
+    /**
+     * True when this start page is in a private window. Themes use it to keep
+     * profile-wide localStorage (saved quick tabs, scratch note) off a private
+     * window, which chrome:// localStorage would otherwise expose. Fail safe:
+     * treat an unknown bridge as private so data is never surfaced by mistake.
+     */
+    get private() {
+      refresh();
+      return bridge ? !!bridge.private : true;
+    },
+
     /** Switch to a space (live only). */
     switchSpace(space) {
       return !!(space && !space.sample && space.uuid && act("switchSpace", space.uuid));
