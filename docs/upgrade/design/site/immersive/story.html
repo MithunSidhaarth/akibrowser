@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — a quieter way to browse</title>
+<style>
+:root{
+  --bg0:#0a0710; --ink:#f4eff8; --dim:#bcb0cc; --mute:#8c82a0;
+  --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff;
+  --dawn:linear-gradient(100deg,#ff9e7a,#ff7eb0 50%,#8d7bff);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:-apple-system,"Segoe UI",system-ui,sans-serif;
+  --d:0;                 /* dawn rise 0..1, set by scroll */
+  --accent:#8d7bff;
+}
+*{margin:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ---- sky that rises with scroll ---- */
+.sky{position:fixed;inset:0;z-index:0;
+  background:radial-gradient(130% 95% at 50% calc(104% - var(--d)*34%),
+     color-mix(in srgb,#2a1838 calc(var(--d)*100%),#140c20),
+     #0f0919 46%, #0a0710 82%)}
+.sun{position:fixed;left:50%;bottom:calc(-30% + var(--d)*46%);width:120vw;height:120vw;transform:translateX(-50%);z-index:0;
+  background:radial-gradient(circle,color-mix(in srgb,var(--coral) 80%,var(--pink)) 0,transparent 42%);
+  filter:blur(40px);opacity:calc(.25 + var(--d)*.6);mix-blend-mode:screen;pointer-events:none}
+.haze{position:fixed;left:0;right:0;bottom:0;height:52vh;z-index:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(0deg,color-mix(in srgb,var(--pink) 60%,var(--violet)),transparent);opacity:calc(var(--d)*.5)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,5vw,56px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:30}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:72px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:19px;color:var(--ink);text-decoration:none}
+.brand svg{width:25px;height:25px}
+.links{display:flex;gap:24px;margin-inline:auto;font-size:14.5px}
+.links a{color:var(--dim);text-decoration:none}.links a.on{color:var(--ink)}
+.dl{display:inline-flex;align-items:center;height:38px;padding:0 17px;border-radius:40px;background:var(--ink);color:#15101c;font-weight:600;font-size:14px;text-decoration:none}
+
+/* ---- pinned scroll story ---- */
+.scroller{position:relative;z-index:2}
+.stage{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(260px,32%) 1fr;align-items:center;gap:clamp(24px,5vw,64px);padding:0 clamp(20px,5vw,72px)}
+.caption{position:relative}
+.cstep{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.cstep.on{opacity:1;transform:none;position:relative}
+.cnum{font:500 12px/1 var(--mono);letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.ctitle{margin:12px 0 10px;font:650 clamp(26px,3.4vw,40px)/1.04 var(--sans);letter-spacing:-.02em}
+.ctitle .g{background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cbody{color:var(--dim);max-width:30em}
+
+/* ---- browser mock ---- */
+.mockwrap{position:relative;display:grid;place-items:center}
+.mock{width:min(100%,760px);aspect-ratio:16/10.5;border-radius:16px;overflow:hidden;position:relative;
+  background:#120d1b;border:1px solid #ffffff1f;box-shadow:0 50px 120px #000a,0 0 0 1px #ffffff0d;
+  display:grid;grid-template-columns:62px 1fr;grid-template-rows:38px 1fr}
+.titlebar{grid-column:1/3;display:flex;align-items:center;gap:7px;padding:0 14px;background:#0f0b17;border-bottom:1px solid #ffffff12}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%}
+.dots i:nth-child(1){background:var(--coral)}.dots i:nth-child(2){background:var(--pink)}.dots i:nth-child(3){background:var(--violet)}
+.urlpill{margin-left:12px;height:20px;flex:1;max-width:320px;border-radius:20px;background:#ffffff10;display:flex;align-items:center;padding:0 10px;font:500 10px/1 var(--mono);color:var(--mute)}
+
+/* sidebar */
+.side{background:#0d0916;border-right:1px solid #ffffff10;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:9px;position:relative}
+.sideicon{width:32px;height:32px;border-radius:9px;background:#ffffff0e;display:grid;place-items:center;transition:all .4s var(--ease)}
+.sideicon.sp{font:600 12px/1 var(--sans);color:var(--ink)}
+.sideicon.active{background:var(--dawn);color:#1a1020}
+.side .spacer{flex:1}
+.side .ring{position:absolute;left:8px;width:46px;height:46px;border-radius:12px;border:2px solid var(--cyan);opacity:0;transition:all .45s var(--ease);box-shadow:0 0 24px color-mix(in srgb,var(--cyan) 50%,transparent)}
+
+/* main content canvas — scenes cross-fade */
+.main{position:relative;overflow:hidden}
+.scene{position:absolute;inset:0;padding:26px 30px;opacity:0;transition:opacity .55s var(--ease);pointer-events:none}
+.scene.on{opacity:1}
+.mtitle{font:600 18px/1.1 var(--sans)}
+.msub{font-size:12px;color:#8b8598;margin-top:4px}
+
+/* scene: spaces (content tint) */
+.sc-spaces{background:radial-gradient(90% 60% at 20% 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%)}
+.tabrow{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.tab{height:30px;border-radius:9px;background:#ffffff0e;flex:0 0 118px;display:flex;align-items:center;padding:0 10px;gap:7px;font-size:11px;color:var(--dim);transition:opacity .5s var(--ease),filter .5s var(--ease)}
+.tab .fav{width:12px;height:12px;border-radius:3px;background:var(--accent);opacity:.8}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.grid3 .card{height:66px;border-radius:11px;background:#ffffff0b;border:1px solid #ffffff10}
+
+/* scene: sleep saver */
+.sc-sleep .tab.rest{opacity:.4;filter:saturate(.3)}
+.restnote{position:absolute;left:30px;right:30px;bottom:24px;height:46px;border-radius:12px;background:#15111fe6;border:1px solid #ffffff1c;
+  display:flex;align-items:center;gap:12px;padding:0 16px;font-size:12.5px;color:var(--ink);box-shadow:0 18px 40px #0007}
+.restnote .zz{width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--cyan) 26%,transparent);display:grid;place-items:center;color:var(--cyan);font-weight:700}
+.restnote b{color:var(--cyan)}
+.restnote .undo{margin-left:auto;color:var(--dim);text-decoration:underline;font-size:11.5px}
+
+/* scene: start themes (mini renders, cross-fade) */
+.sc-start{padding:0}
+.themestack{position:absolute;inset:0}
+.theme{position:absolute;inset:0;opacity:0;transition:opacity .5s var(--ease);padding:26px 30px}
+.theme.show{opacity:1}
+.th-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.th-tiles i{height:40px;border-radius:9px;background:#ffffff0e}
+.th-quiet{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.th-quiet .clk{font:300 38px/1 var(--sans)}
+.th-quiet .q{width:60%;height:30px;border-radius:30px;background:#ffffff0e;border:1px solid #ffffff14}
+.th-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.th-cols .l{height:7px;border-radius:4px;background:#ffffff12;margin-top:7px}
+.th-cols .h{font:600 9px/1 var(--mono);letter-spacing:.1em;color:#9a94a8;text-transform:uppercase}
+.th-board{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+.th-board .w{border-radius:11px;background:#ffffff0b;border:1px solid #ffffff12;padding:10px}
+.th-board .w .k{font:600 14px/1 var(--sans)}.th-board .w .k2{font-size:9px;color:#8b8598;margin-top:3px}
+.themename{position:absolute;right:30px;top:24px;font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+
+/* good-morning greeting on launchpad */
+.greet{font:600 17px/1.1 var(--sans)}.greet .s{display:block;font:400 11px/1.3 var(--sans);color:#8b8598;margin-top:3px}
+
+/* scroll steps (triggers) */
+.step{height:100vh}
+.outro{position:relative;z-index:2;text-align:center;padding:12vh 20px 16vh}
+.outro h2{font:650 clamp(32px,5vw,56px)/1.02 var(--sans);letter-spacing:-.03em}
+.outro h2 .g{background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent}
+.outro p{color:var(--dim);margin:16px auto 28px;max-width:30em}
+.cta{display:inline-flex;height:52px;align-items:center;padding:0 26px;border-radius:52px;background:var(--ink);color:#15101c;font-weight:650;text-decoration:none}
+.foot{position:relative;z-index:2;text-align:center;color:var(--mute);font:500 11px/1.7 var(--mono);letter-spacing:.1em;padding:28px 20px 44px;text-transform:uppercase;border-top:1px solid #ffffff10;max-width:1180px;margin:0 auto}
+
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr;gap:20px;padding:84px 20px 20px;align-content:center}
+  .caption{order:2}.mockwrap{order:1}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .cstep,.scene,.theme,.sun,.sideicon,.ring,.tab{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="sky"></div><div class="sun"></div><div class="haze"></div>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32"><defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9e7a"/><stop offset=".5" stop-color="#ff7eb0"/><stop offset="1" stop-color="#8d7bff"/></linearGradient></defs><g fill="none" stroke="url(#d)" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg>aki</a>
+  <div class="links"><a href="#" class="on">Features</a><a href="#">Start pages</a><a href="#">Download</a><a href="#">About</a><a href="#">Privacy</a></div>
+  <a class="dl" href="#">Download</a>
+</div></nav>
+
+<section class="scroller" id="scroller">
+  <div class="stage">
+    <!-- captions -->
+    <div class="caption" id="captions">
+      <div class="cstep on" data-i="0"><div class="cnum">01 — The sidebar</div><h2 class="ctitle">One quiet <span class="g">rail.</span></h2><p class="cbody">Tabs, spaces and tools live in a single calm sidebar — no stacked toolbars, no chrome shouting for attention. It fades back so the page is the page.</p></div>
+      <div class="cstep" data-i="1"><div class="cnum">02 — Spaces</div><h2 class="ctitle">A room for <span class="g">each mind.</span></h2><p class="cbody">Keep Work, Study and Home apart. Switch and the whole window re-tints to the space's accent — different tabs, different mood, one window.</p></div>
+      <div class="cstep" data-i="2"><div class="cnum">03 — Sleep Saver</div><h2 class="ctitle">Idle tabs <span class="g">rest.</span></h2><p class="cbody">Tabs you haven't touched quietly unload to give memory back. A small note tells you what rested and how much it freed — one tap brings them back.</p></div>
+      <div class="cstep" data-i="3"><div class="cnum">04 — Start pages</div><h2 class="ctitle">Open on <span class="g">your light.</span></h2><p class="cbody">Every new tab opens on a start page you chose — Launchpad, Quiet, Columns or Board. Four designs, each finished, switchable any time.</p></div>
+    </div>
+
+    <!-- browser mock -->
+    <div class="mockwrap">
+      <div class="mock">
+        <div class="titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="urlpill">aki · new tab</div></div>
+        <div class="side">
+          <div class="sideicon">+</div>
+          <div class="sideicon sp active" data-sp="work">W</div>
+          <div class="sideicon sp" data-sp="study">S</div>
+          <div class="sideicon sp" data-sp="home">H</div>
+          <div class="spacer"></div>
+          <div class="sideicon">◌</div>
+          <div class="ring" id="ring"></div>
+        </div>
+        <div class="main">
+          <!-- 0 sidebar focus -->
+          <div class="scene sc-spaces on" data-i="0">
+            <div class="mtitle">Work</div><div class="msub">6 tabs · calm sidebar, nothing stacked on top</div>
+            <div class="grid3"><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div></div>
+          </div>
+          <!-- 1 spaces -->
+          <div class="scene sc-spaces" data-i="1">
+            <div class="mtitle">Study</div><div class="msub">switched space · window re-tinted</div>
+            <div class="tabrow"><div class="tab"><span class="fav"></span>Notes</div><div class="tab"><span class="fav"></span>Lecture 7</div><div class="tab"><span class="fav"></span>Library</div></div>
+            <div class="grid3"><div class="card"></div><div class="card"></div><div class="card"></div></div>
+          </div>
+          <!-- 2 sleep saver -->
+          <div class="scene sc-sleep" data-i="2">
+            <div class="mtitle">Work</div><div class="msub">three tabs idle for a while</div>
+            <div class="tabrow"><div class="tab"><span class="fav"></span>Live doc</div><div class="tab rest"><span class="fav"></span>Spec</div><div class="tab rest"><span class="fav"></span>Tickets</div><div class="tab rest"><span class="fav"></span>Old PR</div></div>
+            <div class="restnote"><span class="zz">z</span><span><b>3 tabs resting</b> · ~300 MB freed</span><a class="undo" href="#">Undo</a></div>
+          </div>
+          <!-- 3 start themes -->
+          <div class="scene sc-start" data-i="3">
+            <div class="themestack" id="themestack">
+              <div class="theme show" data-t="launchpad"><div class="themename">Launchpad</div><div class="greet">Good morning.<span class="s">A calm place to begin.</span></div><div class="th-tiles"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+              <div class="theme" data-t="quiet"><div class="themename">Quiet</div><div class="th-quiet"><div class="clk">7:02</div><div class="q"></div><div class="msub">Thursday · nothing urgent</div></div></div>
+              <div class="theme" data-t="columns"><div class="themename">Columns</div><div class="th-cols"><div><div class="h">Work</div><div class="l"></div><div class="l"></div><div class="l"></div></div><div><div class="h">Read</div><div class="l"></div><div class="l"></div></div><div><div class="h">Home</div><div class="l"></div><div class="l"></div><div class="l"></div></div></div></div>
+              <div class="theme" data-t="board"><div class="themename">Workbench</div><div class="th-board"><div class="w"><div class="k">12°</div><div class="k2">Bengaluru · clear</div></div><div class="w"><div class="k">3 resting</div><div class="k2">~300 MB freed</div></div><div class="w"><div class="k">Inbox</div><div class="k2">2 new</div></div><div class="w"><div class="k">Notes</div><div class="k2">pinned</div></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- scroll triggers: one per scene -->
+  <div class="step" data-i="0"></div>
+  <div class="step" data-i="1"></div>
+  <div class="step" data-i="2"></div>
+  <div class="step" data-i="3"></div>
+</section>
+
+<section class="outro">
+  <h2>Everything above is <span class="g">today.</span></h2>
+  <p>Aki is a preview — honest about what it does and what it doesn't yet. What you just saw, it does.</p>
+  <a class="cta" href="#">Download for Windows</a>
+</section>
+<div class="foot">Based on Zen Browser · engine Gecko · MPL 2.0 · preview build</div>
+
+<script>
+(function(){
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  const q = new URLSearchParams(location.search);
+  const caps = [...document.querySelectorAll('.cstep')];
+  const scenes = [...document.querySelectorAll('.scene')];
+  const spaces = [...document.querySelectorAll('.sideicon.sp')];
+  const ring = document.getElementById('ring');
+  const themes = [...document.querySelectorAll('.theme')];
+  const accents = {0:'#8d7bff',1:'#59d0ff',2:'#8d7bff',3:'#ff7eb0'};
+
+  function setScene(i){
+    caps.forEach(c=>c.classList.toggle('on', +c.dataset.i===i));
+    scenes.forEach(s=>s.classList.toggle('on', +s.dataset.i===i));
+    root.style.setProperty('--accent', accents[i]);
+    // sidebar: scene 0 ring on sidebar; scene 1 switch active space to study
+    ring.style.opacity = i===0 ? 1 : 0;
+    ring.style.top = '58px';
+    const activeSpace = i===1 ? 'study' : 'work';
+    spaces.forEach(s=>s.classList.toggle('active', s.dataset.sp===activeSpace));
+  }
+
+  // static override for screenshots
+  if(q.has('scene')){ setScene(+q.get('scene')); root.style.setProperty('--d', q.get('d')||'0.5'); }
+  else setScene(0);
+  if(q.has('theme')){ const t=q.get('theme'); themes.forEach(e=>e.classList.toggle('show', e.dataset.t===t)); }
+
+  if(rm) { if(!q.has('d')) root.style.setProperty('--d','0.5'); return; }  // reduced motion: no scroll drive
+
+  // IntersectionObserver picks active scene from steps
+  const steps=[...document.querySelectorAll('.step')];
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{ if(e.isIntersecting) setScene(+e.target.dataset.i); });
+  },{rootMargin:'-45% 0px -45% 0px',threshold:0});
+  steps.forEach(s=>io.observe(s));
+
+  // scroll drives --d (dawn rise) across the scroller, rAF-throttled
+  const scroller=document.getElementById('scroller');
+  let ticking=false;
+  function onScroll(){
+    if(ticking) return; ticking=true;
+    requestAnimationFrame(()=>{
+      const r=scroller.getBoundingClientRect();
+      const total=r.height - window.innerHeight;
+      const p=Math.min(1,Math.max(0, -r.top/Math.max(1,total)));
+      root.style.setProperty('--d', p.toFixed(3));
+      ticking=false;
+    });
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // start themes auto-cross-fade only while scene 3 is active
+  let ti=0, timer=null;
+  const io2=new IntersectionObserver((es)=>{
+    es.forEach(e=>{
+      if(e.target.dataset.i!=='3') return;
+      if(e.isIntersecting){ timer=timer||setInterval(()=>{ ti=(ti+1)%themes.length; themes.forEach((t,k)=>t.classList.toggle('show',k===ti)); },1600); }
+      else { clearInterval(timer); timer=null; }
+    });
+  },{threshold:.4});
+  document.querySelector('.step[data-i="3"]') && io2.observe(document.querySelector('.step[data-i="3"]'));
+})();
+</script>
+</body>
+</html>

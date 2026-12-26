@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — privacy, in plain words</title>
+<style>
+:root{
+  --mx:0; --my:0; --accent:#59d0ff;
+  --ink:#f6f1fb; --dim:#c3b8d4; --mute:#8c82a0;
+  --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff; --mint:#6fe3c4;
+  --dawn:linear-gradient(104deg,#ffb38f,#ff7eb0 48%,#9b7bff);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+*{margin:0;box-sizing:border-box}
+body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.far{position:absolute;inset:-8%;filter:blur(36px);transform:translate3d(calc(var(--mx)*-7px),calc(var(--my)*-5px),0);
+  background:
+    radial-gradient(42% 46% at 22% 12%, #59d0ff, #6d8cff 26%, transparent 60%),
+    radial-gradient(50% 50% at 82% 6%, #9b7bff88, transparent 62%),
+    radial-gradient(120% 90% at 50% 120%, #161a30, #0b0716 72%, #07050c 100%)}
+.shafts{position:absolute;left:24%;top:-8%;width:150vh;height:150vh;translate:-50% 0;transform:rotate(20deg);transform-origin:center top;
+  mix-blend-mode:screen;opacity:.12;filter:blur(7px)}
+.shafts i{position:absolute;left:50%;top:0;width:3vw;height:100%;background:linear-gradient(#eaf6ff,#7fb6ff44 42%,transparent 78%)}
+.shafts i:nth-child(1){transform:translateX(-50%) rotate(-10deg) scaleX(.6)}
+.shafts i:nth-child(2){transform:translateX(-50%) rotate(-2deg)}
+.shafts i:nth-child(3){transform:translateX(-50%) rotate(7deg) scaleX(1.3);opacity:.8}
+.vign{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(135% 100% at 44% 30%,transparent 54%,#07050c 100%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.wrap{position:relative;z-index:3;max-width:960px;margin:0 auto;padding:0 clamp(22px,5vw,56px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(#07050ce8,#07050c80 60%,transparent)}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:78px;max-width:1160px}
+.brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:26px;margin-inline:auto;font-size:14.5px}
+.links a{color:var(--dim);text-decoration:none}.links a.on{color:var(--ink)}
+.dl{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:40px;background:var(--ink);color:#15101c;font-weight:600;font-size:14px;text-decoration:none}
+
+.head{max-width:820px;padding:138px 0 10px}
+.eyebrow{font:500 12px/1.8 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.h1{margin:18px 0 0;font-family:var(--sans);font-weight:200;letter-spacing:-.055em;line-height:.86;font-size:clamp(44px,7.2vw,104px);color:#efe7f7}
+.h1 b{display:inline-block;font-weight:800;background:linear-gradient(104deg,#8fe0ff,#59d0ff 42%,#9b7bff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  padding-bottom:.14em;margin-bottom:-.14em;background-size:100% 150%;background-position:left top}
+.lead{margin:24px 0 0;color:var(--dim);max-width:34em;font-size:clamp(15px,1.3vw,18px)}
+
+.sec{margin-top:clamp(44px,8vh,88px)}
+.sh{font:500 12px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:22px;display:flex;align-items:center;gap:12px}
+.sh::after{content:"";flex:1;height:1px;background:#ffffff14}
+
+/* default-on protections — baked-frost panel with rows */
+.panel{position:relative;border-radius:22px;overflow:hidden;padding:clamp(20px,3vw,32px);
+  background:linear-gradient(135deg,#ffffff1e,#ffffff0b 42%,#ffffff05), radial-gradient(140% 120% at 22% 6%, #59d0ff12, transparent 58%), #12111f75;
+  box-shadow:inset 1.5px 1.5px 0 #ffffff6e, inset -1.5px -1.5px 0 #00000040, inset -10px -16px 44px #10182e5e, 0 40px 100px #0009, 0 0 0 1px #ffffff16}
+.panel::before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;box-shadow:inset 2px 0 0 #59d0ff2b, inset -2px 0 0 #9b7bff22}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,20px) clamp(20px,4vw,48px)}
+.r{display:flex;gap:13px;align-items:flex-start}
+.r .tick{width:22px;height:22px;border-radius:7px;background:#59d0ff1f;border:1px solid #59d0ff40;display:grid;place-items:center;flex:none;margin-top:1px}
+.r .tick svg{width:12px;height:12px;color:var(--cyan)}
+.r b{font:600 14.5px/1.3 var(--sans);color:var(--ink)}
+.r span{display:block;color:var(--dim);font-size:13px;margin-top:3px;max-width:30em}
+
+/* editorial blocks */
+.block{display:grid;grid-template-columns:200px 1fr;gap:clamp(16px,3vw,40px);padding:clamp(22px,3.4vh,34px) 0;border-top:1px solid #ffffff0e}
+.block h2{font-family:var(--sans);font-weight:200;letter-spacing:-.035em;line-height:1;font-size:clamp(22px,2.4vw,32px);color:#efe7f7}
+.block h2 b{font-weight:800;background:linear-gradient(104deg,#8fe0ff,#59d0ff 50%,#9b7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.block p{color:var(--dim);max-width:44em;font-size:clamp(14px,1.15vw,16.5px)}
+.block p + p{margin-top:10px}
+.block .edge{color:var(--mute);font:500 12.5px/1.6 var(--mono);border-left:2px solid #ffffff22;padding-left:12px;margin-top:12px}
+
+.foot{position:relative;z-index:3;text-align:center;color:var(--mute);font:500 11px/1.8 var(--mono);letter-spacing:.14em;
+  padding:56px 20px 56px;text-transform:uppercase;margin-top:clamp(40px,7vh,72px)}
+
+@media(max-width:760px){
+  .rows{grid-template-columns:1fr}
+  .block{grid-template-columns:1fr;gap:10px;padding:26px 0}
+  .links{display:none}
+}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="far"></div>
+  <div class="shafts"><i></i><i></i><i></i></div>
+</div>
+<div class="vign"></div><div class="grain"></div>
+
+<svg width="0" height="0"><defs>
+  <linearGradient id="navmg" x1="7.5" y1="6.5" x2="24.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb38f"/><stop offset=".55" stop-color="#ff7eb0"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
+</defs></svg>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32"><g fill="none" stroke="url(#navmg)" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg>aki</a>
+  <div class="links"><a href="#">Features</a><a href="#">Start pages</a><a href="#">Download</a><a href="#">About</a><a href="#" class="on">Privacy</a></div>
+  <a class="dl" href="#">Download</a>
+</div></nav>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Privacy</div>
+    <h1 class="h1">Private by default,<br><b>not by homework.</b></h1>
+    <p class="lead">No settings to hunt down, no checklist to work through. The protective choices are already made — here's exactly what's on, what stays on your device, and where the limits honestly are.</p>
+  </header>
+
+  <section class="sec">
+    <div class="sh">On from the first launch</div>
+    <div class="panel"><div class="rows">
+      <div class="r"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><b>uBlock Origin, bundled</b><span>On by default and active in private windows — ads and trackers don't load.</span></div></div>
+      <div class="r"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><b>Total Cookie Protection</b><span>Cookies are isolated per site, so you can't be followed from one to the next.</span></div></div>
+      <div class="r"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><b>Fingerprinters blocked</b><span>Scripts that try to fingerprint your device to re-identify you are stopped.</span></div></div>
+      <div class="r"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><b>Cryptominers & social trackers</b><span>Coin-mining scripts and social "like"-button trackers are blocked too.</span></div></div>
+      <div class="r"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><b>Telemetry off by default</b><span>Data reporting and telemetry are off out of the box; nothing is sent back.</span></div></div>
+      <div class="r"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><b>No account to create</b><span>Aki works the moment it opens. There's no sign-up, and nothing to log in to.</span></div></div>
+    </div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sh">Stays on your device</div>
+    <div class="block"><h2>The AI helpers <b>run locally.</b></h2><div>
+      <p>AI is off until you switch it on. When you do, Recall (find a page you've seen), TL;DR and Ask-this-page all work <b>on your device</b> — the index lives in a file in your profile, never in a private window or on an AI site, and it clears with your history.</p>
+      <p class="edge">The one exception is "Screenshot &amp; ask", which opens the assistant you chose with the image ready — it never presses send. Nothing leaves the page until you do.</p>
+    </div></div>
+    <div class="block"><h2>No silent <b>updates.</b></h2><div>
+      <p>This preview doesn't auto-update, and it isn't pointed at an update server — so it isn't quietly checking in or pulling code in the background. You decide when to grab a new build.</p>
+    </div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sh">Where the limits honestly are</div>
+    <div class="block"><h2>It's <b>Gecko underneath.</b></h2><div>
+      <p>Aki is built on Firefox's engine, so the usual browser machinery is still there — things like safe-browsing checks that protect you from malware. We've turned off the data-collection pieces, but we're not going to claim Aki never makes a network request; a browser has to talk to the sites you visit.</p>
+    </div></div>
+    <div class="block"><h2>Blocking is strong, <b>not magic.</b></h2><div>
+      <p>Ads baked into a page's own server, or read aloud by a sponsor, can still get through, and we haven't verified YouTube. It cuts the great majority of tracking and advertising — it doesn't promise a perfectly empty web.</p>
+      <p class="edge">It's a preview. Where something isn't proven yet, we say so instead of rounding up.</p>
+    </div></div>
+  </section>
+</div>
+
+<div class="foot">Aki · preview · based on Zen Browser · engine Gecko · MPL 2.0</div>
+
+<script>
+(function(){
+  const root=document.documentElement;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches && matchMedia('(pointer:fine)').matches){
+    addEventListener('pointermove',e=>{
+      root.style.setProperty('--mx',((e.clientX/innerWidth)-.5).toFixed(3));
+      root.style.setProperty('--my',((e.clientY/innerHeight)-.5).toFixed(3));
+    },{passive:true});
+  }
+})();
+</script>
+</body>
+</html>

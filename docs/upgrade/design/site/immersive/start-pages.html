@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — four ways to begin</title>
+<style>
+:root{
+  --bg0:#0a0710; --ink:#f4eff8; --dim:#bcb0cc; --mute:#8c82a0;
+  --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff;
+  --dawn:linear-gradient(100deg,#ff9e7a,#ff7eb0 50%,#8d7bff);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:-apple-system,"Segoe UI",system-ui,sans-serif;
+  --accent:var(--violet);
+}
+*{margin:0;box-sizing:border-box}
+body{background:var(--bg0);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+.sky{position:fixed;inset:0;z-index:0;background:radial-gradient(130% 90% at 50% 6%,#1b1230,#120b1c 44%,#0a0710 80%)}
+.sky::before{content:"";position:absolute;right:-10vw;top:10vh;width:60vw;height:60vw;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 55%,transparent),transparent 66%);filter:blur(80px);opacity:.5;transition:background .5s var(--ease)}
+.wrap{position:relative;z-index:2;max-width:1320px;margin:0 auto;padding:0 clamp(20px,5vw,64px)}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:10}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:76px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:19px;text-decoration:none;color:var(--ink)}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:26px;margin-inline:auto;font-size:14.5px}
+.links a{color:var(--dim);text-decoration:none}.links a.on{color:var(--ink)}
+.dl{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:40px;background:var(--ink);color:#15101c;font-weight:600;font-size:14px;text-decoration:none}
+
+/* head */
+.head{position:relative;z-index:2;padding-top:124px;text-align:center;max-width:720px;margin:0 auto}
+.eyebrow{font:500 12px/1.8 var(--mono);letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.h1{margin:14px 0 0;font:650 clamp(42px,6.4vw,84px)/.98 var(--sans);letter-spacing:-.03em}
+.h1 .g{background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:20px auto 0;max-width:34em;color:var(--dim)}
+
+/* 3D fan */
+.stagewrap{position:relative;z-index:2;height:560px;perspective:1600px;margin-top:20px}
+.fan{position:absolute;inset:0;transform-style:preserve-3d;display:grid;place-items:center}
+.card{position:absolute;width:min(340px,86vw);height:430px;border-radius:22px;overflow:hidden;
+  background:#16111f;border:1px solid #ffffff1a;box-shadow:0 40px 90px #0009;
+  transition:transform .6s var(--ease),opacity .6s var(--ease);transform-origin:center;cursor:pointer;will-change:transform}
+.card.active{box-shadow:0 50px 120px #0009, 0 0 0 1px #ffffff22, 0 24px 80px color-mix(in srgb,var(--accent) 40%,transparent)}
+.card .cap{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;font:600 13px/1 var(--sans);
+  background:linear-gradient(0deg,#000a,transparent);display:flex;justify-content:space-between;align-items:center}
+.card .cap b{font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+
+/* mini start-page renderings (distinct per theme) */
+.mini{position:absolute;inset:0;padding:20px}
+.mini .g{font:600 16px/1.1 var(--sans)}
+.mini .s{font-size:11px;color:#8b8598;margin-top:3px}
+.mini .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.mini .tiles i{height:46px;border-radius:9px;background:#ffffff0e}
+.mini .row{height:8px;border-radius:5px;background:#ffffff12;margin-top:8px}
+.mini .row.s{width:55%}
+/* launchpad */
+.t-launchpad{background:radial-gradient(90% 60% at 70% 0,#ff9e7a1f,transparent 60%),#15111d}
+.t-launchpad .dot{width:26px;height:26px;border-radius:8px;background:var(--dawn)}
+/* quiet */
+.t-quiet{background:#0f0d14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.t-quiet .clock{font:300 40px/1 var(--sans);letter-spacing:-.02em}
+.t-quiet .bar{width:72%;height:34px;border-radius:40px;background:#ffffff0e;border:1px solid #ffffff14}
+/* columns */
+.t-columns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.t-columns .col .h{font:600 10px/1 var(--mono);letter-spacing:.1em;color:#9a94a8;text-transform:uppercase;margin-bottom:9px}
+.t-columns .col .l{height:7px;border-radius:4px;background:#ffffff12;margin-top:7px}
+/* board */
+.t-board{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
+.t-board .w{border-radius:12px;background:#ffffff0b;border:1px solid #ffffff12;padding:11px}
+.t-board .w .k{font:600 15px/1 var(--sans)}.t-board .w .k2{font-size:10px;color:#8b8598;margin-top:4px}
+
+/* switcher */
+.switch{position:relative;z-index:3;display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.pill{height:42px;padding:0 20px;border-radius:40px;background:#ffffff0f;border:1px solid #ffffff1c;color:var(--dim);
+  font:500 14px/1 var(--sans);display:flex;align-items:center;gap:9px;cursor:pointer;transition:all .3s var(--ease)}
+.pill:hover{background:#ffffff18;color:var(--ink)}
+.pill.on{background:var(--dawn);color:#1a1020;border-color:transparent;font-weight:600}
+.pill .d{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.8}
+.foot{position:relative;z-index:2;text-align:center;color:var(--mute);font:500 12px/1 var(--mono);letter-spacing:.14em;margin:28px 0 40px;text-transform:uppercase}
+
+@media (prefers-reduced-motion:reduce){.card{transition:none}.sky::before{transition:none}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32"><defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9e7a"/><stop offset=".5" stop-color="#ff7eb0"/><stop offset="1" stop-color="#8d7bff"/></linearGradient></defs><g fill="none" stroke="url(#d)" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg>aki</a>
+  <div class="links"><a href="#">Features</a><a href="#" class="on">Start pages</a><a href="#">Download</a><a href="#">About</a><a href="#">Privacy</a></div>
+  <a class="dl" href="#">Download</a>
+</div></nav>
+
+<header class="head">
+  <div class="eyebrow">START PAGES · FOUR DESIGNS</div>
+  <h1 class="h1">Four ways<br><span class="g">to begin.</span></h1>
+  <p class="lead">Every new tab opens on one you chose. Glide the hand, click one to bring it forward, switch any time in Settings — four, done well, not sixteen for show.</p>
+</header>
+
+<div class="stagewrap"><div class="fan" id="fan">
+  <div class="card" data-name="Launchpad">
+    <div class="mini t-launchpad"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="g">Good morning.</div><div class="s">A calm place to begin.</div></div><span class="dot"></span></div>
+      <div class="tiles"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="row"></div><div class="row s"></div></div>
+    <div class="cap">Launchpad<b>Tiles · stats</b></div>
+  </div>
+  <div class="card" data-name="Quiet">
+    <div class="mini t-quiet"><div class="clock">7:02</div><div class="bar"></div><div class="s">Thursday · nothing urgent</div></div>
+    <div class="cap">Quiet<b>Minimal</b></div>
+  </div>
+  <div class="card" data-name="Columns">
+    <div class="mini t-columns"><div class="col"><div class="h">Work</div><div class="l"></div><div class="l"></div><div class="l"></div><div class="l"></div></div><div class="col"><div class="h">Read</div><div class="l"></div><div class="l"></div><div class="l"></div></div><div class="col"><div class="h">Home</div><div class="l"></div><div class="l"></div></div></div>
+    <div class="cap">Columns<b>Links</b></div>
+  </div>
+  <div class="card" data-name="Workbench">
+    <div class="mini t-board"><div class="w"><div class="k">12°</div><div class="k2">Bengaluru · clear</div></div><div class="w"><div class="k">3 resting</div><div class="k2">~300 MB freed</div></div><div class="w"><div class="k">Inbox</div><div class="k2">2 new</div></div><div class="w"><div class="k">Notes</div><div class="k2">pinned</div></div></div>
+    <div class="cap">Workbench<b>Widgets</b></div>
+  </div>
+</div></div>
+
+<div class="switch" id="switch">
+  <button class="pill on" data-i="0" data-c="#ff9e7a"><span class="d"></span>Launchpad</button>
+  <button class="pill" data-i="1" data-c="#8d7bff"><span class="d"></span>Quiet</button>
+  <button class="pill" data-i="2" data-c="#59d0ff"><span class="d"></span>Columns</button>
+  <button class="pill" data-i="3" data-c="#ff7eb0"><span class="d"></span>Workbench</button>
+</div>
+<div class="foot">New tab · home page · switch any time in Settings</div>
+
+<script>
+const cards=[...document.querySelectorAll('.card')];
+const pills=[...document.querySelectorAll('.pill')];
+const root=document.documentElement;
+let cur=0;
+function layout(active){
+  cur=active;
+  const narrow=innerWidth<760;              // on phones the fan would overflow — stack instead
+  cards.forEach((c,i)=>{
+    const d=i-active, ad=Math.abs(d);
+    if(narrow){
+      c.style.transform=`translateY(${ad*12}px) scale(${1-ad*.05})`;
+      c.style.opacity=d===0?1:Math.max(0,.3-ad*.09);
+    }else{
+      c.style.transform=`translateX(${d*150}px) translateZ(${-ad*120}px) translateY(${ad*20}px) rotateY(${d*-22}deg)`;
+      c.style.opacity=d===0?1:Math.max(.28,.6-ad*.12);
+    }
+    c.style.zIndex=20-ad;
+    c.classList.toggle('active',d===0);
+  });
+  pills.forEach((p,i)=>p.classList.toggle('on',i===active));
+  root.style.setProperty('--accent',pills[active].dataset.c);
+}
+pills.forEach((p,i)=>p.onclick=()=>layout(i));
+cards.forEach((c,i)=>c.onclick=()=>layout(i));
+addEventListener('resize',()=>layout(cur),{passive:true});
+const q=new URLSearchParams(location.search);
+layout(parseInt(q.get('active')||'0',10));
+</script>
+</body>
+</html>

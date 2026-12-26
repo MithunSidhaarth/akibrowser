@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aki 2.0.1 UI batch — mock</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:var(--t-md)/1.5 var(--font-ui);background:#e6e3dd;color:#17131f;padding:40px;display:grid;gap:40px}
+h1{font:600 22px/1.2 var(--font-ui)}h2{font:600 13px/1.3 var(--font-ui);margin-bottom:12px}
+p.n{font-size:12px;color:#5a5566;max-width:60em;margin-top:6px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.frame{background:var(--bg);color:var(--text);border-radius:var(--r-xl);box-shadow:0 0 0 1px #0002;overflow:hidden}
+/* --- sidebar --- */
+.sb{width:280px;height:520px;padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-3);background:color-mix(in srgb,var(--sp,#ff7eb0) 7%,var(--bg))}
+.dots{display:grid;grid-auto-flow:column;grid-auto-columns:32px;height:32px;align-items:center;justify-items:center}
+.dots i{width:12px;height:12px;border-radius:50%}.dots i:nth-child(1){background:#ff7eb0}.dots i:nth-child(2){background:#ff9e7a}.dots i:nth-child(3){background:#8d7bff}
+.url{height:36px;border-radius:var(--r-md);background:var(--surface);display:flex;align-items:center;padding:0 var(--s-4);font-size:var(--t-sm);color:var(--text-muted)}
+.tab{height:32px;border-radius:var(--r-sm);display:flex;align-items:center;gap:var(--s-3);padding:0 var(--s-3);font-size:var(--t-sm)}
+.tab.on{background:var(--surface)}.tab b{width:14px;height:14px;border-radius:4px;background:var(--border-strong,#0003)}
+.fill{flex:1}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);position:relative;border-top:1px solid var(--border,#0001);padding-top:var(--s-3)}
+.sw .s{height:36px;display:flex;align-items:center;justify-content:center;gap:var(--s-3);font-size:var(--t-xs);min-width:0;position:relative;z-index:1;color:var(--text-muted)}
+.sw .s span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw .s em{width:6px;height:6px;border-radius:50%;flex:none}
+.sw .s.on{color:var(--text);font-weight:500}
+.sw .hl{position:absolute;left:0;top:var(--s-3);width:33.33%;height:36px;border-radius:var(--r-md);background:var(--surface);transform:translateX(100%);transition:transform 360ms var(--ease-out,cubic-bezier(.16,1,.3,1))}
+/* --- quiet empty --- */
+.q{width:560px;height:360px;display:grid;place-items:center;position:relative;background:var(--bg)}
+.q::before{content:"";position:absolute;left:0;right:0;bottom:30%;height:2px;background:var(--dawn-gradient);opacity:.9}
+.qs{width:420px;height:48px;border-radius:var(--r-xl);background:var(--surface);box-shadow:0 0 0 1px #0002;display:flex;align-items:center;padding:0 var(--s-5);color:var(--text-muted);font-size:var(--t-lg)}
+.qs+p{margin-top:var(--s-5);text-align:center;font-size:var(--t-sm);color:var(--text-muted)}
+.at{margin:var(--s-5) auto 0;width:72px;display:grid;justify-items:center;gap:var(--s-2);font-size:var(--t-xs);color:var(--text-muted)}.at span{width:40px;height:40px;border-radius:var(--r-md);background:var(--surface);box-shadow:0 0 0 1px #0002;display:grid;place-items:center;font-size:var(--t-xl);color:var(--text)}
+/* --- private --- */
+.pv{width:560px;height:360px;background:var(--bg);display:flex;flex-direction:column}
+.pv .top{height:44px;display:flex;align-items:center;gap:var(--s-3);padding:0 var(--s-4)}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:var(--s-3);height:24px;padding:0 var(--s-4) 0 var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--accent-text-violet);font:500 var(--t-xs)/1 var(--font-ui);white-space:nowrap;flex:none}
+.pill .h{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pv .body{flex:1;padding:var(--s-4)}
+.ban{margin-top:var(--s-3);background:var(--surface);border-radius:var(--r-md);padding:var(--s-4);position:relative;padding-right:32px;font-size:var(--t-sm);color:var(--text-muted)}
+.ban b{display:block;color:var(--text);font-weight:600;margin-bottom:var(--s-2)}
+.ban .x{position:absolute;right:var(--s-3);top:var(--s-3);width:20px;height:20px;color:var(--text-faint)}
+.nl{height:2px;margin:0 var(--s-4) var(--s-3);background:linear-gradient(90deg,var(--dawn-violet),var(--dawn-cyan))}
+.nl+.url{margin:0 var(--s-4) var(--s-4)}
+</style></head><body>
+<div><h1>Aki 2.0.1 UI batch</h1><p class="n">Mock only. Sample data. Baked colours, no blur. Motion is transform and opacity only. Values are in v201-spec.md.</p></div>
+
+<section><h2>1 + 2. Sidebar: Dawn dots top-left, space switcher with names, space light 7%</h2>
+<div class="row">
+ <div class="frame" data-theme="light"><div class="sb" style="--sp:#ff7eb0"><div class="dots"><i></i><i></i><i></i></div><div class="url">Search or enter address</div>
+  <div class="tab on"><b></b>Sample page</div><div class="tab"><b></b>Another tab</div><div class="tab"><b></b>A third tab</div><div class="fill"></div>
+  <div class="sw"><div class="hl"></div><div class="s"><em style="background:#8d7bff"></em><span>Job</span></div><div class="s on"><em style="background:#ff7eb0"></em><span>Work</span></div><div class="s"><em style="background:#59d0ff"></em><span>Home</span></div></div></div></div>
+ <div class="frame" data-theme="dark"><div class="sb" style="--sp:#8d7bff;background:color-mix(in srgb,#8d7bff 6%,var(--bg))"><div class="dots"><i></i><i></i><i></i></div><div class="url">Search or enter address</div>
+  <div class="tab on"><b></b>Sample page</div><div class="tab"><b></b>Another tab</div><div class="fill"></div>
+  <div class="sw"><div class="hl" style="transform:none"></div><div class="s on"><em style="background:#8d7bff"></em><span>Job</span></div><div class="s"><em style="background:#ff7eb0"></em><span>Work</span></div><div class="s"><em style="background:#59d0ff"></em><span>Home</span></div></div></div></div>
+</div></section>
+
+<section><h2>3. Quiet start page, empty state</h2>
+<div class="row"><div class="frame" data-theme="light"><div class="q"><div><div class="qs">Search the web</div><p>Ad blocking is on</p><div class="at"><span>+</span>Add</div></div></div></div></div>
+<p class="n">No coral button; an empty profile keeps the quiet "+ Add" tile. The tracker sentence appears only when a real number exists.</p></section>
+
+<section><h2>4. Private window: pill, banner, night line</h2>
+<div class="row"><div class="frame" data-theme="private"><div class="pv"><div class="top"><span class="pill"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4.5"/></svg>Private<span class="h"></span></span></div>
+ <div class="body"><div class="ban"><b>Private window</b>Aki does not save history, cookies or form entries from private windows. Downloads and bookmarks you make are kept. Your network and the sites you visit can still see what you do.<svg class="x" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l8 8M14 6l-8 8"/></svg></div></div>
+ <div class="nl"></div><div class="url">Search or enter address</div></div></div></div></section>
+</body></html>

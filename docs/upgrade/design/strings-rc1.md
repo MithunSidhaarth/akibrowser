@@ -111,6 +111,7 @@ Wording note: "Don't allow" is the one contraction kept, because it is the Andro
 |---|---|
 | Private home or tab switcher banner, title | Private tabs |
 | Private banner, body | Aki does not save history, cookies or form entries from private tabs. Downloads and bookmarks you make are kept. Your network and the sites you visit can still see what you do. |
+| Desktop private-window card (narrow sidebar), body | Private tabs are forgotten when you close them. Sites and your network can still see you. |
 | Private tab, short label | Private |
 | Screenshots in private tabs (only if shown) | Screenshots are off in private tabs. |
 | Open another app, title | Open another app? |

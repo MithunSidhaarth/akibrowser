@@ -162,6 +162,7 @@ const SB_JS = `<script>
 
 write("v2-rail.html", decided("v2.0 The Rail", `<h1>The Rail</h1>
 <p class="lede">Concept A as a finished experience. The CEO approved the layout; this page is how it moves, how it looks in every state, and what it will cost to build.</p>
+<div class="rxsig" style="border-left-color:var(--accent-text-violet)"><b>Scope:</b> v2.0 ships the rail as a narrow\u2194wide sidebar (56 px folded, 236 px expanded, right edge fixed, spaces in the foot) \u2014 the geometry the Step Aside motion below runs on. The spaces-only two-column look (spaces pinned left, tabs in their own column) is a v2.1 follow-up.</div>
 <div class="rxsig"><b>Signature idea: still at rest, alive on events.</b> Nothing on the rail ever moves on its own. It answers you: a fold, a switch, a page load. Each answer is one compositor-only motion with one job, so it feels calm instead of busy.</div>
 
 <h2>The page steps back</h2>
@@ -385,7 +386,7 @@ SURF.dark = "#17151c";
 const textFor = (c, t) => { let x = c, p = 0; const to = t === "light" ? "#000000" : "#ffffff"; while (cr(x, SURF[t]) < 4.5 && p < 1) { p += .02; x = mix(c, to, p); } return { x, r: cr(x, SURF[t]), moved: p > 0 }; };
 const ACC = [["Coral", "#ff9e7a"], ["Pink", "#ff7eb0"], ["Violet", "#8d7bff"], ["Cyan", "#59d0ff"], ["Moss", "#6aa07a"], ["Graphite", "#4a4553"]];
 const accRows = ACC.map(([n, c]) => { const l = textFor(c, "light"), d = textFor(c, "dark"); const fillInk = cr(c, "#17131f"), fillWhite = cr(c, "#ffffff"); const lab = fillInk >= fillWhite ? "ink" : "white"; return { n, c, l, d, lab, fr: Math.max(fillInk, fillWhite) }; });
-const swatch = (t) => accRows.map((a, i) => `<span class="cs${i === 0 ? " on" : ""}" title="${a[t === "light" ? "l" : "d"].r.toFixed(1)}:1"><i style="background:${a.c}"></i><b>${a.n}</b></span>`).join("");
+const swatch = (t) => accRows.map((a, i) => `<span class="cs${i === 2 ? " on" : ""}" title="${a[t === "light" ? "l" : "d"].r.toFixed(1)}:1"><i style="background:${a.c}"></i><b>${a.n}</b></span>`).join("") + `<span class="cs" title="${t === "light" ? "18.4" : "15.6"}:1"><i style="background:${t === "light" ? "#16131c" : "#f0edf5"}"></i><b>Ink</b></span>`;
 const seg = (items, on) => `<div class="cg" role="radiogroup">${items.map((x, i) => `<span role="radio" aria-checked="${i === on}" class="${i === on ? "on" : ""}">${x}</span>`).join("")}</div>`;
 const dial = (name, desc, ctl, changed = false) => `<div class="cd"><div class="cdt"><b>${name}</b><span>${desc}</span></div><div class="cdc">${ctl}<button class="cr" style="visibility:${changed ? "visible" : "hidden"}" ${changed ? "" : 'tabindex="-1" aria-hidden="true"'}>Reset</button></div></div>`;
 const thumb = (k) => `<span class="th th${k}"><i></i><b></b></span>`;
@@ -421,13 +422,13 @@ write("v2-customize.html", decided("v2.0 Customisation", `<h1>Customisation</h1>
 
 <h2>What each preset sets</h2>
 ${table(["", "Quiet (default)", "Focus", "Roomy", "High contrast"], [
-  ["Theme", "System", "System", "System", "System, forced-colours aware"],
+  ["Theme", "System", "System", "System", "System (your scheme is kept)"],
   ["Sidebar", "Auto (rail under 1440 px)", "Rail", "Expanded", "Expanded"],
   ["Density", "Comfortable (40)", "Compact (32)", "Roomy (48)", "Comfortable (40)"],
   ["Compact mode", "Off", "On", "Off", "Off"],
   ["Corners", "Soft (10)", "Soft (10)", "Round (14)", "Sharp (6)"],
   ["Blur", "Off", "Off", "Off", "Off"],
-  ["Accent", "Coral", "Graphite", "Coral", "Graphite (ink)"],
+  ["Accent", "Violet", "Graphite", "Violet", "Ink extreme (per scheme)"],
   ["Text size", "100%", "100%", "110%", "125%"],
 ], ["16%", "22%", "20%", "20%", "22%"])}
 
@@ -435,13 +436,14 @@ ${table(["", "Quiet (default)", "Focus", "Roomy", "High contrast"], [
 <p class="rxcap" style="font-size:var(--t-sm);color:var(--text-muted)">Accent colours are used as <b>text</b> (links, focus) and as a <b>fill</b> (primary button). Each accent is darkened in light mode, or lightened in dark mode, until text on the surface reaches 4.5:1. The ratios below are computed, not estimated, against the token surfaces (#ffffff light, #17151c dark).</p>
 ${table(["Accent", "Swatch", "Text on light", "Text on dark", "Fill + label"], accRows.map(a => [a.n, `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${a.c};vertical-align:-2px"></span> ${a.c}`, `${a.l.x} · ${a.l.r.toFixed(2)}:1${a.l.moved ? " (adjusted)" : ""}`, `${a.d.x} · ${a.d.r.toFixed(2)}:1${a.d.moved ? " (adjusted)" : ""}`, `${a.lab} label · ${a.fr.toFixed(2)}:1`]), ["14%", "20%", "26%", "26%", "14%"])}
 <p class="rxcap">“Adjusted” means the chosen hue was moved to the nearest passing value. The picker shows the passing ratio so the number on the swatch is what the user gets.</p>
+<p class="rxcap">A seventh accent, <b>Ink</b>, is the maximum-contrast neutral and the one accent whose value differs by scheme: <b>#16131c</b> on light (18.4:1) and <b>#f0edf5</b> on dark (15.6:1). It is what the <b>High contrast</b> preset selects, and it keeps your light/dark scheme rather than forcing light. It sits after Graphite in the row; Graphite is the soft neutral, Ink is the hard one.</p>
 
 <h2>Rules</h2>
 ${list([
   "<b>Dial count:</b> nine dials in four groups. A tenth needs one removed.",
   "<b>Every dial has a Reset</b> to its preset value; <b>Reset all</b> returns to Quiet. Reset is text, 32 px tall, in the violet accent text token.",
   "<b>Presets are not locks.</b> Edit freely; the heading shows “Focus, edited” and how many changes.",
-  "<b>Contrast cannot be broken.</b> Accent is clamped; High contrast ignores accent and follows forced colours. Corner and density options only use token values.",
+  "<b>Contrast cannot be broken.</b> Accent is clamped to AA. High contrast keeps your light/dark scheme and uses the maximum-contrast ink for that scheme (never forcing light on a dark user); a real forced-colours / increase-contrast boost is a planned follow-up. Corner and density options only use token values.",
   "<b>No colour picker, no hex field, no custom CSS.</b> A custom accent is the one planned exception for later, passing through the same clamp.",
   "<b>Import and export</b> as one JSON file is a later, separate row in General, not here.",
 ])}
@@ -455,7 +457,14 @@ ${list([
 ${needs([
   "Every pref named in <code>research/v2/customization.md</code> behaves as stated on Aki's tree; several are Zen-flagged experimental.",
   "Density and corner dials driving the rail and sidebar tokens at all three text sizes.",
-  "Live apply without a restart for each dial.",
+  "Live apply without a restart for each dial. (The Blur dial writes <code>acrylic-*</code>, which apply at startup today, so it likely needs a restart until that changes.)",
+  "<b>The Accent dial must drive links and the focus ring.</b> Today it only sets Zen's primary colour; the Aki link/focus tokens stay violet regardless. Wire the dial to a contrast-clamped Aki accent-text token (the adjusted per-surface value in the table) so the \u201ccontrast is checked for you\u201d promise is actually true, and use that token for the Reset text \u2014 never the system <code>AccentColor</code>, which can fail AA.",
+  "<b>Fresh profile must read as Quiet with nothing edited.</b> Seed the Quiet defaults (accent \u2192 violet, corners, compact off) so a new user doesn't open Appearance to \u201cedited: 3\u201d with dials unselected.",
 ])}
-${honesty(["The accent ratios are calculated from the token values on this page; they have not been checked on a rendered browser.", "Preset contents are proposals; the Researcher's dial list is the source for which prefs exist."])}`, BASE + CUS_CSS));
+${honesty([
+  "The accent ratios are calculated from the token values on this page; they have not been checked on a rendered browser.",
+  "The default accent is <b>Violet</b>, to match v1.2's shipped links and focus ring; it was shown as Coral in an earlier draft.",
+  "\u201cContrast is checked for you\u201d is the target: it needs the Accent dial wired to the clamped token (see the build list). It is not true in the current build.",
+  "Preset contents are proposals; the Researcher's dial list is the source for which prefs exist.",
+])}`, BASE + CUS_CSS));
 console.log("written v2-rail, v2-moments, v2-customize");

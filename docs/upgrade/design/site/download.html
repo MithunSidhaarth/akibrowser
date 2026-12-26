@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — download</title>
+<link rel="stylesheet" href="site.css">
+<style>
+.dl{position:relative;overflow:hidden;padding-block:clamp(72px,10vw,132px) clamp(32px,5vw,64px)}
+.dl::before{content:"";position:absolute;inset:0;background:var(--glow);pointer-events:none}
+.dl .wrap{position:relative;text-align:center}
+.dl h1{font:var(--w-bold) var(--fs-h2)/var(--lh-head) var(--font);letter-spacing:var(--track-head)}
+.dl .lead{margin:var(--s4) auto 0;max-width:46ch;font-size:var(--fs-lead);color:var(--text-2)}
+.prebadge{display:inline-flex;align-items:center;gap:var(--s2);margin-bottom:var(--s4);
+  font-size:var(--fs-sm);font-weight:var(--w-med);color:var(--accent-text);
+  background:color-mix(in srgb,var(--accent-text) 13%,transparent);padding:6px 14px;border-radius:var(--r-pill)}
+
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s5);max-width:860px;margin:var(--s8) auto 0;text-align:left}
+@media(max-width:760px){.cards{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:clamp(24px,3vw,36px);box-shadow:var(--card-shadow);
+  display:flex;flex-direction:column;gap:var(--s4)}
+.card .top{display:flex;align-items:center;gap:var(--s3)}
+.card .ic{width:48px;height:48px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center;flex:0 0 auto}
+.card .ic svg{width:26px;height:26px;stroke:var(--text);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.card h2{font:var(--w-bold) var(--fs-h3)/1.1 var(--font)}
+.card .os{font-size:var(--fs-sm);color:var(--text-3)}
+.card .spec{display:flex;gap:var(--s4);font-size:var(--fs-sm);color:var(--text-2);flex-wrap:wrap}
+.card .spec b{color:var(--text);font-weight:var(--w-semi)}
+.card .btn{width:100%;justify-content:center;margin-top:auto}
+.card .warn{font-size:var(--fs-xs);color:var(--text-3)}
+.card.soon{opacity:.96}
+.card .tag{margin-inline-start:auto;font-size:var(--fs-xs);color:var(--text-3);border:1px solid var(--border);padding:3px 9px;border-radius:999px}
+
+.checks{max-width:860px;margin:var(--s7) auto 0;border:1px solid var(--border-2);border-radius:var(--r-lg);
+  padding:var(--s5);background:var(--surface);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s4)}
+@media(max-width:760px){.checks{grid-template-columns:1fr}}
+.check h3{font-size:var(--fs-sm);font-weight:var(--w-semi)}
+.check p{margin-top:4px;font-size:var(--fs-sm);color:var(--text-2)}
+.hash{font:var(--fs-xs)/1.5 var(--mono);color:var(--text-3);word-break:break-all;margin-top:4px}
+
+.notes{max-width:860px;margin:var(--s7) auto 0}
+.notes h3{font:var(--w-bold) var(--fs-h3)/1.2 var(--font);text-align:center}
+.notes ul{margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s3)}
+.notes li{list-style:none;display:flex;gap:var(--s3);font-size:var(--fs-body);color:var(--text-2)}
+.notes li::before{content:"";flex:0 0 auto;width:7px;height:7px;margin-top:9px;border-radius:50%;background:var(--dawn)}
+.notes li b{color:var(--text);font-weight:var(--w-semi)}
+
+.foot{border-top:1px solid var(--border-2);margin-top:clamp(56px,8vw,96px);padding-block:var(--s7)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:center;justify-content:space-between;font-size:var(--fs-sm);color:var(--text-3)}
+.foot .wordmark{font-size:18px;color:var(--text)}
+.foot a{color:var(--accent-text);text-decoration:none}
+</style>
+</head>
+<body>
+<section class="dl"><div class="wrap">
+  <span class="prebadge rv">● Preview · test it and tell us what breaks</span>
+  <h1 class="rv rv-2">Download Aki</h1>
+  <p class="lead rv rv-2">Your profile carries over — tabs, spaces and settings. Keep a copy of your profile folder before trying a preview build.</p>
+
+  <div class="cards">
+    <div class="card rv rv-2">
+      <div class="top"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v5"/></svg></span>
+        <div><h2>Windows</h2><div class="os">Windows 10 &amp; 11, 64-bit</div></div></div>
+      <div class="spec"><span><b>~100 MB</b> installer</span><span>en-US</span></div>
+      <a class="btn btn-primary" href="#">Download installer</a>
+      <div class="warn">Not code-signed yet — Windows SmartScreen may warn you. Auto-update is off; install new versions by hand.</div>
+    </div>
+
+    <div class="card soon rv rv-3">
+      <div class="top"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 18h2"/></svg></span>
+        <div><h2>Android</h2><div class="os">GeckoView build (APK)</div></div><span class="tag">APK</span></div>
+      <div class="spec"><span>Tabs restore after restart</span></div>
+      <a class="btn btn-ghost" href="#">Download APK</a>
+      <div class="warn">Sideloaded APK from the GitHub release. Not on Google Play.</div>
+    </div>
+  </div>
+
+  <div class="checks rv">
+    <div class="check"><h3>Based on Zen Browser</h3><p>Which is based on Firefox. Licensed MPL&nbsp;2.0.</p></div>
+    <div class="check"><h3>Engine</h3><p>Gecko. Not affiliated with Mozilla.</p></div>
+    <div class="check"><h3>SHA-256</h3><p class="hash">published on the GitHub release page</p></div>
+  </div>
+</div></section>
+
+<section class="notes wrap">
+  <h3 class="rv">Before you install</h3>
+  <ul>
+    <li class="rv"><span><b>It's a preview build.</b> Reviewer checks and unit tests pass; most in-browser behaviour still needs confirming on a real device. Expect rough edges.</span></li>
+    <li class="rv"><span><b>uBlock Origin can't be turned off</b> (it's force-installed so it can't fail silently) — you can pause it per site.</span></li>
+    <li class="rv"><span><b>YouTube ads aren't verified.</b> Most web ads are blocked; server-inserted and sponsor-read ads can get through.</span></li>
+    <li class="rv"><span><b>Your profile is kept.</b> Aki uses the same profile folder, so everything carries over.</span></li>
+  </ul>
+</section>
+
+<footer class="foot"><div class="wrap">
+  <a class="wordmark" href="#"><span class="mark"></span>aki</a>
+  <span>Based on Zen Browser · MPL 2.0 · <a href="#">LICENSE</a> · "Firefox" and "Mozilla" are trademarks of their owners.</span>
+</div></footer>
+
+<script>
+const q=new URLSearchParams(location.search);
+document.documentElement.setAttribute("aki-theme", q.get("theme")||"light");
+const io=new IntersectionObserver((es)=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")),{threshold:.12});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

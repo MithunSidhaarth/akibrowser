@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — download the preview</title>
+<style>
+:root{
+  --mx:0; --my:0; --accent:#8d7bff;
+  --ink:#f6f1fb; --dim:#c3b8d4; --mute:#8c82a0;
+  --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff; --mint:#6fe3c4;
+  --dawn:linear-gradient(104deg,#ffb38f,#ff7eb0 48%,#9b7bff);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+*{margin:0;box-sizing:border-box}
+body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.far{position:absolute;inset:-8%;filter:blur(34px);transform:translate3d(calc(var(--mx)*-8px),calc(var(--my)*-6px),0);
+  background:
+    radial-gradient(44% 50% at 74% 86%, #ffb38f, #ff7eb0 26%, transparent 60%),
+    radial-gradient(58% 58% at 22% 8%, #6d58c4aa, transparent 62%),
+    radial-gradient(120% 90% at 50% 120%, #22143a, #0b0716 72%, #07050c 100%)}
+.bloom{position:absolute;left:50%;top:52%;width:62vw;height:62vw;translate:-50% -50%;mix-blend-mode:screen;filter:blur(9px);
+  background:radial-gradient(circle,#ffd9c0 0%,#ff9ec4 22%,transparent 54%);opacity:.42}
+.shafts{position:absolute;left:68%;top:-6%;width:150vh;height:150vh;translate:-50% 0;transform:rotate(-22deg);transform-origin:center top;
+  mix-blend-mode:screen;opacity:.14;filter:blur(7px)}
+.shafts i{position:absolute;left:50%;top:0;width:3vw;height:100%;background:linear-gradient(#fff5ee,#ff9ec455 42%,transparent 78%)}
+.shafts i:nth-child(1){transform:translateX(-50%) rotate(-12deg) scaleX(.6)}
+.shafts i:nth-child(2){transform:translateX(-50%) rotate(-3deg)}
+.shafts i:nth-child(3){transform:translateX(-50%) rotate(6deg) scaleX(1.3);opacity:.8}
+.vign{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(135% 100% at 50% 40%,transparent 54%,#07050c 100%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.wrap{position:relative;z-index:3;max-width:1060px;margin:0 auto;padding:0 clamp(22px,5vw,56px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(#07050ce8,#07050c80 60%,transparent)}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:78px;max-width:1160px}
+.brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:26px;margin-inline:auto;font-size:14.5px}
+.links a{color:var(--dim);text-decoration:none}.links a.on{color:var(--ink)}
+.dl{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:40px;background:var(--ink);color:#15101c;font-weight:600;font-size:14px;text-decoration:none}
+
+.head{text-align:center;max-width:720px;margin:0 auto;padding:132px 20px 8px}
+.eyebrow{font:500 12px/1.8 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.h1{margin:16px 0 0;font-family:var(--sans);font-weight:200;letter-spacing:-.055em;line-height:.84;font-size:clamp(46px,7.4vw,104px);color:#efe7f7}
+.h1 b{display:inline-block;font-weight:800;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;
+  padding-bottom:.14em;margin-bottom:-.14em;background-size:100% 150%;background-position:left top}
+.lead{margin:20px auto 0;color:var(--dim);max-width:30em;font-size:clamp(14px,1.2vw,17px)}
+
+/* two equal download cards */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.4vw,24px);margin-top:clamp(34px,6vh,54px)}
+/* baked frost — translucent gradients, no backdrop-filter (keeps it 1-raster cheap) */
+.card{position:relative;border-radius:22px;overflow:hidden;padding:clamp(22px,3vw,30px);
+  background:linear-gradient(135deg,#ffffff24,#ffffff0d 44%,#ffffff05), radial-gradient(140% 120% at 26% 6%, #ffffff16, transparent 58%), #15101d80;
+  box-shadow:inset 1.5px 1.5px 0 #ffffff78, inset 3px 3px 14px #ffffff22, inset -1.5px -1.5px 0 #00000045, inset -10px -16px 40px #1a0f2e5e, 0 40px 100px #0009, 0 0 0 1px #ffffff1a}
+.card::before{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;box-shadow:inset 2px 0 0 #59d0ff22, inset -2px 0 0 #ff5fa522}
+.ctop{display:flex;align-items:center;gap:13px}
+.cico{width:46px;height:46px;border-radius:13px;background:#ffffff12;display:grid;place-items:center;flex:none}
+.cico svg{width:24px;height:24px;color:var(--ink)}
+.cname{font:600 20px/1.1 var(--sans)}
+.cname span{display:block;font:500 11px/1.4 var(--mono);color:#9a92a8;margin-top:2px}
+.ctag{margin-left:auto;align-self:flex-start;font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#1a1020;background:var(--dawn);padding:6px 10px;border-radius:20px}
+.cbtns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.cbtn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 20px;border-radius:14px;
+  background:var(--ink);color:#15101c;font:600 15px/1 var(--sans);text-decoration:none;box-shadow:0 14px 34px #0006}
+.cbtn.alt{background:#ffffff14;color:var(--ink);box-shadow:none;border:1px solid #ffffff22;flex:0 1 auto}
+.cmeta{margin-top:16px;font:500 12px/1.6 var(--mono);color:var(--mute)}
+.cmeta b{color:var(--dim)}
+.cwarn{margin-top:14px;display:flex;gap:9px;font:500 11.5px/1.55 var(--mono);color:#ffc879}
+.cwarn svg{width:15px;height:15px;flex:none;margin-top:2px}
+
+/* verify + notes */
+.verify{margin-top:18px;border-radius:16px;background:#100b1ccc;border:1px solid #ffffff14;padding:16px 18px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.vlabel{font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.vlabel span{display:block;color:var(--mute);letter-spacing:0;text-transform:none;font-weight:500;margin-top:3px}
+.vhash{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;background:#07050c;border:1px solid #ffffff12;border-radius:10px;padding:0 12px;height:42px}
+.vhash code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px/1 var(--mono);color:#9a92a8}
+.vhash .cp{font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);flex:none}
+.vnote{flex-basis:100%;font:500 11px/1.5 var(--mono);color:var(--mute)}
+
+.notes{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin:30px auto 0;max-width:900px}
+.note{display:flex;gap:10px;font:500 12px/1.5 var(--mono);color:var(--mute);max-width:16em}
+.note::before{content:"";margin-top:6px;width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+
+.foot{position:relative;z-index:3;text-align:center;color:var(--mute);font:500 11px/1.8 var(--mono);letter-spacing:.14em;
+  padding:40px 20px 52px;text-transform:uppercase}
+
+@media(max-width:780px){
+  .cards{grid-template-columns:1fr}
+  .notes{gap:16px;flex-direction:column;align-items:center}.note{max-width:24em}
+  .links{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="far"></div>
+  <div class="shafts"><i></i><i></i><i></i></div>
+  <div class="bloom"></div>
+</div>
+<div class="vign"></div><div class="grain"></div>
+
+<svg width="0" height="0"><defs>
+  <linearGradient id="navmg" x1="7.5" y1="6.5" x2="24.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb38f"/><stop offset=".55" stop-color="#ff7eb0"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
+</defs></svg>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32"><g fill="none" stroke="url(#navmg)" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg>aki</a>
+  <div class="links"><a href="#">Features</a><a href="#">Start pages</a><a href="#" class="on">Download</a><a href="#">About</a><a href="#">Privacy</a></div>
+  <a class="dl" href="#">Download</a>
+</div></nav>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Download · preview</div>
+    <h1 class="h1">Bring the<br><b>calm home.</b></h1>
+    <p class="lead">A privacy-first, resource-light browser with an optional AI agent. Free, open, and built on the engine you already trust — on Windows and Android.</p>
+  </header>
+
+  <section class="cards">
+    <!-- Windows -->
+    <div class="card">
+      <div class="ctop">
+        <div class="cico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.25 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg></div>
+        <div class="cname">Windows<span>Desktop · Gecko engine</span></div>
+        <div class="ctag">Preview</div>
+      </div>
+      <div class="cbtns"><a class="cbtn" href="#">Download installer</a></div>
+      <div class="cmeta"><b>~100 MB</b> installer · Windows 10 &amp; 11 · 64-bit</div>
+      <div class="cwarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Not code-signed yet — Windows SmartScreen may warn. Choose <b>More info</b>, then <b>Run anyway</b>.</div>
+    </div>
+    <!-- Android -->
+    <div class="card">
+      <div class="ctop">
+        <div class="cico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 9h12v8a2 2 0 0 1-2 2h-1v2h-2v-2h-2v2H9v-2H8a2 2 0 0 1-2-2zM4 10a1.2 1.2 0 0 1 2.4 0v5A1.2 1.2 0 0 1 4 15zm13.6 0a1.2 1.2 0 0 1 2.4 0v5a1.2 1.2 0 0 1-2.4 0zM7.5 8a4.5 4.5 0 0 1 9 0zM9.5 5.6a.7.7 0 1 0 0-1.4.7.7 0 0 0 0 1.4zm5 0a.7.7 0 1 0 0-1.4.7.7 0 0 0 0 1.4z"/></svg></div>
+        <div class="cname">Android<span>Phone &amp; tablet · GeckoView</span></div>
+        <div class="ctag">Preview</div>
+      </div>
+      <div class="cbtns"><a class="cbtn" href="#">arm64 APK</a><a class="cbtn alt" href="#">arm32 APK</a></div>
+      <div class="cmeta">Signed preview APKs · pick <b>arm64</b> for most phones</div>
+      <div class="cwarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Side-loaded — when prompted, allow installs from your browser, then open the APK.</div>
+    </div>
+  </section>
+
+  <div class="verify">
+    <div class="vlabel">Verify<br><span>SHA-256</span></div>
+    <div class="vhash"><code>a1b2c3d4e5f6…  the checksum ships beside each build</code><span class="cp">Copy</span></div>
+    <div class="vnote">Compare the checksum before you run the file — it confirms the download wasn't tampered with in transit.</div>
+  </div>
+
+  <div class="notes">
+    <div class="note">Preview build — expect rough edges, and it won't auto-update yet. You'll grab new builds by hand for now.</div>
+    <div class="note">No account to create. Telemetry and data reporting are off by default.</div>
+    <div class="note">Based on Zen Browser · Gecko engine · MPL 2.0 — the source is open.</div>
+  </div>
+</div>
+
+<div class="foot">Aki · preview · based on Zen Browser · engine Gecko · MPL 2.0</div>
+
+<script>
+(function(){
+  const root=document.documentElement;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches && matchMedia('(pointer:fine)').matches){
+    addEventListener('pointermove',e=>{
+      root.style.setProperty('--mx',((e.clientX/innerWidth)-.5).toFixed(3));
+      root.style.setProperty('--my',((e.clientY/innerHeight)-.5).toFixed(3));
+    },{passive:true});
+  }
+})();
+</script>
+</body>
+</html>

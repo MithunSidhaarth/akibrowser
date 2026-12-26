@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — the web, at first light</title>
+<style>
+/* ============ tokens ============ */
+:root{
+  --dawn: .18;                 /* 0 = night · 1 = risen. scroll/?dawn drives this */
+  --bg0:#0a0710; --bg1:#140b1c; --bg2:#1d1230;
+  --ink:#f4eff8; --dim:#bcb0cc; --mute:#8c82a0;  /* mono labels: AA (~5:1) on the dark glass */
+  --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff;
+  --dawn-grad:linear-gradient(100deg,#ff9e7a,#ff7eb0 50%,#8d7bff);
+  --ease:cubic-bezier(.16,1,.3,1); --ease-in:cubic-bezier(.7,0,.84,0);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,"Segoe UI",system-ui,sans-serif;
+  --mx:0; --my:0;              /* mouse parallax, -1..1 */
+}
+*{margin:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ============ animated dawn sky (CSS — the baseline; WebGL is a lazy enhancement) ============ */
+.sky{position:fixed;inset:0;z-index:0;overflow:hidden;background:
+  radial-gradient(130% 90% at 50% 8%, #1b1230 0%, #120b1c 42%, #0a0710 78%)}
+/* the sun: a warm dawn bloom that rises with --dawn */
+.sun{position:absolute;left:50%;bottom:calc(-42% + var(--dawn)*60%);width:150vw;height:150vw;translate:-50% 0;
+  background:radial-gradient(50% 50% at 50% 50%,
+    color-mix(in srgb,var(--coral) 85%,#fff) 0%, #ff7eb0cc 18%, #ff7eb033 38%, transparent 62%);
+  filter:blur(10px);opacity:calc(.45 + var(--dawn)*.55);will-change:transform}
+/* warm horizon that intensifies as the sun rises */
+.horizon{position:absolute;left:0;right:0;bottom:0;height:46vh;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(0deg, color-mix(in srgb,var(--coral) 70%,transparent) 0%, #ff7eb033 40%, transparent 85%);
+  opacity:calc(var(--dawn)*.85)}
+/* drifting dawn blobs */
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;will-change:transform;mix-blend-mode:screen}
+.blob.a{width:46vw;height:46vw;left:-8vw;top:8vh;background:radial-gradient(circle,#8d7bff,transparent 68%);animation:drift1 34s var(--ease) infinite alternate}
+.blob.b{width:40vw;height:40vw;right:-6vw;top:-6vh;background:radial-gradient(circle,#ff7eb0,transparent 66%);animation:drift2 42s var(--ease) infinite alternate}
+.blob.c{width:34vw;height:34vw;left:40vw;bottom:-12vh;background:radial-gradient(circle,#59d0ff,transparent 70%);opacity:.3;animation:drift3 38s var(--ease) infinite alternate}
+@keyframes drift1{to{transform:translate(8vw,6vh)}}
+@keyframes drift2{to{transform:translate(-7vw,7vh)}}
+@keyframes drift3{to{transform:translate(-6vw,-5vh)}}
+/* grain + vignette */
+.sky::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%,transparent 55%,#0a0710 100%);opacity:.9}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ============ layout ============ */
+.wrap{position:relative;z-index:2;max-width:1320px;margin:0 auto;padding:0 clamp(20px,5vw,64px)}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:10}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:76px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:19px;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+.brand .m{width:26px;height:26px}
+.links{display:flex;gap:26px;margin-inline:auto;font-size:14.5px}
+.links a{color:var(--dim);text-decoration:none;transition:color .2s var(--ease)}
+.links a:hover{color:var(--ink)}
+.meter{display:flex;align-items:center;gap:9px;font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--mute)}
+.meter .arc{width:34px;height:17px;border-radius:40px 40px 0 0;border:1.5px solid #ffffff2e;border-bottom:none;position:relative;overflow:hidden}
+.meter .arc::after{content:"";position:absolute;left:calc(6% + var(--dawn)*78%);bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--coral);box-shadow:0 0 8px var(--coral)}
+.dl{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:40px;background:var(--ink);color:#15101c;
+  font-weight:600;font-size:14px;text-decoration:none;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.dl:hover{transform:translateY(-2px);box-shadow:0 10px 30px #0008}
+
+/* hero */
+.hero{position:relative;min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:40px;padding-top:76px}
+@media(max-width:940px){.hero{grid-template-columns:1fr;text-align:left}.stage{display:none}}
+.eyebrow{font:500 12px/1.8 var(--mono);letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.eyebrow b{color:var(--cyan);font-weight:600}
+.eyebrow .px{color:var(--coral)}
+.h1{margin:18px 0 0;font:650 clamp(52px,8.4vw,112px)/.96 var(--sans);letter-spacing:-.035em}
+.h1 .g{background:var(--dawn-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* split-word reveal: each word rises out of a clip mask, staggered, after the text has painted */
+.h1 .word{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.04em}
+.h1 .w{display:inline-block;transform:translateY(112%) rotate(3deg);animation:wordrise .68s var(--ease) both;animation-delay:calc(var(--i,0)*.06s + .12s)}
+@keyframes wordrise{to{transform:none}}
+
+/* scroll progress rail */
+.prail{position:fixed;top:0;right:0;width:2px;height:100vh;z-index:6;background:#ffffff14}
+.prail i{position:absolute;inset:0;background:var(--dawn-grad);transform:scaleY(var(--sp,.02));transform-origin:top;will-change:transform}
+.lead{margin-top:26px;max-width:30em;font-size:clamp(17px,1.5vw,20px);color:var(--dim)}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:54px;padding:0 26px;border-radius:40px;font-weight:600;font-size:16px;
+  text-decoration:none;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s}
+.btn-p{background:var(--dawn-grad);color:#1a1020;box-shadow:0 10px 36px #ff7eb04d}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 18px 50px #ff7eb070}
+.btn-g{background:#ffffff12;color:var(--ink);border:1px solid #ffffff22;backdrop-filter:blur(8px)}
+.btn-g:hover{background:#ffffff1f;transform:translateY(-3px)}
+.metarow{display:flex;gap:22px;margin-top:30px;font:500 12px/1 var(--mono);letter-spacing:.12em;color:var(--mute)}
+.metarow b{color:var(--dim)}
+
+/* 3D glossy dawn mark */
+.stage{position:relative;height:min(78vh,620px);display:grid;place-items:center;perspective:1000px}
+.mark{position:relative;width:min(42vw,440px);aspect-ratio:1;
+  transform:rotateX(calc(var(--my)*-9deg)) rotateY(calc(var(--mx)*12deg));transform-style:preserve-3d;
+  animation:bob 7s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-16px) rotateX(calc(var(--my)*-9deg)) rotateY(calc(var(--mx)*12deg))}}
+.mark svg{width:100%;height:100%;overflow:visible}
+.mark .glow{position:absolute;inset:6%;border-radius:50%;background:var(--dawn-grad);filter:blur(60px);opacity:.55;z-index:-1}
+.refl{position:absolute;top:104%;left:50%;width:70%;height:30%;translate:-50% 0;
+  background:radial-gradient(60% 100% at 50% 0,#ff7eb04d,transparent 70%);filter:blur(14px);opacity:.5}
+.hint{position:absolute;left:0;bottom:6%;font:500 11px/1.5 var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+
+/* scroll cue */
+.scroll{position:fixed;right:clamp(20px,5vw,64px);bottom:34px;z-index:5;font:500 11px/1 var(--mono);letter-spacing:.2em;color:var(--mute);
+  display:flex;flex-direction:column;align-items:center;gap:10px;writing-mode:vertical-rl}
+.scroll i{width:1px;height:40px;background:linear-gradient(var(--mute),transparent)}
+
+@media (prefers-reduced-motion: reduce){
+  .blob,.mark{animation:none}
+  .h1 .w{animation:none;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="sky">
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+  <div class="sun"></div>
+  <div class="horizon"></div>
+</div>
+<div class="grain"></div>
+<div class="prail"><i></i></div>
+
+<svg width="0" height="0"><defs>
+  <linearGradient id="dawn" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ff9e7a"/><stop offset=".5" stop-color="#ff7eb0"/><stop offset="1" stop-color="#8d7bff"/>
+  </linearGradient>
+  <linearGradient id="spec" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+</defs></svg>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#"><svg class="m" viewBox="0 0 32 32"><g fill="none" stroke="url(#dawn)" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg>aki</a>
+  <div class="links"><a href="#">Features</a><a href="#">Start pages</a><a href="#">Download</a><a href="#">About</a><a href="#">Privacy</a></div>
+  <div class="meter"><span>DAWN</span><span class="arc"></span></div>
+  <a class="dl" href="#">Download</a>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="copy">
+    <div class="eyebrow">AKI — DAWN<br>ENGINE <b>GECKO</b> · BASED ON <b>ZEN</b> · <span class="px">PREVIEW</span></div>
+    <h1 class="h1"><span class="word" style="--i:0"><span class="w">The</span></span> <span class="word" style="--i:1"><span class="w">web,</span></span> <span class="word" style="--i:2"><span class="w">at</span></span><br><span class="word" style="--i:3"><span class="w g">first</span></span> <span class="word" style="--i:4"><span class="w g">light.</span></span></h1>
+    <p class="lead">A calm, private browser. It rests the tabs you aren't using, blocks what follows you around, and opens to a start page you'll actually like.</p>
+    <div class="cta">
+      <a class="btn btn-p" href="#">Download for Windows</a>
+      <a class="btn btn-g" href="#">Now on Android</a>
+    </div>
+    <div class="metarow"><span>INSTALLER <b>~100 MB</b></span><span>WINDOWS · ANDROID</span><span>PREVIEW BUILD</span></div>
+  </div>
+
+  <div class="stage">
+    <div class="mark">
+      <div class="glow"></div>
+      <svg viewBox="0 0 128 128">
+        <!-- self-shadow -->
+        <g transform="translate(2.5 4)" opacity=".45" filter="url(#soft)" stroke="#2a0f28" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <circle cx="60.25" cy="64" r="26"/><path d="M93.75 38V90"/>
+        </g>
+        <!-- body: the Aki 'a' (bowl + stem) -->
+        <g stroke="url(#dawn)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <circle cx="60.25" cy="64" r="26"/><path d="M93.75 38V90"/>
+        </g>
+        <!-- specular highlights -->
+        <circle cx="60.25" cy="64" r="26" fill="none" stroke="url(#spec)" stroke-width="5" stroke-linecap="round" stroke-dasharray="30 150" transform="rotate(-125 60.25 64)" opacity=".85"/>
+        <path d="M93.75 40V56" fill="none" stroke="url(#spec)" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+      </svg>
+    </div>
+    <div class="refl"></div>
+    <div class="hint">↓ SCROLL TO RAISE THE SUN</div>
+  </div>
+</header>
+
+<script>
+const root=document.documentElement;
+const q=new URLSearchParams(location.search);
+if(q.has('dawn')) root.style.setProperty('--dawn', q.get('dawn'));
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!reduce){
+  // mouse parallax on the mark (compositor-only transform via CSS vars)
+  addEventListener('pointermove',e=>{
+    root.style.setProperty('--mx',((e.clientX/innerWidth)-.5).toFixed(3));
+    root.style.setProperty('--my',((e.clientY/innerHeight)-.5).toFixed(3));
+  },{passive:true});
+  // scroll raises the sun (dark -> light). real build: Lenis drives this; here, window scroll.
+  if(!q.has('dawn')) addEventListener('scroll',()=>{
+    const p=Math.min(1, scrollY/innerHeight);
+    root.style.setProperty('--dawn',(0.18+p*0.82).toFixed(3));
+  },{passive:true});
+}
+// progress rail (works with or without reduced motion — it's a transform)
+addEventListener('scroll',()=>{
+  const max=document.documentElement.scrollHeight-innerHeight;
+  root.style.setProperty('--sp',(max>0?scrollY/max:0.02).toFixed(3));
+},{passive:true});
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cue Notch — download and privacy (mock)</title>
+<style>
+:root{--bg:#0b0b0d;--s1:#131316;--line:#ffffff14;--ink:#f4f4f6;--dim:#b4b4bd;--mute:#8a8a95;--warn:#f0c674;--mono:ui-monospace,"SF Mono",Menlo,monospace;--sans:-apple-system,"Segoe UI",system-ui,sans-serif}
+*{margin:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+nav{display:flex;align-items:center;gap:28px;height:72px;padding:0 clamp(22px,4vw,60px)}
+.logo{font:650 18px/1 var(--sans);text-decoration:none}.nav-r{margin-left:auto;display:flex;gap:26px;font-size:14px;color:var(--dim)}.nav-r a{text-decoration:none}
+main{max-width:880px;margin:0 auto;padding:40px clamp(22px,4vw,40px) 96px}
+.eb{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+h1{margin-top:14px;font:600 clamp(36px,6vw,64px)/1.04 var(--sans);letter-spacing:-.04em}
+h2{margin-top:72px;font:600 28px/1.15 var(--sans);letter-spacing:-.025em}
+.lead{margin-top:18px;color:var(--dim);max-width:36em}
+.dl{margin-top:32px;border:1px solid var(--line);border-radius:18px;background:var(--s1);padding:28px;display:grid;gap:20px}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.btn{height:48px;padding:0 22px;border-radius:24px;background:var(--ink);color:#0b0b0d;font:600 15px/48px var(--sans);text-decoration:none}
+.meta{color:var(--mute);font-size:14px}
+.warn{display:flex;gap:12px;border:1px solid #f0c67440;background:#f0c67410;border-radius:12px;padding:14px 16px;font-size:14px;color:var(--dim)}
+.warn b{color:var(--warn);font-weight:600}
+.sum{display:flex;gap:12px;align-items:center;background:#000;border:1px solid var(--line);border-radius:10px;padding:0 14px;height:44px;font:500 12px/1 var(--mono);color:var(--mute)}
+.sum code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum span{color:var(--dim);letter-spacing:.1em;text-transform:uppercase;font-size:10px}
+table{width:100%;border-collapse:collapse;margin-top:24px;font-size:15px}
+th{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:left;padding:0 16px 12px 0}
+td{padding:16px 16px 16px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--dim)}
+td:first-child{color:var(--ink);font-weight:500;width:26%}
+.tag{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid #ffffff2a;border-radius:20px;padding:4px 8px;color:var(--dim);white-space:nowrap}
+.note{margin-top:20px;color:var(--mute);font-size:14px;max-width:40em}
+@media(max-width:700px){th:nth-child(3),td:nth-child(3){display:none}}
+</style></head><body>
+<nav><a class="logo" href="#">Cue Notch</a><div class="nav-r"><a href="#">Features</a><a href="#privacy">Privacy</a><a href="#">Source</a></div></nav>
+<main>
+ <div class="eb">Download</div>
+ <h1>Cue Notch for Windows</h1>
+ <p class="lead">Free and open source under the MIT license. Windows only for now.</p>
+ <section class="dl" aria-label="Download">
+  <div class="row"><a class="btn" href="#">Download installer</a><span class="meta">Version and file size shown here once the release is published</span></div>
+  <div class="warn"><span aria-hidden="true">⚠</span><div><b>The installer is not code-signed.</b> Windows SmartScreen may warn you. If you trust the source, choose <b>More info</b>, then <b>Run anyway</b>.</div></div>
+  <div><div class="eb" style="margin-bottom:10px">SHA-256</div><div class="sum"><code>Shown here once the release is published</code><span>Copy</span></div></div>
+  <p class="meta">Compare the checksum with the file you downloaded before you run it. In PowerShell: <span style="font-family:var(--mono);color:var(--dim)">Get-FileHash .\installer.exe</span></p>
+ </section>
+
+ <h2 id="privacy">What Cue sends, and when</h2>
+ <p class="lead">Cue runs on your computer. This is what it sends, and what you can turn off.</p>
+ <table>
+  <tr><th>Feature</th><th>What is sent</th><th>To whom</th><th>Control</th></tr>
+  <tr><td>Synced lyrics</td><td>Track title and artist</td><td>LRCLIB</td><td><span class="tag">On by default · can switch off</span></td></tr>
+  <tr><td>Update notice</td><td>A request to check for a newer release</td><td>GitHub</td><td><span class="tag">Automatic</span></td></tr>
+  <tr><td>Chat</td><td>Your messages, to the provider you pick</td><td>Anthropic, OpenAI, Google, or a local Ollama or LM Studio</td><td><span class="tag">Off until you add a key or a local model</span></td></tr>
+  <tr><td>Voice</td><td>Audio, after the wake word, to your own ElevenLabs agent</td><td>ElevenLabs</td><td><span class="tag">Off until you add your key and agent id</span></td></tr>
+ </table>
+ <p class="note">Esc closes the notch while it is open. Cue reads that key only while the notch is expanded; it is not recorded or sent.</p>
+</main></body></html>

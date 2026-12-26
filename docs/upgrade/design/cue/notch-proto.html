@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cue Notch — motion prototype</title>
+<style>
+/* ===== Cue's own identity: neutral, dark, calm. Not Aki's dawn brand. ===== */
+:root{
+  --accent:#6fe3c4;          /* mint — Tock's life + active states, used sparingly */
+  --glass:#15171c;
+  --hair:rgba(255,255,255,.09);
+  --txt:#f4f5f7; --txt2:#a7adb8; --txt3:#6b7280;
+  --r-notch:17px; --r-exp:28px; --r-home:34px;
+  --ease-enter:cubic-bezier(.16,1,.3,1);
+  --ease-exit:cubic-bezier(.7,0,.84,0);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#060709;color:var(--txt);font:15px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif;
+  overflow:hidden;-webkit-font-smoothing:antialiased}
+
+/* faux desktop so the notch reads as an always-on-top overlay */
+#desktop{position:fixed;inset:0;background:
+  radial-gradient(120% 80% at 20% -10%,#1a2230,transparent 60%),
+  radial-gradient(120% 90% at 100% 20%,#17202b,transparent 55%),
+  linear-gradient(160deg,#0a0d12,#070a0e);overflow:hidden}
+.win{position:absolute;border-radius:14px;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.05);backdrop-filter:blur(2px)}
+.win.a{left:7%;top:28%;width:30%;height:46%}
+.win.b{right:8%;top:34%;width:34%;height:40%}
+.win .bar{height:34px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:7px;padding:0 12px}
+.win .bar i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12)}
+.win .ln{height:8px;border-radius:5px;background:rgba(255,255,255,.05);margin:16px 14px}
+.win .ln.s{width:40%}
+
+/* ===== the island ===== */
+#island{position:absolute;top:22px;left:50%;transform:translateX(-50%);
+  width:1040px;height:660px;display:flex;justify-content:center;align-items:flex-start;pointer-events:none}
+
+/* layer 1 — shadow: pre-blurred sprite, SET per transition, only opacity animates */
+#shadow{position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  border-radius:40px;background:#000;filter:blur(34px);opacity:.55;
+  transition:opacity 180ms var(--ease-enter);will-change:opacity}
+
+/* layer 2 — glass: the one node that resizes (width/height). No box-shadow here. */
+#glass{position:relative;pointer-events:auto;width:184px;height:34px;border-radius:var(--r-notch);
+  background:color-mix(in srgb,var(--glass) 86%,transparent);border:1px solid var(--hair);
+  backdrop-filter:blur(20px) saturate(1.1);overflow:hidden;will-change:width,height;
+  transition:border-radius 220ms var(--ease-enter)}
+#glass:hover{filter:brightness(1.06)}
+
+/* layer 3 — content views: fixed layout, absolutely placed, cross-faded via .on */
+.view{position:absolute;inset:0;opacity:0;pointer-events:none;
+  transition:opacity 200ms var(--ease-enter),transform 200ms var(--ease-enter);transform:translateY(6px)}
+.view.on{opacity:1;pointer-events:auto;transform:none}
+.view.out{transition:opacity 130ms var(--ease-exit),transform 130ms var(--ease-exit);transform:translateY(-4px)}
+
+/* --- notch (closed) --- */
+.v-notch{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 16px}
+.v-notch .wave{display:flex;align-items:center;gap:3px}
+.v-notch .wave i{width:3px;height:9px;border-radius:3px;background:var(--txt3)}
+.v-notch .wave i:nth-child(2){height:15px}.v-notch .wave i:nth-child(3){height:7px}
+.v-notch .wave i:nth-child(4){height:12px}
+
+/* --- expanded --- */
+.v-exp{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:22px 26px;align-items:center}
+.v-exp .ttl{font-weight:650;font-size:16px}
+.v-exp .sub{color:var(--txt2);font-size:13px;margin-top:2px}
+.v-exp .pills{display:flex;gap:9px;margin-top:14px}
+.pill{height:34px;padding:0 15px;border-radius:999px;background:rgba(255,255,255,.05);
+  border:1px solid var(--hair);display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2);
+  transition:background 120ms var(--ease-enter),color 120ms var(--ease-enter);cursor:pointer}
+.pill:hover{background:rgba(255,255,255,.09);color:var(--txt)}
+.pill.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--txt);border-color:transparent}
+.pill .d{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+
+/* --- home (tall) --- */
+.v-home{display:flex;flex-direction:column;padding:30px 36px;gap:22px}
+.v-home .hd{display:flex;align-items:center;gap:16px}
+.v-home .hd .ttl{font-size:22px;font-weight:680;letter-spacing:-.01em}
+.v-home .hd .sub{color:var(--txt2);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:rgba(255,255,255,.035);border:1px solid var(--hair);border-radius:18px;padding:20px;
+  min-height:150px;display:flex;flex-direction:column;gap:12px;transition:background 140ms var(--ease-enter)}
+.card:hover{background:rgba(255,255,255,.06)}
+.card .ch{display:flex;align-items:center;gap:10px;color:var(--txt2);font-size:13px}
+.card .ch .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:.8}
+.card .big{font-size:26px;font-weight:680;letter-spacing:-.02em}
+.card .ln{height:7px;border-radius:5px;background:rgba(255,255,255,.06)}
+.card .ln.s{width:60%}
+.v-home .foot{margin-top:auto;display:flex;gap:10px;color:var(--txt3);font-size:12px;align-items:center}
+
+/* ===== Tock ===== */
+.tock{position:relative;width:44px;height:44px;flex:none}
+.tock.pop{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.tock .body{position:absolute;inset:0;border-radius:46% 46% 48% 48%/48% 48% 52% 52%;
+  background:radial-gradient(70% 70% at 50% 35%,#9ff2da,var(--accent));box-shadow:inset 0 -6px 12px rgba(0,0,0,.14)}
+.tock .eye{position:absolute;top:40%;width:6px;height:9px;border-radius:4px;background:#0b1512;animation:blink 6s infinite}
+.tock .eye.l{left:32%}.tock .eye.r{right:32%}
+.tock.big{width:52px;height:52px}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.tock .eye{animation:none}.tock.pop{animation:none}}
+
+/* ===== shared components (the visual system every view inherits) ===== */
+/* nav tabs (home) */
+.tabs{display:flex;gap:3px;align-items:center;width:100%}
+.tab{height:30px;padding:0 13px;border-radius:9px;font-size:13px;color:var(--txt2);display:flex;align-items:center;
+  cursor:pointer;transition:background 120ms var(--ease-enter),color 120ms var(--ease-enter)}
+.tab:hover{background:rgba(255,255,255,.05);color:var(--txt)}
+.tab.on{background:rgba(255,255,255,.09);color:var(--txt)}
+.tab-ic{margin-left:auto;display:flex;gap:3px}
+.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--txt2);cursor:pointer}
+.ib:hover{background:rgba(255,255,255,.06);color:var(--txt)}
+.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* 24-bar equalizer */
+.eq{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none}
+.eq.big{height:40px;gap:3px}
+.eq i{width:2.5px;border-radius:2px;background:var(--accent);opacity:.9}
+.eq.big i{width:4px}
+
+/* transport + progress (Media) */
+.transport{display:flex;align-items:center;gap:16px}
+.tbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--txt);cursor:pointer;
+  background:rgba(255,255,255,.06);transition:background 120ms var(--ease-enter)}
+.tbtn:hover{background:rgba(255,255,255,.12)}
+.tbtn.play{background:var(--accent);color:#06211a;width:44px;height:44px}
+.tbtn svg{width:17px;height:17px;fill:currentColor}
+.prog{height:4px;border-radius:3px;background:rgba(255,255,255,.1);position:relative}
+.prog i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent);width:38%}
+.prog i::after{content:"";position:absolute;right:-5px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--txt3);margin-top:7px}
+
+/* the per-word sung fill — Dev 1's --p background-clip mechanism, kept identical */
+.word{color:var(--txt3)}
+.word.sung{color:var(--accent)}
+/* unsung portion of the ACTIVE word is near-white (the brightest element); sung fills with mint */
+.word.now{background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--txt) calc(var(--p,0)*100%));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* --- compact music bar (320×40) --- */
+.v-music{display:flex;align-items:center;gap:10px;padding:0 11px}
+.cover{width:28px;height:28px;border-radius:7px;flex:none;background:linear-gradient(135deg,#3a4d6b,#6fe3c4);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mtitle{min-width:0;flex:1;line-height:1.25}
+.mtitle .t{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtitle .a{font-size:11px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* --- singing line (340–640) --- */
+.v-singing{display:flex;align-items:center;justify-content:center;padding:0 20px;overflow:hidden}
+.sline{white-space:nowrap;font-size:17px;font-weight:600;letter-spacing:.01em;will-change:transform}
+
+/* --- LyricGlow 3-slot box --- */
+.v-glow{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:0 26px;text-align:center}
+.gl{font-size:15px;transition:opacity .26s var(--ease-enter),transform .26s var(--ease-enter)}
+.gl.side{opacity:.34;color:var(--txt2)}
+.gl.cur{font-size:19px;font-weight:650}
+
+/* --- Cinema letterbox karaoke (1040×176) — heaviest surface, re-specced --- */
+/* two bands: lyrics (centred, fills the panel) + a separate waveform strip below */
+.v-cinema{display:flex;flex-direction:column;overflow:hidden}
+.cin-words{flex:1;display:flex;align-items:center;justify-content:center;gap:18px;position:relative}
+.cin-words .w{color:var(--txt3);font-weight:750;line-height:1;position:relative;z-index:2}
+/* asymmetric: past (sung trail) brighter, next (upcoming) fainter.
+   distance (d1>d2>d3) carries the recede via size+blur (matching the code's
+   26→23 / 0.8→1.6 steps); side (past>next) carries anticipation via opacity.
+   opacity floored so the faintest glyph still clears ~2:1 WITH the blur applied. */
+.cin-words .w.d1{font-size:27px;filter:blur(.8px)}
+.cin-words .w.d2{font-size:25px;filter:blur(1.1px)}
+.cin-words .w.d3{font-size:23px;filter:blur(1.4px)}
+.cin-words .w.past.d1{opacity:.85}
+.cin-words .w.past.d2{opacity:.76}
+.cin-words .w.past.d3{opacity:.72}
+.cin-words .w.next.d1{opacity:.74}
+.cin-words .w.next.d2{opacity:.68}
+.cin-words .w.next.d3{opacity:.64}
+.cin-words .w.now{font-size:60px;letter-spacing:-.01em;transform:scale(1.04);
+  background:linear-gradient(90deg,var(--accent) calc(var(--p,0)*100%),var(--txt) calc(var(--p,0)*100%));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+/* STATIC pre-blurred glow sprite behind the sung word — opacity/scale only, NOT per-frame drop-shadow */
+.cin-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:132px;z-index:1;
+  background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 42%,transparent),transparent 72%);
+  filter:blur(8px);pointer-events:none}
+/* waveform: its OWN band below the lyrics (no strikethrough). decoupled ~30fps, simple stroke, no filter */
+.cin-waveband{height:28px;flex:none;display:flex;align-items:center;padding:0 2px}
+.cin-wave{width:100%;height:100%;opacity:.3}
+.cin-wave path{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round}
+
+/* ===== HUD (measured frame times — Manager's ask) ===== */
+#hud{position:fixed;left:20px;bottom:20px;z-index:40;background:rgba(10,12,16,.82);
+  border:1px solid var(--hair);border-radius:14px;padding:14px 16px;backdrop-filter:blur(12px);
+  font:12px/1.4 ui-monospace,"SF Mono",Menlo,monospace;color:var(--txt2);min-width:208px}
+#hud h4{font:600 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--txt3);margin-bottom:10px}
+#hud .row{display:flex;justify-content:space-between;margin:4px 0}
+#hud b{color:var(--txt);font-weight:600}
+#hud .ok{color:var(--accent)}#hud .bad{color:#ff8f8f}
+
+/* ===== controls ===== */
+#ctl{position:fixed;right:20px;bottom:20px;z-index:40;display:flex;gap:8px;flex-wrap:wrap;
+  background:rgba(10,12,16,.82);border:1px solid var(--hair);border-radius:14px;padding:12px;backdrop-filter:blur(12px)}
+#ctl button{all:unset;cursor:pointer;height:36px;padding:0 15px;border-radius:9px;font-size:13px;
+  color:var(--txt);background:rgba(255,255,255,.06);border:1px solid var(--hair);
+  transition:background 120ms var(--ease-enter)}
+#ctl button:hover{background:rgba(255,255,255,.12)}
+#ctl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ctl .sep{width:1px;background:var(--hair);margin:2px 4px}
+#ctl label{display:flex;align-items:center;gap:7px;color:var(--txt2);font-size:12px;padding:0 6px}
+.hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;color:var(--txt3);font-size:12px}
+
+/* filmstrip mode */
+body.film #desktop,body.film #ctl,body.film #hud,body.film .hint{display:none}
+#film{display:none}
+body.film #film{display:flex;gap:4px;padding:28px 24px;align-items:flex-start;background:
+  linear-gradient(160deg,#0a0d12,#070a0e);min-height:100%}
+body.film #island{display:none}
+.fs{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fs .stage{height:96px;width:100%;position:relative;display:flex;justify-content:center;align-items:flex-start;padding-top:14px}
+.fs .mini{position:relative;border-radius:16px;background:color-mix(in srgb,var(--glass) 86%,transparent);
+  border:1px solid var(--hair);overflow:hidden}
+.fs .msh{position:absolute;top:8px;border-radius:30px;background:#000;filter:blur(20px)}
+.fs .lbl{font:600 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.3px;color:var(--txt3)}
+.fs .note{font-size:11px;color:var(--txt2);text-align:center;max-width:150px;min-height:30px}
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div class="win a"><div class="bar"><i></i><i></i><i></i></div><div class="ln"></div><div class="ln s"></div><div class="ln"></div></div>
+  <div class="win b"><div class="bar"><i></i><i></i><i></i></div><div class="ln"></div><div class="ln s"></div></div>
+</div>
+
+<div id="island">
+  <div id="shadow"></div>
+  <div id="glass">
+    <!-- layer 3: the existing views, cross-faded. Content is illustrative. -->
+    <div class="view v-notch on" data-view="notch">
+      <span class="wave"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="view v-exp" data-view="exp">
+      <div class="tock"><div class="body"></div><div class="eye l"></div><div class="eye r"></div></div>
+      <div>
+        <div class="ttl">Good evening</div>
+        <div class="sub">Everything's quiet. Nothing needs you.</div>
+        <div class="pills">
+          <span class="pill on"><span class="d"></span>Focus</span>
+          <span class="pill">Timer</span>
+          <span class="pill">Clipboard</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="view v-home" data-view="home">
+      <div class="tabs" style="margin-bottom:6px">
+        <span class="tab on">Home</span><span class="tab">Day</span><span class="tab">Media</span>
+        <span class="tab">Files</span><span class="tab">Phone</span><span class="tab">Agents</span>
+        <span class="tab-ic">
+          <span class="ib" title="Pin"><svg viewBox="0 0 24 24"><path d="M12 17v5M8 3h8l-1.2 7 2.7 3H6.5l2.7-3z"/></svg></span>
+          <span class="ib" title="Yours"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 1-4 4-1 3-6-6 3-1 4-4z"/></svg></span>
+          <span class="ib" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4"/></svg></span>
+        </span>
+      </div>
+      <div class="hd">
+        <div class="tock big"><div class="body"></div><div class="eye l"></div><div class="eye r"></div></div>
+        <div><div class="ttl">Cue</div><div class="sub">Your desk at a glance.</div></div>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="ch"><span class="dot"></span>Focus</div><div class="big">1h 12m</div><div class="ln"></div><div class="ln s"></div></div>
+        <div class="card"><div class="ch"><span class="dot"></span>Clipboard</div><div class="ln"></div><div class="ln"></div><div class="ln s"></div></div>
+        <div class="card"><div class="ch"><span class="dot"></span>Timer</div><div class="big">05:00</div><div class="ln s"></div></div>
+      </div>
+      <div class="foot"><span>Tock is resting</span></div>
+    </div>
+
+    <!-- compact music bar (320×40) -->
+    <div class="view v-music" data-view="music">
+      <span class="cover"></span>
+      <div class="mtitle"><div class="t">Midnight City</div><div class="a">M83</div></div>
+      <span class="eq" data-eq="12"></span>
+    </div>
+
+    <!-- singing line (compact, transform:translateX slide) -->
+    <div class="view v-singing" data-view="singing">
+      <div class="sline">
+        <span class="word sung">Waiting</span> <span class="word sung">for</span>
+        <span class="word now" style="--p:.62">the&nbsp;night</span>
+        <span class="word">to&nbsp;fall</span>
+      </div>
+    </div>
+
+    <!-- LyricGlow 3-slot box -->
+    <div class="view v-glow" data-view="glow">
+      <div class="gl side">So the city lights</div>
+      <div class="gl cur"><span class="word sung">Waiting for the</span> <span class="word now" style="--p:.5">night</span> <span class="word">to fall</span></div>
+      <div class="gl side">Nothing else matters</div>
+    </div>
+
+    <!-- Cinema letterbox karaoke (1040×176) — heaviest -->
+    <div class="view v-cinema" data-view="cinema">
+      <div class="cin-words">
+        <div class="cin-glow"></div>
+        <span class="w past d3">THE</span><span class="w past d2">CITY</span><span class="w past d1">IS</span>
+        <span class="w now" style="--p:.58">MY&nbsp;CHURCH</span>
+        <span class="w next d1">IT</span><span class="w next d2">WRAPS</span><span class="w next d3">ME</span>
+      </div>
+      <div class="cin-waveband"><svg class="cin-wave" preserveAspectRatio="none" viewBox="0 0 1000 40"><path d=""/></svg></div>
+    </div>
+  </div>
+</div>
+
+<div id="film"></div>
+
+<div id="hud">
+  <h4>Frame time · last run</h4>
+  <div class="row"><span>sequence</span><b id="h-seq">—</b></div>
+  <div class="row"><span>avg</span><b id="h-avg">—</b></div>
+  <div class="row"><span>worst</span><b id="h-worst">—</b></div>
+  <div class="row"><span>dropped (&gt;16.7ms)</span><b id="h-drop">—</b></div>
+  <div class="row"><span>frames</span><b id="h-n">—</b></div>
+</div>
+
+<div id="ctl">
+  <button data-to="exp">Open</button>
+  <button data-to="home">Home</button>
+  <button data-to="music">Music</button>
+  <button data-to="singing">Sing</button>
+  <button data-to="cinema">Cinema</button>
+  <button data-to="notch">Close</button>
+  <span class="sep"></span>
+  <label><input type="checkbox" id="rm"> reduced motion</label>
+</div>
+<div class="hint">Cue Notch — open/close + view transitions. Watch the frame-time HUD (bottom-left).</div>
+
+<script>
+"use strict";
+const STATES={
+  notch:{w:184,h:34,r:'var(--r-notch)',view:'notch'},
+  exp:  {w:640,h:176,r:'var(--r-exp)', view:'exp'},
+  home: {w:1040,h:468,r:'var(--r-home)',view:'home'},
+  music:  {w:320, h:44, r:'22px', view:'music'},
+  singing:{w:560, h:44, r:'22px', view:'singing'},
+  glow:   {w:380, h:150,r:'24px', view:'glow'},
+  cinema: {w:1040,h:176,r:'20px', view:'cinema'},
+};
+const SPRING={open:coef(0.30,0.84),resize:coef(0.36,0.90)};
+function coef(response,damping){const o=2*Math.PI/response;return {k:o*o,c:2*damping*o};}
+// cubic-bezier(.45,0,.2,1) for close
+const bez=cubicBezier(.45,0,.2,1);
+
+const glass=document.getElementById('glass');
+const shadow=document.getElementById('shadow');
+const views={}; document.querySelectorAll('.view').forEach(v=>views[v.dataset.view]=v);
+let cur={w:184,h:34,vw:0,vh:0};
+let mode='idle', target=null, cf=null, tweenFrom=null, tweenStart=0, tweenDur=240, raf=null, last=0;
+let state='notch';
+const reduced=()=>document.getElementById('rm').checked||matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---- frame-time meter ----
+const ft={on:false,samples:[],worst:0,drop:0,seq:''};
+function ftStart(seq){ft.on=true;ft.samples=[];ft.worst=0;ft.drop=0;ft.seq=seq;}
+function ftTick(ms){if(!ft.on)return;ft.samples.push(ms);if(ms>ft.worst)ft.worst=ms;if(ms>16.7)ft.drop++;}
+function ftStop(){ft.on=false;const n=ft.samples.length;if(!n)return;
+  const avg=ft.samples.reduce((a,b)=>a+b,0)/n;
+  document.getElementById('h-seq').textContent=ft.seq;
+  document.getElementById('h-avg').textContent=avg.toFixed(2)+' ms';
+  const w=document.getElementById('h-worst');w.textContent=ft.worst.toFixed(2)+' ms';
+  w.className=ft.worst<16.7?'ok':'bad';
+  const d=document.getElementById('h-drop');d.textContent=ft.drop;d.className=ft.drop?'bad':'ok';
+  document.getElementById('h-n').textContent=n;
+}
+
+function applySize(){glass.style.width=cur.w+'px';glass.style.height=cur.h+'px';}
+
+function tick(now){
+  if(!last)last=now;
+  let dt=(now-last)/1000;last=now;
+  ftTick(dt*1000);
+  dt=Math.min(dt,1/30);
+  let done=false;
+  if(mode==='spring'){
+    const steps=Math.max(1,Math.ceil(dt/(1/120))),sdt=dt/steps;
+    for(let i=0;i<steps;i++){
+      const aw=-cf.k*(cur.w-target.w)-cf.c*cur.vw;cur.vw+=aw*sdt;cur.w+=cur.vw*sdt;
+      const ah=-cf.k*(cur.h-target.h)-cf.c*cur.vh;cur.vh+=ah*sdt;cur.h+=cur.vh*sdt;
+    }
+    if(Math.abs(cur.w-target.w)<.3&&Math.abs(cur.vw)<.5&&Math.abs(cur.h-target.h)<.3&&Math.abs(cur.vh)<.5){
+      cur.w=target.w;cur.h=target.h;cur.vw=cur.vh=0;done=true;
+    }
+  }else if(mode==='tween'){
+    if(!tweenStart)tweenStart=now;
+    const p=Math.min(1,(now-tweenStart)/tweenDur),e=bez(p);
+    cur.w=tweenFrom.w+(target.w-tweenFrom.w)*e;
+    cur.h=tweenFrom.h+(target.h-tweenFrom.h)*e;cur.vw=cur.vh=0;
+    if(p>=1)done=true;
+  }
+  applySize();
+  if(done){mode='idle';ftStop();raf=null;return;}
+  raf=requestAnimationFrame(tick);
+}
+function run(){if(!raf){last=0;raf=requestAnimationFrame(tick);}}
+
+// cross-fade content: fade current out, bring next in (delayed so panel is never empty)
+function swapView(to,enterDelay){
+  const prev=views[STATES[state].view],next=views[to];
+  if(prev&&prev!==next){prev.classList.remove('on');prev.classList.add('out');
+    setTimeout(()=>prev.classList.remove('out'),140);}
+  const showIn=()=>{next.classList.remove('out');next.classList.add('on');
+    if(to!=='notch'){const t=next.querySelector('.tock');if(t&&!reduced()){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');}}};
+  if(reduced()||!enterDelay)showIn();else setTimeout(showIn,enterDelay);
+}
+
+function go(to,how){
+  const S=STATES[to];
+  // shadow: set to target size ONCE (pre-blurred), then fade — never per-frame re-blur
+  shadow.style.width=(S.w+28)+'px';shadow.style.height=(S.h+28)+'px';
+  shadow.style.opacity = to==='notch'?'.4':'.62';
+  glass.style.borderRadius=S.r;
+
+  if(reduced()){cur={w:S.w,h:S.h,vw:0,vh:0};applySize();swapView(S.view,0);state=to;return;}
+
+  target={w:S.w,h:S.h};
+  if(how==='close'){mode='tween';tweenFrom={w:cur.w,h:cur.h};tweenStart=0;tweenDur=240;ftStart('close 240ms');}
+  else{mode='spring';cf=how==='resize'?SPRING.resize:SPRING.open;ftStart(how==='resize'?'resize spring':'open spring');}
+  // content choreography
+  if(to==='notch')swapView('notch',0);           // close: content already fading via its own timing
+  else swapView(S.view, how==='resize'?60:80);
+  state=to;run();
+}
+
+function gotoState(to){
+  const how = to==='notch' ? 'close' : (state==='notch' ? 'open' : 'resize');
+  go(to,how);
+}
+document.querySelectorAll('#ctl button').forEach(b=>b.onclick=()=>gotoState(b.dataset.to));
+// click the notch to open
+glass.addEventListener('click',()=>{if(state==='notch')gotoState('exp');});
+
+// ===== filmstrip (?filmstrip=open) : 6 static poses of the OPEN sequence =====
+function simOpen(T){ // integrate open spring to time T (s); return sizes + content opacity
+  let w=184,h=34,vw=0,vh=0;const tw=640,th=176,c=SPRING.open,sdt=1/240;
+  for(let t=0;t<T;t+=sdt){
+    const aw=-c.k*(w-tw)-c.c*vw;vw+=aw*sdt;w+=vw*sdt;
+    const ah=-c.k*(h-th)-c.c*vh;vh+=ah*sdt;h+=vh*sdt;
+  }
+  const ms=T*1000;
+  const op=Math.max(0,Math.min(1,(ms-80)/200));            // content enter (delay 80, dur 200)
+  return {w,h,op:easeOut(op),tock:ms>120};
+}
+function buildFilmstrip(){
+  document.body.classList.add('film');
+  const frames=[
+    {T:0.0, n:'notch — resting'},
+    {T:0.08,n:'glass springs open; shadow fading in'},
+    {T:0.16,n:'~70% open; content begins to fade in'},
+    {T:0.26,n:'content in; Tock pops'},
+    {T:0.42,n:'slight overshoot — "arriving"'},
+    {T:0.62,n:'settled · expanded'},
+  ];
+  const wrap=document.getElementById('film');const scale=0.30;
+  frames.forEach((f,i)=>{
+    const s=simOpen(f.T);
+    const cell=document.createElement('div');cell.className='fs';
+    cell.innerHTML=`<div class="stage">
+      <div class="msh" style="width:${(s.w+28)*scale}px;height:${(s.h+28)*scale}px;opacity:${f.T?0.5:0.3}"></div>
+      <div class="mini" style="width:${s.w*scale}px;height:${s.h*scale}px">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;gap:6px;padding:0 12px;opacity:${s.op}">
+          <div style="width:${(s.tock?16:0)}px;height:${(s.tock?16:0)}px;border-radius:46%;background:radial-gradient(70% 70% at 50% 35%,#9ff2da,#6fe3c4);flex:none"></div>
+          <div style="flex:1;display:${s.op>.05?'block':'none'}">
+            <div style="height:5px;width:55%;border-radius:4px;background:rgba(255,255,255,.22)"></div>
+            <div style="height:4px;width:38%;border-radius:4px;background:rgba(255,255,255,.1);margin-top:5px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">t=${Math.round(f.T*1000)}ms</div>
+    <div class="note">${f.n}</div>`;
+    wrap.appendChild(cell);
+  });
+}
+
+// ===== single static pose (?frame=0..5) for individual shots =====
+function pose(n){
+  const frames=[0.0,0.08,0.16,0.26,0.42,0.62];
+  const T=frames[Math.max(0,Math.min(5,n))];
+  const s=simOpen(T);
+  cur={w:s.w,h:s.h,vw:0,vh:0};applySize();
+  shadow.style.width=(s.w+28)+'px';shadow.style.height=(s.h+28)+'px';
+  shadow.style.opacity=T?'.6':'.4';
+  glass.style.borderRadius=T>0.3?'var(--r-exp)':'var(--r-notch)';
+  const nv=views.notch,ev=views.exp;
+  if(s.op>0.02){nv.classList.remove('on');ev.classList.add('on');ev.style.opacity=s.op;ev.style.transform='none';}
+  else{ev.classList.remove('on');nv.classList.add('on');}
+}
+
+// ---- boot ----
+const q=new URLSearchParams(location.search);
+fillDecor();
+if(q.has('pp'))document.querySelectorAll('.now').forEach(w=>w.style.setProperty('--p',q.get('pp')));
+if(q.get('filmstrip')==='open') buildFilmstrip();
+else if(q.has('frame')) pose(parseInt(q.get('frame'),10)||0);
+else if(q.has('state')){ // static settled pose of a real view, for review shots
+  const to=q.get('state'),S=STATES[to]||STATES.exp;
+  cur={w:S.w,h:S.h,vw:0,vh:0};applySize();glass.style.borderRadius=S.r;
+  shadow.style.width=(S.w+28)+'px';shadow.style.height=(S.h+28)+'px';shadow.style.opacity='.62';
+  Object.values(views).forEach(v=>v.classList.remove('on'));
+  views[S.view].classList.add('on');views[S.view].style.transform='none';state=to;
+}
+// else: interactive, starts closed.
+
+// decorative fills (equalizer bars + cinema waveform) — deterministic, so static shots are stable
+function fillDecor(){
+  const pat=[6,11,4,14,8,16,5,12,9,15,7,13,10,6,12,8,14,5,11,9,16,7,13,10];
+  document.querySelectorAll('.eq').forEach(eq=>{
+    const big=eq.classList.contains('big'),n=big?24:14,max=big?40:18;
+    for(let i=0;i<n;i++){const b=document.createElement('i');b.style.height=Math.round(pat[i%pat.length]/16*max)+'px';eq.appendChild(b);}
+  });
+  const path=document.querySelector('.cin-wave path');
+  if(path){let d='M0 20';for(let x=0;x<=1000;x+=8){
+    const a=Math.sin(x*0.06)*7+Math.sin(x*0.013)*10+Math.sin(x*0.19)*3;
+    d+=' L'+x+' '+(20+a).toFixed(1);}path.setAttribute('d',d);}
+}
+
+// helpers
+function easeOut(t){return 1-Math.pow(1-t,3);}
+function cubicBezier(x1,y1,x2,y2){
+  function cx(t){return((( 1-3*x2+3*x1)*t+(3*x2-6*x1))*t+3*x1)*t;}
+  function cy(t){return((( 1-3*y2+3*y1)*t+(3*y2-6*y1))*t+3*y1)*t;}
+  function dcx(t){return(3*(1-3*x2+3*x1)*t+2*(3*x2-6*x1))*t+3*x1;}
+  return function(x){let t=x;for(let i=0;i<6;i++){const e=cx(t)-x,d=dcx(t);if(Math.abs(e)<1e-4||d===0)break;t-=e/d;}return cy(Math.max(0,Math.min(1,t)));};
+}
+</script>
+</body>
+</html>
