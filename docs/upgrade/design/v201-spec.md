@@ -18,6 +18,7 @@ Rules: baked colours (no backdrop-filter or blur), motion is transform and opaci
 - Remove the coral "Add quick tab" button.
 - Show the search field and one line under it: "Ad blocking is on".
 - Add " · {n} trackers stopped in the last 7 days" only when a real number is readable. Hide it if not; never estimate. (strings-rc1: "Trackers stopped, last 7 days: {n}" is the product wording, use that exact phrase.)
+- **Amendment (empty profile):** not intended to leave no way to add one. Show the existing "+ Add" tile (the same one used when tabs exist: glyph "+", label "Add", `aria-label` "Add quick tab") as the only item in the quick-tab row, quiet style: `--aki-surface`, no coral, no fill. In `quiet.js` the condition `list.length && addable` becomes `addable`. Clicking it opens the existing "New quick tab address" field. No new strings.
 - Keep the 2 px Dawn line. Files: `src/aki/newtab/themes/quiet.html`, `quiet.js`.
 
 ## 4. Private window
