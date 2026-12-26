@@ -103,12 +103,12 @@ class AkiPrivateController {
     const banner = document.createElement("div");
     banner.id = "aki-private-banner";
     banner.setAttribute("role", "region");
-    banner.setAttribute("aria-label", "Private tabs");
+    banner.setAttribute("aria-label", "Private window");
     const title = document.createElement("b");
-    title.textContent = "Private tabs";
+    title.textContent = "Private window";
     const body = document.createElement("p");
     body.textContent =
-      "Private tabs are forgotten when you close them. Sites and your network can still see you.";
+      "Aki does not save history, cookies or form entries from private windows. Downloads and bookmarks you make are kept. Your network and the sites you visit can still see what you do.";
     const close = document.createElement("button");
     close.type = "button";
     close.setAttribute("aria-label", "Close");
