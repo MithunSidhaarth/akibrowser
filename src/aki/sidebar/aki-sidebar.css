@@ -71,13 +71,13 @@
     }
   }
 
-  /* Space switcher (spaces hand-off, "Distinctive"): equal columns at every
-   * sidebar width, each a centred icon with a 6px dot in the space colour at
-   * its top right, and one highlight that glides to the active space. The
-   * space name is never drawn inline — it clipped to "J.. Wo Ho" (Job, Work,
-   * Home) at narrow widths — so it lives in the button's tooltiptext
-   * (ZenSpaceIcons.mjs) instead. ZenSpaceIcons.mjs also sets
-   * --aki-space-index/--aki-space-count. */
+  /* Space switcher (v2.0.1 spec section 2): equal columns at every sidebar
+   * width, each a leading 6px dot in the space colour followed by the space
+   * name (ellipsis when it does not fit), and one highlight that glides to the
+   * active space. The name is now drawn inline (it was icon-only, name in the
+   * tooltip). ZenSpaceIcons.mjs sets --aki-space-index/--aki-space-count and
+   * --aki-space-color, and creates the .aki-space-name label.
+   * Written; needs a build to verify (XUL toolbarbutton anonymous content). */
   :root[zen-sidebar-expanded="true"] #zen-workspaces-button {
     display: grid !important;
     grid-auto-flow: column;
@@ -94,7 +94,12 @@
       inset-inline-start: 0;
       width: calc(100% / max(var(--aki-space-count, 3), 1));
       border-radius: var(--aki-r-md, 8px);
-      background: var(--aki-surface-2, color-mix(in srgb, currentColor 9%, transparent));
+      /* Surface base tinted with the active space colour at 7% (light). The
+       * spec's contrast fall-back (7% -> 3% -> 0% if --aki-text-faint drops
+       * below 4.5:1 on the result) can't be measured in CSS.
+       * ponytail: no CSS contrast check; ZenSpaceIcons.mjs should set an
+       * --aki-space-tint (0.07/0.03/0) from a real contrast test when built. */
+      background: color-mix(in srgb, var(--aki-space-color, transparent) 7%, var(--aki-surface, color-mix(in srgb, currentColor 9%, transparent)));
       transform: translateX(calc(var(--aki-space-index, 0) * 100%));
       transition: transform 360ms cubic-bezier(.16, 1, .3, 1); /* --aki-dur-slow, --aki-ease-out */
       pointer-events: none;
@@ -108,15 +113,18 @@
       position: relative;
       z-index: 1;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
+      gap: 8px; /* --aki-s-3 */
       min-width: 0 !important;
       max-width: none !important;
       width: auto !important;
-      min-height: 48px;
+      min-height: 36px;
+      height: 36px;
       margin: 0 !important;
-      padding: 4px !important; /* --aki-s-2; icon centred, no name row */
+      /* Leading room for the 6px dot (8px inset + 6px dot) before the name. */
+      padding: 0 8px 0 22px !important;
       background: transparent !important;
       filter: none;
       opacity: 0.75;
@@ -126,20 +134,34 @@
       opacity: 1;
     }
 
+    /* No icon in the named switcher: dot + name only. */
     & .zen-workspace-icon {
-      position: relative !important;
-      flex-shrink: 0;
-      width: 16px;
-      height: 16px;
+      display: none !important;
     }
 
-    /* The dot carries the space colour at the centred icon's top-right; the
-       name is in the tooltip, never drawn inline. */
+    /* The space name, drawn inline with an ellipsis. */
+    & .aki-space-name {
+      display: block;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 12px;
+      color: var(--aki-text-muted, inherit);
+    }
+
+    & toolbarbutton[active="true"] .aki-space-name {
+      color: var(--aki-text, inherit);
+      font-weight: 500;
+    }
+
+    /* The 6px space-colour dot, vertically centred at the row's leading edge. */
     & toolbarbutton::after {
       content: "";
       position: absolute;
-      top: calc(50% - 9px); /* top-right of a vertically centred 16px icon */
-      inset-inline-start: calc(50% + 5px);
+      top: calc(50% - 3px);
+      inset-inline-start: 8px;
       width: 6px;
       height: 6px;
       border-radius: 50%;
@@ -147,6 +169,11 @@
       pointer-events: none;
     }
 
+  }
+
+  /* Space light, dark mode: a slightly lower space-colour mix (6%). */
+  :root[zen-sidebar-expanded="true"][zen-should-be-dark-mode="true"] #zen-workspaces-button::before {
+    background: color-mix(in srgb, var(--aki-space-color, transparent) 6%, var(--aki-surface, color-mix(in srgb, currentColor 9%, transparent)));
   }
 
   @media (prefers-reduced-motion: reduce) {
