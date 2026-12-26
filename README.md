@@ -8,34 +8,90 @@
   <img alt="Aki Browser. A calm, private browser." src="branding-src/4-aki-banner.png" width="100%">
 </p>
 
+<h1 align="center">Aki Browser</h1>
+
 <p align="center">
+  <b>The browser that gets out of your way.</b><br>
+  Quiet tabs. No trackers following you. A start page you'll actually want to open.
+</p>
+
+<p align="center">
+  <a href="https://github.com/MithunSidhaarth/akibrowser/releases"><b>Download</b></a> &nbsp;·&nbsp;
   <a href="https://akibrowser.tech"><b>akibrowser.tech</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/MithunSidhaarth/akibrowser/releases/tag/v1.0.0-preview.1"><b>Download for Windows</b></a>
+  <a href="docs/aki-features.md"><b>Every feature</b></a> &nbsp;·&nbsp;
+  <a href="#build-and-run"><b>Build it</b></a>
 </p>
 
 <p align="center">
-  <sub>Open source (MPL 2.0) &nbsp;·&nbsp; Built on Gecko &nbsp;·&nbsp; Windows today &nbsp;·&nbsp; Preview</sub>
+  <img alt="License: MPL 2.0" src="https://img.shields.io/badge/license-MPL%202.0-8d7bff?style=flat-square">
+  <img alt="Engine: Gecko" src="https://img.shields.io/badge/engine-Gecko-ff7eb0?style=flat-square">
+  <img alt="Platforms: Windows and Android" src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20Android-59d0ff?style=flat-square">
+  <img alt="Status: preview" src="https://img.shields.io/badge/status-preview-ff9e7a?style=flat-square">
 </p>
 
-# Aki Browser
+---
 
-**A calm, private browser.** Aki rests the tabs you aren't using, blocks what follows you around, and opens to a start page you'll actually like.
+## Why Aki
 
-Free and open source. Built on Gecko, the Firefox engine. Windows today.
+*Aki* (暁) means **dawn**. The idea is a browser that feels like the first quiet hour of the day: nothing shouting at you, nothing slowing you down.
+
+- **It rests what you're not using.** Idle tabs go to sleep to free memory, and a small note tells you how much came back.
+- **It blocks what follows you around.** uBlock Origin ships built in with a large filter set. Total Cookie Protection is on by default, along with Gecko's cryptominer, fingerprinter and social-tracker blocking.
+- **It opens somewhere nice.** A fast, switchable start page with its own search box, quick tabs and spaces.
+- **It tells you what it does.** One Aki panel lists the features, each with an on/off switch or a button that actually does something.
+- **It's open.** MPL 2.0, built on Gecko, no account needed.
+
+> **Honest status:** Aki 2.0 is a **preview**. Features are written and tested in CI, and the ones marked Verified below were checked on a real build. Expect rough edges. The status tables below say exactly what is verified and what isn't.
+
+## What you get
+
+Status of each is in the [Status](#status) table: some are verified on a real build, others are built and awaiting that check.
+
+| | |
+| --- | --- |
+| **Sleep Saver** | Rests idle tabs, shows "N tabs resting" and lets you undo it. |
+| **Built-in ad and tracker blocking** | uBlock Origin bundled and on by default, plus Total Cookie Protection and Gecko's cryptominer/fingerprinter/social-tracker blocking. Blocks the ad-network requests we tested. See [what is not verified](#status). |
+| **Spaces and vertical tabs** | Job, Work and Home spaces out of the box, with a clean sidebar that stays readable in dark and light. |
+| **Start page themes** | Switch the look from Settings. Real data: quick tabs, spaces, recent sites. |
+| **Aki panel** | One place for the privacy switches and quick actions: media hub, shelf, space snapshots, volume boost. |
+| **Privacy by default** | Clean links (tracking parameters stripped), cookie-banner hiding, expiring permissions, safe downloads, password health. |
+| **Chrome extensions** | Compatibility tooling (manifest check and CRX convert). |
+| **Aki AI (optional, off by default)** | Ask about a page, summaries, tidy tabs. Nothing is sent anywhere until you turn it on and use it. |
+| **Aki for Android** | The same calm browser on GeckoView, with uBlock Origin. |
 
 ## Download
 
-Get the Windows installer from the [latest release](https://github.com/MithunSidhaarth/akibrowser/releases/tag/v1.0.0-preview.1), or visit [akibrowser.tech](https://akibrowser.tech). This is a preview, so expect rough edges.
+Windows installer and Android APKs are on the [Releases page](https://github.com/MithunSidhaarth/akibrowser/releases).
 
-## What it does
+- **Windows:** the branded **Aki setup** (a small Dawn-themed installer).
+- **Android:** the **arm64** APK for any modern phone.
 
-- **Calm:** unused background tabs are rested to free memory, with a note showing how much.
-- **Private:** strict tracker blocking is on by default.
-- **A start page you'll like:** nine switchable themes, chosen in Settings.
-- **Vertical tabs and workspaces, and split view,** inherited from the Zen base.
-- **Extensions:** Chrome extension compatibility tooling and an "Add from Chrome Web Store" flow.
+Builds are previews and may not be code-signed yet, so Windows SmartScreen can warn. See [Code signing policy](#code-signing-policy).
 
-Several of these are written and build in CI but have not been click-through verified in a running build yet. The [Roadmap](#roadmap) shows exactly which.
+## Status
+
+Three levels, stated plainly:
+
+- **Verified:** checked running in a real build.
+- **Built:** written, in CI, compiles and packages, but not yet confirmed running.
+- **Planned:** designed, not built.
+
+| Area | Status |
+| --- | --- |
+| Rebrand, build identity, dead update URL (no auto-update from Zen infra) | Verified |
+| Windows installer builds on CI (release, en-US, about 100 MB) | Verified |
+| Android APK builds on CI (version 2.0.0) | Verified (not yet run on a device) |
+| Readable sidebar in OS dark and light | Verified on test builds |
+| uBlock Origin active, 400k+ network filters, blocks ad-network requests | Verified on test builds |
+| YouTube video ads | **Not verified** |
+| Start page search box | Fixed, needs the final build to confirm |
+| Sleep Saver actually resting tabs | Built, needs the final build to confirm |
+| Aki panel, space switcher, window controls | Built |
+| Aki AI | Built, off by default |
+| Rewind, Page Watch, Capture studio, Ghost spaces, a speed "Booster" | **Not implemented** |
+| User-set RAM/CPU cap, voice agent | Planned |
+
+The full feature list with file maps is in [docs/aki-features.md](docs/aki-features.md).
 
 ## Open source
 
@@ -43,9 +99,10 @@ Aki is licensed under the [Mozilla Public License 2.0](./LICENSE). It is based o
 
 ## Contents
 
-- [Vision](#vision)
-- [Roadmap](#roadmap)
-- [The Aki assistant (concept)](#the-aki-assistant-concept)
+- [Why Aki](#why-aki)
+- [What you get](#what-you-get)
+- [Download](#download)
+- [Status](#status)
 - [Architecture](#architecture)
 - [Build and run](#build-and-run)
 - [Project structure](#project-structure)
@@ -54,73 +111,13 @@ Aki is licensed under the [Mozilla Public License 2.0](./LICENSE). It is based o
 - [Code signing policy](#code-signing-policy)
 - [Credits and license](#credits-and-license)
 
-## Vision
-
-Most browsers treat memory use, ads and automation as add-ons. AkiBrowser aims to build three things in from the start:
-
-1. **Less clutter:** strong built-in tracker/ad blocking on by default (cosmetic ad-hiding is Planned).
-2. **Less bloat:** automatic tab unloading today; a user-set RAM/CPU limiter is Planned.
-3. **An assistant you control (Planned):** an optional AI agent that can act on pages, with you approving what it does.
-
-The project starts from Zen Browser because Zen already provides a polished Firefox-based browser and a working build system, so the work can go into the features above instead of the basics.
-
-The name comes from *aki* (暁), "dawn". The mark is a single-story lowercase "a"
-in a sunrise gradient; see [docs/brand.md](docs/brand.md). The browser ships
-with this identity, though it is still early software.
-
-## Roadmap
-..
-Status is stated honestly, with three levels:
-- **Done** — in the repository and working (or, for plumbing, verified by tests/CI).
-- **Built\*** — written and in the repository, and it compiles/packages in a
-  successful build, **but has not been verified running in the browser yet**.
-- **Working** — inherited from the Zen base and known to work.
-- **Planned** — designed or intended, not built.
-
-| Item | Status |
-| --- | --- |
-| Standalone repository, single clean history, MPL 2.0 license kept | Done |
-| Rebrand user-visible text, docs and CI to AkiBrowser | Done |
-| Rename build identity: binary `aki`, app id `aki`, profile `~/.aki`, vendor, Flatpak id | Done |
-| Update URLs point away from Zen (`.invalid` host + release links) | Done |
-| Aki "a" mark and wordmark (icons and logo) | Done |
-| Rename internal code names (`src/zen`, `zen.*` prefs, `Zen*` classes) | Not planned (kept for upstream merges) |
-| Windows installer builds on CI under the Aki name (release, en-US, ~108 MB) | Done |
-| Verified Windows/Linux builds run correctly under the Aki name (click-through QA) | Planned |
-| Vertical tabs + workspaces (from Zen base) | Working |
-| Split-screen browsing (from Zen base) | Working |
-| Privacy: strict built-in tracker blocking (ETP strict + Total Cookie Protection, defaults on) | Built\* |
-| Privacy: cosmetic ad element-hiding (uBlock/Brave style) | Planned |
-| Performance: auto-unload background tabs (defaults on) | Built\* |
-| Performance: "Sleep Saver" — resting-tab states + "N tabs resting · ~X freed" note | Built\* |
-| Start page: 9 switchable themes + Settings → Appearance picker | Built\* |
-| Design distinction: dawn time-of-day accent, floating canvas, tinted space pills, spring motion | Built\* |
-| Mac-style traffic-light window controls | Built\* |
-| Chrome extensions: compatibility tooling + "Add from Chrome Web Store" flow | Built\* |
-| Performance: user-set hard RAM/CPU cap + dashboard | Planned |
-| Optional AI research/automation agent | Planned |
-
-**\* Built** items are the key caveat: they are real code in this repo and a
-successful CI build (run `47339049412`) compiled and packaged all of them, but
-they still need a human to run the installer and confirm they behave as intended.
-See [docs/build-verification.md](docs/build-verification.md) for the exact
-confirmed-vs-needs-testing list.
-
-## The Aki assistant (concept)
-
-This is a design idea, not a feature. None of it is implemented.
-
-- **Voice:** you speak a request and Aki acts on it.
-- **Page actions:** Aki could read the current page and perform steps such as filling a form or navigating, using the browser's own APIs.
-- **Approvals:** Aki would ask before anything with side effects (sending, buying, submitting, deleting). You stay in control, and read-only help would not need approval.
-- **Privacy:** details such as what runs locally and what leaves the device are undecided and will be written down before any build ships.
-
 ## Architecture
 
 - **Engine:** Gecko, the Firefox engine, downloaded and built by [Surfer](https://github.com/zen-browser/surfer), the tool Zen uses to manage a Firefox fork.
 - **This repository does not contain Firefox itself.** It holds the patches, branding, preferences, locale files and scripts that Surfer applies on top of a downloaded Firefox source tree.
-- **Changes versus upstream Zen, so far:** all user-visible branding (window and About names, locale strings, installer and desktop entry), the build identity (binary name, app id, profile folder, vendor, distribution id, Flatpak id), update and release-notes URLs (pointed at a non-resolving `.invalid` host and this repo), the Aki "a" mark and wordmark (icons and logo), and CI (renamed, with Zen's scheduled jobs paused and its publish jobs repo-gated off). Internal code names (`src/zen`, `zen.*` preferences, `Zen*` JavaScript classes) are deliberately kept so fixes from upstream Zen still merge cleanly.
-- **New Aki features in the repository** (all **Built\***, i.e. they compile and package but are not yet click-through verified — see the Roadmap and [docs/aki-features.md](docs/aki-features.md)): strict privacy defaults and tab auto-unload; a 9-theme start page with a Settings picker; the "Sleep Saver" resting-tab experience; design-distinction touches (dawn time-of-day accent, floating content canvas, tinted space pills, one spring-motion curve); Mac-style window controls; and Chrome-extension compatibility tooling plus an "Add from Chrome Web Store" install flow ([docs/chrome-extensions.md](docs/chrome-extensions.md)). Beyond these, the browser's behaviour is still upstream Zen.
+- **Android** lives in [`android/`](android/README.md): a GeckoView app with its own build.
+- **Changes versus upstream Zen:** all user-visible branding, the build identity (binary `aki`, profile folder `aki`, vendor Aki), update URLs pointed at a non-resolving `.invalid` host, the Aki "a" mark and wordmark, privacy defaults (Total Cookie Protection), bundled uBlock Origin, the start page, Sleep Saver, the Aki panel and the v2 privacy and media tools. Internal code names (`src/zen`, `zen.*` preferences, `Zen*` classes) are kept on purpose, so fixes from upstream Zen still merge cleanly.
+- **Brand:** the mark is a single-story lowercase "a" in a sunrise gradient. See [docs/brand.md](docs/brand.md).
 
 ## Build and run
 
@@ -130,7 +127,7 @@ flow has not been re-verified under the Aki name, so check the
 further along: the **Windows installer builds successfully on CI** (the "Windows
 installer (manual build)" GitHub Actions workflow; see
 [docs/build-windows.md](docs/build-windows.md)), producing a release, en-US,
-~108 MB installer.
+~100 MB installer.
 
 **Requirements:** Git, Node.js and npm (see `.nvmrc`), Python 3 (see `.python-version`), and a Rust toolchain (see `rust-toolchain.toml`). A Firefox build needs a lot of disk space (tens of GB) and time.
 
@@ -178,21 +175,20 @@ Issues and pull requests: <https://github.com/MithunSidhaarth/akibrowser>
 
 ## FAQ
 
-**Is AkiBrowser usable today?**
-Not as a finished product yet. It is a rebrand of Zen Browser with a growing set
-of Aki-specific features in the repo (see the Roadmap). A Windows installer
-builds on CI under the Aki name, but the Aki features have not yet been
-click-through tested in a running build, so treat it as pre-release.
+**Is Aki usable today?**
+It is a preview. The Windows installer and the Android app build on CI and we check them on real builds, but treat it as early software and keep your main browser around.
 
-**Does it block ads or limit RAM now?**
-Partly. AkiBrowser turns on Gecko's strict built-in tracking protection by
-default, which blocks trackers, tracking ads, cryptominers and fingerprinters,
-and it auto-unloads background tabs under memory pressure. Full cosmetic ad
-blocking (hiding ad elements, like uBlock) and a user-set hard RAM/CPU cap are
-still Planned — see [docs/product-roadmap.md](docs/product-roadmap.md).
+**Does it block ads?**
+It blocks ads and trackers by default, using uBlock Origin, with Total Cookie Protection as a second layer. We verified it blocks the ad-network requests we tested. We have **not** verified YouTube video ads, so we don't claim they're gone.
+
+**Does it limit RAM?**
+It rests idle tabs under memory pressure. A user-set hard RAM/CPU cap is Planned.
+
+**Does it send my data anywhere?**
+Aki talks to the sites you visit and to services a browser needs, such as safe-browsing lists and extension updates. Optional features such as Aki AI only send something when you turn them on and use them. The default search engine is the one in your Settings.
 
 **Which platforms?**
-Windows and Linux are the targets. macOS is not a goal at the moment.
+Windows and Android. Linux builds are a target. macOS is not a goal at the moment.
 
 **Why base it on Zen instead of starting from scratch?**
 Building a browser engine is not realistic for a small project. Zen already solves the Firefox integration and build pipeline.

@@ -25,6 +25,10 @@
         content/browser/aki/AkiCommandBar.mjs                                   (../../aki/urlbar/AkiCommandBar.mjs)
         content/browser/aki/aki-commandbar.css                                  (../../aki/urlbar/aki-commandbar.css)
         content/browser/aki/aki-polish.css                                      (../../aki/design/aki-polish.css)
+# Aki panel (src/aki/panel): the features-&-controls popup + its entry mark.
+        content/browser/aki/aki-panel-toggles.mjs                               (../../aki/panel/aki-panel-toggles.mjs)
+        content/browser/aki/AkiPanel.mjs                                        (../../aki/panel/AkiPanel.mjs)
+        content/browser/aki/aki-panel.css                                       (../../aki/panel/aki-panel.css)
         content/browser/aki/AkiLaunch.mjs                                       (../../aki/launch/AkiLaunch.mjs)
         content/browser/aki/aki-launch-motion.mjs                               (../../aki/launch/aki-launch-motion.mjs)
         content/browser/aki/aki-launch-player.mjs                               (../../aki/launch/aki-launch-player.mjs)

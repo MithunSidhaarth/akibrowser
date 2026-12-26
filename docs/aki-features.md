@@ -393,8 +393,15 @@ checking `Services.wm`).
 
 ## 12. Aki v2 — *Written (unverified in build)*
 
-Picked by the user on 2026-12-11 from the v2 ideas page: all 25 items plus
-five "standout" ones. Window code in `src/aki/v2/` (entry `AkiV2.mjs`, loaded
+Picked by the user on 2026-12-11 from the v2 ideas page (all 25 items plus
+five "standout" ones), then cut back for RC1 on 2026-12-20. **The table below
+is only what ships.** The cut items — Rewind, Locked spaces, Ghost spaces, Page
+Watch, Capture studio, Compare tabs, Side apps, Beam, the Universal-undo tab/
+move/space parts, the Aki cursor, UI sounds, and the extra Look variants — are
+**not implemented** (no code, no pref); see CLAUDE.md §4 and
+`docs/upgrade/plan.md` §1. There is no speed "Booster": the only booster is the
+per-tab **volume** booster (S1). Everything in the table is written but
+**needs a build to verify**. Window code in `src/aki/v2/` (entry `AkiV2.mjs`, loaded
 from `ZenPreloadedScripts.js`), page side in
 `src/zen/aki-v2/actors/AkiPage{Child,Parent}.sys.mjs` (registered in
 `ZenActorsManager.sys.mjs`), profile stores in

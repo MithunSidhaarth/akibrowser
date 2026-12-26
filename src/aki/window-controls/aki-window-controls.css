@@ -65,8 +65,13 @@
     align-items: center;
     /* Dark glass rather than the chrome colour: the chrome tint can be light
        (dawn splash) while the page under the corner is dark, which made the
-       notch a pale block (2026-12-06). Glass reads on light and dark pages. */
-    background: rgba(18, 16, 22, 0.55);
+       notch a pale block (2026-12-06). Glass reads on light and dark pages.
+       Opacity 0.88 (was 0.55): at 0.55 the glass washed out to mid-grey over a
+       light page, so the rest dots sat at ~1.2:1 and read as dim blobs
+       (measured on the 220ecb4 build). At 0.88 the notch stays near-black in
+       both schemes and the (unchanged, Designer-approved) dots clear 3:1 —
+       measured light 1.18:1 -> 3.63:1, dark unchanged at ~5:1. */
+    background: rgba(18, 16, 22, 0.88);
     backdrop-filter: blur(12px) saturate(140%);
     border-end-start-radius: 12px;
   }
@@ -106,8 +111,10 @@
 
   :root[aki-window-controls="mac"] .titlebar-button {
     appearance: none !important;
-    width: 20px;
-    min-width: 20px;
+    /* 24px+ hit target (dot stays 12px, centred): a 12px dot is fine to see but
+       a tight target to click; 24x28 clears the accessibility floor. */
+    width: 24px;
+    min-width: 24px;
     height: 28px;
     padding: 0 !important;
     margin: 0 !important;

@@ -10,12 +10,14 @@ ac_add_options --with-app-basename=Aki
 ac_add_options --with-l10n-base="${topsrcdir}/browser/locales"
 
 export MOZ_APP_BASENAME=Aki
-# Vendor is "Aki", not "Mozilla" (MOZILLA_OFFICIAL=1 would otherwise default it to
-# Mozilla). It is set as the configure DEFAULT in src/toolkit/moz-configure.patch
-# (MOZ_APP_VENDOR default="Aki"). Do NOT also export it here: mozbuild accepts this
-# value only from the "implied" configure default and aborts configure if mozconfig
-# sets it too ("MOZ_APP_VENDOR=Aki can not be set by mozconfig"). Sets application.ini's
-# Vendor field, shown in About / --version and used for the Windows registry vendor key.
+# Vendor is "Aki", not "Mozilla". The real source is browser/moz.configure, which
+# does imply_option("MOZ_APP_VENDOR", "Mozilla"); src/browser/moz.configure.patch
+# changes that implied value to "Aki". (An implied value wins over the project_flag
+# default="Aki" in src/toolkit/moz-configure.patch — which is why Profile=aki took
+# from its default but Vendor stayed Mozilla until this patch. See build 551b22e.)
+# Do NOT export MOZ_APP_VENDOR here: a mozconfig value conflicts with the implied
+# one and aborts configure ("MOZ_APP_VENDOR=... can not be set by mozconfig"). Sets
+# application.ini's Vendor field, shown in About / --version and the Windows registry.
 # Profile path is UNCHANGED by this: application.ini's Profile=aki (MOZ_APP_PROFILE)
 # governs the profile location (%APPDATA%\aki), so vendor is not in the path. v1.2
 # already shipped Vendor=Mozilla + Profile=aki and stored the profile at %APPDATA%\aki

@@ -199,6 +199,41 @@
   list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e9e3f4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8L8 11.1 4.6 12.9l.7-3.8L2.5 6.5l3.8-.5z'/%3E%3C/svg%3E") !important;
 }
 
+/* ---- Tab-row favicon fallback (New Tab / faviconless / broken) ----------
+   A tab row with no favicon must never show a grey square (sidebar-spec §4).
+   Two faviconless paths, both verified in the runner:
+     1. about:newtab — icon src=chrome://branding/content/icon32.png (or the
+        private favicon); Zen's zen-icons/icons.css repaints it new-tab-image.svg,
+        a hollow square.
+     2. the real + / Ctrl+T opens chrome://.../aki-newtab.html, whose favicon is
+        suppressed (src=null), so Zen paints blank.svg on a grey box.
+   Spec fallback: a line GLOBE for a new/blank or faviconless row, a line DOC for
+   a broken favicon (:-moz-broken) — in --aki-text-faint (6b6670 on paper AA,
+   958fa2 on dark), matching features/sidebar.html (i-globe/i-doc, stroke-width
+   1.5). Our specificity beats icons.css so !important wins. The src=null case is
+   guarded :not([busy]):not([pending]) so a loading site (briefly src=null) keeps
+   its own favicon and never flashes the fallback. Stroke is dark on paper, light
+   when the chrome is dark — covered for every scheme (paper default, themed-dark,
+   AND native-graphite-in-OS-dark, this last one in the @media block below).
+   Needs a build to verify. */
+:root[aki-line-icons] .tabbrowser-tab .tab-icon-image:is([src="chrome://branding/content/icon32.png"], [src="chrome://browser/skin/privatebrowsing/favicon.svg"]),
+:root[aki-line-icons] .tabbrowser-tab:not([busy]):not([pending]) .tab-icon-image:not([src]) {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6670' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M4 12h16M12 4c2.5 2.5 2.5 13 0 16M12 4c-2.5 2.5-2.5 13 0 16'/%3E%3C/svg%3E") !important;
+  background: none !important;
+  fill-opacity: 1 !important;
+}
+:root[aki-line-icons] .tabbrowser-tab:not([busy]):not([pending]) .tab-icon-image[src]:-moz-broken {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6670' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M9 12h6M9 16h6'/%3E%3C/svg%3E") !important;
+  background: none !important;
+}
+:root[aki-line-icons][zen-should-be-dark-mode="true"] .tabbrowser-tab .tab-icon-image:is([src="chrome://branding/content/icon32.png"], [src="chrome://browser/skin/privatebrowsing/favicon.svg"]),
+:root[aki-line-icons][zen-should-be-dark-mode="true"] .tabbrowser-tab:not([busy]):not([pending]) .tab-icon-image:not([src]) {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23958fa2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M4 12h16M12 4c2.5 2.5 2.5 13 0 16M12 4c-2.5 2.5-2.5 13 0 16'/%3E%3C/svg%3E") !important;
+}
+:root[aki-line-icons][zen-should-be-dark-mode="true"] .tabbrowser-tab:not([busy]):not([pending]) .tab-icon-image[src]:-moz-broken {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23958fa2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M9 12h6M9 16h6'/%3E%3C/svg%3E") !important;
+}
+
 /* ---- Native (paper/default) chrome in OS dark ---------------------------
    The default spaces carry no gradient theme, so Zen does NOT set
    zen-should-be-dark-mode; the chrome is native and follows the OS. In OS
@@ -246,6 +281,19 @@
   }
   :root[aki-line-icons]:not([zen-should-be-dark-mode]) :is(#new-tab-button, #tabs-newtab-button, #vertical-tabs-newtab-button) {
     list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e9e3f4' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E") !important;
+  }
+  /* Tab-row favicon fallback on the native graphite sidebar: light-faint stroke.
+     Covers BOTH the branding/private path AND the src=null path (the real
+     +/Ctrl+T aki-newtab, which is the common dark-mode new tab) — the src=null
+     case was missing here before, leaving a dark glyph ~1:1 on graphite. */
+  :root[aki-line-icons]:not([zen-should-be-dark-mode]) .tabbrowser-tab .tab-icon-image:is([src="chrome://branding/content/icon32.png"], [src="chrome://browser/skin/privatebrowsing/favicon.svg"]),
+  :root[aki-line-icons]:not([zen-should-be-dark-mode]) .tabbrowser-tab:not([busy]):not([pending]) .tab-icon-image:not([src]) {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23958fa2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M4 12h16M12 4c2.5 2.5 2.5 13 0 16M12 4c-2.5 2.5-2.5 13 0 16'/%3E%3C/svg%3E") !important;
+    background: none !important;
+  }
+  :root[aki-line-icons]:not([zen-should-be-dark-mode]) .tabbrowser-tab:not([busy]):not([pending]) .tab-icon-image[src]:-moz-broken {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23958fa2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M9 12h6M9 16h6'/%3E%3C/svg%3E") !important;
+    background: none !important;
   }
 }
 

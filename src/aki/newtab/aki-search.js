@@ -7,8 +7,10 @@
  * that looks like a URL is opened directly; anything else is a search. The
  * themes run inside the start-page iframe, so we navigate the top-level tab
  * (window.top). On a build the search goes through AkiData.search, which uses
- * the browser's default engine (C-32). The bare Google URL below is only the
- * static-preview fallback, where there is no browser and no engine to ask.
+ * the browser's default engine (C-32), which itself falls back to DuckDuckGo
+ * if no engine is available, so a search never fails silently. The bare
+ * DuckDuckGo URL below is only the static-preview fallback (no browser, no
+ * engine to ask) — kept privacy-first to match the build path.
  */
 function akiWireSearch(form, input) {
   if (!form || !input) return;
@@ -22,7 +24,7 @@ function akiWireSearch(form, input) {
     var looksUrl = /^https?:\/\//i.test(v) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v);
     var dest = looksUrl
       ? (/^https?:\/\//i.test(v) ? v : "https://" + v)
-      : "https://www.google.com/search?q=" + encodeURIComponent(v);
+      : "https://duckduckgo.com/?q=" + encodeURIComponent(v);
     // AkiData.open loads through the browser on a build (a privileged start
     // page can't always navigate itself) and falls back to location here.
     if (window.AkiData) {

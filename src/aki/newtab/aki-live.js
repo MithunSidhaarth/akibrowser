@@ -295,7 +295,9 @@
     if (q) { quick.open(q.i); return; }
     const u = normalizeUrl(v);
     if (u && !/\s/.test(v)) { d.open(u); return; }
-    if (!d.search(v)) d.open("https://www.google.com/search?q=" + encodeURIComponent(v));
+    // d.search() always navigates (engine, else DuckDuckGo) and returns truthy,
+    // so this is a belt-and-braces fallback; keep it privacy-first too.
+    if (!d.search(v)) d.open("https://duckduckgo.com/?q=" + encodeURIComponent(v));
   }
   function matches(text) {
     const v = String(text || "").trim().toLowerCase();

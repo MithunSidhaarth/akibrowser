@@ -160,6 +160,21 @@
     }
   }
 
+  // True when this start page is in a private window. Used to keep normal-profile
+  // history (Places frecency, via readTiles) off a private window's start page,
+  // where anyone at the screen would otherwise see the user's top sites.
+  function isPrivateWindow() {
+    try {
+      const { PrivateBrowsingUtils } = ChromeUtils.importESModule(
+        "resource://gre/modules/PrivateBrowsingUtils.sys.mjs"
+      );
+      return PrivateBrowsingUtils.isContentWindowPrivate(window);
+    } catch (e) {
+      console.error("aki-newtab: private check", e);
+      return true; // fail safe: never surface history when privacy is uncertain
+    }
+  }
+
   function navigate(url, postData) {
     const browser = hostBrowser();
     const win = (browser && browser.ownerGlobal) || mostRecentWindow();
@@ -237,19 +252,37 @@
     },
     async search(q) {
       q = String(q || "").trim();
-      if (!q) return;
-      // Use the browser's default search engine, whatever the user chose — a
+      if (!q) return true;
+      // Use the browser's default engine, whatever the user chose — a
       // privacy-first browser must not quietly send every start-page query to
-      // Google (C-32). getSubmission keeps the engine's normal params. The
-      // caller awaits nothing (it only checks that the returned promise is
-      // truthy), so this does its own navigation.
+      // Google (C-32). getSubmission keeps the engine's normal params.
+      //
+      // The callers (aki-search.js, aki-live.js) only check that the returned
+      // promise is truthy and then stop, so this MUST do its own navigation and
+      // must never leave the user with nothing. If the default engine — or the
+      // whole search service (seen unregistered on some builds:
+      // @mozilla.org/browser/search-service;1 absent) — is missing, fall back
+      // to DuckDuckGo (privacy-first, no region config needed) so search never
+      // fails silently. Always navigates and returns true.
+      let url = null;
+      let postData = null;
       try {
-        const engine = await Services.search.getDefault();
-        const sub = engine && engine.getSubmission(q);
-        if (sub) navigate(sub.uri.spec, sub.postData);
+        if (Services.search) {
+          const engine = await Services.search.getDefault();
+          const sub = engine && engine.getSubmission(q);
+          if (sub) {
+            url = sub.uri.spec;
+            postData = sub.postData;
+          }
+        }
       } catch (e) {
         console.error("aki-newtab: default search engine", e);
       }
+      if (!url) {
+        url = "https://duckduckgo.com/?q=" + encodeURIComponent(q);
+      }
+      navigate(url, postData);
+      return true;
     },
   };
 
@@ -337,7 +370,12 @@
   }
 
   function build() {
-    const win = Services.wm.getMostRecentWindow("navigator:browser");
+    // Use the window that actually HOSTS this start page, not merely the
+    // frontmost one — otherwise a private window's start page could read the
+    // normal window's tabs/spaces/continue (their titles and hosts) whenever a
+    // normal window happens to be frontmost. Same pattern as navigate() above.
+    const hb = hostBrowser();
+    const win = (hb && hb.ownerGlobal) || Services.wm.getMostRecentWindow("navigator:browser");
     const bridge = {};
     try {
       const spaces = readSpaces(win);
@@ -382,10 +420,15 @@
   }
 
   build();
-  readTiles().then((tiles) => {
-    window.__akiNewtab.tiles = tiles;
-    notify();
-  }, (e) => console.error("aki-newtab: tiles", e));
+  // Private windows must never show normal-profile history tiles. Saved quick
+  // tabs still work (localStorage is partitioned per window); only the
+  // history-derived tiles are suppressed here.
+  if (!isPrivateWindow()) {
+    readTiles().then((tiles) => {
+      window.__akiNewtab.tiles = tiles;
+      notify();
+    }, (e) => console.error("aki-newtab: tiles", e));
+  }
 
   // Spaces and tabs change while this page sits in the background.
   document.addEventListener("visibilitychange", () => {

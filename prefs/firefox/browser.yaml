@@ -34,8 +34,11 @@
   value: false
   locked: true
 
+# Hide the "Firefox Labs" entry in Settings' left nav: it is Mozilla branding
+# and the experiments behind it are not Aki's. false removes the Experimental
+# (Firefox Labs) category from about:preferences.
 - name: browser.preferences.experimental
-  value: true
+  value: false
 
 - name: browser.download.manager.addToRecentDocs
   value: false

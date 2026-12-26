@@ -218,7 +218,15 @@
   function header() {
     $("greet").textContent = d.clock().greeting;
     const st = d.stats();
-    $("blocked").textContent = st.trackersBlocked + " trackers blocked" + (st.sample ? " (sample)" : "");
+    // Only show the tracker count on live, non-sample data and when it's > 0,
+    // matching quiet.js — never invent a "0 trackers blocked" line.
+    const n = d.live && !st.sample ? Number(st.trackersBlocked) : 0;
+    const cell = $("blocked").parentElement; // the <span> holding the status dot
+    cell.style.display = n > 0 ? "" : "none"; // inline: .pulse span{display:flex} out-specifies [hidden]
+    if (n > 0) {
+      $("blocked").textContent =
+        n.toLocaleString() + (n === 1 ? " tracker connection blocked" : " tracker connections blocked");
+    }
     $("rested").textContent = st.tabsRested ? st.tabsRested + (st.tabsRested === 1 ? " tab rested today" : " tabs rested today") : "";
   }
 

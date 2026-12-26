@@ -4,21 +4,28 @@
 
 /**
  * The enterprise policies Aki ships by default (src/zen/distribution/policies.json):
- * uBlock Origin force-on + allowed in private windows, and no Firefox default
- * bookmarks. These are product defaults, not an IT admin's deployment — so the
- * "managed by your organization" banner should not treat them as a managed setup.
+ * uBlock Origin force-on + allowed in private windows, strict Enhanced Tracking
+ * Protection (EnableTrackingProtection), and no Firefox default bookmarks. These
+ * are product defaults, not an IT admin's deployment — so the "managed by your
+ * organization" banner should not treat them as a managed setup.
  *
  * These are the policy keys Aki is allowed to set. The check below is a SUBSET
  * test (not exact equality): every active policy must be one of these, with
- * Aki's exact value. We can't require an exact match because the policy engine
- * does not reflect every shipped policy back — NoDefaultBookmarks is a one-time
- * action applied at profile creation and never appears in getActivePolicies()
- * (verified over Marionette on build 5826f8f: active = ExtensionSettings only).
- * An exact-equality check therefore always failed and the banner always showed.
+ * Aki's exact value. We can't require an exact match because the set of keys the
+ * policy engine reflects back is not the set we ship.
  *
- * Keep the VALUES here in sync with policies.json for the keys the engine does
- * reflect (ExtensionSettings); extra keys here that never reflect (like
- * NoDefaultBookmarks) are harmless — they just widen the allow-list.
+ * Verified over Marionette on build 2c89013 (the 2.0.0 candidate),
+ * getActivePolicies() returns EXACTLY:
+ *   ExtensionSettings: { "uBlock0@raymondhill.net": {...} }   // reflects, matches below
+ *   EnableTrackingProtection: { Value: true, Category: "strict" } // reflects verbatim
+ *   NoDefaultBookmarks: true                                   // reflects as plain true
+ *   SitePolicies: []                                           // engine-internal, we never ship it
+ * SitePolicies is added by the engine itself (empty array when no site policies
+ * are set); it is not in policies.json. It must be in this baseline or the subset
+ * check fails and the "managed by your organization" banner shows. deepEqual([], [])
+ * is true, so if a real admin ever sets non-empty site policies the check fails and
+ * the banner shows again (correct). Keep every reflected VALUE here in sync with
+ * what the engine returns; a mismatch makes the banner reappear.
  */
 export const AKI_POLICY_BASELINE = {
   ExtensionSettings: {
@@ -27,7 +34,14 @@ export const AKI_POLICY_BASELINE = {
       private_browsing: true,
     },
   },
+  EnableTrackingProtection: {
+    Value: true,
+    Category: "strict",
+  },
   NoDefaultBookmarks: true,
+  // Engine-internal, never shipped by us; reflects as [] when no site policies
+  // are set. Required here or the subset check fails and the banner shows.
+  SitePolicies: [],
 };
 
 /** Order-independent deep equality for plain JSON (objects, arrays, primitives). */
