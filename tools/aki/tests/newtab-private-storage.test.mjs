@@ -58,6 +58,36 @@ function launchpadStore(isPrivate) {
   return { ...fns, store: fs.store };
 }
 
+// Build { readPins, writePins } from columns.js's real one-liners. They use a
+// bare `localStorage`, `window.AkiData.private`, `PINS` and `L.emit()`.
+function columnsPins(isPrivate) {
+  const src = read("themes/columns.js");
+  const mRead = /const readPins = [^\n]*;/.exec(src);
+  const mWrite = /const writePins = [^\n]*;/.exec(src);
+  assert.ok(mRead && mWrite, "could not find readPins()/writePins() in columns.js");
+  const fs = fakeStorage();
+  const code =
+    `const PINS = "aki.columns.pins"; const L = { emit() {} };` +
+    `const window = { AkiData: { private: __priv } };` +
+    `${mRead[0]} ${mWrite[0]} return { readPins, writePins };`;
+  const fns = new Function("__priv", "localStorage", code)(isPrivate, fs.api);
+  return { ...fns, store: fs.store };
+}
+
+test("columns pins: a private window never reads or writes pinned sites", () => {
+  const { readPins, writePins, store } = columnsPins(true);
+  writePins({ Work: [{ url: "https://secret.example/" }] });
+  assert.equal(store.size, 0, "writePins must not persist in a private window");
+  assert.deepEqual(readPins(), {}, "readPins must return {} in a private window");
+});
+
+test("columns pins: a normal window reads and writes as before", () => {
+  const { readPins, writePins, store } = columnsPins(false);
+  writePins({ Work: [{ url: "https://linear.app/" }] });
+  assert.equal(store.size, 1);
+  assert.deepEqual(readPins(), { Work: [{ url: "https://linear.app/" }] });
+});
+
 test("aki-live LS: a private window never reads or writes shared storage", () => {
   const { LS, store } = liveLS(true);
   LS.set("aki.launchpad.shortcuts", [{ url: "https://secret.example/" }]);

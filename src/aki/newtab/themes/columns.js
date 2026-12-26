@@ -10,8 +10,11 @@
   // Space tints come from the Dawn palette tokens, so they follow the theme.
   const TINTS = ["var(--dawn-coral)", "var(--dawn-pink)", "var(--dawn-violet)", "var(--dawn-cyan)"];
 
-  const readPins = () => { try { return JSON.parse(localStorage.getItem(PINS)) || {}; } catch (e) { return {}; } };
-  const writePins = (p) => { try { localStorage.setItem(PINS, JSON.stringify(p)); } catch (e) {} L.emit(); };
+  // chrome:// localStorage (prefs-backed on a build) is shared across private
+  // windows, so pinned sites must stay out of one: never read or write them when
+  // window.AkiData.private (which fails safe to true until the bridge loads).
+  const readPins = () => { if (window.AkiData.private) return {}; try { return JSON.parse(localStorage.getItem(PINS)) || {}; } catch (e) { return {}; } };
+  const writePins = (p) => { if (window.AkiData.private) return; try { localStorage.setItem(PINS, JSON.stringify(p)); } catch (e) {} L.emit(); };
   const keyOf = (s) => s.uuid || s.name;
 
   async function addPin(s) {
