@@ -52,7 +52,7 @@
     const s = L.stats();
     const n = s && !s.sample ? Number(s.trackersBlocked) : 0;
     $("status").hidden = !(n > 0);
-    if (n > 0) $("stext").textContent = n.toLocaleString() + (n === 1 ? " tracker" : " trackers") + " blocked today";
+    if (n > 0) $("stext").textContent = n.toLocaleString() + (n === 1 ? " tracker connection" : " tracker connections") + " blocked today";
   }
 
   L.wireBar($("q"), $("sugs"));
