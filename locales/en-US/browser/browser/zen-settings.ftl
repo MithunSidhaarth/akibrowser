@@ -29,7 +29,6 @@ zen-settings-window-link-permissions = Permissions
 zen-settings-window-link-accessibility = Accessibility
 zen-settings-window-link-mods = Mods
 zen-settings-window-link-more = More Settings
-zen-settings-window-link-donate = Donate
 zen-settings-window-link-about = About { -brand-short-name }
 
 ## General
