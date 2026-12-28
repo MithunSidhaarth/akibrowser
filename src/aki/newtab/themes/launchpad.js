@@ -15,10 +15,15 @@
   const $ = (id) => document.getElementById(id);
 
   // ---------- storage ----------
+  // chrome:// localStorage is shared with private windows, so never read or
+  // write saved quick tabs / the scratch note there (would leak most-visited
+  // sites into a private window). d.private fails safe to true when unknown.
   function load(key, fallback) {
+    if (d.private) return fallback;
     try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; }
   }
   function save(key, v) {
+    if (d.private) return;
     try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
   }
 
@@ -52,10 +57,7 @@
   function host(url) {
     try { return new URL(url).host.replace(/^www\./, ""); } catch (e) { return url; }
   }
-  function prettyName(s) {
-    const h = host(s).split(".")[0] || s;
-    return h.charAt(0).toUpperCase() + h.slice(1);
-  }
+  function prettyName(s) { return d.siteName(s); }
   function open(url) { d.open(url); }
 
   // ---------- dock ----------
@@ -218,7 +220,15 @@
   function header() {
     $("greet").textContent = d.clock().greeting;
     const st = d.stats();
-    $("blocked").textContent = st.trackersBlocked + " trackers blocked" + (st.sample ? " (sample)" : "");
+    // Only show the tracker count on live, non-sample data and when it's > 0,
+    // matching quiet.js — never invent a "0 trackers blocked" line.
+    const n = d.live && !st.sample ? Number(st.trackersBlocked) : 0;
+    const cell = $("blocked").parentElement; // the <span> holding the status dot
+    cell.style.display = n > 0 ? "" : "none"; // inline: .pulse span{display:flex} out-specifies [hidden]
+    if (n > 0) {
+      $("blocked").textContent =
+        n.toLocaleString() + (n === 1 ? " tracker connection blocked today" : " tracker connections blocked today");
+    }
     $("rested").textContent = st.tabsRested ? st.tabsRested + (st.tabsRested === 1 ? " tab rested today" : " tabs rested today") : "";
   }
 

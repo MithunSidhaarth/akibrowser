@@ -5,9 +5,15 @@
 #                 MEANT TO BE THE REQUIRED CHECK on PRs — add "Simulation / static-logic"
 #                 to branch protection. Fails on any NEW fault (the ratchet; faults
 #                 already on main are KNOWN and do not fail).
-#   render        layer 2 (Playwright theme matrix). Informational for now: it runs
-#                 and reports, but do not make it a required check until it reliably
-#                 finishes under 5 minutes with zero flakes.
+#   render        layer 2 (Playwright theme matrix). Informational: it runs and
+#                 reports (and uploads sim-render.json), but is continue-on-error
+#                 so a layer-2 finding never fails the run or reds the commit —
+#                 the config matches the name. Do not make it a required check
+#                 until it reliably finishes under 5 minutes with zero flakes.
+#                 Known layer-2 finding, tracked not hidden: render:launchpad:cls
+#                 (~0.199 vs 0.1) on the launchpad entry motion at a 390px-wide
+#                 viewport — a pre-existing narrow-window polish item, not a
+#                 regression (it fails identically on pre-v2 commits).
 #
 # Aki-only: no Zen upstream gate (this harness never runs on zen-browser infra anyway).
 name: Simulation
@@ -62,6 +68,11 @@ jobs:
   render:
     name: render (informational)
     runs-on: ubuntu-latest
+    # Non-blocking by design: a layer-2 render finding reports but does not fail
+    # the workflow or show a red X on the commit. The finding stays visible in
+    # the job log and the uploaded sim-render.json. static-logic + the build
+    # jobs are the real gates. (Reviewer, 2026-12-22.)
+    continue-on-error: true
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

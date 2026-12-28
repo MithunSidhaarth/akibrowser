@@ -46,13 +46,34 @@ test("a baseline key absent from the active set -> still hidden (the real case)"
 });
 
 test("the actual active policies from a build (Marionette, 5826f8f) -> hidden", () => {
-  // Exactly what Services.policies.getActivePolicies() returns on a shipped build.
+  // What getActivePolicies() returned before EnableTrackingProtection was added.
+  // Still a valid subset case (the baseline may carry extra keys).
   const active = {
     ExtensionSettings: {
       "uBlock0@raymondhill.net": { installation_mode: "normal_installed", private_browsing: true },
     },
   };
   assert.equal(akiPoliciesOnly(active), true);
+});
+
+test("the VERIFIED active set from build 2c89013 (Marionette) -> hidden", () => {
+  // Exactly what getActivePolicies() returned on the 2.0.0 candidate. Note the
+  // engine-added SitePolicies: [] — the reason the banner showed before this fix.
+  const active = {
+    ExtensionSettings: {
+      "uBlock0@raymondhill.net": { installation_mode: "normal_installed", private_browsing: true },
+    },
+    EnableTrackingProtection: { Value: true, Category: "strict" },
+    NoDefaultBookmarks: true,
+    SitePolicies: [],
+  };
+  assert.equal(akiPoliciesOnly(active), true);
+});
+
+test("a real admin's non-empty SitePolicies -> banner shown", () => {
+  const active = clone(AKI_POLICY_BASELINE);
+  active.SitePolicies = [{ origin: "https://example.com", cookiePolicy: "reject" }];
+  assert.equal(akiPoliciesOnly(active), false);
 });
 
 test("API unavailable or errored -> banner shown (fail open)", () => {

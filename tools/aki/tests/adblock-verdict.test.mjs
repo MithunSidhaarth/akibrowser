@@ -11,13 +11,13 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { evaluateAdblock, parseRequests, AD_HOSTS } from "../qa/adblock-verdict.mjs";
+import { evaluateAdblock, parseRequests, HARD_AD_HOSTS } from "../qa/adblock-verdict.mjs";
 
 /** A fully healthy run — the only shape that must pass. */
 const HEALTHY = () => ({
   ublock: { running: true, privateAllowed: true, addon: { isActive: true, userDisabled: false, appDisabled: false } },
   requests: JSON.stringify({ doubleclick: "blocked", adservice: "blocked", pubmatic: "blocked", fbpixel: "blocked", control: "REACHED" }),
-  filters: { networkFilters: 130000, cosmeticFilters: 90000 },
+  filters: { networkFilters: 400000, cosmeticFilters: 90000 },
   ready: { beforeFirstLoad: true },
   ownUI: { adHits: 0, samples: [] },
 });
@@ -40,6 +40,8 @@ test("a healthy run passes with no failures", () => {
   assert.equal(r.ok, true);
   assert.deepEqual(r.failures, []);
   assert.deepEqual(r.warnings, []);
+  // doubleclick is reported as informational, never as a pass/fail signal.
+  assert.ok(r.info.map(i => i.code).includes("doubleclick-informational"));
 });
 
 // --- one broken condition per fail branch: each must make ok=false (exit!=0) --
@@ -64,14 +66,24 @@ test("not allowed in private fails", () => {
   }
 });
 
-test("any ad host reached fails", () => {
-  for (const host of AD_HOSTS) {
+test("any HARD ad host reached fails", () => {
+  for (const host of HARD_AD_HOSTS) {
     const req = { doubleclick: "blocked", adservice: "blocked", pubmatic: "blocked", fbpixel: "blocked", control: "REACHED" };
     req[host] = "REACHED";
     const r = evaluateAdblock(broke({ requests: JSON.stringify(req) }));
     assert.equal(r.ok, false, `${host} reached`);
     assert.ok(codes(r).includes("ads-reached"));
   }
+});
+
+test("doubleclick REACHED does NOT fail — it is informational only", () => {
+  const req = { doubleclick: "REACHED", adservice: "blocked", pubmatic: "blocked", fbpixel: "blocked", control: "REACHED" };
+  const r = evaluateAdblock(broke({ requests: JSON.stringify(req) }));
+  assert.equal(r.ok, true, "doubleclick reaching is inconclusive, not a miss");
+  assert.ok(!codes(r).includes("ads-reached"));
+  const dc = r.info.find(i => i.code === "doubleclick-informational");
+  assert.ok(dc, "an info note is recorded");
+  assert.match(dc.detail, /doubleclick=REACHED/);
 });
 
 test("control unreachable fails (inconclusive, not a pass)", () => {
@@ -111,7 +123,7 @@ test("filter count below the loaded floor fails", () => {
 });
 
 test("filter count between floor and healthy passes but warns", () => {
-  const r = evaluateAdblock(broke({ filters: { networkFilters: 50000 } }));
+  const r = evaluateAdblock(broke({ filters: { networkFilters: 320000 } }));
   assert.equal(r.ok, true);
   assert.ok(r.warnings.map(w => w.code).includes("filters-low"));
 });

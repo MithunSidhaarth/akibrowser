@@ -10,8 +10,11 @@
   // Space tints come from the Dawn palette tokens, so they follow the theme.
   const TINTS = ["var(--dawn-coral)", "var(--dawn-pink)", "var(--dawn-violet)", "var(--dawn-cyan)"];
 
-  const readPins = () => { try { return JSON.parse(localStorage.getItem(PINS)) || {}; } catch (e) { return {}; } };
-  const writePins = (p) => { try { localStorage.setItem(PINS, JSON.stringify(p)); } catch (e) {} L.emit(); };
+  // chrome:// localStorage (prefs-backed on a build) is shared across private
+  // windows, so pinned sites must stay out of one: never read or write them when
+  // window.AkiData.private (which fails safe to true until the bridge loads).
+  const readPins = () => { if (window.AkiData.private) return {}; try { return JSON.parse(localStorage.getItem(PINS)) || {}; } catch (e) { return {}; } };
+  const writePins = (p) => { if (window.AkiData.private) return; try { localStorage.setItem(PINS, JSON.stringify(p)); } catch (e) {} L.emit(); };
   const keyOf = (s) => s.uuid || s.name;
 
   async function addPin(s) {
@@ -25,7 +28,7 @@
         const p = readPins(), list = p[keyOf(s)] || [];
         if (list.length >= 8) return "8 pins per space. Remove one first.";
         if (list.some((x) => x.url === u)) return "Already pinned here.";
-        list.push({ url: u, name: v.name.trim() || L.util.host(u).split(".")[0].replace(/^./, (c) => c.toUpperCase()) });
+        list.push({ url: u, name: v.name.trim() || L.util.siteName(u) });
         p[keyOf(s)] = list; writePins(p); added = true; return "";
       },
     });
@@ -107,7 +110,7 @@
       const pl = W.el("div", "pins");
       (pins[keyOf(s)] || []).forEach((p, i) => {
         const b = W.el("button", "pin", null, { type: "button", title: p.url });
-        b.append(W.face({ letter: p.name.charAt(0).toUpperCase(), icon: L.live ? "page-icon:" + new URL(p.url).origin + "/" : "" }), W.el("span", null, p.name), W.el("span", "x", "×"));
+        b.append(W.face({ letter: p.name.charAt(0).toUpperCase(), icon: L.util.iconFor(p.url) }), W.el("span", null, p.name), W.el("span", "x", "×"));
         b.addEventListener("click", () => (document.body.classList.contains("lv-edit") ? removePin(s, i) : openPin(s, p)));
         pl.appendChild(b);
       });
@@ -122,7 +125,8 @@
         for (const t of own.slice(0, 8)) {
           const r = W.el("div", "lw-row lw-tab");
           const ic = W.el("span", "lw-fav");
-          if (t.icon) { const i = W.el("img", null, null, { alt: "" }); i.src = t.icon; ic.appendChild(i); } else ic.textContent = (t.host || "?").charAt(0).toUpperCase();
+          const letter = (t.host || "?").charAt(0).toUpperCase();
+          if (t.icon) { const i = W.el("img", null, null, { alt: "" }); i.addEventListener("error", () => { i.remove(); ic.textContent = letter; }); i.src = t.icon; ic.appendChild(i); } else ic.textContent = letter;
           const b = W.el("button", "lw-plain", null, { type: "button", title: t.title });
           b.append(W.el("span", "lw-ellipsis lw-strong lw-block", t.title), W.el("span", "lw-ellipsis lw-mute lw-small lw-block", [t.host, t.playing ? "playing" : t.resting ? "resting" : L.util.ago(t.lastAccessed)].join(" · ")));
           b.addEventListener("click", () => L.selectTab(t.id));

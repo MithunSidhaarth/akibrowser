@@ -136,8 +136,7 @@ any web page drop an unsigned add-on on the user. That trade is not worth a
 convenience button, so Aki keeps signature enforcement **on**.
 
 The reusable, safe parts stayed: the `tools/chrome-compat/` converter and
-checker, the CRX-format helpers (`crx-format.mjs`), and the API shim
-(`AkiChromeConvert.sys.mjs`). Use the manual steps in
+checker, and the API shim (`AkiChromeConvert.sys.mjs`). Use the manual steps in
 ["Installing a Chrome extension today"](#installing-a-chrome-extension-today).
 
 A future Web Store flow that keeps signatures on — for example, convert then

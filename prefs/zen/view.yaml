@@ -22,8 +22,15 @@
 - name: zen.view.experimental-force-window-controls-left
   value: false
 
+# OFF by default (2026-12-22): Zen shipped this true, which our mac-style
+# window-controls CSS turns into `display:none` on the whole traffic-light
+# notch (aki-window-controls.css) — so a clean install had NO close/minimise/
+# maximise button (verified on RC1 + 551b22e: container display:none, all three
+# buttons 0x0). The mac notch is self-contained and does not need this hidden;
+# the Settings "Hidden" dial still works for anyone who opts in. Pairs with
+# aki.window-controls.autohide=false (same bug class).
 - name: zen.view.hide-window-controls
-  value: true
+  value: false
 
 - name: zen.view.experimental-no-window-controls
   value: false

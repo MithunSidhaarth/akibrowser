@@ -17,9 +17,12 @@
  */
 (function () {
   const d = window.AkiData;
+  // chrome:// localStorage is shared with private windows, so saved quick tabs,
+  // the scratch note and other per-profile state must stay out of a private
+  // window (they would reveal most-visited sites). d.private fails safe to true.
   const LS = {
-    get(k, f) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch (e) { return f; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    get(k, f) { if (d.private) return f; try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch (e) { return f; } },
+    set(k, v) { if (d.private) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
   const K = {
     quick: "aki.launchpad.shortcuts",
@@ -69,7 +72,15 @@
     try { const u = new URL(v); return /^https?:$/.test(u.protocol) ? u.href : null; } catch (e) { return null; }
   }
   function host(url) { try { return new URL(url).host.replace(/^www\./, ""); } catch (e) { return String(url || ""); } }
-  function prettyName(url) { const h = host(url).split(".")[0] || url; return h.charAt(0).toUpperCase() + h.slice(1); }
+  function prettyName(url) { return d.siteName(url); }
+  // page-icon: only yields a real favicon once Places has cached one; before
+  // that it serves a generic globe, which rendered as a blank square. Gate on
+  // hasIcon so the coloured letter shows until a real icon lands (emit re-renders).
+  function iconFor(url) {
+    try {
+      return AkiLive.live && d.hasIcon(url, emit) ? "page-icon:" + new URL(url).origin + "/" : "";
+    } catch (e) { return ""; }
+  }
   const PAIRS = [["#ff9e7a", "#e0566b"], ["#ff7eb0", "#c2408a"], ["#8d7bff", "#5440d6"], ["#59d0ff", "#2b7fd6"],
     ["#5fd38d", "#1f9a5c"], ["#ffcf5a", "#e08a1f"], ["#c38bff", "#7a3fd1"], ["#ff8a65", "#c73f3f"]];
   function pairFor(url) { let h = 0; for (const c of host(url)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAIRS[h % PAIRS.length]; }
@@ -117,7 +128,7 @@
           i, url: s.url, name: s.name || prettyName(s.url), host: h, badge, c1, c2,
           letter: (s.name || h).charAt(0).toUpperCase(),
           key: i < 9 ? String(i + 1) : "",
-          icon: AkiLive.live && d.hasIcon(s.url, emit) ? "page-icon:" + new URL(s.url).origin + "/" : "",
+          icon: iconFor(s.url),
           openTab: open[0] || null,
           playing: open.some((t) => t.playing),
         };
@@ -295,7 +306,9 @@
     if (q) { quick.open(q.i); return; }
     const u = normalizeUrl(v);
     if (u && !/\s/.test(v)) { d.open(u); return; }
-    if (!d.search(v)) d.open("https://www.google.com/search?q=" + encodeURIComponent(v));
+    // d.search() always navigates (engine, else DuckDuckGo) and returns truthy,
+    // so this is a belt-and-braces fallback; keep it privacy-first too.
+    if (!d.search(v)) d.open("https://duckduckgo.com/?q=" + encodeURIComponent(v));
   }
   function matches(text) {
     const v = String(text || "").trim().toLowerCase();
@@ -405,7 +418,7 @@
     clock() { return d.clock(); },
     focus, note, todo, ui, go, matches, wireTile, wireBar, wireKeys,
     toggleEdit() { document.body.classList.toggle("lv-edit"); emit(); return document.body.classList.contains("lv-edit"); },
-    util: { host, ago, mmss, normalizeUrl, countIn, pairFor },
+    util: { host, ago, mmss, normalizeUrl, countIn, pairFor, iconFor, siteName: prettyName },
   };
   window.AkiLive = AkiLive;
 

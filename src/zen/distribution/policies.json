@@ -6,6 +6,10 @@
         "private_browsing": true
       }
     },
+    "EnableTrackingProtection": {
+      "Value": true,
+      "Category": "strict"
+    },
     "NoDefaultBookmarks": true
   }
 }
