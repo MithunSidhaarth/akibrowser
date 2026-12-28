@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — four ways to begin</title>
+<style>
+:root{
+  --mx:0; --my:0; --accent:#ff9e7a;
+  --ink:#f6f1fb; --dim:#c3b8d4; --mute:#8c82a0;
+  --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff; --mint:#6fe3c4;
+  --dawn:linear-gradient(104deg,#ffb38f,#ff7eb0 48%,#9b7bff);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+*{margin:0;box-sizing:border-box}
+body{background:#07050c;color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+
+/* depth field */
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.far{position:absolute;inset:-8%;filter:blur(34px);transform:translate3d(calc(var(--mx)*-8px),calc(var(--my)*-6px),0);
+  background:
+    radial-gradient(44% 48% at 68% 88%, color-mix(in srgb,var(--accent) 86%,#fff), color-mix(in srgb,var(--accent) 60%,#ff7eb0) 26%, transparent 60%),
+    radial-gradient(58% 58% at 26% 12%, #6d58c4aa, transparent 62%),
+    radial-gradient(120% 90% at 50% 120%, #22143a, #0b0716 72%, #07050c 100%)}
+.bloom{position:absolute;left:66%;top:50%;width:58vw;height:58vw;translate:-50% -50%;mix-blend-mode:screen;pointer-events:none;filter:blur(8px);
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 55%,#ffd9c0) 0%,color-mix(in srgb,var(--accent) 40%,#ff9ec4) 22%,transparent 56%);opacity:.5;transition:background .6s var(--ease)}
+.shafts{position:absolute;left:64%;top:-6%;width:150vh;height:150vh;translate:-50% 0;transform:rotate(-22deg);transform-origin:center top;
+  mix-blend-mode:screen;opacity:.16;filter:blur(7px)}
+.shafts i{position:absolute;left:50%;top:0;width:3vw;height:100%;background:linear-gradient(#fff5ee,#ff9ec455 42%,transparent 78%)}
+.shafts i:nth-child(1){transform:translateX(-50%) rotate(-12deg) scaleX(.6)}
+.shafts i:nth-child(2){transform:translateX(-50%) rotate(-3deg)}
+.shafts i:nth-child(3){transform:translateX(-50%) rotate(6deg) scaleX(1.3);opacity:.8}
+.vign{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(135% 100% at 54% 44%,transparent 52%,#07050c 100%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.wrap{position:relative;z-index:3;max-width:1200px;margin:0 auto;padding:0 clamp(22px,5vw,60px)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;background:linear-gradient(#07050ce8,#07050c80 60%,transparent)}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:78px}
+.brand{display:flex;align-items:center;gap:10px;font:650 19px/1 var(--sans);color:var(--ink);text-decoration:none}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:26px;margin-inline:auto;font-size:14.5px}
+.links a{color:var(--dim);text-decoration:none}.links a.on{color:var(--ink)}
+.dl{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:40px;background:var(--ink);color:#15101c;font-weight:600;font-size:14px;text-decoration:none}
+
+/* editorial head */
+.head{position:relative;z-index:3;text-align:center;max-width:760px;margin:0 auto;padding:128px 20px 6px}
+.eyebrow{font:500 12px/1.8 var(--mono);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.h1{margin:16px 0 0;font-family:var(--sans);font-weight:200;letter-spacing:-.055em;line-height:.84;font-size:clamp(46px,8vw,104px);color:#efe7f7}
+.h1 b{display:inline-block;font-weight:800;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;
+  padding-bottom:.14em;margin-bottom:-.14em;background-size:100% 150%;background-position:left top}
+.lead{margin:20px auto 0;max-width:30em;color:var(--dim);font-size:clamp(14px,1.2vw,17px)}
+
+/* the glass device showing the selected start page */
+.devwrap{position:relative;z-index:3;display:grid;place-items:center;perspective:1600px;padding:36px 0 10px}
+.device{position:relative;width:min(70vw,900px);aspect-ratio:16/10;transform-style:preserve-3d;
+  transform:translateX(calc(var(--mx)*10px)) translateY(calc(var(--my)*7px)) rotateY(calc(var(--mx)*7deg)) rotateX(calc(var(--my)*-5deg));
+  transition:transform .2s linear}
+/* baked frost — no backdrop-filter on the rotating device */
+.glass{position:absolute;inset:0;border-radius:24px;overflow:hidden;
+  background:linear-gradient(135deg,#ffffff2c,#ffffff10 42%,#ffffff06), radial-gradient(150% 130% at 28% 8%, #ffffff1a, transparent 56%), #16111f55;
+  box-shadow:inset 1.5px 1.5px 0 #ffffff80, inset 3px 3px 14px #ffffff2e, inset -1.5px -1.5px 0 #00000040, inset -10px -16px 40px #1a0f2e66, 0 50px 120px #000a, 0 0 0 1px #ffffff1f}
+.glass::before{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;z-index:7;box-shadow:inset 2px 0 0 #59d0ff2b, inset -2px 0 0 #ff5fa52b}
+.gspec{position:absolute;top:-20%;left:-6%;width:46%;height:150%;transform:rotate(20deg);mix-blend-mode:screen;z-index:8;pointer-events:none;
+  background:linear-gradient(100deg,transparent 28%,#ffffffb3 50%,transparent 72%);opacity:.35}
+.screen{position:absolute;inset:11px;border-radius:16px;overflow:hidden;background:#0c0814;display:grid;grid-template-rows:32px 1fr;z-index:5}
+.topbar{display:flex;align-items:center;gap:7px;padding:0 13px;background:#0a0713;border-bottom:1px solid #ffffff10}
+.topbar i{width:9px;height:9px;border-radius:50%}
+.topbar i:nth-child(1){background:var(--coral)}.topbar i:nth-child(2){background:var(--pink)}.topbar i:nth-child(3){background:var(--violet)}
+.topbar .u{margin-left:12px;height:17px;flex:1;max-width:280px;border-radius:17px;background:#ffffff0e}
+.stageview{position:relative}
+.view{position:absolute;inset:0;padding:clamp(18px,3vw,38px);opacity:0;transition:opacity .5s var(--ease)}
+.view.on{opacity:1}
+
+/* shared mini bits (strings match the real themes) */
+.msearch{height:clamp(38px,4.8vh,50px);border-radius:12px;background:#ffffff0c;border:1px solid #ffffff12;display:flex;align-items:center;gap:10px;padding:0 15px;color:#8b8598;font-size:clamp(11px,1.1vw,13px)}
+.msearch svg{width:15px;height:15px;flex:none;opacity:.7}
+.mlabel{font:600 10px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#9a94a8;margin:clamp(12px,2.2vh,22px) 0 10px}
+
+/* Launchpad */
+.lp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.lp-greet{font:600 clamp(18px,2.2vw,28px)/1.1 var(--sans)}
+.lp-pulse{display:flex;gap:14px;margin-top:9px;font:500 clamp(10px,1vw,12px)/1 var(--mono);color:#9a92a8;flex-wrap:wrap}
+.lp-pulse span{display:flex;align-items:center;gap:7px}.lp-pulse i{width:7px;height:7px;border-radius:50%;background:var(--mint)}
+.lp-mark{width:34px;height:34px;border-radius:11px;background:var(--dawn);flex:none}
+.lp-search{margin-top:clamp(14px,2.6vh,24px)}
+.lp-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(7px,1vw,11px)}
+.lp-tiles i{aspect-ratio:1;border-radius:11px;background:#ffffff0e;border:1px solid #ffffff10}
+.lp-row2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:clamp(12px,2.4vh,22px)}
+.lp-card{border-radius:12px;border:1px solid #ffffff12;padding:13px}
+.lp-sps{display:flex;flex-direction:column;gap:7px}
+.lp-sp{height:28px;border-radius:8px;background:#ffffff0e;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:11px;color:var(--dim)}
+.lp-sp .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.lp-focus{display:flex;align-items:center;gap:12px}
+.lp-ring{width:48px;height:48px;border-radius:50%;border:4px solid #ffffff16;border-top-color:var(--pink);border-right-color:var(--pink);transform:rotate(45deg);flex:none}
+.lp-focus .t{font:600 15px/1 var(--mono);transform:none}
+
+/* Quiet — wordmark + one bar + quick tabs */
+.qt{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,26px)}
+.qt-wm{font:650 clamp(26px,3.4vw,40px)/1 var(--sans);letter-spacing:-.03em;background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+.qt-bar{width:min(72%,460px)}
+.qt-chips{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;max-width:72%}
+.qt-chips i{width:clamp(44px,6vw,64px);height:clamp(44px,6vw,64px);border-radius:12px;background:#ffffff0e;border:1px solid #ffffff10}
+.qt-status{display:flex;align-items:center;gap:8px;font:500 11px/1 var(--mono);color:#8b8598}
+.qt-status svg{width:14px;height:14px;opacity:.8}
+
+/* Columns — search + quick tabs + spaces as columns */
+.cl-quick{display:flex;gap:8px;margin-top:12px}.cl-quick i{width:34px;height:34px;border-radius:9px;background:#ffffff0e;border:1px solid #ffffff10}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2.2vw,30px);margin-top:clamp(12px,2.4vh,22px);align-content:start}
+.col .h{font:600 11px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#9a94a8;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.col .h .dot{width:7px;height:7px;border-radius:50%}
+.col .l{height:9px;border-radius:5px;background:#ffffff12;margin-top:10px}
+.col .l.s{width:62%}
+
+/* Workbench — a command palette */
+.wb{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,18px)}
+.wb-pal{width:min(82%,520px);border-radius:14px;background:#ffffff0a;border:1px solid #ffffff16;box-shadow:0 30px 60px #0008;overflow:hidden}
+.wb-in{height:clamp(44px,5vh,54px);display:flex;align-items:center;gap:11px;padding:0 16px;border-bottom:1px solid #ffffff12;color:#8b8598;font-size:clamp(12px,1.2vw,14px)}
+.wb-in svg{width:16px;height:16px;opacity:.7;flex:none}
+.wb-res{padding:7px}
+.wb-r{height:34px;border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 11px;font-size:11.5px;color:var(--dim)}
+.wb-r.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}
+.wb-r .k{width:16px;height:16px;border-radius:4px;background:#ffffff14;flex:none}
+.wb-r.on .k{background:var(--dawn)}
+.wb-foot{display:flex;gap:16px;font:500 10px/1 var(--mono);color:#8b8598;flex-wrap:wrap;justify-content:center}
+.wb-foot b{color:var(--dim)}
+
+/* switcher */
+.switch{position:relative;z-index:3;display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.pill{height:44px;padding:0 20px;border-radius:40px;background:#ffffff0f;border:1px solid #ffffff1c;color:var(--dim);
+  font:500 14px/1 var(--sans);display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .3s var(--ease)}
+.pill:hover{background:#ffffff18;color:var(--ink)}
+.pill.on{background:var(--dawn);color:#1a1020;border-color:transparent;font-weight:600}
+.pill .d{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.85}
+.pill b{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+
+.foot{position:relative;z-index:3;text-align:center;color:var(--mute);font:500 11px/1.8 var(--mono);letter-spacing:.14em;
+  padding:40px 20px 52px;text-transform:uppercase}
+
+@media(max-width:820px){
+  .device{width:92vw;aspect-ratio:4/5}
+  .lp-row2{grid-template-columns:1fr}
+  .links{display:none}
+}
+@media(prefers-reduced-motion:reduce){.device,.view,.bloom{transition:none}}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="far"></div>
+  <div class="shafts"><i></i><i></i><i></i></div>
+  <div class="bloom"></div>
+</div>
+<div class="vign"></div><div class="grain"></div>
+
+<svg width="0" height="0"><defs>
+  <linearGradient id="navmg" x1="7.5" y1="6.5" x2="24.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb38f"/><stop offset=".55" stop-color="#ff7eb0"/><stop offset="1" stop-color="#9b7bff"/></linearGradient>
+</defs></svg>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32"><g fill="none" stroke="url(#navmg)" stroke-width="3.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg>aki</a>
+  <div class="links"><a href="#">Features</a><a href="#" class="on">Start pages</a><a href="#">Download</a><a href="#">About</a><a href="#">Privacy</a></div>
+  <a class="dl" href="#">Download</a>
+</div></nav>
+
+<header class="head">
+  <div class="eyebrow">Start pages · four designs</div>
+  <h1 class="h1">Four ways<br><b>to begin.</b></h1>
+  <p class="lead">Every new tab opens on one you chose. Pick it below, switch any time in Settings — four designs, each one finished.</p>
+</header>
+
+<div class="devwrap">
+  <div class="device">
+    <div class="glass">
+      <div class="screen">
+        <div class="topbar"><i></i><i></i><i></i><div class="u"></div></div>
+        <div class="stageview">
+          <!-- Launchpad: greeting + trackers/resting pulse, search, quick tabs, spaces + focus -->
+          <div class="view on" data-i="0">
+            <div class="lp-top">
+              <div><div class="lp-greet">Good morning</div>
+                <div class="lp-pulse"><span><i></i>128 trackers blocked</span><span>3 tabs rested today</span></div>
+              </div>
+              <div class="lp-mark"></div>
+            </div>
+            <div class="msearch lp-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search, type an address, or jump to a shortcut</div>
+            <div class="mlabel">Quick tabs · press 1–9 to open</div>
+            <div class="lp-tiles"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="lp-row2">
+              <div class="lp-card"><div class="mlabel" style="margin:0 0 10px">Jump back into a space</div>
+                <div class="lp-sps">
+                  <div class="lp-sp"><span class="dot" style="background:#59d0ff"></span>Job</div>
+                  <div class="lp-sp"><span class="dot" style="background:#8d7bff"></span>Work</div>
+                  <div class="lp-sp"><span class="dot" style="background:#ff7eb0"></span>Home</div>
+                </div>
+              </div>
+              <div class="lp-card"><div class="mlabel" style="margin:0 0 10px">Focus</div>
+                <div class="lp-focus"><div class="lp-ring"></div><div class="t">25:00</div></div>
+              </div>
+            </div>
+          </div>
+          <!-- Quiet: wordmark + one search bar + quick tabs + shield status -->
+          <div class="view" data-i="1">
+            <div class="qt">
+              <div class="qt-wm">aki</div>
+              <div class="msearch qt-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search or enter address</div>
+              <div class="qt-chips"><i></i><i></i><i></i><i></i></div>
+              <div class="qt-status"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.6 14 4.5v4c0 3.2-2.1 5.4-5 6.9-2.9-1.5-5-3.7-5-6.9v-4z"/></svg>128 trackers blocked today</div>
+            </div>
+          </div>
+          <!-- Columns: search + quick tabs + spaces as columns -->
+          <div class="view" data-i="2">
+            <div class="msearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search every space, or type a site</div>
+            <div class="cl-quick"><i></i><i></i><i></i><i></i></div>
+            <div class="cols">
+              <div class="col"><div class="h"><span class="dot" style="background:#59d0ff"></span>Job</div><div class="l"></div><div class="l"></div><div class="l s"></div></div>
+              <div class="col"><div class="h"><span class="dot" style="background:#8d7bff"></span>Work</div><div class="l"></div><div class="l s"></div><div class="l"></div></div>
+              <div class="col"><div class="h"><span class="dot" style="background:#ff7eb0"></span>Home</div><div class="l"></div><div class="l"></div><div class="l s"></div></div>
+            </div>
+          </div>
+          <!-- Workbench: a command palette -->
+          <div class="view" data-i="3">
+            <div class="wb">
+              <div class="wb-pal">
+                <div class="wb-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search, open a tab, or type /</div>
+                <div class="wb-res">
+                  <div class="wb-r on"><span class="k"></span>Switch to space · Work</div>
+                  <div class="wb-r"><span class="k"></span>Open a tab you had open</div>
+                  <div class="wb-r"><span class="k"></span>New tab</div>
+                </div>
+              </div>
+              <div class="wb-foot"><span><b>↑↓</b> move</span><span><b>Enter</b> open</span><span><b>/</b> commands</span><span><b>Esc</b> clear</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="gspec"></div>
+    </div>
+  </div>
+</div>
+
+<div class="switch" id="switch">
+  <button class="pill on" data-i="0" data-c="#ff9e7a"><span class="d"></span>Launchpad <b>Home</b></button>
+  <button class="pill" data-i="1" data-c="#8d7bff"><span class="d"></span>Quiet <b>Minimal</b></button>
+  <button class="pill" data-i="2" data-c="#59d0ff"><span class="d"></span>Columns <b>Spaces</b></button>
+  <button class="pill" data-i="3" data-c="#ff7eb0"><span class="d"></span>Workbench <b>Command</b></button>
+</div>
+<div class="foot">New tab · home page · switch any time in Settings</div>
+
+<script>
+(function(){
+  const root=document.documentElement, q=new URLSearchParams(location.search);
+  const views=[...document.querySelectorAll('.view')], pills=[...document.querySelectorAll('.pill')];
+  function pick(i){
+    views.forEach(v=>v.classList.toggle('on',+v.dataset.i===i));
+    pills.forEach(p=>p.classList.toggle('on',+p.dataset.i===i));
+    root.style.setProperty('--accent',pills[i].dataset.c);
+  }
+  pills.forEach((p,i)=>p.onclick=()=>pick(i));
+  pick(parseInt(q.get('theme')||'0',10));
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches && matchMedia('(pointer:fine)').matches && !q.has('theme')){
+    addEventListener('pointermove',e=>{
+      root.style.setProperty('--mx',((e.clientX/innerWidth)-.5).toFixed(3));
+      root.style.setProperty('--my',((e.clientY/innerHeight)-.5).toFixed(3));
+    },{passive:true});
+  }
+})();
+</script>
+</body>
+</html>

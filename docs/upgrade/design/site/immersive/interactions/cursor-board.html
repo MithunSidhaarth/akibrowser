@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aki — cursor system</title>
+<style>
+:root{
+  --bg0:#0a0710; --ink:#f4eff8; --dim:#bcb0cc; --mute:#8c82a0;
+  --coral:#ff9e7a; --pink:#ff7eb0; --violet:#8d7bff; --cyan:#59d0ff;
+  --dawn:linear-gradient(100deg,#ff9e7a,#ff7eb0 50%,#8d7bff);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace; --sans:-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+*{margin:0;box-sizing:border-box}
+body{background:var(--bg0);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.sky{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 80% at 50% 2%,#1b1230,#120b1c 46%,#0a0710 82%)}
+.wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:64px clamp(20px,5vw,56px) 80px}
+.eyebrow{font:500 12px/1.8 var(--mono);letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+h1{font:650 clamp(34px,5vw,56px)/1.02 var(--sans);letter-spacing:-.03em;margin:12px 0 6px}
+h1 .g{background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);max-width:40em}
+h2{font:600 13px/1 var(--mono);letter-spacing:.18em;color:var(--mute);text-transform:uppercase;margin:48px 0 18px}
+
+/* ---- static state diagrams ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.cell{border-radius:16px;background:#14101de0;border:1px solid #ffffff14;padding:20px;min-height:200px;position:relative;overflow:hidden}
+.stage{height:92px;display:grid;place-items:center;position:relative;margin-bottom:12px}
+.nm{font:600 15px/1.2 var(--sans)}
+.tg{font:500 11px/1.4 var(--mono);color:var(--mute);margin-top:3px}
+.pm{font:500 10.5px/1.5 var(--mono);color:var(--cyan);margin-top:8px;letter-spacing:.04em}
+
+/* drawn cursor pieces (static) */
+.cur{position:relative;width:60px;height:60px}
+.ring{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;border:1.5px solid #ffffffcc;border-radius:50%;width:34px;height:34px;opacity:.55}
+.dot{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;width:6px;height:6px;border-radius:50%;background:var(--pink)}
+/* per-state */
+.s-link .ring{width:52px;height:52px;border-color:var(--cyan);opacity:.9}
+.s-link .dot{width:4px;height:4px}
+.s-card .ring{width:46px;height:46px;background:#ffffff14;opacity:.6}
+.s-card .dot{display:none}
+.bubble{position:absolute;left:62%;top:62%;padding:3px 9px;border-radius:20px;background:var(--ink);color:#15101c;font:600 10px/1 var(--mono);letter-spacing:.06em;white-space:nowrap}
+.s-text .ring{display:none}
+.s-text .dot{width:2px;height:22px;border-radius:2px;background:var(--ink)}
+.s-drag .ring{width:40px;height:40px;opacity:.8}
+.s-drag .dot{display:none}
+.chev{position:absolute;top:50%;translate:0 -50%;color:var(--ink);font:700 13px/1 var(--sans);opacity:.85}
+.chev.l{left:6px}.chev.r{right:6px}
+.s-drag .bubble{left:50%;top:78%;translate:-50% 0}
+.s-mag .ring{width:92px;height:40px;border-radius:40px;border-color:#fff;opacity:.9}
+.s-mag .dot{display:none}
+.s-mag .pill{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;height:34px;padding:0 16px;border-radius:40px;background:var(--dawn);color:#1a1020;font:600 12px/34px var(--sans);display:grid;place-items:center}
+.s-dis .ring{width:30px;height:30px;opacity:.32}
+.s-dis .dot{opacity:.32}
+.s-dis .slash{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;width:34px;height:1.5px;background:#ffffff66;rotate:-45deg}
+
+/* ---- live playground ---- */
+.play{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:4px}
+.target{border-radius:14px;border:1px solid #ffffff18;background:#ffffff08;padding:22px 18px;min-height:110px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.target .t{font:600 14px/1.2 var(--sans)}.target .d{font-size:12px;color:var(--mute)}
+a.link{color:var(--cyan);text-decoration:none;font-weight:600}
+.btnmag{align-self:flex-start;height:46px;padding:0 22px;border-radius:40px;background:var(--dawn);color:#1a1020;font:600 14px/1 var(--sans);border:none;display:inline-flex;align-items:center;cursor:pointer}
+.card{cursor:pointer}
+.btn-dis{align-self:flex-start;height:44px;padding:0 20px;border-radius:40px;background:#ffffff10;color:#ffffff55;border:1px solid #ffffff14;font:600 13px/1 var(--sans)}
+.hintline{color:var(--mute);font:500 12px/1.6 var(--mono);margin-top:14px}
+
+/* ---- the real custom cursor overlay ---- */
+#cur-ring,#cur-dot{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;opacity:0;will-change:transform}
+#cur-ring{width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid #ffffffcc;border-radius:50%;
+  transition:width .18s var(--ease),height .18s var(--ease),margin .18s var(--ease),border-radius .18s var(--ease),border-color .18s var(--ease),opacity .2s}
+#cur-dot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--pink);transition:width .15s var(--ease),height .15s var(--ease),opacity .2s}
+#cur-label{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;padding:3px 9px;border-radius:20px;background:var(--ink);color:#15101c;
+  font:600 10px/1 var(--mono);letter-spacing:.06em;white-space:nowrap;opacity:0;transform:scale(.8) translate(14px,14px);transform-origin:left top;transition:opacity .14s var(--ease),transform .14s var(--ease)}
+body.cursor-on{cursor:none}
+body.cursor-on a,body.cursor-on button,body.cursor-on .card{cursor:none}
+.foot{color:var(--mute);font:500 11px/1.7 var(--mono);letter-spacing:.1em;margin-top:56px;text-transform:uppercase}
+
+@media (prefers-reduced-motion:reduce){
+  #cur-ring,#cur-dot,#cur-label{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<div class="wrap">
+  <div class="eyebrow">INTERACTION · CURSOR</div>
+  <h1>The cursor <span class="g">reacts.</span></h1>
+  <p class="sub">A dawn dot that tracks tight, a ring that lags and catches up on a spring, and a label that tells you what a thing will do. Every state below is the real spec — the playground runs the reference build.</p>
+
+  <h2>States</h2>
+  <div class="grid">
+    <div class="cell"><div class="stage"><div class="cur s-def"><span class="ring"></span><span class="dot"></span></div></div>
+      <div class="nm">Default</div><div class="tg">anywhere on the page</div><div class="pm">ring 34px · spring 0.28/0.72</div></div>
+    <div class="cell"><div class="stage"><div class="cur s-link"><span class="ring"></span><span class="dot"></span></div></div>
+      <div class="nm">Link / button</div><div class="tg">a, button</div><div class="pm">ring → 52px cyan · dot 4px</div></div>
+    <div class="cell"><div class="stage"><div class="cur s-card"><span class="ring"></span><span class="bubble">View</span></div></div>
+      <div class="nm">Card / media</div><div class="tg">[data-cursor=view|open|play]</div><div class="pm">label bubble · dot hidden</div></div>
+    <div class="cell"><div class="stage"><div class="cur s-text"><span class="ring"></span><span class="dot"></span></div></div>
+      <div class="nm">Text</div><div class="tg">over selectable text</div><div class="pm">I-beam 2×22px · ring off</div></div>
+    <div class="cell"><div class="stage"><div class="cur s-drag"><span class="ring"></span><span class="chev l">‹</span><span class="chev r">›</span><span class="bubble">Drag</span></div></div>
+      <div class="nm">Drag</div><div class="tg">[data-cursor=drag] — the fan</div><div class="pm">ring 40px + chevrons</div></div>
+    <div class="cell"><div class="stage"><div class="cur s-mag"><span class="ring"></span><span class="pill">Download</span></div></div>
+      <div class="nm">Magnetic CTA</div><div class="tg">[data-magnetic]</div><div class="pm">ring hugs pill · pull 0.3 / r40</div></div>
+    <div class="cell"><div class="stage"><div class="cur s-dis"><span class="ring"></span><span class="dot"></span><span class="slash"></span></div></div>
+      <div class="nm">Disabled</div><div class="tg">[disabled], [aria-disabled]</div><div class="pm">slash · opacity .3</div></div>
+  </div>
+
+  <h2>Live playground — move your pointer</h2>
+  <div class="play">
+    <div class="target"><div class="t">A link</div><div class="d">ring grows, turns cyan</div><a class="link" href="#">akibrowser.tech →</a></div>
+    <div class="target"><div class="t">Magnetic CTA</div><div class="d">it pulls toward you</div><button class="btnmag" data-magnetic>Download</button></div>
+    <div class="target card" data-cursor="view"><div class="t">A card</div><div class="d">label reads “View”</div></div>
+    <div class="target"><div class="t">Some text</div><div class="d">hover the paragraph — the cursor becomes an I-beam you can rest between words.</div></div>
+    <div class="target"><div class="t">Disabled</div><div class="d">shows the “no” state</div><button class="btn-dis" disabled>Not yet</button></div>
+    <div class="target card" data-cursor="drag"><div class="t">Draggable</div><div class="d">label reads “Drag”</div></div>
+  </div>
+  <div class="hintline">Touch pointer → native cursor, no overlay. Reduced-motion → dot + ring follow instantly, no spring, no magnetic.</div>
+
+  <div class="foot">Reference build · Dev 3 ports this · aki cursor system</div>
+</div>
+
+<!-- real custom cursor -->
+<div id="cur-ring"></div><div id="cur-dot"></div><div id="cur-label"></div>
+<script>
+(function(){
+  const fine = matchMedia('(pointer:fine)').matches;
+  if(!fine) return;                                   // touch: native cursor, no overlay
+  const rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.body.classList.add('cursor-on');
+  const ring=document.getElementById('cur-ring'), dot=document.getElementById('cur-dot'), label=document.getElementById('cur-label');
+  let mx=innerWidth/2, my=innerHeight/2;
+  // spring state for the ring (dot follows tight)
+  let rx=mx, ry=my, vrx=0, vry=0, dx=mx, dy=my;
+  addEventListener('pointermove',e=>{ mx=e.clientX; my=e.clientY; ring.style.opacity=1; dot.style.opacity=1; },{passive:true});
+  addEventListener('pointerleave',()=>{ ring.style.opacity=0; dot.style.opacity=0; label.style.opacity=0; });
+  addEventListener('blur',()=>{ ring.style.opacity=0; dot.style.opacity=0; label.style.opacity=0; });
+
+  // iOS-style spring (response/damping) -> semi-implicit Euler
+  function springStep(x,v,target,resp,damp,dt){
+    const w=2*Math.PI/resp, k=w*w, c=2*damp*w;
+    const a=-k*(x-target)-c*v;
+    v+=a*dt; x+=v*dt; return [x,v];
+  }
+  let last=performance.now();
+  function loop(now){
+    let dt=Math.min(.032,(now-last)/1000); last=now;
+    if(rm){ rx=mx; ry=my; } else {
+      [rx,vrx]=springStep(rx,vrx,mx,0.28,0.72,dt);
+      [ry,vry]=springStep(ry,vry,my,0.28,0.72,dt);
+    }
+    dx+=(mx-dx)*(rm?1:0.5); dy+=(my-dy)*(rm?1:0.5);
+    ring.style.transform=`translate3d(${rx}px,${ry}px,0)`;
+    dot.style.transform=`translate3d(${dx}px,${dy}px,0)`;
+    if(label.style.opacity==='1') label.style.transform=`scale(1) translate(${dx+14}px,${dy+14}px)`;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // state resolution on hover
+  let magEl=null;
+  function setRing(w,h,r,color,op){ ring.style.width=w+'px'; ring.style.height=h+'px'; ring.style.margin=`${-h/2}px 0 0 ${-w/2}px`; ring.style.borderRadius=r; ring.style.borderColor=color; ring.style.opacity=op; }
+  function showLabel(txt){ label.textContent=txt; label.style.opacity='1'; }
+  function hideLabel(){ label.style.opacity='0'; label.style.transform=`scale(.8) translate(${dx+14}px,${dy+14}px)`; }
+  function reset(){ setRing(34,34,'50%','#ffffffcc',.55); dot.style.opacity='1'; dot.style.width='6px'; dot.style.height='6px'; hideLabel(); }
+
+  document.addEventListener('pointerover',e=>{
+    const t=e.target.closest('a,button,[data-cursor],[disabled],[aria-disabled]');
+    if(!t){ reset(); return; }
+    if(t.matches('[disabled],[aria-disabled]')){ setRing(30,30,'50%','#ffffff66',.32); return; }
+    const dc=t.getAttribute('data-cursor');
+    if(dc==='drag'){ setRing(40,40,'50%','#ffffffcc',.8); dot.style.opacity='0'; showLabel('Drag'); return; }
+    if(dc==='view'||dc==='open'||dc==='play'){ setRing(46,46,'50%','#ffffffcc',.6); dot.style.opacity='0'; showLabel(dc[0].toUpperCase()+dc.slice(1)); return; }
+    if(t.matches('a,button')){ setRing(52,52,'50%','#59d0ff',.9); dot.style.width='4px'; dot.style.height='4px'; hideLabel(); }
+  });
+
+  // magnetic pull
+  const mags=[...document.querySelectorAll('[data-magnetic]')];
+  addEventListener('pointermove',e=>{
+    if(rm) return;
+    mags.forEach(el=>{
+      const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+      const ddx=e.clientX-cx, ddy=e.clientY-cy, dist=Math.hypot(ddx,ddy);
+      if(dist<r.width*0.9+60){ const f=0.3, max=40;
+        el.style.transform=`translate(${Math.max(-max,Math.min(max,ddx*f))}px,${Math.max(-max,Math.min(max,ddy*f))}px)`;
+      } else el.style.transform='';
+    });
+  },{passive:true});
+})();
+</script>
+</body>
+</html>

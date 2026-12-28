@@ -1,0 +1,113 @@
+/* Aki website — shared tokens + base + components for the v2.0 mockups.
+   Brand-aligned with tokens-chrome.css but on a marketing scale.
+   System fonts only (no webfont round-trip = fast LCP). Motion: transform/opacity only. */
+
+:root{
+  --font: system-ui, "Segoe UI Variable Display", "Segoe UI", -apple-system, "Inter", "Noto Sans", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+
+  /* fluid type — display down to body */
+  --fs-hero: clamp(42px, 7.2vw, 96px);
+  --fs-h2:   clamp(28px, 4.4vw, 56px);
+  --fs-h3:   clamp(20px, 2.2vw, 28px);
+  --fs-lead: clamp(17px, 1.5vw, 22px);
+  --fs-body: 17px;
+  --fs-sm: 14px; --fs-xs: 12.5px;
+  --lh-tight: 1.04; --lh-head: 1.12; --lh-body: 1.6;
+  --track-display: -0.03em; --track-head: -0.02em;
+  --w-reg:400; --w-med:500; --w-semi:600; --w-bold:700;
+
+  /* space (4pt) */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px; --s9:96px; --s10:128px;
+  --maxw: 1200px; --gutter: clamp(20px, 5vw, 72px);
+  --r-sm:8px; --r-md:14px; --r-lg:20px; --r-xl:28px; --r-pill:999px;
+
+  /* brand (constant) */
+  --dawn-coral:#ff9e7a; --dawn-pink:#ff7eb0; --dawn-violet:#8d7bff; --dawn-cyan:#59d0ff;
+  --dawn: linear-gradient(100deg, #ff9e7a 0%, #ff7eb0 50%, #8d7bff 100%);
+  --dawn-soft: linear-gradient(100deg, #ff9e7a33, #ff7eb033 50%, #8d7bff33);
+
+  /* motion — one easing family + a spring for playful accents; durations tuned for a site */
+  --ease: cubic-bezier(.16,1,.3,1);          /* enter/settle */
+  --ease-in: cubic-bezier(.7,0,.84,0);       /* exit */
+  --spring: cubic-bezier(.34,1.56,.64,1);    /* mark, badge pop only */
+  --d-fast:140ms; --d-base:260ms; --d-slow:420ms; --d-reveal:640ms;
+}
+
+/* ---- light (default) ---- */
+:root, :root[aki-theme="light"]{
+  color-scheme: light;
+  --bg:#f4f2ee; --bg-2:#eceae4; --surface:#ffffff; --surface-2:#f1efe9;
+  --text:#17131f; --text-2:#524d5a; --text-3:#6b6673;
+  --border: rgba(23,19,31,.12); --border-2: rgba(23,19,31,.08);
+  --accent-text:#5b46e0;                 /* violet, AA as link text (5.9:1 on paper) */
+  --on-dawn:#17131f;                     /* ink label on a dawn fill (coral end 4.9:1+) */
+  --glow: radial-gradient(120% 90% at 80% -10%, #ff9e7a33, #8d7bff1a 40%, transparent 70%);
+  --card-shadow: 0 1px 2px rgba(23,19,31,.05), 0 18px 48px rgba(23,19,31,.10);
+  --win-shadow: 0 40px 120px rgba(23,19,31,.22), 0 8px 28px rgba(23,19,31,.12);
+}
+/* ---- dark ---- */
+:root[aki-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b0a0f; --bg-2:#110f17; --surface:#15131b; --surface-2:#1c1927;
+  --text:#f3f0f7; --text-2:#b4aec1; --text-3:#8e889c;
+  --border: rgba(255,255,255,.12); --border-2: rgba(255,255,255,.07);
+  --accent-text:#b4a9ff;                 /* violet, AA on dark */
+  --on-dawn:#17131f;
+  --glow: radial-gradient(120% 95% at 78% -15%, #ff9e7a40, #8d7bff2e 42%, transparent 72%);
+  --card-shadow: 0 0 0 1px rgba(255,255,255,.05), 0 24px 70px rgba(0,0,0,.6);
+  --win-shadow: 0 50px 140px rgba(0,0,0,.72), 0 10px 32px rgba(0,0,0,.5);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:var(--w-reg) var(--fs-body)/var(--lh-body) var(--font);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+img,svg{display:block}
+:focus-visible{outline:2.5px solid var(--accent-text);outline-offset:3px;border-radius:4px}
+
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gutter)}
+.dawn-text{background:var(--dawn);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:var(--s2);height:52px;padding-inline:var(--s5);
+  border-radius:var(--r-pill);font:var(--w-semi) var(--fs-body)/1 var(--font);text-decoration:none;cursor:pointer;
+  border:1px solid transparent;transition:transform var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease),background var(--d-fast) var(--ease)}
+.btn-primary{background:var(--dawn);color:var(--on-dawn);box-shadow:0 6px 20px #ff7eb04d}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px #ff7eb066}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface-2);transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+
+/* the Aki mark (dawn squircle + rising dawn line) */
+.mark{width:36px;height:36px;border-radius:11px;background:var(--dawn);position:relative;flex:0 0 auto;
+  box-shadow:0 4px 14px #ff7eb033}
+.mark::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:
+    radial-gradient(circle at 70% 78%, #fff6 0 8%, transparent 9%),      /* sun */
+    linear-gradient(0deg, #ffffffcc 0 2px, transparent 2px) bottom/100% 40% no-repeat; /* horizon line */
+  -webkit-mask: linear-gradient(0deg,#000 40%,transparent 41%); mask: linear-gradient(0deg,#000 42%,transparent 43%);
+  opacity:.9}
+.wordmark{display:inline-flex;align-items:center;gap:var(--s3);font:var(--w-bold) 22px/1 var(--font);letter-spacing:-.02em}
+
+/* eyebrow / section label */
+.eyebrow{font:var(--w-semi) var(--fs-xs)/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text)}
+
+/* reveal-on-scroll (compositor-only). JS adds .in when the element enters. */
+.rv{opacity:0;transform:translateY(22px);transition:opacity var(--d-reveal) var(--ease),transform var(--d-reveal) var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv-2{transition-delay:80ms} .rv-3{transition-delay:160ms} .rv-4{transition-delay:240ms}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .rv{opacity:1;transform:none}
+}
+@media (forced-colors: active){
+  .dawn-text{color:CanvasText;-webkit-text-fill-color:CanvasText}
+  .btn-primary{background:Highlight;color:HighlightText}
+  .mark{background:Highlight}
+}
