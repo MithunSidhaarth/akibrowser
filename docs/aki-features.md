@@ -23,7 +23,7 @@ plain HTML/CSS/JS.
 | launchpad | Launchpad |
 | quiet | Quiet (default) |
 | columns | Spaces (columns) |
-| board | Board |
+| workbench | Workbench |
 
 **Files** (`src/aki/newtab/`, served at `chrome://browser/content/aki-newtab/`
 via `src/aki/newtab/jar.inc.mn`)
@@ -81,7 +81,7 @@ this replaced it.
 ---
 
 
-### Launchpad (default theme since 2026-12-06)
+### Launchpad (was the default from 2026-12-06; Quiet is the default now)
 The user found the original 9 themes impractical (coordinates, clock, sound
 toggle) and asked for quick tabs, shortcuts and interactive features.
 `themes/launchpad.{html,js}`, responsive (no fixed 1040x680 stage):
@@ -280,7 +280,7 @@ build to verify.**
 ## 7. Launchpad designs A–H (real data) — *Written (unverified in build)*
 
 Three extra start-page themes, picked in Settings → Appearance → Start page:
-`quiet`, `columns`, `board` (the other five designs were cut). Every one has an add-quick-tab button, keys 1–9,
+`quiet`, `columns`, `workbench` (the other five designs were cut). Every one has an add-quick-tab button, keys 1–9,
 "/" to search, drag to reorder and an edit mode.
 
 - Shared data layer `src/aki/newtab/aki-live.js` (`AkiLive`): quick tabs
