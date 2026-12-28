@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aki UX pass 2.0.1 — mock</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:var(--t-md)/1.5 var(--font-ui);background:#e6e3dd;color:#17131f;padding:40px;display:grid;gap:36px}
+h1{font:600 22px/1.2 var(--font-ui)}h2{font:600 13px/1.3 var(--font-ui);margin-bottom:12px}
+.n{font-size:12px;color:#5a5566;max-width:60em;margin-top:6px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.frame{background:var(--bg);color:var(--text);border-radius:var(--r-xl);box-shadow:0 0 0 1px #0002;overflow:hidden}
+.win{width:720px;height:380px;display:flex}
+.sb{width:240px;padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-3);background:var(--surface)}
+.top{display:flex;align-items:center;height:32px;gap:var(--s-3)}
+.dots{display:flex;gap:var(--s-3)}.dots i{width:12px;height:12px;border-radius:50%}.dots i:nth-child(1){background:#ff7eb0}.dots i:nth-child(2){background:#ff9e7a}.dots i:nth-child(3){background:#8d7bff}
+.mark{margin-left:auto;width:32px;height:32px;border-radius:var(--r-md);display:grid;place-items:center;position:relative}
+.mark svg{width:18px;height:18px}
+.badge{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--dawn-cyan);box-shadow:0 0 0 2px var(--surface)}
+.url{height:36px;border-radius:var(--r-md);background:var(--bg);display:flex;align-items:center;padding:0 var(--s-4);font-size:var(--t-sm);color:var(--text-muted)}
+.ph{height:32px;border-radius:var(--r-sm);background:var(--hover,#0000000a);opacity:.6}
+.tab{height:32px;display:flex;align-items:center;gap:var(--s-3);padding:0 var(--s-3);font-size:var(--t-sm);border-radius:var(--r-sm)}
+.tab b{width:14px;height:14px;border-radius:4px;background:#0003}
+.main{flex:1;display:grid;place-items:center;position:relative}
+.main::before{content:"";position:absolute;left:0;right:0;bottom:28%;height:2px;background:var(--dawn-gradient)}
+.qs{width:340px;height:44px;border-radius:var(--r-xl);background:var(--surface);box-shadow:0 0 0 1px #0002;display:flex;align-items:center;padding:0 var(--s-5);color:var(--text-muted)}
+.m p{margin-top:var(--s-4);text-align:center;font-size:var(--t-sm);color:var(--text-muted)}
+.panel{width:300px;padding:var(--s-5);background:var(--surface);display:grid;gap:var(--s-4)}
+.panel h3{font:600 var(--t-md)/1.3 var(--font-ui)}
+.prow{display:flex;gap:var(--s-4);align-items:center;font-size:var(--t-sm)}
+.prow a{margin-left:auto;color:var(--accent-text-violet);font-weight:500}
+.set{width:560px;padding:var(--s-6);display:grid;gap:var(--s-5)}
+.set h3{font:600 var(--t-xl)/1.2 var(--font-ui)}
+.srow{display:flex;gap:var(--s-5);align-items:flex-start;padding:var(--s-4) 0;border-top:1px solid var(--border,#0001)}
+.srow div{flex:1}.srow b{display:block;font-weight:500}.srow span{font-size:var(--t-sm);color:var(--text-muted)}
+.sw{width:36px;height:20px;border-radius:10px;background:var(--text-faint,#999);position:relative;flex:none}.sw.on{background:var(--accent-text-violet)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}.sw.on::after{left:18px}
+.new{font:600 10px/1 var(--font-mono);letter-spacing:.08em;background:#ffe9a8;color:#5a4300;padding:3px 6px;border-radius:4px;margin-left:6px}
+</style></head><body>
+<div><h1>Aki UX pass, top 3</h1><p class="n">Sample data. Yellow NEW tags mark strings that do not exist in the product yet. Baked colours, no blur.</p></div>
+
+<section><h2>1. Window first, session second (the first moment of a launch)</h2>
+<div class="row"><div class="frame" data-theme="light"><div class="win">
+ <div class="sb"><div class="top"><div class="dots"><i></i><i></i><i></i></div></div><div class="url">Search or enter address</div>
+  <div class="ph"></div><div class="ph" style="opacity:.45"></div><div class="tab"><b></b>Sample page</div><div class="ph" style="opacity:.3"></div></div>
+ <div class="main m"><div><div class="qs">Search the web</div><p>Ad blocking is on</p></div></div></div></div></div>
+<p class="n">The window, address field and start page are there at once. Tabs still restoring are quiet placeholders of the same height as real rows, then fade into them (140 ms, opacity only). No spinner, no shimmer, no text.</p></section>
+
+<section><h2>2. Quiet update badge</h2>
+<div class="row"><div class="frame" data-theme="light"><div class="sb" style="width:300px;height:auto"><div class="top"><div class="dots"><i></i><i></i><i></i></div><div class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#ff7eb0" stroke-width="3.75" stroke-linecap="round"><circle cx="15.06" cy="16" r="6.5"/><path d="M23.44 9.5V22.5"/></g></svg><span class="badge"></span></div></div><div class="n" style="margin:0">Tooltip on the mark: Update available <span class="new">NEW</span></div></div>
+ <div class="frame" data-theme="light"><div class="panel"><h3>Aki</h3><div class="prow">A new version of Aki is available. <span class="new">NEW</span><a href="#">Download <span class="new">NEW</span></a></div></div></div></div>
+<p class="n">A dot, no count, no pulse. It does not open anything by itself. Ships dormant: nothing shows until a real newer version is known (the update URL is a dead placeholder today).</p></section>
+
+<section><h2>3. Settings opens on the Aki pane</h2>
+<div class="row"><div class="frame" data-theme="light"><div class="set"><h3>Aki</h3>
+ <div class="srow"><div><b>Block ads and trackers</b><span>Ads and trackers are blocked before they load, in every window, including private windows.</span></div><i class="sw on"></i></div>
+ <div class="srow"><div><b>AI</b><span>Off until you turn it on.</span></div><i class="sw"></i></div>
+ <div class="srow"><div><b>Start page</b><span>Quiet</span></div></div></div></div></div>
+<p class="n">The AI row's helper text is the current product wording; check it against the Settings string before this ships.</p></section>
+</body></html>
