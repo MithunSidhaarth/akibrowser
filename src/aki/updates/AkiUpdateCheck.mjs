@@ -143,9 +143,15 @@ class AkiUpdateController {
         method: "GET",
         credentials: "omit", // no cookies, no identifiers beyond the default UA
         cache: "no-store",
+        redirect: "error", // a redirect off api.github.com must never be followed
         headers: { Accept: "application/vnd.github+json" },
       });
       if (!resp.ok) {
+        return;
+      }
+      // Belt to the redirect:"error" braces: if anything still landed us on a
+      // host other than the pinned API, drop the response unread.
+      if (!isAllowedApiUrl(resp.url)) {
         return;
       }
       const releases = await resp.json();
