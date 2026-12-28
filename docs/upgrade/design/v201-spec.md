@@ -8,11 +8,14 @@ Rules: baked colours (no backdrop-filter or blur), motion is transform and opaci
 - Order and colours: pink, coral, violet. These are the Dawn dots from `handoff-window-controls.md`. Do not change that spec; this only fixes the position.
 - Files: `src/aki/window-controls/aki-window-controls.css`.
 
-## 2. Space switcher with names
-- Replaces the icon-only row at the foot of the sidebar. Three equal columns. Each: 6 px colour dot + space name, 12 px, ellipsis, `min-width:0`.
-- Selected: name in `--aki-text`, weight 500, with a `--aki-surface` highlight, radius `--aki-r-md`, 36 px tall. The highlight moves with `translateX`, 360 ms, `--aki-ease-out`.
-- Space light: mix the space colour into `--aki-bg` at 7% (light) / 6% (dark). Fall back to 3%, then 0%, if `--aki-text-faint` drops below 4.5:1 on the result.
-- Files: `src/aki/sidebar/aki-sidebar.css`.
+## 2. Space switcher: **withdrawn. sidebar-spec.md §6 (final v3) stands.**
+Ruling: v3 wins. Do not ship dot + inline name per space, the 6/7% tint pill or the 360 ms highlight from the first draft.
+- Why: v3 is measured (every cell >= 32 px, gaps 8 px at 176 and 236 wide). Names in the footer bring back the width conflict v3 removed; the space name already shows in the space header (v3 §3). The first draft was written from a build screenshot without checking v3.
+- RAIL-04 (3 px active edge, from the Rail review) is a different finding and is unaffected, since v3 keeps its 2 px bottom edge and the icon-only footer.
+- What the QA gap really was: the build shows no active-space cue strong enough. If the shipped footer is missing v3's 16% pill + 2 px edge, that is a build bug against v3, not a new design.
+
+### 2b. Space light (page tint), kept as a separate item
+Not in v3 and does not touch the footer. Mix the space colour into `--aki-bg` at 7% (light) / 6% (dark); fall back to 3%, then 0%, if `--aki-text-faint` drops below 4.5:1. Optional for 2.0.1: ship only if the Manager wants it; v3 is complete without it.
 
 ## 3. Quiet start page, empty state
 - Remove the coral "Add quick tab" button.
