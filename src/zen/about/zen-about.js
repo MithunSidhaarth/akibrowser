@@ -35,6 +35,7 @@ class nsZenAboutDialog {
     this.#initVersion();
     this.#initLinks();
     this.#initUpdater();
+    this.#initAkiUpdateRow();
 
     document
       .getElementById("zen-about-escape-key")
@@ -177,8 +178,55 @@ class nsZenAboutDialog {
     window.openTrustedLinkIn(url, "tab");
   }
 
+  // Aki Phase 1: show the notify-only "a newer version exists" row when the
+  // daily check (AkiUpdateCheck.mjs) found one strictly newer than us and the
+  // user has not dismissed that tag. Download opens the release page in a tab
+  // (pinned github.com host, tag encoded); Aki installs nothing itself.
+  #initAkiUpdateRow() {
+    try {
+      const available = Services.prefs.getStringPref(
+        "aki.update.check.available",
+        ""
+      );
+      if (!available) {
+        return;
+      }
+      const dismissed = Services.prefs.getStringPref(
+        "aki.update.check.dismissed",
+        ""
+      );
+      if (available === dismissed) {
+        return;
+      }
+      // Strictly newer only (downgrade-safe), matching AkiUpdateCheck.
+      if (Services.vc.compare(Services.appinfo.version, available.replace(/^[vV]/, "")) >= 0) {
+        return;
+      }
+      const row = document.getElementById("aki-update-row");
+      const button = document.getElementById("aki-update-download-button");
+      if (!row || !button) {
+        return;
+      }
+      row.hidden = false;
+      button.addEventListener("click", () => {
+        this.openLink(
+          "https://github.com/MithunSidhaarth/akibrowser/releases/tag/" +
+            encodeURIComponent(available)
+        );
+      });
+    } catch (e) {}
+  }
+
   #initUpdater() {
     if (!lazy.AppConstants.MOZ_UPDATER) {
+      document.getElementById("zen-about-update").hidden = true;
+      return;
+    }
+    // Aki (Phase 0): the Gecko updater points at a dead .invalid host
+    // (CLAUDE.md rule 4), so starting it only ever shows "Could not check for
+    // updates", which reads as a bug. Keep the block hidden until a real update
+    // host exists; Phase 1 (AkiUpdateCheck.mjs) surfaces updates its own way.
+    if (!Services.prefs.getBoolPref("aki.update.gecko-updater.enabled", false)) {
       document.getElementById("zen-about-update").hidden = true;
       return;
     }

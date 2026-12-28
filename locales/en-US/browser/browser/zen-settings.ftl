@@ -55,6 +55,9 @@ zen-settings-window-update-check = Check for Updates…
 zen-settings-window-update-history = Update history
 zen-settings-window-update-history-button = Show…
 
+aki-settings-update-check = Check for new versions
+aki-settings-update-check-description = Once a day, Aki asks GitHub whether a newer release exists. It never downloads or installs on its own — you get a quiet badge and a link. Turn this off to stop the check.
+
 ## Appearance
 
 zen-settings-window-layout-header = Layout

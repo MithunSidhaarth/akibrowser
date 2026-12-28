@@ -347,3 +347,22 @@ panel.aki-panel {
     transition: none;
   }
 }
+
+/* Phase 1 update badge (ux-pass-2.0.1 §2): an 8px Dawn-cyan dot at the
+   top-right of the Aki mark when a strictly-newer version is known. No count,
+   no pulse, no sound. AkiUpdateCheck.mjs sets [aki-update="true"] and clears it
+   when the user is current or has dismissed the tag. Needs a build to verify. */
+#aki-panel-entry-button[aki-update="true"] {
+  position: relative;
+}
+#aki-panel-entry-button[aki-update="true"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--aki-dawn-cyan, #59d0ff);
+  pointer-events: none;
+}

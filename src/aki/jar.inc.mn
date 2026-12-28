@@ -29,6 +29,9 @@
         content/browser/aki/aki-panel-toggles.mjs                               (../../aki/panel/aki-panel-toggles.mjs)
         content/browser/aki/AkiPanel.mjs                                        (../../aki/panel/AkiPanel.mjs)
         content/browser/aki/aki-panel.css                                       (../../aki/panel/aki-panel.css)
+# Aki update check (src/aki/updates): notify-only Phase 1 (badge + Settings row).
+        content/browser/aki/aki-update-logic.mjs                                (../../aki/updates/aki-update-logic.mjs)
+        content/browser/aki/AkiUpdateCheck.mjs                                  (../../aki/updates/AkiUpdateCheck.mjs)
         content/browser/aki/AkiLaunch.mjs                                       (../../aki/launch/AkiLaunch.mjs)
         content/browser/aki/aki-launch-motion.mjs                               (../../aki/launch/aki-launch-motion.mjs)
         content/browser/aki/aki-launch-player.mjs                               (../../aki/launch/aki-launch-player.mjs)

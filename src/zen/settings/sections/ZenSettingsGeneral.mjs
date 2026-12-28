@@ -352,6 +352,13 @@ export class ZenSettingsGeneral {
   /* Updates */
 
   #initUpdates() {
+    // Aki (Phase 0): the Gecko updater host is a dead .invalid (CLAUDE.md rule
+    // 4), so this automatic/manual chooser does nothing. Keep it hidden until a
+    // real update host exists; Phase 1 (AkiUpdateCheck.mjs) notifies its own
+    // way. The block defaults to hidden, so returning early is enough.
+    if (!Services.prefs.getBoolPref("aki.update.gecko-updater.enabled", false)) {
+      return;
+    }
     if (
       !lazy.AppConstants.MOZ_UPDATER ||
       Services.sysinfo.getProperty("isPackagedApp") ||

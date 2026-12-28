@@ -1,0 +1,33 @@
+# Aki update check (Phases 0 and 1): notify-only, Aki never auto-installs.
+# Design: docs/research/auto-updates.md. All of this needs a build to verify.
+
+# Phase 0: the Gecko updater points at a dead .invalid host (CLAUDE.md rule 4),
+# so its About/Settings UI only ever shows "Could not check for updates". Keep
+# that dead block hidden until a real update host exists.
+- name: aki.update.gecko-updater.enabled
+  value: false
+
+# Phase 1: a quiet once-a-day check of the GitHub releases list. Notify only —
+# a badge on the Aki mark + a Settings row; a human clicks Download and Aki
+# installs nothing. This is the CEO kill switch (ship a policy to force it off).
+- name: aki.update.check.enabled
+  value: true
+
+# Let the user's choice follow them across devices.
+- name: services.sync.prefs.sync.aki.update.check.enabled
+  value: true
+
+# Every Aki release is currently a GitHub pre-release, so the check must accept
+# pre-releases or it would never find one.
+- name: aki.update.check.prereleases
+  value: true
+
+# Bookkeeping, written by AkiUpdateCheck.mjs; not shown to the user.
+- name: aki.update.check.last        # last successful check, seconds since epoch
+  value: 0
+
+- name: aki.update.check.available   # newest tag found strictly newer than us, "" = none
+  value: ""
+
+- name: aki.update.check.dismissed   # a tag the user hid from the badge, "" = none
+  value: ""
