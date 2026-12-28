@@ -171,6 +171,7 @@
         "chrome://browser/content/aki/AkiPrivate.mjs",
         "chrome://browser/content/aki/AkiCommandBar.mjs",
         "chrome://browser/content/aki/AkiPanel.mjs",
+        "chrome://browser/content/aki/AkiUpdateCheck.mjs",
       ]) {
         try {
           ChromeUtils.importESModule(script, { global: "current" });
