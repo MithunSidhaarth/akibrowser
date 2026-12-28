@@ -41,7 +41,7 @@
 - **It tells you what it does.** One Aki panel lists the features, each with an on/off switch or a button that actually does something.
 - **It's open.** MPL 2.0, built on Gecko, no account needed.
 
-> **Honest status:** Aki 2.0 is a **preview**. Features are written and tested in CI, and the ones marked Verified below were checked on a real build. Expect rough edges. The status tables below say exactly what is verified and what isn't.
+> **Honest status:** Aki 2.0.1 is a **preview**. Features are written and tested in CI, and the ones marked Verified below were checked on a real build. Expect rough edges. The status tables below say exactly what is verified and what isn't.
 
 ## What you get
 
@@ -186,7 +186,7 @@ It blocks ads and trackers by default, using uBlock Origin, with strict Enhanced
 It rests idle tabs under memory pressure. A user-set hard RAM/CPU cap is Planned.
 
 **Does it send my data anywhere?**
-Aki talks to the sites you visit and to services a browser needs, such as safe-browsing lists and extension updates. Optional features such as Aki AI only send something when you turn them on and use them. The default search engine is the one in your Settings.
+Aki talks to the sites you visit and to services a browser needs, such as safe-browsing lists and extension updates. Once a day Aki also asks GitHub whether a newer version exists (it installs nothing; turn it off in Settings). Optional features such as Aki AI only send something when you turn them on and use them. The default search engine is the one in your Settings.
 
 **Which platforms?**
 Windows and Android. Linux builds are a target. macOS is not a goal at the moment.
@@ -206,7 +206,7 @@ Free code signing for the Windows installer is provided by [SignPath.io](https:/
 
 Every release is built by GitHub Actions from this repository, and each signing request is approved by hand.
 
-Privacy: Aki connects to the sites you visit and to the services a browser needs to work safely, such as safe-browsing lists and extension updates. Optional features that send anything elsewhere, such as Aki AI, only do so when you use them. See the [privacy policy](https://aki-website-murex.vercel.app/privacy.html).
+Privacy: Aki connects to the sites you visit and to the services a browser needs to work safely, such as safe-browsing lists and extension updates. Once a day Aki also asks GitHub whether a newer version exists (it installs nothing; turn it off in Settings). Optional features that send anything elsewhere, such as Aki AI, only do so when you use them. See the [privacy policy](https://aki-website-murex.vercel.app/privacy.html).
 
 ## Credits and license
 

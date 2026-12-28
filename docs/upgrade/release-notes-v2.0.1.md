@@ -65,8 +65,8 @@ Download the installer from the release page on GitHub (`MithunSidhaarth/akibrow
 | Mozilla sync present | Inference from absence of a sync-server override; not checked in a build. |
 
 ## Before publishing (two files, plus one catch)
-1. **README row:** the status line and the "Honest status" paragraph still say "Aki 2.0 is a **preview**" and the download notes (`README.md` lines ~29, 44, 69, 83). Update the version, the verified-on-build row (add the new build SHA once a build exists), and add the Donate/Update-check changes to the status table.
+1. **README row:** the version wording is done; still add the verified-on-build row (add the new build SHA once a build exists), and add the Donate/Update-check changes to the status table.
 2. **Site `content.ts` `RELEASE`** (in `aki-website`, `src/content.ts`, lines 8-18): update `version`, `tag` (for example `v2.0.1-preview.1` or the tag the CEO picks), `date`, `file`, `sizeMB`, `bytes` and `sha256` from the new `SHA256SUMS.txt`. `INSTALLER_URL`, `RELEASE_PAGE` and `SUMS_URL` are built from `tag` and `file`.
-3. **Catch: the version number.** `surfer.json` on the RC branch still has `displayVersion: "2.0.0"`. The update check compares the running version with the newest GitHub release, so a build that says 2.0.0 will badge "a new version is available" for 2.0.1 forever. Bump the version in `surfer.json` (and the Android `versionName` if Android ships) **before** cutting the build.
+3. **Version number: done on the RC.** `surfer.json` `displayVersion` is `2.0.1` (commit 1f8f110), so the update check compares against the right build. `README.md` (status line, privacy lines) and `release-notes-v2.0-public.md` now say 2.0.1; the Android line (`README.md` ~83, version 2.0.0) is left as is because Android is not published.
 4. **Pre-release flag:** keep the GitHub release marked as pre-release; the update check relies on it (`aki.update.check.prereleases`).
 5. Remove the top comment, the "Needs verification" section and this section from the public copy; the public copy should sit next to `docs/upgrade/release-notes-v2.0-public.md`.

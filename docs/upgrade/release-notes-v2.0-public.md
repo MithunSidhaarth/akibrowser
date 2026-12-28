@@ -1,7 +1,7 @@
-# Aki 2.0 (pre-release)
+# Aki 2.0.1 (pre-release)
 
 A privacy-first browser on Firefox's engine (Gecko), with a calmer look, fewer features and each one honest.
-Version 2.0.0. This is a **pre-release**: please test it and report what breaks.
+Version 2.0.1. 2.0.1 is a version-identity fix over 2.0.0 (the build now reports 2.0.1, so the new update check compares against the right version), plus the changes listed under "What changed in 2.0.1" below. This is a **pre-release**: please test it and report what breaks.
 
 ## What's new
 
@@ -14,7 +14,7 @@ Version 2.0.0. This is a **pre-release**: please test it and report what breaks.
 - **An Aki panel** with toggles and "Open" rows for Aki's own features. It has a "Volume boost" control (no speed booster).
 - **Search fallback.** If the default search engine can't be resolved, the start page uses DuckDuckGo.
 - **Smaller and simpler.** We removed the Skip-silence video tool, the GitHub and weather start-page widgets, and the dev-server port scan.
-- **Identity.** Aki 2.0.0, vendor "Aki". Not affiliated with Mozilla.
+- **Identity.** Aki 2.0.1, vendor "Aki". Not affiliated with Mozilla.
 
 ## Not in 2.0
 
@@ -37,7 +37,7 @@ These were planned or mocked up but are **not implemented**: Rewind, Page Watch,
 - **Protection level is fixed to Strict.** Tracking protection can't be lowered in Settings; Strict can break a few sites. (You can still pause uBlock Origin per site.)
 - **The installer is not code-signed yet.** Windows SmartScreen may warn the first time — choose "More info" > "Run anyway".
 - **Not all of v2 has run on a real device.** A v2 build (7c8c928) confirmed strict Enhanced Tracking Protection is locked on, the "managed by your organization" banner is hidden, private windows don't leak normal-profile history, uBlock Origin is bundled, and the installer builds. The rest — the Rail, YouTube ad-blocking, Android on a real device, and most in-browser v2 features — has passed reviewer checks and unit tests but still needs confirming in a build.
-- **Auto-update is off.** The update address is a placeholder, so you install new versions by hand.
+- **Aki does not update itself.** The built-in updater is hidden (its address is a placeholder). A daily check tells you when a newer release exists; you download and run the installer yourself.
 
 ## Upgrading
 
