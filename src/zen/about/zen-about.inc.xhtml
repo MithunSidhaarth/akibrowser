@@ -45,6 +45,14 @@
       <html:button id="zen-about-update-button" hidden="hidden"/>
     </html:section>
 
+    <!-- Aki Phase 1: notify-only "a newer version exists" row, shown by
+         zen-about.js from aki.update.check.available. Separate from the
+         (hidden) Gecko updater block above. Download opens the release page. -->
+    <html:section id="aki-update-row" hidden="hidden" aria-live="polite">
+      <html:p id="aki-update-text" data-l10n-id="aki-update-available"/>
+      <html:button id="aki-update-download-button" data-l10n-id="aki-update-download"/>
+    </html:section>
+
     <html:footer id="zen-about-footer">
       <html:p id="zen-about-community" class="zen-about-muted" data-l10n-id="zen-about-community">
         <html:a data-l10n-name="github-link" href="https://github.com/MithunSidhaarth/akibrowser"/>

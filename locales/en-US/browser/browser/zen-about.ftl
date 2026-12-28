@@ -44,6 +44,12 @@ zen-about-update-restart = Restart to update
 zen-about-update-restarting = Restarting…
 zen-about-update-download-failed = The update could not be downloaded
 zen-about-update-checking-failed = Could not check for updates
+
+# Aki Phase 1 notify-only update row (shown by zen-about.js when the daily
+# GitHub check found a strictly-newer release). Download opens the release page
+# in a tab; Aki installs nothing itself.
+aki-update-available = A new version of { -brand-short-name } is available.
+aki-update-download = Download
 zen-about-update-internal-error = Updates are unavailable because of an internal error
 zen-about-update-download-manually = Download manually
 zen-about-update-manual = A new version is available on the download page

@@ -109,8 +109,12 @@ class AkiUpdateController {
     }
     if (this.#pending()) {
       mark.setAttribute("aki-update", "true");
+      // Literal string, matching AkiPanel's own chrome tooltips ("Aki"); the
+      // localized sentence lives in the Settings/About row.
+      mark.setAttribute("tooltiptext", "Update available");
     } else {
       mark.removeAttribute("aki-update");
+      mark.setAttribute("tooltiptext", "Aki");
     }
   }
 
