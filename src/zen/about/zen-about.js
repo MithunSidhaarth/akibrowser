@@ -182,6 +182,14 @@ class nsZenAboutDialog {
       document.getElementById("zen-about-update").hidden = true;
       return;
     }
+    // Aki (Phase 0): the Gecko updater points at a dead .invalid host
+    // (CLAUDE.md rule 4), so starting it only ever shows "Could not check for
+    // updates", which reads as a bug. Keep the block hidden until a real update
+    // host exists; Phase 1 (AkiUpdateCheck.mjs) surfaces updates its own way.
+    if (!Services.prefs.getBoolPref("aki.update.gecko-updater.enabled", false)) {
+      document.getElementById("zen-about-update").hidden = true;
+      return;
+    }
     document
       .getElementById("zen-about-update-button")
       .addEventListener("click", () => this.#buttonAction?.());
