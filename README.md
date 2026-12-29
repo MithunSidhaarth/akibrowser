@@ -84,6 +84,7 @@ Three levels, stated plainly:
 | Readable sidebar in OS dark and light | Verified on test builds |
 | uBlock Origin active, 400k+ network filters, blocks ad-network requests | Verified on test builds |
 | Strict Enhanced Tracking Protection on by default and locked (normal + private windows); Total Cookie Protection; fresh and upgraded profiles both land on strict | Verified on build (CI run 51802416479, SHA 7c8c928) |
+| Aki 2.0.1: version reads 2.0.1; the daily update check contacts only api.github.com and shows no popup; private windows show none of the normal profile's tiles, pins or quick list; no Donate button remains | Verified on build (CI run 52283508080, SHA 1f8f110; headless run, not yet tried by a person on a real desktop) |
 | YouTube video ads | **Not verified** |
 | Start page search box | Fixed, needs the final build to confirm |
 | Sleep Saver actually resting tabs | Built, needs the final build to confirm |
