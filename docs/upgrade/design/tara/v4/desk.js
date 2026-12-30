@@ -39,8 +39,8 @@
     el.classList.add('adesk');
     const desk = TaraDesk.mount(el, { layout: st.layout, icons: 'glass', sky: TARA_SKY[phaseOf(st.hour)], windows: true });
     TaraDesk.fit(el, desk.el);
-    /* the engine emits h4 headings; under the page's h2 they would skip a level */
-    desk.el.querySelectorAll('h4').forEach((h) => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '3'); });
+    /* the engine emits h4 headings; they sit before the first page h2, so level 2 avoids a skip from h1 */
+    desk.el.querySelectorAll('h4').forEach((h) => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); });
     const paint = () => { const c = colours(st.hour), d = desk.el; d.style.setProperty('--c1', c[0]); d.style.setProperty('--c2', c[1]); d.style.setProperty('--c3', c[2]); d.style.setProperty('--glow', 'rgba(255,230,190,.5)'); };
     function fill() {
       const zone = (l) => desk.el.querySelector('.lay.' + l + ' .wzone');

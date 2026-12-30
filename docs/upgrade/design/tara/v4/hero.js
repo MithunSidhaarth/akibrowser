@@ -22,12 +22,17 @@ frames.forEach(f=>f.addEventListener('load',()=>{f.contentWindow.postMessage({ta
 function fit(){const w=hero.clientWidth;hero.style.setProperty('--s',MOB.matches?1:Math.min(1,w/1440));hero.style.setProperty('--m',Math.min(1,(w-78)/436))}
 fit();addEventListener('resize',fit);
 /* ---------- anime.js: headline letters + widgets arrive (after the loader) ---------- */
-function enter(){
+function enter(){loadAnime().then(enter2)}
+function enter2(){
  if(RM||!window.anime){frames.forEach(f=>f.style.opacity=1);return}
+ document.querySelectorAll('#h1 .ln>span').forEach(s=>{s.style.transform='translateY(105%)'});
  anime({targets:'#h1 .ln>span',translateY:['105%','0%'],duration:900,easing:'cubicBezier(.16,1,.3,1)',delay:anime.stagger(110,{start:150})});
  if(MOB.matches){frames.forEach(f=>f.style.opacity=1)}else anime({targets:frames,opacity:[0,1],translateY:[26,0],duration:800,easing:'spring(1, 90, 12, 0)',delay:anime.stagger(90,{start:700})});
 }
-if(!RM&&window.anime)document.querySelectorAll('#h1 .ln>span').forEach(s=>{s.style.transform='translateY(105%)'});
+/* anime.js (7 KB gz) loads async so it never blocks first paint; until it arrives the page is simply visible, and RM/no-anime paths skip motion */
+let animeReady=null;
+function loadAnime(){return animeReady||(animeReady=new Promise(r=>{if(RM||window.anime)return r();const a=document.createElement('script');a.src='vendor/anime.min.js';a.async=true;a.onload=a.onerror=()=>r();document.head.appendChild(a)}))}
+loadAnime();
 /* ---------- 3D keycaps: three.js, loaded only here, only when it can pay for itself ---------- */
 const cv=$('#gl'),fb=$('#fb'),btn=$('#keys');let T=null,press=0,pv=0,tiltX=0,tiltY=0,tx=0,ty=0,need=true,raf=0,drop=RM?0:1,ready=false;
 function webgl(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
