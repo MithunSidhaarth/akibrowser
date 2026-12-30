@@ -27,7 +27,7 @@ No exe existed when this was written, so nothing is "run-verified".
 | 19 | "No download yet; build it yourself: `cargo run --release`" | Repo builds per Dev 1; checksum placeholder says "shown when published" | V |
 | 20 | "SmartScreen will probably warn about an unsigned app" | Plausible, never tested | U. Keep "probably" |
 | 21 | Footer font credits: Bricolage Grotesque, Instrument Serif, Geist Mono (OFL) | **My error:** I compared against the app's fonts. The site loads exactly these three (v4 lines 190-193), so the footer is correct. Do not add Anton | **V (not a violation)** |
-| 22 | Footer has no licence line or Slint badge | Slint Royalty-free 2.0 requires the badge on a public page | **FIX** (the CEO's licence decision is pending) |
+| 22 | Footer: "Licence: to be announced before release" | Honest placeholder. The Slint credit (About screen widget or site badge) depends on the CEO's A/B decision | Pending, correctly disclosed |
 | 23 | Hero plate "Plate I · Shelves · illustration, not a capture"; "06:24 · dawn" | Demo state, labelled | V |
 
 ## Not claimed (keep it so)
