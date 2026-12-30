@@ -1,0 +1,79 @@
+/* TARA v4 hero: the printed plate, the 3D Space key (three.js, lazy), anime.js entrance, time of day driving every widget.
+   Ported from hero.html (prototype). three.js and anime.js are MIT, vendored in vendor/ with licences. */
+(()=>{'use strict';
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LOWPOW=(navigator.connection&&navigator.connection.saveData)||(navigator.deviceMemory&&navigator.deviceMemory<=2)||/[?&]nogl=1/.test(location.search);
+/* ---------- widgets: one iframe each, placed on the plate ---------- */
+const WS=[['w-nowplaying','md',76,520],['w-dayarc','md',500,520],['w-mostused','md',924,520],['w-focus','sm',76,722],['w-clock','sm',240,722]];
+const plate=$('#hplate'),hero=$('#heroS'),MOB=matchMedia('(max-width:860px)'),frames=WS.map(([f,z,x,y],i)=>{const e=document.createElement('iframe');e.className='w';e.tabIndex=-1;e.title=f.replace('w-','').replace(/^./,c=>c.toUpperCase())+' widget (sample data)';e.loading='eager';
+ e.style.cssText=`left:${x-51}px;top:${y-491}px;width:${z==='md'?436:176}px;height:${z==='md'?216:180}px;opacity:${RM?1:0}`;
+ e.src=`../v3/${f}.html?bare=1&z=${z}&w=dawn&m=dark&p=play`+(f==='w-dayarc'?'&h=dawn':'');plate.appendChild(e);return e});
+const ORIGIN=location.origin==='null'?'*':location.origin; /* file:// has an opaque origin; hosted pages are same-origin */
+const PH=h=>h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night';
+const GROUND={dawn:'#241b17',day:'#1d2831',dusk:'#2a1a1a',night:'#0d131b'};
+const FILL={dawn:6.4,day:12.8,dusk:18.1,night:23.1};
+const tod=$('#tod'),todo=$('#todo');let hour=6.4,phase='dawn';
+const fmt=h=>{const H=Math.floor(h),M=Math.floor((h-H)*60);return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')};
+function setHour(h,{send=true}={}){hour=h;phase=PH(h);tod.value=h;todo.textContent=fmt(h)+' · '+phase;plate.style.backgroundColor=GROUND[phase];document.documentElement.style.setProperty('--ground',GROUND[phase]);
+ if(send)frames.forEach(f=>f.contentWindow&&f.contentWindow.postMessage({taraPhase:phase,taraHour:h},ORIGIN))}
+tod.addEventListener('input',()=>setHour(+tod.value));
+frames.forEach(f=>f.addEventListener('load',()=>{f.contentWindow.postMessage({taraPhase:phase,taraHour:hour},ORIGIN)}));
+/* ---------- fit: the plate is drawn at 1440 px and scaled; under 860 px it stacks ---------- */
+function fit(){const w=hero.clientWidth;hero.style.setProperty('--s',MOB.matches?1:Math.min(1,w/1440));hero.style.setProperty('--m',Math.min(1,(w-78)/436))}
+fit();addEventListener('resize',fit);
+/* ---------- anime.js: headline letters + widgets arrive (after the loader) ---------- */
+function enter(){
+ if(RM||!window.anime){frames.forEach(f=>f.style.opacity=1);return}
+ anime({targets:'#h1 .ln>span',translateY:['105%','0%'],duration:900,easing:'cubicBezier(.16,1,.3,1)',delay:anime.stagger(110,{start:150})});
+ if(MOB.matches){frames.forEach(f=>f.style.opacity=1)}else anime({targets:frames,opacity:[0,1],translateY:[26,0],duration:800,easing:'spring(1, 90, 12, 0)',delay:anime.stagger(90,{start:700})});
+}
+if(!RM&&window.anime)document.querySelectorAll('#h1 .ln>span').forEach(s=>{s.style.transform='translateY(105%)'});
+/* ---------- 3D keycaps: three.js, loaded only here, only when it can pay for itself ---------- */
+const cv=$('#gl'),fb=$('#fb'),btn=$('#keys');let T=null,press=0,pv=0,tiltX=0,tiltY=0,tx=0,ty=0,need=true,raf=0,drop=RM?0:1,ready=false;
+function webgl(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+function legend(txt,w,h,fs){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);x.fillStyle='#0f0e0c';x.font=`800 ${fs}px Bricolage, "Arial Narrow", sans-serif`;if('fontStretch' in x)x.fontStretch='condensed';x.textAlign='left';x.textBaseline='alphabetic';x.fillText(txt.toUpperCase(),w*.09,h*.86);return c}
+function boot(){
+ if(RM||LOWPOW||MOB.matches||!webgl()){return}  /* static PNG stays; the page works the same without WebGL */
+ const s=document.createElement('script');s.src='vendor/three-hero.min.js';s.async=true;s.onload=()=>document.fonts.load('800 100px Bricolage').then(init,init);document.head.appendChild(s)}
+/* load three only after first paint, when the browser is idle and the hero is on screen */
+function bootLater(){const go=()=>{const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();boot()}});io.observe(hero)};('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:2500}):setTimeout(go,1200)}
+function init(){
+ T=window.T;const W=660,H=240,r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:/export=1/.test(location.search)});
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W,H,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(24,W/H,.1,60);cam.position.set(0,6.6,6.5);cam.lookAt(0,-.25,.25);
+ sc.add(new T.HemisphereLight(0xfffaf0,0xcfc3a6,1.5));const d=new T.DirectionalLight(0xfff2e0,1.7);d.position.set(-4,9,5);d.castShadow=true;d.shadow.mapSize.set(1024,1024);
+ Object.assign(d.shadow.camera,{left:-6,right:6,top:5,bottom:-5,near:1,far:25});d.shadow.radius=5;d.shadow.bias=-.0006;sc.add(d);
+ const g=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.34,color:0x2a1608}));g.rotation.x=-Math.PI/2;g.position.y=-.30;g.receiveShadow=true;sc.add(g);
+ const grp=new T.Group();sc.add(grp);
+ function key(w,txt,x,fs){const kh=.6,geo=new T.RoundedBoxGeometry(w,kh,1.6,5,.13),m=new T.MeshStandardMaterial({color:0xe9e0c9,roughness:.9,metalness:0}),b=new T.Mesh(geo,m);b.castShadow=true;b.receiveShadow=true;
+  const tex=new T.CanvasTexture(legend(txt,Math.round(w*180),288,fs));tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+  const pl=new T.Mesh(new T.PlaneGeometry(w-.34,1.26),new T.MeshBasicMaterial({map:tex,transparent:true}));pl.rotation.x=-Math.PI/2;pl.position.y=kh/2+.003;b.add(pl);
+  const k=new T.Group();k.add(b);k.position.x=x;grp.add(k);return k}
+ const alt=key(1.9,'Alt',-2.4,190),space=key(4.4,'Space',1.35,230);const pressed=space;
+ const KEYS=[alt,space];
+ function frame(){const t=performance.now();
+  /* spring on the Space key: underdamped, so it settles with one small bounce */
+  const dt=.016,k=240,c=15,a=-k*(pv-press)-c*vel;vel+=a*dt;pv+=vel*dt;
+  tiltX+=(tx-tiltX)*.09;tiltY+=(ty-tiltY)*.09;
+  grp.rotation.x=tiltX;grp.rotation.y=tiltY;grp.position.y=drop*1.4;
+  pressed.position.y=-pv*.2;
+  r.render(sc,cam);
+  const moving=Math.abs(vel)>.01||Math.abs(pv-press)>.002||Math.abs(tx-tiltX)>.0006||Math.abs(ty-tiltY)>.0006||drop>.001;
+  need=moving;raf=moving?requestAnimationFrame(frame):0}
+ let vel=0;window.__kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ cv.hidden=false;fb.style.display='none';ready=true;
+ r.render(sc,cam);
+ if(window.anime&&!RM){const o={v:1};anime({targets:o,v:0,duration:1300,delay:300,easing:'spring(1, 70, 9, 0)',update:()=>{drop=o.v;window.__kick()}})}
+ else{drop=0;window.__kick()}
+ window.__setPress=v=>{press=v;window.__kick()};
+}
+/* pointer + keyboard */
+btn.addEventListener('pointermove',e=>{if(RM||!ready)return;const b=btn.getBoundingClientRect();ty=((e.clientX-b.left)/b.width-.5)*.34;tx=((e.clientY-b.top)/b.height-.5)*.22;window.__kick&&window.__kick()});
+btn.addEventListener('pointerleave',()=>{tx=0;ty=0;window.__kick&&window.__kick()});
+function go(){const keys=['dawn','day','dusk','night'],i=(keys.indexOf(phase)+1)%4;setHour(FILL[keys[i]]);$('#hint').textContent='Again';
+ if(window.__setPress){window.__setPress(1);setTimeout(()=>window.__setPress(0),130)}}
+btn.addEventListener('click',go);
+/* keyboard: the key is a real button, so Space and Enter work when it is focused. There is deliberately no page-wide Space handler: it would stop Space from scrolling the page. */
+setHour(6.4,{send:false});
+window.AKI&&window.AKI.ready?(enter(),bootLater()):addEventListener('tara:ready',()=>{enter();bootLater()},{once:true});
+})();

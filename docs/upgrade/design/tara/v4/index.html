@@ -1,0 +1,109 @@
+<!doctype html><html lang="en" class="is-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tara · every app, always on display</title><meta name="description" content="Tara is a frosted-glass app drawer for Windows. It sits on your desktop, under your windows. Press Alt + Space, type, press Enter.">
+<meta name="theme-color" content="#0f0e0c"><link rel="icon" href="../assets/tara-256.png">
+<link rel="stylesheet" href="../tara.css"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="scenes.css">
+<noscript><style>#loader{display:none}html.is-loading{overflow:auto;height:auto}</style></noscript></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z"/></symbol></svg>
+<div class="grain" aria-hidden="true"></div>
+
+<div id="loader" role="status" aria-label="Loading Tara">
+  <div class="strips"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ld-top mono"><span>Tara · Almanac № 0.1</span><span class="skip">Click to skip</span></div>
+  <div class="ld-mid"><svg class="ld-star" viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z"/></svg></div>
+  <div class="ld-words" aria-hidden="true"><span><i>Every app.</i></span><span><i><em>Always</em> on display.</i></span></div>
+  <div class="ld-bot"><span class="mono">Reading the sky</span><span id="ldn">000</span></div>
+</div>
+
+<a class="skiplink" href="#press">Skip to content</a>
+<header class="nav" id="nav"><a class="brand" href="#top" aria-label="Tara, top of page"><svg aria-hidden="true"><use href="#star" fill="currentColor"/></svg>Tara</a>
+<nav aria-label="Main" class="links"><a href="#press"><i>01</i>Features</a><a href="#layouts"><i>02</i>Layouts</a><a href="#widgets"><i>03</i>Widgets</a><a href="#light"><i>04</i>About</a></nav>
+<span class="state mono" role="status"><b aria-hidden="true"></b>Pre-release · no download yet</span>
+<button class="menubtn" type="button" id="menubtn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button></header>
+<div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu"><nav aria-label="Menu"><a href="#press"><i>01</i>Features</a><a href="#layouts"><i>02</i>Layouts</a><a href="#widgets"><i>03</i>Widgets</a><a href="#sky"><i>04</i>Sky</a><a href="#light"><i>05</i>About</a></nav>
+<p class="mono"><b aria-hidden="true"></b>Pre-release · no download yet · for Windows</p></div>
+
+<main id="top">
+<section class="hero" id="heroS" aria-labelledby="h1">
+ <div class="hv" id="hv">
+  <div class="folio"><span>Almanac № 0.1 · Windows · pre-release</span><span>Plate I below</span><span>p. 1</span></div>
+  <h1 id="h1"><span class="ln"><span>Your apps.</span></span><span class="ln"><span>Under <em>your</em></span></span><span class="ln"><span>windows.</span></span></h1>
+  <p class="lead">Tara keeps every app on your desktop, <b>underneath</b> whatever you have open. Press <span class="kb">Alt</span> + <span class="kb">Space</span>, type three letters, press <span class="kb">Enter</span>.</p>
+  <p class="fine">Windows only. First version. No download yet.</p>
+  <button class="keys" id="keys" type="button" aria-label="Space key. Click to move the time of day forward: dawn, day, dusk, night."><canvas id="gl" hidden></canvas><img id="fb" alt="" src="keys-fallback.png" width="660" height="240"><span class="hint" id="hint">Click the key</span></button>
+  <span class="tag">Plate I · Shelves · illustration, not a capture</span>
+  <div class="clock"><label for="tod">Time of day</label><input id="tod" type="range" min="0" max="24" step="0.25" value="6.4"><output id="todo" for="tod">06:24 · dawn</output></div>
+  <div class="hplate" id="hplate" role="group" aria-label="Illustration: five Tara widgets on a desktop. Sample data."></div>
+  <span class="scroll" aria-hidden="true">Scroll ↓ Features</span>
+ </div>
+</section>
+<div class="ticker" aria-hidden="true"><div class="tr mono"><span>Finds every app</span><span class="sig">✶</span><span>Four layouts</span><span class="sig">✶</span><span>Three icon styles</span><span class="sig">✶</span><span>A sky that keeps time</span><span class="sig">✶</span><span>Alt + Space</span><span class="sig">✶</span><span>No web results</span><span class="sig">✶</span><span>Finds every app</span><span class="sig">✶</span><span>Four layouts</span><span class="sig">✶</span><span>Three icon styles</span><span class="sig">✶</span><span>A sky that keeps time</span><span class="sig">✶</span><span>Alt + Space</span><span class="sig">✶</span><span>No web results</span><span class="sig">✶</span></div></div>
+
+<!-- 01 PRESS -->
+<section class="scene s-press ink" id="press" data-scene="Press"><div class="pin">
+  <div><span class="mono kicker">01 · Alt + Space</span><h2>Press.<br>Type.<br><em>Enter.</em></h2>
+  <p class="copy">From anywhere, Alt + Space brings Tara forward. Search by <b>name</b>, by <b>initials</b>, by <b>letters in order</b>, or by <b>what you want to do</b>. Apps you use often rank higher.</p>
+  <p class="copy mono" style="font-size:11px;margin-top:14px">Illustration. Examples are canned. Matching runs on your PC, with no web results.</p></div>
+  <div><div class="bigkeys" aria-hidden="true"><div class="bk">Alt</div><i>+</i><div class="bk space">Space</div></div>
+  <div class="qticket" aria-label="Search example"><div class="qbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="qtype"></span><i class="caret"></i></div>
+  <ul class="qres"><li><b>Ph</b>Photos<em>What you want to do</em></li><li><b>Dr</b>Draw<em>What you want to do</em></li></ul></div></div>
+</div></section>
+
+<!-- 02 LAYOUTS -->
+<section class="scene s-lay" id="layouts" data-scene="Layouts"><div class="pin">
+  <div><span class="mono kicker">02 · Four layouts</span><h2 id="layname">Library</h2><p class="copy" id="laydesc">Glass groups, like an App Library.</p><div class="roman"><b id="layn">I</b><span class="mono">/ IV · one set of apps, four arrangements</span></div></div>
+  <div class="plate" id="plate" role="img" aria-label="Twelve apps rearranging between four layouts"><div class="pn"></div><div class="pn"></div><div class="pn"></div><div class="pn"></div><div class="sbar"></div><span class="lab mono">Plate · illustration</span></div>
+</div></section>
+
+<!-- 03 ICONS -->
+<section class="scene s-icons" id="icons" data-scene="Icons"><div class="pin">
+  <div class="head"><div><span class="mono kicker">03 · Three icon styles</span><h2>Your apps,<br><em>three ways.</em></h2></div><p class="copy" style="margin:0">Real icons from your Start menu, drawn as glossy plates, as clear glass lit by the app's colour, or as plain white symbols.</p></div>
+  <div class="spec" id="spec"></div><p class="note">Specimen redrawn in this page's one colour. In Tara each icon keeps its own app's colour.</p>
+</div></section>
+
+<!-- 04 WIDGETS -->
+<section class="scene s-wid ink" id="widgets" data-scene="Widgets"><div class="pin">
+  <div class="whead"><div><span class="mono kicker">04 · Widgets</span><h2>One question<br><em>per widget.</em></h2></div>
+  <p class="copy">What is playing. Where is the day. What do I open. What is due. Each widget answers one, glanceable, and sits in the drawer next to your apps. These are running: press, drag, scrub.</p></div>
+  <figure class="stagewrap w2" id="widFig">
+    <div class="dock mono"><span class="rd"><output id="wClk">05:30</output><small id="wPh">Dawn</small></span>
+      <label class="sl"><span>Hour</span><input type="range" id="wSl" min="0" max="23.5" step=".5" value="5.5" aria-label="Time of day, hour" aria-valuetext="05:30, dawn"></label>
+      <span class="seg" role="group" aria-label="Layout"><button type="button" data-l="library" aria-pressed="true">Library</button><button type="button" data-l="shelves" aria-pressed="false">Shelves</button></span>
+      <span class="seg" role="group" aria-label="Pane material"><button type="button" data-m="dark" aria-pressed="true">Dark</button><button type="button" data-m="light" aria-pressed="false">Light</button></span></div>
+    <div class="stage" id="widDesk" role="group" aria-label="Illustration: Tara's widgets in the Library and Shelves layouts. Sample data."></div>
+    <figcaption class="mono">Illustration, not a capture of the app · eight widgets across the two layouts · sample data · baked glass panes</figcaption>
+  </figure>
+</div></section>
+
+<!-- 04 SKY -->
+<section class="scene s-sky ink" id="sky" data-scene="Sky"><div class="pin">
+  <div><span class="mono kicker">05 · Sky</span><h2>The wallpaper<br><em>keeps time.</em></h2><div class="readout" aria-live="off"><span id="clk">05:00</span><small id="phase">Dawn · drag the dial</small></div>
+  <p class="copy">Tara's Sky background follows your clock through dawn, day, sunset and night, with sun, moon, stars and drifting clouds. It is drawn from your clock, not your city's real sunrise.</p></div>
+  <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="24" aria-valuenow="5" aria-valuetext="05:00"><svg viewBox="0 0 600 600" aria-hidden="true"><g class="ring" id="ring"></g><path class="mark" d="M300 8 l9 22 h-18z" fill="#ff3d12"/></svg><div class="sky"><div class="st"></div><div class="orb" id="orb"></div></div></div>
+</div></section>
+
+<!-- 05 LIGHT -->
+<section class="scene s-light" id="light" data-scene="Light"><div class="pin">
+  <span class="mono kicker">06 · Light on purpose · what Tara leaves out</span>
+  <div class="nos"><div class="no">Browser engine</div><div class="no">Web results</div><div class="no">An account</div></div>
+  <div class="row2"><p class="copy" style="margin:0">Tara is one small native program, written in Rust. The glass is made once, at start-up: your wallpaper is read, a tiny blurred copy is kept, and each pane draws its patch of it. Nothing is blurred while Tara runs.</p>
+  <div class="frost3"><figure><div class="pl a"></div><figcaption>1 · Reads your wallpaper once</figcaption></figure><figure><div class="pl b"></div><figcaption>2 · Keeps a tiny blurred copy</figcaption></figure><figure><div class="pl c"><i style="left:8%;top:18%;width:32%;height:60%"></i><i style="left:46%;top:18%;width:46%;height:24%"></i><i style="left:46%;top:52%;width:46%;height:28%"></i></div><figcaption>3 · Each pane draws its patch</figcaption></figure></div></div>
+</div></section>
+
+<!-- 06 FINAL: the paper peels away; Tara is living on the desktop; then the ticket -->
+<section class="scene s-final" id="get" data-scene="Get it"><div class="pin">
+  <div class="deskwrap" aria-label="Illustration: Tara living on a desktop under two windows"><div id="fdesk"></div></div>
+  <canvas id="peel" aria-hidden="true"></canvas>
+  <div class="getticket" id="gt"><div class="top mono"><span>Admit one</span><span>№ 0001</span></div>
+    <h3>Pre-release.<br><em>Soon.</em></h3>
+    <p>Tara 0.1 is a first version for Windows. There is no download yet; when there is, it will be here with its checksum. Until then, build it yourself.</p>
+    <pre><span>cargo run --release</span><button class="cp" type="button" id="cp">Copy</button></pre>
+    <div class="chk"><b>SHA-256</b>Shown here when the first build is published. Windows SmartScreen will probably warn about an unsigned app.</div>
+    <div class="lnk"><a href="https://github.com/MithunSidhaarth/tara">Source on GitHub</a><a href="#top">Back to top ↑</a></div></div>
+  <div class="getcap">Illustration, not a capture of the app</div>
+</div></section>
+<footer class="fin"><div class="big">Tara<em>.</em></div><div class="cols"><span>Tara 0.1 · first version · pre-release. Every app, always on display.</span><span>Windows is a trademark of Microsoft. Tara is an independent project and is not affiliated with Microsoft.</span><span><a href="https://github.com/MithunSidhaarth/tara">GitHub</a> · Type: Bricolage Grotesque, Instrument Serif, Geist Mono (SIL OFL)</span></div></footer>
+<div class="progress mono" id="progress" aria-hidden="true"><span id="pn">01</span><i></i><span id="pt">Press</span></div>
+</main>
+<script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/lenis.min.js"></script><script src="../tara.js"></script><script src="desk.js"></script><script src="vendor/anime.min.js"></script><script src="hero.js"></script><script src="scenes.js"></script><script src="site.js"></script>
+</body></html>
