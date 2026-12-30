@@ -24,6 +24,10 @@ on:
         description: "Use sccache to reuse compilation across runs (faster rebuilds)"
         type: boolean
         default: true
+      ship_updates:
+        description: "Shipping a build with the Gecko MAR updater enabled (gates on our cert being embedded; leave off until the update host + our signing key exist)"
+        type: boolean
+        default: false
 
 jobs:
   windows-installer:
@@ -229,6 +233,27 @@ jobs:
           . "$HOME/.cargo/env"
           ulimit -n 4096
           npm run build
+
+      - name: Gate — updater must embed our MAR signing cert (Test 1A)
+        # INERT by default (ship_updates=false): nothing runs, build unchanged.
+        # When shipping an update-enabled build, this fails the build unless the
+        # packaged updater.exe embeds OUR MAR signing cert (the one whose public
+        # half is build/signing/public_key.der). docs/research/mar-updates.md
+        # §0.2/§8.1: today's updater embeds Zen's certs ("Release MAR signing
+        # key 1/2"), so an update-enabled build MUST first run
+        # scripts/mar_sign.sh -i with our public_key.der AND we must hold the
+        # matching private key. This is Test 1 layer A (cert identity); layer B
+        # (verification is enforced) is the dynamic test, run before 2.0.2 ships.
+        if: ${{ inputs.ship_updates }}
+        run: |
+          set -euo pipefail
+          bins=(engine/obj-*/dist/bin)
+          if [ ${#bins[@]} -ne 1 ] || [ ! -d "${bins[0]}" ]; then
+            echo "::error::expected exactly one engine/obj-*/dist/bin, found: ${bins[*]}"; exit 1
+          fi
+          updater="${bins[0]}/updater.exe"
+          [ -f "$updater" ] || { echo "::error::updater.exe not found at $updater"; exit 1; }
+          node tools/aki/qa/check-updater-cert.mjs "$updater" build/signing/public_key.der
 
       - name: Bundle uBlock Origin (pinned, SHA-256 checked)
         # Ad blocking is a release gate (docs/upgrade/plan.md). The AMO-signed
