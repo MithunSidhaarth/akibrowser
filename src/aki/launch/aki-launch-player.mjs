@@ -66,10 +66,11 @@ export function createLaunchOverlay(doc, { reduced = false } = {}) {
   const defs = el(doc, SVG, "defs", {}, svg);
   const grad = el(doc, SVG, "linearGradient", {
     id: "aki-launch-grad",
-    x1: "14",
-    y1: "8",
-    x2: "114",
-    y2: "120",
+    // Ported from docs/upgrade/design/site/assets/aki-mark.svg.
+    x1: "30",
+    y1: "26",
+    x2: "98",
+    y2: "102",
     gradientUnits: "userSpaceOnUse",
   }, defs);
   [0, 0.55, 1].forEach((off, i) => {
@@ -119,7 +120,7 @@ export function createLaunchOverlay(doc, { reduced = false } = {}) {
     "stroke-linecap": "round",
     "stroke-linejoin": "round",
   }, svg);
-  for (const name of ["outer", "inner", "stem"]) {
+  for (const name of Object.keys(MARK.paths)) {
     const len = L[name].toFixed(2);
     const p = el(doc, SVG, "path", {
       d: MARK.paths[name],

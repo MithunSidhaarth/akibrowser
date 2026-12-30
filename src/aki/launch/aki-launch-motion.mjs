@@ -126,19 +126,23 @@ export function toCssLinear(fn, samples = 40) {
 // ---- the mark ------------------------------------------------------------
 
 /**
- * The Aki "a" (branding-src/aki-mark.svg, 128x128 box): outer arc, inner
- * arc, stem. `len` is each path's length, used to draw it with
- * stroke-dasharray. Lengths are computed from the arc geometry so they stay
- * right if the mark changes: see markPathLengths().
+ * The Aki brand mark (docs/upgrade/design/site/assets/aki-mark.svg, 128x128
+ * box): a ring (a full circle, r=26 centred at 60.25,64) and a vertical stem
+ * at x=93.75 — the simplified "a". `len` is each stroke's length, used to draw
+ * it with stroke-dasharray; see markPathLengths(). The ring is written as two
+ * half-arcs so a single stroke-dashoffset reveals the whole circle. The stroke
+ * weight, the gradient and the geometry are a straight port of that SVG.
+ * `outer` is the ring, kept under that name so the draw choreography and the
+ * sheen mask are unchanged (and so it never collides with the sonar `ring`
+ * halo element in the player).
  */
 export const MARK = {
   viewBox: "0 0 128 128",
-  stroke: 12.56,
-  gradient: ["#FF9688", "#EE7FC0", "#AA7DE6"],
+  stroke: 15,
+  gradient: ["#FF9E7A", "#FF7EB0", "#8D7BFF"],
   paths: {
-    outer: "M 63.21 19.01 A 45.0 45.0 0 1 1 26.09 88.24",
-    inner: "M 64.00 43.90 A 14.44 14.44 0 1 0 76.51 65.56",
-    stem: "M 78.44 59.16 L 78.44 84.15",
+    outer: "M 34.25 64 a 26 26 0 1 0 52 0 a 26 26 0 1 0 -52 0",
+    stem: "M 93.75 38 L 93.75 90",
   },
 };
 
@@ -152,9 +156,8 @@ export function arcLength(r, p0, p1, largeArc) {
 
 export function markPathLengths() {
   return {
-    outer: arcLength(45, [63.21, 19.01], [26.09, 88.24], true),
-    inner: arcLength(14.44, [64.0, 43.9], [76.51, 65.56], true),
-    stem: 84.15 - 59.16,
+    outer: 2 * Math.PI * 26, // the full ring's circumference
+    stem: 90 - 38,
   };
 }
 
@@ -212,7 +215,7 @@ export function introTracks(lengths = markPathLengths()) {
       ease: "outCubic",
       keyframes: [{ opacity: 0 }, { opacity: 1 }],
     },
-    // Outer arc draws like the sun coming up (Dawn Line sweep curve).
+    // The ring draws like the sun coming up (Dawn Line sweep curve).
     {
       part: "outer",
       start: 0.12,
@@ -220,17 +223,6 @@ export function introTracks(lengths = markPathLengths()) {
       ease: "dawnSweep",
       keyframes: [
         { strokeDashoffset: `${L.outer}` },
-        { strokeDashoffset: "0" },
-      ],
-    },
-    // Inner arc follows, a beat later.
-    {
-      part: "inner",
-      start: 0.42,
-      dur: 0.58,
-      ease: "dawnSweep",
-      keyframes: [
-        { strokeDashoffset: `${L.inner}` },
         { strokeDashoffset: "0" },
       ],
     },
