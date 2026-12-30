@@ -6,7 +6,7 @@ Written for: Dev 3 (repo `MithunSidhaarth/aki-website`, React 19 + Vite + motion
 1. **Visual truth is the v6 set** in `site/immersive/v6/` (the dark, first-light look: giant mixed-weight headline, one glass object, dawn field). Where v6 has no file for a page, `v5` is the base and I list the edits. The old v3 mocks (`site/hero.html` etc., light/dark paper) are superseded.
 2. **The logo is a file, never a drawing.** The v5 mocks inline-redrew the mark with slightly different stops (`#ffb38f … #9b7bff`). The brand mark is `aki-mark.svg` (`#FF9E7A → #FF7EB0 → #8D7BFF`). Use the file in the nav and everywhere.
 3. **Gradient text rule (changes from v3).** The old "no gradient text" rule was for light paper. On the dark site, dawn-gradient text is allowed for one display phrase per page at 56 px or larger (min contrast of the gradient stops on `#07050c`: coral 9.3, pink 7.3, violet 6.0, all above 4.5). Never for body text, never on a light background.
-4. **Stats rule.** The brief asked for several figures I cannot support. See §3: I dropped or changed four of them and say why.
+4. **Stats rule.** The brief asked for several figures I cannot support. See §3: Resolved with the Manager on 2026-12-30: release is "Aki 2.0.1 preview", the 100 MB size is allowed because the release publishes it, "strict" is not used.
 
 ## 1. Pages, and the mock for each
 
@@ -15,7 +15,7 @@ Written for: Dev 3 (repo `MithunSidhaarth/aki-website`, React 19 + Vite + motion
 | Home | `immersive/v6/hero.html` + `story.html` scroll chapters from v5 | none for hero. Story: use the four chapters in `features.html` order, no numbers |
 | Features | `immersive/v6/features.html` | MB estimate and tracker counts removed (the slider now shows "N tabs are resting") |
 | Start pages | `immersive/v6/start-pages.html` | "128 trackers blocked" replaced by "Ad blocking is on" |
-| Download | `immersive/v6/download.html` | v6 is final: preview 1, Windows only, Android disabled |
+| Download | `immersive/v6/download.html` | v6 is final: Aki 2.0.1 preview, Windows only, Android disabled |
 | Privacy | `immersive/v6/privacy.html` | copy kept; absolute telemetry and tracker claims softened (see §3) |
 | About | `immersive/v6/about.html` | copy kept; "ads and trackers don't load" softened to "fewer load" |
 | Footer (all pages) | `immersive/v6/footer.html` | real URLs for source, licence, notices |
@@ -54,9 +54,9 @@ Only these may appear. Anything not in this table does not go on the site.
 
 | Fact | Allowed wording | Source | Status |
 |---|---|---|---|
-| Release | "Aki 2.0 preview 1" | release name given by the Manager; asset `Aki-Setup-2.0.0-win64.exe` | Show the preview name; **no version number or SHA in the hero**. The brief said "2.0.1"; the confirmed asset is 2.0.0, so I used the release name only |
+| Release | "Aki 2.0.1 preview" (tag `v2.0.1`) | Manager decision, 2026-12-30; asset `Aki-Setup-2.0.1-win64.exe` | OK. Show it on the Download page and in the page title. Hero keeps "Preview build" |
 | Platform | "Windows 10 and 11, 64-bit" | Manager confirmation | OK |
-| Installer size | **no figure** | measured 88.3 MB on 2026-12-05 (CLAUDE.md §7) but the plan bans MB figures and the final size is not published | **Dropped** (the brief said "~100 MB"; that number matches nothing measured). If the CEO wants a size, use the published file size from the release page, nothing else |
+| Installer size | "100 MB" | the release publishes `Aki-Setup-2.0.1-win64.exe` at 99,992,578 bytes (99.99 MB decimal, shown as 100 MB) | OK **because the release publishes it**. Use the same number on Download and in the hero facts; if the file is rebuilt, update both from the release page. No other MB figures anywhere |
 | Start themes | "Four start pages" (Quiet, Launchpad, Columns, Workbench) | CLAUDE.md §4 | OK |
 | Default spaces | "Three spaces: Job, Work, Home" | CLAUDE.md §4 | OK |
 | Tracking protection | "Tracking protection is on" | prefs | **"strict" dropped**: `prefs/zen/aki-features.yaml` says not to advertise strict until a build confirms the category is locked |
@@ -67,7 +67,7 @@ Only these may appear. Anything not in this table does not go on the site.
 | Signing | "The installer is not code-signed" | Manager | keep with the SmartScreen steps |
 | Telemetry | "Telemetry and data reporting are off by default" | `configs/common/mozconfig` (`MOZ_TELEMETRY_REPORTING` empty) | OK. The mocks also said "nothing is sent back" and "nothing is phoning home"; both are removed from the v6 copies, because a browser still contacts update, safe-browsing and extension services |
 
-Never: "zero ads", "ad-free", "blocks all ads", tracker or MB counts, Mac or Linux promises, Android download links (Android is "not yet"), the Rail, Recall as a headline feature, anything cut in RC1.
+Never: "zero ads", "ad-free", "blocks all ads", tracker counts, MB figures other than the published installer size, Mac or Linux promises, Android download links (Android is "not yet"), the Rail, Recall as a headline feature, anything cut in RC1.
 
 ## 4. Rules (unchanged and enforced)
 - **Baked frost only.** No `backdrop-filter` or blur on any layer that moves, rotates or scrolls. The glass object is gradients and inset shadows, as in the mock.
@@ -84,10 +84,10 @@ System fonts. Display: weights 200 / 800, tracking -0.055em, line-height .82-.86
 
 ## 6. Acceptance checklist
 1. Every logo, favicon and OG file comes from `site/assets/`; no redrawn mark anywhere (search the code for `stop-color="#ffb38f"`; it must be zero hits).
-2. No string in §3's "never" list appears; search for `MB`, `GB`, `strict`, `trackers blocked`, `Android` (only as "not yet").
+2. No string in §3's "never" list appears; search for `GB`, `strict`; `MB` only as the installer size,, `trackers blocked`, `Android` (only as "not yet").
 3. 1440 and 390 px screenshots of all six pages: no overlap, no horizontal scroll.
 4. Lighthouse mobile: LCP under 2.5 s on throttled 4G with the three.js chunk blocked.
 5. Reduced-motion pass and keyboard-only pass.
 
 ## 7. What I could not check
-The live repo structure and current copy; real-device performance; whether the Privacy and About telemetry lines should say more or less; the final installer file size. The Manager should confirm the release name (2.0 preview 1 vs 2.0.1) before launch.
+The live repo structure and current copy; real-device performance; whether the Privacy and About telemetry lines should say more or less; whether the SHA-256 value is final (take it from the release page, never type it by hand).
