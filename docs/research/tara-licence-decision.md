@@ -45,7 +45,7 @@ Grant conditional on buying "a Paid License Plan" with a seat for each developer
 | README licence line | "Tara is licensed under GPL-3.0." | "Tara is MIT. It uses the Slint toolkit under the Slint Royalty-free licence." | n/a |
 | Site footer | No Slint badge needed | `Built with Slint` + the **badge** near the future download link (see below) | n/a |
 | App | Optional About screen | **About screen with `AboutSlint`** reachable from the TARA menu (belt and braces with the badge) | n/a |
-| Code signing (SignPath) | Fits an OSI-licensed project **[unverified: their rule is "no proprietary components"; GPL path is the cleanest]** | **May not fit**: the Royalty-free licence is not an OSI licence **[unverified]** | n/a |
+| Code signing (SignPath) | Fits an OSI-licensed project **[SignPath terms read 2026-12-31: OSI licence "for all components", no "proprietary, non open-source component"; GPL fits]** | **Probably does not fit**: the Royalty-free licence is not OSI-approved, and SignPath's terms say "all components" must be OSI-licensed; not stated for a toolkit, so ask them **[see SignPath note]** | n/a |
 | Work | change 2 files + notices | add About screen + badge | purchase |
 
 Site licence line for B: *"Tara is MIT-licensed. Built with Slint (Royalty-free licence)."* with the official badge image. For A: *"Tara is licensed under the GNU GPL v3."*
@@ -75,3 +75,13 @@ Site licence line for B: *"Tara is MIT-licensed. Built with Slint (Royalty-free 
 - SignPath's acceptance of Royalty-free Slint.
 - The Skia BSD-3 notice path and each crate's exact notice text.
 - Any legal interpretation: ask a lawyer or the faculty advisor before relying on this.
+
+## SignPath note (read 2026-12-31, answers the open question)
+Source: https://signpath.org/terms (HTTP 200; page headed "Code of conduct", banner says it is a draft). Conditions for free OSS signing, quoted briefly:
+- "The project must use an OSI-approved Open Source license without commercial dual-licensing for all components."
+- "The project may not contain any proprietary, non open-source component" (System Libraries excepted; unsigned upstream OSS binaries may be included).
+- "Your team must be the maintainers of all source code files and build scripts."
+- It also asks for a project that is actively maintained, already released, with a "Code signing policy" page and the line "Free code signing provided by SignPath.io, certificate by SignPath Foundation". "We're under no obligation to accept your project."
+
+**What it means for Tara:** the rule is about the project's components, not only its own licence. The text does **not** say how a non-OSI "Royalty-free" toolkit is treated, so the answer is not settled by the page. My reading: Slint under Royalty-free is a non-OSI component linked into the signed binary, so option B **probably fails**; option A (GPL-3.0) is OSI and fits. `https://about.signpath.io/product/open-source` failed to load and is unread.
+**To settle it:** ask SignPath by email before choosing (CEO action; the question is "may a Rust app that uses Slint under its Royalty-free 2.0 licence qualify?"). Until they answer, signing is not available under B. If signing matters more than an MIT binary, choose A.
