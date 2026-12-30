@@ -1,0 +1,234 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tara widget · Countdown</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:GM,monospace;background:#0b0f14;color:#ece5d4}
+.bar{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;padding:14px 22px;background:#0b0f14;border-bottom:1px solid #2a2e35;position:sticky;top:0;z-index:9}
+.sg{display:inline-flex;border:1.5px solid #ece5d4}.sg button,.bb{all:unset;cursor:pointer;padding:7px 12px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid #ece5d4}.sg button[aria-pressed=true]{background:#ece5d4;color:#0b0f14}.sg button:focus-visible,.bb:focus-visible{outline:2px solid #ff3d12;outline-offset:-2px}.bb{border:1.5px solid #ece5d4}
+.later{display:none}.showlater .later{display:inline-flex}   /* v1 ships baked panes only; ?later=1 shows the real-blur toggle */
+.l{font:500 10.5px GM;letter-spacing:.12em;text-transform:uppercase;color:#b3ab9c}
+/* ---------- wallpapers (same procedural set as Now playing / Day arc) ---------- */
+.wp{position:relative;height:620px;overflow:hidden;transition:background .5s}
+.wp svg.land{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
+.wp[data-w=dawn]{background:linear-gradient(#24344f,#8a6a68 55%,#e9a874 88%,#f3d8a6)}
+.wp[data-w=day]{background:linear-gradient(#3b7cbd,#8fbfe0 60%,#dcecf0)}
+.wp[data-w=dusk]{background:linear-gradient(#1d2a44,#7a4b48 55%,#e07a3a 92%)}
+.wp[data-w=night]{background:linear-gradient(#04070c,#0c1624 60%,#1a2736)}
+.wp[data-w=busy]{background:#e7dfcb}
+.wp .busy{position:absolute;inset:0;display:none}.wp[data-w=busy] .busy{display:block}.wp[data-w=busy] .land{display:none}
+.wp .stars{position:absolute;inset:0;opacity:0;transition:opacity .5s;background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 70% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 86% 36%,#fff,transparent),radial-gradient(1px 1px at 25% 8%,#fff,transparent),radial-gradient(1px 1px at 58% 22%,#fff,transparent)}
+.wp[data-w=night] .stars{opacity:.9}
+.wp .stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
+/* ---------- shared widget bits (on top of kit.css) ---------- */
+:where(.tw) button{all:unset;cursor:pointer;box-sizing:border-box}
+.tw :focus-visible{outline:2px solid #ff3d12;outline-offset:2px;border-radius:10px}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:12px;font:600 10px/12px GM;letter-spacing:.12em;text-transform:uppercase;color:var(--fg);background:color-mix(in srgb,var(--fg) 12%,transparent);box-shadow:inset 0 0 0 1px var(--rim);transition:transform .22s var(--spring-press),background .2s}
+.pill:hover{background:color-mix(in srgb,var(--fg) 18%,transparent)}.pill:active{transform:scale(.92)}
+.pill.solid{background:var(--fg);color:var(--inv)}.pill[disabled]{opacity:.4;pointer-events:none}
+/* --cap/--capfg: the matte hardware palette from w-nowplaying keys. --inv = the other treatment's kit --fg (no new colour). */
+.tw{--inv:#14161b;--cap:#2a2724;--capfg:#ece5d4}.tw.light{--inv:#fff;--cap:#e4ddcc;--capfg:#14161b}
+.dg,.sep{display:inline-grid;overflow:hidden;line-height:inherit;vertical-align:top}.sep b{font-weight:inherit}.dg b{grid-area:1/1;font-weight:inherit}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tw.grid [data-cell]{outline:1px solid rgba(255,45,149,.75);outline-offset:-1px}
+/* captions */
+.wrapcap{padding:22px;display:grid;gap:18px;max-width:1100px;margin:0 auto}
+.note{font:400 12.5px/1.65 GM;color:#b3ab9c;max-width:90ch}.note b{color:#ece5d4}
+table{border-collapse:collapse;width:100%;font:400 12px/1.5 GM}td,th{text-align:left;padding:9px 10px;border-bottom:1px solid #2a2e35;vertical-align:top}th{color:#b3ab9c;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px}td:first-child{font-weight:700;white-space:nowrap}code{color:#ece5d4}
+@media (prefers-reduced-motion:reduce){.pill{transition:none}}
+/* ---------- this widget ---------- */
+.cd{position:relative;height:100%}
+.face{position:absolute;inset:0}
+.back{display:none}.cd.edit .back{display:grid}.cd.edit .front{visibility:hidden}
+/* split-flap card: two halves + two flipping halves. 2D only (scaleY), so Slint can do it without 3D. */
+.flap{position:relative;display:inline-block;width:var(--fw);height:var(--fh);border-radius:7px;font:800 40px/var(--fh) Bric;font-stretch:75%;text-align:center;color:#ece5d4;
+ box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 2px 4px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.4)}
+.flap>span{position:absolute;left:0;right:0;height:50%;overflow:hidden}
+.flap>.top,.flap>.ft{top:0;border-radius:7px 7px 0 0;background:linear-gradient(#2f2c29,#2a2724)}
+.flap>.bot,.flap>.fb{bottom:0;border-radius:0 0 7px 7px;background:linear-gradient(#24211e,#1e1c1a)}
+.flap>span>b{position:absolute;left:0;right:0;height:var(--fh);line-height:var(--fh);font-weight:800}
+.flap>.bot>b,.flap>.fb>b{top:calc(var(--fh) / -2)}
+.flap>.ft{transform-origin:50% 100%;z-index:2;visibility:hidden}.flap>.fb{transform-origin:50% 0;z-index:2;visibility:hidden}
+.flap>.ft::after{content:"";position:absolute;inset:0;background:#000;opacity:0}
+.flap::after{content:"";position:absolute;left:0;right:0;top:calc(50% - .5px);height:1px;background:rgba(0,0,0,.55);z-index:3}
+.flap.dim{opacity:.35}
+.grp{display:inline-grid;grid-auto-flow:column;gap:4px}
+.unit{display:grid;justify-items:start;gap:8px}
+.flaps{display:flex;gap:16px;align-items:flex-start}
+/* S */
+.tw.sm .cd{--fw:30px;--fh:48px}
+.tw.sm .front{display:grid;grid-template-rows:12px 48px 12px;row-gap:8px;align-content:start;padding-top:4px;width:100%;text-align:left}
+.tw.sm .f-mdl,.tw.sm .f-lg,.tw.sm .uh,.tw.sm .um{display:none}
+/* M */
+.tw.md .cd{--fw:44px;--fh:56px}
+.tw.md .front{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--gut)}
+.tw.md .f-sm,.tw.md .um{display:none}
+/* L */
+.tw.lg .cd{--fw:44px;--fh:56px}
+.tw.lg .front{display:flex;flex-direction:column}.tw.lg .flaps{margin-top:24px}
+.tw.lg .f-sm{display:none}
+.f-txt{display:flex;flex-direction:column;min-width:0}
+.f-txt .t-title{margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:40px;overflow-wrap:anywhere}
+.f-txt .words{margin-top:auto}.tw.lg .f-txt .words{display:none}
+.f-right{display:flex;flex-direction:column;align-items:flex-end}.f-right .pill{margin-top:auto}.tw.lg .f-right .pill{display:none}.tw.lg .f-right{align-items:stretch}
+/* measured: fg2 under the specular glare fell to 4.29 on Dark; the date is the main fact, so it takes fg */
+#mDate,#lDate,#smName{color:var(--fg)}
+.f-head{display:flex;justify-content:space-between;align-items:center;height:24px}
+.tw:not(.lg) .f-head{display:none}
+.tw.lg .f-txt>.t-cap{display:none}
+.dots{display:none;margin-top:20px}.tw.lg .dots{display:grid;gap:8px}
+.dots .dd{display:grid;grid-template-columns:repeat(30,8px);gap:4px}
+.dots i{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--fg) 70%,transparent)}
+.dots i:first-child{background:var(--fg);box-shadow:0 0 0 2px color-mix(in srgb,var(--fg) 25%,transparent)}
+.dots i:last-child{background:none;box-shadow:inset 0 0 0 1.5px var(--fg)}
+.f-foot{position:absolute;left:0;right:0;bottom:0;color:var(--fg2)}
+.tw:not(.lg) .f-foot{display:none}
+.capline{display:flex;gap:8px}
+/* back (edit) face */
+.back{position:absolute;inset:0;align-content:start;row-gap:8px}
+.back .row{display:flex;gap:8px;min-width:0}
+.back input{all:unset;box-sizing:border-box;height:28px;padding:0 10px;border-radius:10px;font:500 12px/28px GM;color:var(--fg);background:color-mix(in srgb,var(--fg) 10%,transparent);box-shadow:inset 0 0 0 1px var(--rim);min-width:0;color-scheme:dark}
+.tw.light .back input{color-scheme:light}
+.back .nm{flex:1}.back .dt{width:148px}
+.back .acts{display:flex;gap:8px;justify-content:flex-end}
+.tw.sm .back .nm{display:none}.tw.sm .back .dt{width:100%;padding:0 6px}.tw.sm .back .dt::-webkit-calendar-picker-indicator{display:none}
+.tw.lg .back .row{flex-direction:column}.tw.lg .back .dt{width:100%}
+.smbtn{position:absolute;inset:calc(var(--pad) * -1);border-radius:var(--r);z-index:4}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style><style>.bare .bar,.bare .pad,.bare .wrapcap,.bare .note{display:none!important}html.bare,.bare body{background:transparent!important}.bare .wp{height:auto!important;background:none!important;overflow:visible!important}.bare .stage{position:static!important;transform:none!important;padding:22px 22px 34px}.bare .wp .stars,.bare .land,.bare .busy,.bare svg.land{display:none!important}</style><script>if(location.search.includes('bare=1'))document.documentElement.classList.add('bare')</script></head><body>
+<div class="bar"><span class="l">Wallpaper</span><div class="sg" id="sW"></div><span class="l">Treatment</span><div class="sg" id="sT"></div><span class="l later">Material (later mode)</span><div class="sg later" id="sM"></div><span class="l">Scale</span><div class="sg" id="sS"></div><span class="l">Size</span><div class="sg" id="sZ"></div><span class="l">Text</span><div class="sg" id="sX"></div><span class="l">Grid</span><div class="sg" id="sG"></div><span class="l">State</span><div class="sg" id="sP" data-k="p"></div><span class="l">Demo</span><button class="bb" id="plusH" type="button">+1 hour</button><button class="bb" id="plusD" type="button">+1 day</button></div>
+<div class="wp" id="wp" data-w="dawn"><div class="stars"></div>
+<svg class="busy" id="busy" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice"></svg>
+<svg class="land" viewBox="0 0 1440 280" preserveAspectRatio="none" id="land"></svg>
+<div class="stage" id="stage"><div class="tw md" id="tw"><div class="cd" id="cd">
+ <div class="face front">
+  <!-- S: the whole tile opens the editor -->
+  <button class="f-sm smbtn" id="smBtn" type="button"></button>
+  <span class="t-cap ell f-sm" id="smName" data-cell></span>
+  <div class="f-sm" data-cell><span class="grp" id="gS"></span></div>
+  <span class="t-cap f-sm ell" id="smCap" data-cell></span>
+  <!-- M / L -->
+  <div class="f-head f-lg" data-cell><span class="t-cap ell" id="lDate"></span><button class="pill edit" type="button">Edit</button></div>
+  <div class="f-txt f-mdl" data-cell><span class="t-cap ell" id="mDate"></span><span class="t-title" id="mName"></span><span class="t-body ell words" id="mWords"></span></div>
+  <div class="f-right f-mdl" data-cell><div class="flaps" aria-hidden="true">
+   <div class="unit ud"><span class="grp" id="gD"></span><span class="t-cap" id="cD">days</span></div>
+   <div class="unit uh"><span class="grp" id="gH"></span><span class="t-cap">hours</span></div>
+   <div class="unit um"><span class="grp" id="gM"></span><span class="t-cap">min</span></div>
+  </div><button class="pill edit" type="button">Edit</button></div>
+  <div class="dots" data-cell aria-hidden="true"><div class="dd" id="dd"></div><span class="t-cap" id="ddc"></span></div>
+  <span class="t-body f-foot ell" id="foot" data-cell></span>
+  <span class="sr" id="sr" aria-live="off"></span>
+ </div>
+ <form class="face back" id="back" data-cell>
+  <span class="t-cap">Count down to</span>
+  <div class="row"><input class="nm" id="inName" maxlength="60" placeholder="What is it?" aria-label="Name"><input class="dt" id="inDate" type="date" aria-label="Date"></div>
+  <div class="acts"><button class="pill" id="cancel" type="button" aria-label="Cancel">Back</button><button class="pill solid" type="submit">Done</button></div>
+ </form>
+</div><div class="gridov"></div></div></div></div>
+<div class="wrapcap"><p class="note"><b>Countdown.</b> A split-flap board counting to a date you type. <b>Edit</b> (on S, tap the tile) squashes the pane edge-on and opens its back: a name and a native date field. Done flips it back, and the flaps <b>rattle</b> through a few faces before landing, like a station board. Each flip is two halves: the top falls with an ease-in and darkens, the bottom slaps down with the settle spring (a 3% overshoot). Digits cascade right to left, 45 ms apart. S shows days; M shows days + hours, the days in words bottom-left ("In 6 weeks", "Tomorrow", "3 days ago"; "about" when rounded) and Edit bottom-right; L adds minutes and a dot per day left (per week past 120 days), today filled, the date ringed. Days cap at 999. It counts to local midnight of the chosen date, then says "today", then "days ago". <b>Rest rule:</b> one timer, set for the next boundary the widget shows (next minute on L, next hour otherwise). Nothing ticks in between. +1 hour and +1 day are demo controls.</p>
+<table><tr><th>Layer</th><th>Slint build</th><th>Notes</th></tr>
+<tr><td>Glass</td><td>Kit pane component: <code>backdrop-blur</code> only over Wallpaper; baked elsewhere</td><td>Same as every widget.</td></tr>
+<tr><td>Flap card</td><td>Four clipped Rectangles per digit (top, bottom, falling top, falling bottom), each with a Text offset by half the card height</td><td>No 3D: the flip is <code>height</code>/<code>y</code> animated around the hinge (scaleY in the mock). Slint has no rotateX, and this does not need it.</td></tr>
+<tr><td>Flip timing</td><td>Top half: 120 ms ease-in. Bottom half: 260 ms, the kit settle bezier, started when the top lands</td><td>The top's darkening is a black Rectangle 0 → 45% opacity, not a filter.</td></tr>
+<tr><td>Rattle</td><td>Up to 5 in-between faces at 95 ms, at 0.55× speed, then the real flip</td><td>Only after an edit (a big jump). Normal ticks flip once.</td></tr>
+<tr><td>Edit face</td><td>Two Rectangles swapped while the pane <code>width</code> animates to 0 (140 ms ease-in) and back (550 ms settle)</td><td>If Slint gets a transform-scale on Rectangle, use it; until then animate width around the centre. LineEdit for the name; a date field (Slint DatePicker or three spin fields).</td></tr>
+<tr><td>Ticking</td><td>One <code>Timer</code> with an interval to the next minute or hour boundary; recompute on wake and when the drawer opens</td><td>Kit rest rule. Stop it while the drawer is not in front.</td></tr></table>
+<p class="note">Not verified: real Slint rendering, high contrast mode, screen readers (the tile carries a hidden sentence such as "42 days 6 hours until Exams start"). Storage of the date is not in this mock.</p></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE_ROLL='cubic-bezier(.2,.9,.25,1)',EASE_IN='cubic-bezier(.55,0,1,.45)',SPRING_SETTLE='cubic-bezier(.34,1.35,.64,1)';
+const st=Object.assign({w:'dawn',m:'dark',mat:'baked',s:1,z:'md',x:'short',g:'off'},{p:'count'});
+const LX={dawn:-1,day:-1,dusk:1,night:1,busy:-1};
+const tw=$('#tw');
+function wall(){const w=$('#wp');w.dataset.w=st.w;const c={dawn:['#2d3a4f','#1f2a3b'],day:['#5d8f6a','#3f6f55'],dusk:['#2a2230','#1a1a22'],night:['#0b1119','#070b10'],busy:['#000','#000']}[st.w];
+ $('#land').innerHTML=st.w==='busy'?'':`<path d="M0 150 L180 70 L330 140 L520 40 L700 150 L860 90 L1060 160 L1240 60 L1440 140V280H0Z" fill="${c[0]}"/><path d="M0 210 L240 150 L460 210 L720 140 L980 215 L1200 160 L1440 210V280H0Z" fill="${c[1]}"/>`;
+ tw.classList.toggle('light',st.m==='light');tw.classList.toggle('baked',st.mat==='baked');tw.classList.toggle('grid',st.g==='on');tw.classList.remove('sm','md','lg');tw.classList.add(st.z);
+ tw.style.setProperty('--lx',LX[st.w]);$('#stage').style.setProperty('--s',st.s)}
+(function(){let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647,C=['#ff3d12','#0f0e0c','#2b6f8f','#e9c46a','#d9541e','#ece5d4','#5a7f5a'];let g='';for(let i=0;i<150;i++){const x=r()*1440,y=r()*620,z=20+r()*110,c=C[(r()*C.length)|0],k=r();g+=k<.4?`<circle cx="${x}" cy="${y}" r="${z/2}" fill="${c}"/>`:k<.75?`<rect x="${x}" y="${y}" width="${z}" height="${z*(.3+r())}" fill="${c}" transform="rotate(${r()*90} ${x} ${y})"/>`:`<path d="M${x} ${y}l${z} 0l-${z/2} -${z}z" fill="${c}"/>`}$('#busy').innerHTML=g})();
+const seg=(id,items,k)=>{const e=$(id);e.innerHTML=items.map(([v,n])=>`<button data-v="${v}" aria-pressed="${st[k]==v}">${n}</button>`).join('');$$(id+' button').forEach(b=>b.onclick=()=>{st[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));wall();onSet(k)})};
+/* specular highlight follows the pointer (kit .tw::after reads --mx/--my) */
+tw.addEventListener('pointermove',e=>{const r=tw.getBoundingClientRect();tw.style.setProperty('--mx',(e.clientX-r.left)/st.s+'px');tw.style.setProperty('--my',(e.clientY-r.top)/st.s+'px')});
+/* A real spring (with velocity) for drag releases. k/c tuned to the kit's "settle": ~550 ms, ~3% overshoot.
+   Slint has no velocity-carrying spring: the port uses the settle bezier from the release value. */
+const SPR=new Map();
+function spring(key,{from,to,v=0,k=180,c=20,set,done}){cancelAnimationFrame(SPR.get(key));if(RM){set(to);done&&done();return}
+ let x=from,last=performance.now();const step=now=>{const dt=Math.min(.032,(now-last)/1000);last=now;const a=-k*(x-to)-c*v;v+=a*dt;x+=v*dt;
+  if(Math.abs(v)<.01&&Math.abs(x-to)<.005){SPR.delete(key);set(to);done&&done();return}set(x);SPR.set(key,requestAnimationFrame(step))};SPR.set(key,requestAnimationFrame(step))}
+/* Digit roll: old digit leaves, new one enters, direction-aware, never through neighbours (kit: roll 400 ms, no overshoot). */
+function roll(el,str,dir=1,instant=false){while(el.children.length>str.length)el.lastChild.remove();
+ [...str].forEach((ch,i)=>{let c=el.children[i];if(!c){c=document.createElement('span');c.className=/\d/.test(ch)?'dg':'sep';el.append(c)}
+  if(c.dataset.v===ch)return;const first=c.dataset.v==null;c.dataset.v=ch;
+  if(!/\d/.test(ch)||first||instant||RM){c.innerHTML=`<b>${ch}</b>`;return}
+  [...c.children].slice(0,-1).forEach(b=>b.remove());const old=c.lastElementChild,nb=document.createElement('b');nb.textContent=ch;c.append(nb);
+  const d=dir*100;nb.animate([{transform:`translateY(${d}%)`},{transform:'none'}],{duration:400,easing:EASE_ROLL});
+  if(old)old.animate([{transform:'none'},{transform:`translateY(${-d}%)`}],{duration:400,easing:EASE_ROLL,fill:'forwards'}).onfinish=()=>old.remove()})}
+const pad=n=>String(n).padStart(2,'0');
+const hhmm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const NAME={short:'Exams start',long:'Final-year project viva with the external examiners'};
+let off=0,target=null,name='',timer=0;
+const now=()=>new Date(Date.now()+off);
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fmtDate=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'');
+function mkFlap(){const f=document.createElement('span');f.className='flap';f.innerHTML='<span class="top"><b></b></span><span class="bot"><b></b></span><span class="ft"><b></b></span><span class="fb"><b></b></span>';return f}
+/* one flip: upper half falls (ease-in, darkening), lower half slaps down (settle spring, slight overshoot) */
+function flip(f,ch,delay=0,sp=1){const cur=f.dataset.v;if(cur===ch)return;f.dataset.v=ch;const [top,bot,ft,fb]=f.children;
+ if(RM||cur==null){top.firstChild.textContent=bot.firstChild.textContent=ch;return}
+ top.firstChild.textContent=ch;bot.firstChild.textContent=cur;ft.firstChild.textContent=cur;fb.firstChild.textContent=ch;
+ (f._anims||[]).forEach(a=>a.cancel());ft.style.visibility=fb.style.visibility='visible';
+ const a=ft.animate([{transform:'scaleY(1)'},{transform:'scaleY(0)'}],{duration:120*sp,delay,easing:EASE_IN,fill:'both'}),
+  s=ft.animate([{opacity:0},{opacity:.45}],{duration:120*sp,delay,easing:EASE_IN,fill:'both',pseudoElement:'::after'}),
+  b=fb.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:260*sp,delay:delay+120*sp,easing:SPRING_SETTLE,fill:'both'});
+ f._anims=[a,s,b];b.onfinish=()=>{bot.firstChild.textContent=ch;ft.style.visibility=fb.style.visibility='hidden';f._anims.forEach(x=>x.cancel());f._anims=null}}
+/* set a group; a big jump rattles through a few in-between faces first, like a station board */
+function setGroup(g,str,rattle){if(g.children.length!==str.length){g.innerHTML='';[...str].forEach(()=>g.append(mkFlap()))}
+ [...str].forEach((ch,i)=>{const f=g.children[i],from=f.dataset.v,delay=(str.length-1-i)*45;
+  if(rattle&&from!=null&&/\d/.test(from)&&/\d/.test(ch)&&from!==ch&&!RM){let d=+from,steps=0;const seq=[];while(String(d)!==ch&&steps<5){d=(d+9)%10;seq.push(String(d));steps++}if(seq[seq.length-1]!==ch)seq.push(ch);
+   seq.forEach((c,k)=>setTimeout(()=>flip(f,c,0,k<seq.length-1?.55:1),delay+k*95))}
+  else flip(f,ch,delay)})}
+function calc(){if(!target)return{mode:'empty'};const n=now(),diff=target-n;
+ if(diff>0){const d=Math.floor(diff/864e5),h=Math.floor(diff%864e5/36e5),m=Math.floor(diff%36e5/6e4);return{mode:'count',d,h,m}}
+ if(day0(n).getTime()===target.getTime())return{mode:'today'};return{mode:'past',d:Math.floor((day0(n)-target)/864e5)}}
+/* the days in words, for M's lower-left: calendar days to the date, rounded honestly */
+function words(c){if(c.mode==='empty')return'Pick a date to start';if(c.mode==='today')return"It's today";
+ if(c.mode==='past')return c.d===1?'Yesterday':`${c.d} days ago`;const n=Math.round((target-day0(now()))/864e5);
+ if(n===1)return'Tomorrow';if(n<14)return`In ${n} days`;if(n<60)return n%7?`In about ${Math.round(n/7)} weeks`:`In ${n/7} weeks`;
+ if(n<730)return`In about ${Math.round(n/30.44)} months`;return`In about ${Math.round(n/365.25)} years`}
+function render(rattle){const c=calc(),L=st.z==='lg';
+ const D=c.mode==='count'||c.mode==='past'?String(Math.min(999,c.d)).padStart(2,'0'):c.mode==='today'?'00':'--';
+ const H=c.mode==='count'?pad(c.h):c.mode==='today'?'00':'--',M=c.mode==='count'?pad(c.m):c.mode==='today'?'00':'--';
+ setGroup($('#gS'),D,rattle);setGroup($('#gD'),D,rattle);setGroup($('#gH'),H,rattle);setGroup($('#gM'),M,rattle);
+ $$('#gH .flap,#gM .flap').forEach(f=>f.classList.toggle('dim',c.mode==='past'||c.mode==='empty'));
+ const unit=c.mode==='past'?'days ago':c.mode==='today'?'today':c.d===1?'day':'days';$('#cD').textContent=unit;
+ const nm=target?name:'No date yet';$('#smName').textContent=nm;$('#mName').textContent=nm;
+ const dt=target?fmtDate(target):'Set a date';$('#mDate').textContent=dt;$('#lDate').textContent=dt;
+ $('#mWords').textContent=words(c);
+ const dn=c.mode==='count'?c.d+1:0,wk=dn>120,nd=Math.min(120,wk?Math.ceil(dn/7):dn);
+ if($('#dd').children.length!==nd)$('#dd').innerHTML='<i></i>'.repeat(nd);
+ $('#ddc').textContent=c.mode==='count'?(wk?`${Math.ceil(dn/7)} weeks · one dot a week`:`${dn} days incl. today · one dot a day`):'';
+ $('#smCap').textContent=c.mode==='count'?`${unit} · ${c.h} h`:c.mode==='empty'?'tap to set':unit;
+ $('#foot').textContent=c.mode==='count'?'To midnight, local time':c.mode==='today'?`It's today`:c.mode==='past'?'This date has passed':'Press Edit to pick a date';
+ $('#sr').textContent=c.mode==='count'?`${c.d} day${c.d===1?'':'s'} ${c.h} hour${c.h===1?'':'s'} until ${name}`:c.mode==='today'?`${name} is today`:c.mode==='past'?`${name} was ${c.d} days ago`:'No date set';
+ $('#smBtn').setAttribute('aria-label',`Edit countdown. ${$('#sr').textContent}`);
+ /* rest rule: wake only at the next boundary the widget actually shows (minute on L, hour otherwise) */
+ clearTimeout(timer);if(c.mode==='count'){const n=now(),step=L?6e4:36e5,ms=step-(n.getTime()-n.getTimezoneOffset()*6e4)%step+20;timer=setTimeout(()=>render(),ms)}}
+/* edit face: the pane squashes edge-on (ease-in) and opens the other side (settle) */
+function swapFace(toBack){const cd=$('#cd'),go=()=>{cd.classList.toggle('edit',toBack);if(toBack){$('#inName').value=name;$('#inDate').value=target?iso(target):'';(st.z==='sm'?$('#inDate'):$('#inName')).focus()}else (st.z==='sm'?$('#smBtn'):$$('.edit').find(b=>b.offsetParent))?.focus()};
+ if(RM){go();return}cd.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:140,easing:EASE_IN}).onfinish=()=>{go();cd.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:550,easing:SPRING_SETTLE})}}
+$$('.edit').forEach(b=>b.onclick=()=>swapFace(true));
+$('#smBtn').onclick=()=>swapFace(true);
+$('#cancel').onclick=()=>swapFace(false);
+$('#back').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();swapFace(false)}};
+$('#back').onsubmit=e=>{e.preventDefault();const v=$('#inDate').value,n=$('#inName').value.trim();if(n)name=n;if(v){const[y,m,d]=v.split('-').map(Number);target=new Date(y,m-1,d)}swapFace(false);setTimeout(()=>render(true),RM?0:700)};
+function applyState(){off=0;const t=day0(new Date());name=NAME[st.x];
+ target=st.p==='count'?new Date(t.getFullYear(),t.getMonth(),t.getDate()+42):st.p==='today'?t:st.p==='past'?new Date(t.getFullYear(),t.getMonth(),t.getDate()-3):null;
+ $$('.flap').forEach(f=>delete f.dataset.v);render()}
+function onSet(k){if(k==='p'||k==='x')applyState();else render()}
+function init(){applyState()}
+seg('#sW',[['dawn','Dawn'],['day','Day'],['dusk','Dusk'],['night','Night'],['busy','Busy']],'w');seg('#sT',[['dark','Dark'],['light','Light']],'m');seg('#sM',[['wallpaper','Real blur'],['baked','Baked']],'mat');
+seg('#sS',[[1,'100%'],[1.25,'125%'],[1.5,'150%']],'s');seg('#sZ',[['sm','S'],['md','M'],['lg','L']],'z');seg('#sX',[['short','Normal'],['long','Long']],'x');seg('#sG',[['off','Off'],['on','On']],'g');
+seg('#sP',[['count','Counting'],['today','Today'],['past','Passed'],['empty','Empty']],'p');
+$('#plusH').onclick=()=>{off+=36e5;render()};$('#plusD').onclick=()=>{off+=864e5;render()};
+const q=new URLSearchParams(location.search);if(q.get('later'))document.body.classList.add('showlater');for(const k of Object.keys(st))if(q.get(k)!=null)st[k]=isNaN(+q.get(k))?q.get(k):+q.get(k);
+$$('.sg').forEach(g=>{const k=g.dataset.k||{sW:'w',sT:'m',sM:'mat',sS:'s',sZ:'z',sX:'x',sG:'g'}[g.id];g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',st[k]==b.dataset.v))});
+wall();init();
+</script></body></html>

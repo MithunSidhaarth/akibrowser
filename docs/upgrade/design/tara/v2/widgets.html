@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tara widgets as objects · ALMANAC</title>
+<link rel="stylesheet" href="../tara.css"><link rel="stylesheet" href="site.css">
+<style>
+/* Widgets are OBJECTS: opaque printed/machined materials with hard offset shadows (no blur, no glass, no blur-behind),
+   so each one works on Sky, Wallpaper and Live desktop, and maps to Slint Rectangle/Path/Text/transform-rotation. */
+body { background: var(--bone); }
+:root { --ink:#0f0e0c; }
+.layer-tara .apps { grid-template-columns: repeat(4,64px); } .layer-tara .pane .apps { grid-template-columns: repeat(auto-fill,64px); }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 0 var(--pad); }
+header.top { padding: 96px 0 24px; } header.top h1 { font: 800 clamp(48px, 8.6vw, 150px)/.84 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: -.012em; margin: 14px 0 0; } header.top h1 em { font: italic 400 1.02em/.8 var(--serif); text-transform: none; color: var(--signal-deep); }
+header.top p { max-width: 62ch; margin: 18px 0 0; }
+.ctl { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin: 26px 0 16px; }
+.sg { display: inline-flex; border: 1.5px solid var(--ink); } .sg button { all: unset; cursor: pointer; padding: 9px 14px; font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; } .sg button + button { border-left: 1.5px solid var(--ink); } .sg button[aria-pressed="true"] { background: var(--ink); color: var(--bone); } .sg button:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+.lab { font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+h2.sec { font: 800 clamp(34px, 4.6vw, 70px)/.9 var(--display); font-stretch: 75%; text-transform: uppercase; margin: 80px 0 8px; letter-spacing: -.01em; } h2.sec em { font: italic 400 1em var(--serif); text-transform: none; color: var(--signal-deep); }
+
+/* desktop frame: a real-looking Windows desktop. The ui factor mimics display scaling (100/125/150%). */
+.monitor { position: relative; width: 100%; aspect-ratio: 16/10; background: #111; border: 10px solid var(--ink); box-shadow: 0 30px 0 -12px rgba(15,14,12,.18); overflow: hidden; container-type: size; }
+.monitor .desk { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; font-size: 14px; }
+.ui { position: absolute; left: 0; top: 0; width: calc(100% / var(--ui, 1)); height: calc(100% / var(--ui, 1)); transform: scale(var(--ui, 1)); transform-origin: 0 0; }
+.shotlabel { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-top: 10px; }
+.tb { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: rgba(238,241,247,.86); display: flex; align-items: center; justify-content: center; gap: 8px; z-index: 30; color: #1b1f2a; font: 500 12px "Segoe UI", system-ui, sans-serif; }
+.tb i { width: 28px; height: 28px; border-radius: 7px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); } .tb i.on { box-shadow: 0 0 0 1px rgba(0,0,0,.08), inset 0 -3px 0 #0067c0; }
+.tb .sys { position: absolute; right: 14px; text-align: right; line-height: 1.25; font-size: 11.5px; } .tb .st { position: absolute; left: 14px; font-size: 12px; opacity: .8; }
+.zone { position: absolute; display: flex; flex-wrap: wrap; gap: 26px 34px; align-content: flex-start; z-index: 5; }
+.layer-tara .pane { position: absolute; }
+.ww { position: absolute; z-index: 3; }
+
+/* ===== objects ===== */
+.obj { position: relative; font-family: var(--mono); color: var(--ink); user-select: none; --sh: 7px 7px 0 var(--ink); }
+.obj .lbl { font: 600 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.obj button { all: unset; cursor: pointer; } .obj button:focus-visible, .obj [tabindex]:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+/* 1 · RECORD (Now playing) 260x250 */
+.o-rec { width: 260px; height: 250px; } .o-rec .sleeve { position: absolute; left: 0; top: 0; width: 236px; height: 236px; background: var(--bone); border: 2px solid var(--ink); box-shadow: var(--sh); overflow: hidden; }
+.o-rec .disc { position: absolute; left: 34px; top: 18px; width: 200px; height: 200px; border-radius: 50%; background: repeating-radial-gradient(circle, #0f0e0c 0 2px, #1d1b18 2px 3px); box-shadow: 0 0 0 2px #0f0e0c; animation: spin 3.4s linear infinite; animation-play-state: paused; will-change: transform; transition: opacity .3s; }
+.o-rec .disc::before { content: ""; position: absolute; inset: 33%; border-radius: 50%; background: var(--signal); } .o-rec .disc::after { content: ""; position: absolute; left: calc(50% - 5px); top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--bone); }
+.o-rec .disc i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 40deg, rgba(255,255,255,.08) 40deg 52deg, transparent 52deg 220deg, rgba(255,255,255,.08) 220deg 232deg, transparent 232deg); }
+.o-rec.on .disc { animation-play-state: running; }
+.o-rec .arm { position: absolute; right: 8px; top: 10px; width: 120px; height: 120px; transform-origin: 100% 0; transform: rotate(-12deg); transition: transform .9s cubic-bezier(.16,1,.3,1); z-index: 3; } .o-rec.on .arm { transform: rotate(14deg); }
+.o-rec .arm svg { width: 100%; height: 100%; overflow: visible; }
+.o-rec .meta { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; justify-content: space-between; align-items: end; z-index: 2; background: var(--bone); padding-top: 6px; border-top: 1.5px solid var(--ink); } .o-rec .meta b { display: block; font: 800 20px/1 var(--display); font-stretch: 75%; text-transform: uppercase; } .o-rec .meta small { font: 500 11px var(--mono); }
+.o-rec .ctl { display: flex; gap: 6px; } .o-rec .ctl button { width: 26px; height: 26px; border: 1.5px solid var(--ink); display: grid; place-items: center; background: var(--bone); } .o-rec .ctl button:hover { background: var(--signal); } .o-rec .ctl svg { width: 12px; height: 12px; fill: var(--ink); }
+.o-rec.empty .disc, .o-rec.empty .arm { opacity: 0; } .o-rec.empty .sleeve { background: transparent; border-style: dashed; box-shadow: none; } .o-rec .none { display: none; position: absolute; inset: 0; place-items: center; text-align: center; font: 600 11px/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; } .o-rec.empty .none { display: grid; } .o-rec.empty .meta { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 2 · SUNDIAL (Day arc) 320x190 */
+.o-dial { width: 320px; height: 196px; } .o-dial .plate { position: absolute; left: 0; top: 0; width: 320px; height: 190px; background: var(--bone); border: 2px solid var(--ink); box-shadow: var(--sh); transition: background .5s; } .o-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; } .o-dial .ph { position: absolute; left: 18px; bottom: 14px; z-index: 2; } .o-dial .ph b { display: block; font: 800 34px/.9 var(--display); font-stretch: 75%; text-transform: uppercase; } .o-dial .ph small { font: 500 11px var(--mono); }
+.o-dial .tm { position: absolute; right: 16px; bottom: 14px; z-index: 2; font: 600 13px var(--mono); text-align: right; } .o-dial[data-sky="night"] .plate { background: var(--ink); color: var(--bone); } .o-dial[data-sky="night"] .lbl, .o-dial[data-sky="night"] .ph, .o-dial[data-sky="night"] .tm { color: var(--bone); }
+.o-dial .bead { transform-box: fill-box; transform-origin: center; transition: transform .35s var(--out); } .o-dial:hover .bead { transform: scale(1.35); } .o-dial .tip { position: absolute; z-index: 3; background: var(--ink); color: var(--bone); padding: 3px 7px; font: 600 11px var(--mono); transform: translate(-50%, -150%); opacity: 0; transition: opacity .2s; pointer-events: none; } .o-dial:hover .tip { opacity: 1; }
+.o-dial .tk { position: absolute; left: 14px; top: 12px; z-index: 2; }
+
+/* 3 · MECHANICAL TIMER (Focus ring) 200x214 */
+.o-tim { width: 200px; height: 262px; } .o-tim .body { position: absolute; left: 0; top: 0; width: 190px; height: 190px; border-radius: 50%; background: var(--ink); box-shadow: var(--sh); display: grid; place-items: center; }
+.o-tim .face { position: relative; width: 162px; height: 162px; border-radius: 50%; background: var(--bone); overflow: hidden; } .o-tim .wedge { position: absolute; inset: 9px; border-radius: 50%; background: conic-gradient(var(--signal) calc(var(--a, 0) * 1deg), transparent 0); }
+.o-tim .tickr { position: absolute; inset: 0; } .o-tim .knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: var(--ink); color: var(--bone); display: grid; place-items: center; font: 700 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; z-index: 2; }
+.o-tim .read { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 800 22px/1 var(--display); font-stretch: 75%; letter-spacing: .02em; } .o-tim .read small { display: block; font: 600 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; margin-top: 3px; }
+.o-tim .flag { position: absolute; right: -6px; top: 8px; background: var(--signal); color: var(--ink); padding: 4px 9px; font: 800 14px var(--display); font-stretch: 75%; letter-spacing: .06em; transform: rotate(8deg) scale(0); transform-origin: left; transition: transform .4s cubic-bezier(.34,1.56,.64,1); z-index: 3; box-shadow: 3px 3px 0 var(--ink); } .o-tim.done .flag { transform: rotate(8deg) scale(1); }
+.o-tim.done .body { animation: ring .6s steps(2) 5; } @keyframes ring { 0% { transform: translateX(-4px) rotate(-3deg); } 50% { transform: translateX(4px) rotate(3deg); } }
+.o-tim .adj { position: absolute; left: 0; width: 190px; top: 204px; display: flex; justify-content: space-between; align-items: center; } .o-tim .adj button { font: 700 12px var(--mono); border: 1.5px solid var(--ink); padding: 2px 8px; background: var(--bone); } .o-tim .adj button:hover { background: var(--signal); }
+.o-tim.run .wedge { animation: sweep var(--dur, 12s) steps(60) forwards; } @property --a { syntax: '<number>'; inherits: false; initial-value: 0; } @keyframes sweep { from { --a: var(--a0, 150); } to { --a: 0; } }
+
+/* 4 · TEAR-OFF TICKET (Month glance) 230x270 */
+.o-tix { width: 240px; height: 280px; cursor: pointer; } .o-tix .tk { position: absolute; left: 0; top: 0; width: 220px; height: 250px; background: var(--bone); border: 2px solid var(--ink); box-shadow: var(--sh); padding: 14px 16px; display: flex; flex-direction: column; transition: transform .7s cubic-bezier(.5,0,.2,1), opacity .5s; -webkit-mask: radial-gradient(circle 9px at 0 190px, #0000 98%, #000), radial-gradient(circle 9px at 100% 190px, #0000 98%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 9px at 0 190px, #0000 98%, #000), radial-gradient(circle 9px at 100% 190px, #0000 98%, #000); mask-composite: intersect; }
+.o-tix .tk:nth-child(1) { transform: translate(14px, 14px) rotate(2deg); } .o-tix .tk:nth-child(2) { transform: translate(7px, 7px) rotate(-1deg); } .o-tix .tk.gone { transform: translate(60px, -120px) rotate(24deg); opacity: 0; }
+.o-tix .d { font: 800 108px/.82 var(--display); font-stretch: 75%; margin-top: 8px; letter-spacing: -.03em; } .o-tix .mo { font: 700 22px var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: .02em; } .o-tix .wk { margin-top: auto; border-top: 1.5px dashed var(--ink); padding-top: 12px; display: flex; justify-content: space-between; align-items: end; } .o-tix .wk b { background: var(--signal); padding: 2px 7px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.o-tix .dots { display: flex; gap: 5px; } .o-tix .dots i { width: 9px; height: 9px; border: 1.5px solid var(--ink); border-radius: 50%; } .o-tix .dots i.on { background: var(--ink); }
+
+/* 5 · SPLIT-FLAP (Countdown) 340x178 */
+.o-flap { width: 346px; height: 186px; cursor: pointer; } .o-flap .board { position: absolute; left: 0; top: 0; width: 340px; height: 178px; background: var(--ink); color: var(--bone); box-shadow: 7px 7px 0 var(--signal); padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.o-flap .r { display: flex; align-items: center; gap: 10px; } .o-flap .r .t { width: 96px; font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; } .o-flap .r .u { font: 600 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--on-ink-mute); }
+.o-flap .fl { display: flex; gap: 4px; } .o-flap .fl b { width: 30px; height: 44px; display: grid; place-items: center; background: #26231f; font: 700 28px var(--mono); position: relative; border-radius: 3px; } .o-flap .fl b::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #0f0e0c; }
+.o-flap .ttl { font: 600 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink-mute); display: flex; justify-content: space-between; } .o-flap.empty .fl b { color: #4a453d; }
+
+/* 6 · RANKED TICKER (Most used) 460x68 */
+.o-tkr { width: 460px; height: 76px; } .o-tkr .strip { position: absolute; left: 0; top: 0; width: 452px; height: 68px; background: var(--ink); color: var(--bone); box-shadow: 7px 7px 0 var(--signal); overflow: hidden; display: flex; align-items: center; }
+.o-tkr .cap { flex: none; height: 100%; padding: 0 14px; background: var(--signal); color: var(--ink); display: grid; place-items: center; font: 700 10.5px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; text-align: center; z-index: 2; }
+.o-tkr .tr { display: inline-flex; white-space: nowrap; animation: tick2 22s linear infinite; animation-play-state: paused; will-change: transform; } .o-tkr:hover .tr, .o-tkr.run .tr { animation-play-state: running; } @keyframes tick2 { to { transform: translateX(-50%); } }
+.o-tkr .it { display: inline-flex; align-items: center; gap: 9px; padding: 0 22px; font: 600 13px var(--mono); letter-spacing: .04em; } .o-tkr .it i { font-style: normal; color: var(--on-ink-mute); } .o-tkr .it u { text-decoration: none; display: inline-block; width: 64px; height: 8px; background: repeating-linear-gradient(90deg, var(--bone) 0 5px, transparent 5px 7px); clip-path: inset(0 calc((100 - var(--b)) * 1%) 0 0); }
+.o-tkr .it .gl { width: 26px; height: 26px; border-radius: 7px; background: var(--bone); color: var(--ink); display: grid; place-items: center; font: 800 11px var(--display); }
+
+/* 7 · LED STRIP (System glance) 330x150 */
+.o-led { width: 336px; height: 158px; cursor: pointer; } .o-led .pnl { position: absolute; left: 0; top: 0; width: 330px; height: 150px; background: var(--ink); color: var(--bone); box-shadow: 7px 7px 0 var(--signal); padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+.o-led .m { display: grid; grid-template-columns: 54px 1fr 38px; gap: 8px; align-items: center; font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; } .o-led .seg { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; } .o-led .seg i { height: 14px; background: #2a2620; transition: background .08s; } .o-led .seg i.on { background: var(--signal); } .o-led .seg i.hi.on { background: var(--bone); }
+.o-led .foot { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--on-ink-mute); display: flex; justify-content: space-between; }
+
+/* 8 · PUNCH CARD (Today's launches) 350x170 */
+.o-pun { width: 356px; height: 178px; cursor: pointer; } .o-pun .card { position: absolute; left: 0; top: 0; width: 350px; height: 170px; background: #e9d9a3; border: 2px solid var(--ink); box-shadow: var(--sh); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); padding: 10px 12px; }
+.o-pun .hd { display: flex; justify-content: space-between; font: 700 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1.5px solid var(--ink); } .o-pun .gridp { display: grid; grid-template-columns: 52px repeat(24, 1fr); gap: 0 2px; margin-top: 8px; align-items: center; font: 500 9px var(--mono); }
+.o-pun .gridp .rl { text-transform: uppercase; letter-spacing: .04em; } .o-pun .gridp i { height: 14px; margin: 3px 0; border: 1px solid rgba(15,14,12,.18); } .o-pun .gridp i.p { background: var(--ink); border-color: var(--ink); }
+.o-pun .hrs { display: grid; grid-template-columns: 52px repeat(24, 1fr); gap: 0 2px; font: 500 8px var(--mono); color: var(--mute); margin-top: 2px; } .o-pun.empty .hd span:last-child::after { content: " · none yet"; }
+
+/* 9 · SKY CHIP (Today's sky) 160x226 */
+.o-chip { width: 168px; height: 234px; cursor: pointer; } .o-chip .c { position: absolute; left: 0; top: 0; width: 160px; height: 226px; background: #fbf7ec; border: 2px solid var(--ink); box-shadow: var(--sh); transition: transform .4s var(--out); } .o-chip:hover .c { transform: translateY(-6px) rotate(-1.5deg); }
+.o-chip .sw { height: 132px; margin: 8px 8px 0; display: grid; grid-template-rows: 1fr 1fr 1fr; } .o-chip .sw i { transition: background .5s; } .o-chip .hole { position: absolute; left: 50%; top: 20px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--bone); border: 2px solid var(--ink); z-index: 2; }
+.o-chip .tx { padding: 10px 12px; } .o-chip .tx b { display: block; font: 800 24px/.9 var(--display); font-stretch: 75%; text-transform: uppercase; } .o-chip .tx small { display: block; font: 500 10px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-top: 4px; }
+
+/* gallery */
+.gal { display: grid; gap: 44px; margin-top: 26px; } .grow { display: grid; grid-template-columns: 250px 1fr; gap: 28px; align-items: start; padding-top: 22px; border-top: 1.5px solid var(--ink); }
+.grow h3 { font: 800 clamp(26px, 2.8vw, 40px)/.92 var(--display); font-stretch: 75%; text-transform: uppercase; margin: 0 0 8px; } .grow .nt { font: 400 12.5px/1.5 var(--mono); color: var(--mute); }
+.states { display: flex; flex-wrap: wrap; gap: 26px 34px; align-items: flex-start; } .states figure { margin: 0; } .states figcaption { margin-top: 12px; font: 600 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+table.sl { width: 100%; border-collapse: collapse; margin-top: 24px; font: 400 13px/1.5 var(--mono); } table.sl th, table.sl td { text-align: left; padding: 12px 10px; border-bottom: 1px solid rgba(15,14,12,.25); vertical-align: top; } table.sl th { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); } table.sl td:first-child { font-weight: 700; white-space: nowrap; }
+@media (max-width: 900px) { .grow { grid-template-columns: 1fr; } .obj { zoom: .8; } }
+@media (prefers-reduced-motion: reduce) { .o-rec .disc, .o-tkr .tr, .o-tim.done .body { animation: none !important; } }
+</style></head><body>
+<div class="grain" aria-hidden="true"></div>
+<header class="top wrap"><span class="mono kicker">Tara · Widgets · Round 2</span><h1>Objects,<br><em>not cards.</em></h1>
+<p>Nine widgets built as physical things: a record, a sundial, a kitchen timer, a tear-off ticket, a split-flap board, a ticker, an LED strip, a punch card and a paint chip. Opaque printed and machined materials with hard offset shadows, so none of them needs blur-behind and all of them sit correctly on Sky, Wallpaper and Live desktop. Every one reads only the local clock, local files or Windows state, and refreshes on an OS event or when the drawer comes forward.</p>
+<div class="ctl"><span class="lab">Layout</span><div class="sg" id="sgL"></div><span class="lab">Display scale</span><div class="sg" id="sgU"></div><span class="lab">Sky</span><div class="sg" id="sgS"></div></div></header>
+
+<div class="wrap"><div class="monitor" id="mon"><div class="desk scene" id="dk" data-icons="glass" data-sky="dawn"><div class="ui" id="ui"></div></div></div>
+<p class="shotlabel" id="shotlab">1440 × 900 · display scale 100% · illustration with stand-in apps and sample data. Click any object.</p>
+
+<h2 class="sec">The nine, <em>in every state.</em></h2><div class="gal" id="gal"></div>
+
+<h2 class="sec">Built for <em>Slint.</em></h2>
+<p class="mono" style="max-width:80ch;text-transform:none;letter-spacing:0;font-size:13px">Verified by Dev 1 on Slint 1.19.1 (Skia): backdrop-blur works but re-blurs every frame, so it is only for glass over the static Wallpaper. These objects are opaque, so the choice below is “no blur needed”. A baked-frost fallback only matters for the drawer panes behind them.</p>
+<table class="sl"><tr><th>Object</th><th>Slint pieces</th><th>Data + update rule</th><th>Blur / frost</th><th>Thin spots</th></tr>
+<tr><td>Record</td><td>Rectangle, Image (cover), Path (arm), <code>rotation-angle</code> animated only while playing</td><td>Windows media session, on change</td><td>None: opaque sleeve. Disc rotation stops when the drawer is not in front.</td><td>Album art optional: the disc label can take the art colour.</td></tr>
+<tr><td>Sundial</td><td>Path (arc, ticks), Rectangle (bead), conic-gradient for the night plate</td><td>Local clock via Tara's Sky maths, redrawn with the 60 s sky tick</td><td>None</td><td>“Tara sky”, not real sunrise; hidden if Sky background is off.</td></tr>
+<tr><td>Mechanical timer</td><td>Path with stroke-dash-offset (wedge), rotation, spring easing for the bell</td><td>User-started timer; a 1 s tick only while running</td><td>None</td><td>Knob drag is thin in Slint: use +5/−5 buttons.</td></tr>
+<tr><td>Tear-off ticket</td><td>Rectangles, mask-free notches drawn as bg-coloured circles, transform on tear</td><td>System clock; optional local .ics later</td><td>None</td><td>Notches are painted circles, not masks.</td></tr>
+<tr><td>Split-flap</td><td>Rectangles + Text; flip = two half-height clips rotating (scale-y), no timers</td><td>Dates typed by the user, saved in config.json; recomputed on reveal</td><td>None</td><td>Date entry needs a small editor (text input is thin).</td></tr>
+<tr><td>Ticker</td><td>Row of Text + Rectangles, x-offset animation while hovered</td><td>Windows launch counts already read by Tara</td><td>None</td><td>Hover-only motion keeps the idle claim honest.</td></tr>
+<tr><td>LED strip</td><td>20 small Rectangles per row, opacity set once</td><td>Windows counters read when Tara opens (no live graph)</td><td>None</td><td>Lights fill in a quick sequence at reveal, then hold.</td></tr>
+<tr><td>Punch card</td><td>Grid of Rectangles, clip via polygon replaced by a painted corner</td><td>Launches today from Tara and Windows records</td><td>None</td><td>Corner cut is a painted triangle in the wallpaper colour on Slint.</td></tr>
+<tr><td>Sky chip</td><td>3 stacked Rectangles, rotation on hover</td><td>Tara's Sky colours for the current phase</td><td>None</td><td>Colour names are Tara's own, computed once a minute.</td></tr></table>
+<p class="shotlabel" style="margin-bottom:80px">Nothing here reads the web. Not checked: real Slint rendering, 4K, high-contrast mode, screen readers.</p></div>
+
+<script src="../tara.js"></script>
+<script>
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const SKY={dawn:['#24344f','#d9926a','#f3d8a6','Dawn','05:20'],day:['#3f7cbe','#8ab8de','#d6e8f0','Day','11:20'],sunset:['#2b284e','#c96a4e','#ffaa5a','Sunset','18:05'],night:['#070b1e','#15224c','#2c3068','Night','22:30']};
+const PH={dawn:.12,day:.5,sunset:.88,night:.5};
+/* ---------- objects: each returns HTML; state in data attrs; interactions in wire() ---------- */
+const ic=(p)=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+const O={
+ rec:(s='on')=>`<div class="obj o-rec ${s==='on'?'on':''} ${s==='empty'?'empty':''}" data-o="rec"><div class="sleeve"><div class="disc"><i></i></div><div class="none">Nothing playing<br>Open any player</div><div class="meta"><div><b>Blue Hour</b><small>Nila Reddy</small></div><div class="ctl"><button aria-label="Previous">${ic('<path d="M6 5h2v14H6zM20 5v14L9 12z"/>')}</button><button class="pp" aria-label="Play or pause">${ic('<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>')}</button><button aria-label="Next">${ic('<path d="M16 5h2v14h-2zM4 5v14l11-7z"/>')}</button></div></div></div><svg class="arm" viewBox="0 0 120 120"><circle cx="112" cy="8" r="8" fill="#0f0e0c"/><path d="M112 8 L40 100" stroke="#0f0e0c" stroke-width="5" stroke-linecap="round"/><rect x="28" y="96" width="22" height="10" fill="#ff3d12" stroke="#0f0e0c" stroke-width="2" transform="rotate(-36 39 101)"/></svg></div>`,
+ dial:(sky='day')=>{const p=PH[sky],a=Math.PI*(1-p),x=160+120*Math.cos(a),y=150-110*Math.sin(a);let t='';for(let i=0;i<=24;i++){const an=Math.PI*(1-i/24),big=i%6===0,r1=122,r2=big?104:112;t+=`<line x1="${160+r1*Math.cos(an)}" y1="${150-r1*.92*Math.sin(an)}" x2="${160+r2*Math.cos(an)}" y2="${150-r2*.92*Math.sin(an)}" stroke="currentColor" stroke-width="${big?2.5:1.2}"/>`}
+  return `<div class="obj o-dial" data-o="dial" data-sky="${sky}"><div class="plate"><span class="lbl tk">Tara sky</span><svg viewBox="0 0 320 190"><g style="color:${sky==='night'?'#ece5d4':'#0f0e0c'}"><path d="M40 150 A120 110 0 0 1 280 150" fill="none" stroke="currentColor" stroke-width="2"/>${t}</g><circle class="bead" cx="${x}" cy="${y}" r="9" fill="${sky==='night'?'#ece5d4':'#ff3d12'}"/></svg><div class="tip" style="left:${x}px;top:${y}px">${SKY[sky][4]}</div><div class="ph"><b>${SKY[sky][3]}</b><small>clock-based, not your city</small></div><div class="tm">${SKY[sky][4]}</div></div></div>`},
+ tim:(s='idle')=>{let t='';for(let i=0;i<60;i++){const big=i%5===0;t+=`<line x1="81" y1="${big?4:7}" x2="81" y2="${big?14:11}" stroke="#0f0e0c" stroke-width="${big?2:1}" transform="rotate(${i*6} 81 81)"/>`}
+  const a=s==='done'?0:s==='run'?150:150;return `<div class="obj o-tim ${s==='run'?'run':''} ${s==='done'?'done':''}" data-o="tim" style="--a:${s==='part'?90:a};--dur:12s;--a0:150"><div class="body"><div class="face"><div class="wedge"></div><svg class="tickr" viewBox="0 0 162 162">${t}</svg><div class="knob">${s==='run'?'Pause':'Start'}</div></div></div><div class="flag">DONE</div><div class="adj"><button aria-label="Minus five minutes">−5</button><div class="read" style="position:static;line-height:1.1">${s==='done'?'00:00':s==='part'?'14:32':'25:00'}<small>${s==='done'?'Focus · done':s==='part'?'Focus · 2 of 4':'Focus · ready'}</small></div><button aria-label="Plus five minutes">+5</button></div></div>`},
+ tix:()=>`<div class="obj o-tix" data-o="tix" tabindex="0" role="button" aria-label="Tear off today's ticket"><div class="tk" data-d="31"><span class="lbl">Thu · Dec 2026</span><div class="d">31</div><div class="mo">Tomorrow</div><div class="wk"><span class="lbl">Sem 5 · wk 9</span></div></div><div class="tk top" data-d="30"><span class="lbl">Wed · Dec 2026</span><div class="d">30</div><div class="mo">December</div><div class="wk"><span class="lbl">Sem 5 · wk 9</span><div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div></div></div></div>`,
+ flap:(s='')=>{const R=[['Exams','012'],['SIH finals','041'],['Fest','006']];return `<div class="obj o-flap ${s}" data-o="flap" tabindex="0" role="button" aria-label="Replay countdown"><div class="board"><div class="ttl"><span>Countdown</span><span>Days to go</span></div>${R.map(([n,v])=>`<div class="r"><span class="t">${s==='empty'?'Add a date':n}</span><span class="fl" data-v="${v}">${[...(s==='empty'?'---':v)].map(c=>`<b>${c}</b>`).join('')}</span><span class="u">days</span></div>`).join('')}</div></div>`},
+ tkr:(s='')=>{const A=[['Code',92,'Co'],['Browser',80,'Br'],['Notes',54,'No'],['Music',41,'Mu'],['Terminal',30,'Te']],one=A.map(([n,v,g],i)=>`<span class="it"><i>0${i+1}</i><span class="gl">${g}</span>${n}<u style="--b:${v}"></u>${v}</span>`).join('');return `<div class="obj o-tkr ${s}" data-o="tkr"><div class="strip"><div class="cap">This<br>week</div><div class="tr">${one}${one}</div></div></div>`},
+ led:(lv=[18,61,47])=>`<div class="obj o-led" data-o="led" tabindex="0" role="button" aria-label="Replay"><div class="pnl">${['CPU','Memory','Disk'].map((n,i)=>`<div class="m"><span>${n}</span><span class="seg" data-v="${lv[i]}">${'<i></i>'.repeat(20)}</span><span>${lv[i]}%</span></div>`).join('')}<div class="foot"><span>Read when Tara opened</span><span>10:30</span></div></div></div>`,
+ pun:(n=14)=>{const rows=['Code','Browser','Notes','Music'],P=n?{0:[9,10,11,14,15,16,17],1:[8,9,13,20],2:[10,15,18],3:[12,19]}:{};return `<div class="obj o-pun ${n?'':'empty'}" data-o="pun" tabindex="0" role="button" aria-label="Punch a launch"><div class="card"><div class="hd"><span>Launches · today</span><span>${n}</span></div><div class="gridp">${rows.map((r,ri)=>`<span class="rl">${r}</span>${Array.from({length:24},(_,h)=>`<i class="${(P[ri]||[]).includes(h)?'p':''}"></i>`).join('')}`).join('')}</div><div class="hrs"><span></span>${Array.from({length:24},(_,h)=>`<span>${h%6===0?String(h).padStart(2,'0'):''}</span>`).join('')}</div></div></div>`},
+ chip:(sky='dawn')=>{const c=SKY[sky];return `<div class="obj o-chip" data-o="chip" data-sky="${sky}" tabindex="0" role="button" aria-label="Next sky"><div class="c"><div class="hole"></div><div class="sw"><i style="background:${c[0]}"></i><i style="background:${c[1]}"></i><i style="background:${c[2]}"></i></div><div class="tx"><b>${c[3]}</b><small>${c[0].slice(1)} · ${c[1].slice(1)} · ${c[2].slice(1)}</small><small style="opacity:.8">Tara sky · № ${['dawn','day','sunset','night'].indexOf(sky)+5}/24</small></div></div></div>`}
+};
+/* ---------- interactions ---------- */
+const CH='0123456789';
+function flipTo(el){const b=$$('b',el);const tgt=el.dataset.v||'';b.forEach((c,i)=>{let n=0,mx=6+i*3;const id=setInterval(()=>{n++;c.textContent=n>=mx?tgt[i]:CH[(Math.random()*10)|0];if(n>=mx)clearInterval(id)},55)})}
+function wire(root){
+ $$('[data-o="rec"]',root).forEach(e=>$('.pp',e).addEventListener('click',()=>{e.classList.remove('empty');e.classList.toggle('on')}));
+ $$('[data-o="dial"]',root).forEach(e=>e.addEventListener('click',()=>{const k=['dawn','day','sunset','night'],n=k[(k.indexOf(e.dataset.sky)+1)%4];e.outerHTML=O.dial(n);wire(root)}));
+ $$('[data-o="tim"]',root).forEach(e=>{const kn=$('.knob',e),rd=$('.read',e),sm=$('small',rd);let t0;const run=()=>{e.classList.remove('done');e.classList.add('run');kn.textContent='Pause';sm.textContent='Focus · running (demo: 12 s)';const w=$('.wedge',e);w.style.animation='none';void w.offsetWidth;w.style.animation='';
+  e.addEventListener('animationend',function f(a){if(a.target.classList.contains('wedge')){e.classList.remove('run');e.classList.add('done');kn.textContent='Again';rd.firstChild.textContent='00:00';sm.textContent='Focus · done';e.removeEventListener('animationend',f)}})};
+  kn.addEventListener('click',()=>{if(e.classList.contains('run')){e.classList.remove('run');const w=$('.wedge',e);w.style.animationPlayState='paused';kn.textContent='Start';sm.textContent='Focus · paused'}else{run()}})});
+ $$('[data-o="tix"]',root).forEach(e=>e.addEventListener('click',()=>{const top=$('.tk.top',e);if(top&&!top.classList.contains('gone')){top.classList.add('gone')}else{$$('.tk',e).forEach(x=>x.classList.remove('gone'))}}));
+ $$('[data-o="flap"]',root).forEach(e=>{const go=()=>{if(!e.classList.contains('empty'))$$('.fl',e).forEach(flipTo)};e.addEventListener('click',go);e.addEventListener('keydown',k=>k.key==='Enter'&&go())});
+ $$('[data-o="led"]',root).forEach(e=>{const lit=()=>$$('.seg',e).forEach((s,r)=>{const v=+s.dataset.v,n=Math.round(v/5),is=$$('i',s);is.forEach((i,k)=>{i.className='';i.classList.toggle('hi',k>=15);setTimeout(()=>i.classList.toggle('on',k<n),k*26+r*120)})});lit();e.addEventListener('click',()=>{$$('i',e).forEach(i=>i.classList.remove('on'));setTimeout(lit,120)})});
+ $$('[data-o="pun"]',root).forEach(e=>e.addEventListener('click',()=>{const c=$$('.gridp i:not(.p)',e),i=c[(Math.random()*c.length)|0];if(i){i.classList.add('p');const s=$('.hd span:last-child',e);s.textContent=+s.textContent+1;e.classList.remove('empty')}}));
+ $$('[data-o="chip"]',root).forEach(e=>{const nx=()=>{const k=['dawn','day','sunset','night'],n=k[(k.indexOf(e.dataset.sky)+1)%4];e.outerHTML=O.chip(n);wire(root)};e.addEventListener('click',nx);e.addEventListener('keydown',k=>k.key==='Enter'&&nx())});
+}
+/* ---------- gallery with states ---------- */
+const G=[['Record','Now playing','Spins only while playing; the arm lifts when paused. Empty = a blank sleeve.',[['Playing',()=>O.rec('on')],['Paused',()=>O.rec('off')],['Empty',()=>O.rec('empty')]]],
+ ['Sundial','Day arc','An engraved instrument. The bead is the sun by day and the moon by night; the plate turns to ink after dark.',['dawn','day','sunset','night'].map(k=>[SKY[k][3],()=>O.dial(k)])],
+ ['Mechanical timer','Focus ring','Set, run, done. The wedge shrinks in one-second steps; at zero the body rattles and a DONE flag pops.',[['Ready',()=>O.tim('idle')],['Running 14:32',()=>O.tim('part')],['Done',()=>O.tim('done')]]],
+ ['Tear-off ticket','Month glance','Click to tear today off and see tomorrow. The week dots show where you are in the week.',[['Today',()=>O.tix()]]],
+ ['Split-flap','Countdown','Exams, SIH, fest. Digits flip when Tara is brought forward. Empty shows blank flaps and “Add a date”.',[['Set',()=>O.flap()],['Empty',()=>O.flap('empty')]]],
+ ['Ticker','Most used','Your top apps this week. Moves only while hovered, never idle.',[['Rest',()=>O.tkr()],['Hover (moving)',()=>O.tkr('run')]]],
+ ['LED strip','System glance','Not a live graph: read when Tara opens and lit once. Click to replay the read.',[['Light load',()=>O.led([18,61,47])],['Heavy load',()=>O.led([86,92,71])]]],
+ ['Punch card','Today’s launches','One hole per app launch, by hour. New idea: your day as a punched card.',[['A busy morning',()=>O.pun(14)],['Empty day',()=>O.pun(0)]]],
+ ['Sky chip','Today’s sky','A paint chip of the sky Tara is showing right now. Click for the next phase.',['dawn','day','sunset','night'].map(k=>[SKY[k][3],()=>O.chip(k)])]];
+$('#gal').innerHTML=G.map(([n,w,d,st])=>`<div class="grow"><div><h3>${n}</h3><div class="lab" style="color:var(--signal-deep)">${w}</div><p class="nt">${d}</p></div><div class="states">${st.map(([c,f])=>`<figure>${f()}<figcaption>${c}</figcaption></figure>`).join('')}</div></div>`).join('');
+wire($('#gal'));$$('#gal [data-o="tim"]').forEach(e=>{});
+/* ---------- the desktop ---------- */
+const st={l:'library',u:1,s:'dawn'};
+function paneApps(list){if(st.u>1)list=list.slice(0,6);return `<div class="apps">${list.map(TaraDesk.icon).join('')}</div>`}
+const GR={f:['Browser','Mail','Notes','Music','Calendar','Photos','Code','Files'],d:['Code','Terminal','Files','Browser','Docs','Sheets'],s:['Books','Maths','Notes','Docs','Sheets','Podcasts','Maps','Clock'],c:['Photos','Draw','Video','Camera','Music','Podcasts']};
+const PL={
+ library:()=>{const n=st.u>1,pw=n?330:392,x2=n?24+pw+16:452;return {tara:`<section class="pane" style="left:${n?24:40}px;top:96px;width:${pw}px;height:232px;padding:18px 20px"><div class="t">Favorites</div>${paneApps(GR.f)}</section><section class="pane" style="left:${x2}px;top:96px;width:${pw}px;height:232px;padding:18px 20px"><div class="t">Development</div>${paneApps(GR.d)}</section><section class="pane" style="left:${n?24:40}px;top:348px;width:${pw}px;height:232px;padding:18px 20px"><div class="t">Study</div>${paneApps(GR.s)}</section><section class="pane" style="left:${x2}px;top:348px;width:${pw}px;height:232px;padding:18px 20px"><div class="t">Creative</div>${paneApps(GR.c)}</section>`,
+   zone:n?'right:20px;top:96px;width:236px':'left:884px;top:96px;width:420px',w:n?['rec']:['rec','tim','chip']};},
+ shelves:()=>({tara:`<section class="pane" style="left:26px;top:90px;bottom:70px;width:150px;padding:18px 0;display:flex;flex-direction:column;align-items:center"><div class="t">Favorites</div><div class="apps" style="grid-template-columns:64px;margin-top:12px;gap:12px">${GR.f.slice(0,6).map(TaraDesk.icon).join('')}</div></section><section class="pane" style="right:26px;top:90px;bottom:70px;width:150px;padding:18px 0;display:flex;flex-direction:column;align-items:center"><div class="t">Creative</div><div class="apps" style="grid-template-columns:64px;margin-top:12px;gap:12px">${GR.c.slice(0,6).map(TaraDesk.icon).join('')}</div></section>`,
+   zone:'left:210px;top:96px;width:880px',w:['dial','rec','tix','flap','pun','chip']}),
+ ribbon:()=>({tara:`<section class="pane" style="left:40px;right:40px;bottom:66px;height:150px;padding:14px 24px;display:flex;gap:26px;align-items:center;border-radius:28px"><div><div class="t">Favorites</div><div class="apps" style="grid-auto-flow:column;gap:10px">${GR.f.slice(0,7).map(TaraDesk.icon).join('')}</div></div><div style="border-left:1px solid rgba(255,255,255,.2);padding-left:26px"><div class="t">Development</div><div class="apps" style="grid-auto-flow:column;gap:10px">${GR.d.slice(0,5).map(TaraDesk.icon).join('')}</div></div></section>`,
+   zone:'left:40px;top:84px;width:1240px;gap:22px 30px',w:['rec','dial','tim','chip','flap','tkr','led']})};
+const WH={rec:()=>O.rec('on'),dial:()=>O.dial('day'),tim:()=>O.tim('part'),tix:()=>O.tix(),flap:()=>O.flap(),tkr:()=>O.tkr(),led:()=>O.led(),pun:()=>O.pun(14),chip:()=>O.chip('dawn')};
+function draw(){const dk=$('#dk'),P=PL[st.l]();dk.dataset.sky=st.s;const c=SKY[st.s];dk.style.setProperty('--c1',c[0]);dk.style.setProperty('--c2',c[1]);dk.style.setProperty('--c3',c[2]);dk.style.setProperty('--glow','rgba(255,230,190,.5)');
+ $('#ui').style.setProperty('--ui',st.u);$('#ui').style.cssText=`--ui:${st.u}`;
+ const fw=document.querySelector('.monitor').clientWidth,fh=document.querySelector('.monitor').clientHeight;dk.style.setProperty('--W',fw+'px');dk.style.setProperty('--H',fh+'px');
+ $('#ui').innerHTML=`<div class="sky" style="position:absolute;inset:0"><div class="stars"></div><div class="orb"></div></div><div class="layer-tara">${P.tara}</div><div class="zone" style="${P.zone}">${P.w.map(k=>`<div>${WH[k]()}</div>`).join('')}</div>
+ <div class="tb"><span class="st">Tara</span><i></i><i class="on"></i><i></i><i></i><i></i><i></i><span class="sys">10:30 AM<br>30-12-2026</span></div>`;
+ wire($('#ui'));TaraDesk.placeIn($('#ui'));$('#shotlab').textContent=`1440 × 900 · display scale ${st.u*100}% · ${st.l} layout · ${c[3]} · illustration with stand-in apps and sample data. Click any object.`}
+const seg=(id,items,key)=>{const e=$(id);e.innerHTML=items.map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${String(st[key])===String(v)}">${n}</button>`).join('');$$('button',e).forEach(b=>b.addEventListener('click',()=>{st[key]=key==='u'?+b.dataset.v:b.dataset.v;$$('button',e).forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}))};
+seg('#sgL',[['library','Library'],['shelves','Shelves'],['ribbon','Ribbon']],'l');seg('#sgU',[[1,'100%'],[1.25,'125%'],[1.5,'150%']],'u');seg('#sgS',[['dawn','Dawn'],['day','Day'],['sunset','Sunset'],['night','Night']],'s');
+const q=new URLSearchParams(location.search);if(q.get('l'))st.l=q.get('l');if(q.get('u'))st.u=+q.get('u');if(q.get('s'))st.s=q.get('s');
+['#sgL','#sgU','#sgS'].forEach((id,i)=>{const k=['l','u','s'][i];$$(id+' button').forEach(b=>b.setAttribute('aria-pressed',String(st[k])===b.dataset.v))});
+document.fonts.ready.then(()=>{draw()});addEventListener('resize',draw);
+</script></body></html>

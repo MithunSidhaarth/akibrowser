@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tara · Concept A · Aim, don't hunt</title>
+<style>
+@font-face{font-family:Bric;src:url(../v2/fonts/bricolage.woff2);font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:IS;src:url(../v2/fonts/iserif-italic.woff2);font-style:italic}
+@font-face{font-family:GM;src:url(../v2/fonts/geistmono.woff2);font-weight:100 900}
+:root{--ink:#0b0f14;--bone:#ece5d4;--sig:#ff3d12;--mute:#b3ab9c;--d:'Bric',Impact,sans-serif;--m:'GM',ui-monospace,monospace;--s:'IS',Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font-family:var(--m);cursor:none}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none}
+.tl{position:absolute;left:28px;top:24px;font:600 11px var(--m);letter-spacing:.14em;text-transform:uppercase}
+.tr{position:absolute;right:28px;top:24px;text-align:right;font:600 11px var(--m);letter-spacing:.14em;text-transform:uppercase}
+.tl b,.tr b{color:var(--sig)}
+h1{position:absolute;left:28px;bottom:150px;margin:0;font:800 clamp(48px,8.4vw,150px)/.86 var(--d);font-stretch:75%;text-transform:uppercase;letter-spacing:-.012em;max-width:15ch;transition:opacity .5s,transform .6s cubic-bezier(.16,1,.3,1)}
+h1 em{font:italic 400 1.04em/.8 var(--s);text-transform:none;color:var(--sig)}
+body.q h1{opacity:.12;transform:translateY(20px)}
+.sub{position:absolute;left:30px;bottom:56px;max-width:58ch;font:400 13px/1.55 var(--m);color:var(--mute)}
+.hint{position:absolute;right:28px;bottom:50px;display:flex;gap:8px;align-items:center;font:600 11px var(--m);letter-spacing:.12em;text-transform:uppercase}
+.key{border:1.5px solid var(--bone);border-radius:5px;padding:7px 11px;box-shadow:0 3px 0 var(--bone);animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{45%,55%{transform:translateY(3px);box-shadow:0 0 0 var(--bone)}}
+#q{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px);width:min(640px,86vw);opacity:0;pointer-events:none;transition:opacity .25s,transform .4s cubic-bezier(.16,1,.3,1)}
+body.q #q{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#q input{width:100%;background:transparent;border:0;border-bottom:2px solid var(--bone);color:var(--bone);font:800 clamp(40px,7vw,96px)/1 var(--d);font-stretch:75%;text-transform:uppercase;outline:none;caret-color:var(--sig);cursor:none}
+#q small{display:block;margin-top:10px;font:500 11px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+#cur{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:50}
+#cur i{position:absolute;display:block}
+#cur .r{width:44px;height:44px;margin:-22px;border:1.5px solid var(--sig);border-radius:50%;transition:width .25s,height .25s,margin .25s}
+#cur .h,#cur .v{background:var(--sig)}#cur .h{width:62px;height:1.5px;left:-31px;top:-.75px}#cur .v{height:62px;width:1.5px;top:-31px;left:-.75px}
+#cur.lock .r{width:70px;height:70px;margin:-35px}#cur .t{left:30px;top:-26px;font:700 11px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--bone);white-space:nowrap;background:var(--ink);padding:2px 6px;opacity:0}
+.win{position:fixed;width:300px;background:var(--bone);color:var(--ink);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--sig);z-index:20;transform-origin:var(--ox) var(--oy);animation:pop .55s cubic-bezier(.34,1.4,.64,1)}
+@keyframes pop{from{transform:scale(.02);opacity:0}}
+.win .bar{display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--bone);padding:7px 10px;font:600 11px var(--m);letter-spacing:.12em;text-transform:uppercase;touch-action:none}
+.win .bar button{all:unset;cursor:none;color:var(--sig);font-weight:800}
+.win .bd{padding:16px;font:500 13px/1.5 var(--m)}.win .bd b{display:block;font:800 40px/.9 var(--d);font-stretch:75%;text-transform:uppercase;margin-bottom:8px}
+.stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(900px,92vw);text-align:center;pointer-events:none;opacity:0}
+@media (prefers-reduced-motion:reduce){.key,.win{animation:none}}
+
+.nav{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(11,15,20,.82);color:#ece5d4;border-bottom:1px solid rgba(236,229,212,.25);font:600 12px var(--m);letter-spacing:.12em;text-transform:uppercase}
+.nav .wm{display:flex;align-items:center;gap:10px;font:800 22px var(--d);font-stretch:75%;letter-spacing:.04em}.nav .wm svg{width:20px;height:20px;fill:var(--sig)}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}.nav a{color:inherit;text-decoration:none;cursor:none;padding:6px 2px;border-bottom:2px solid transparent}.nav a:hover,.nav a:focus-visible{border-color:var(--sig);outline:none}
+.nav .pre{border:1.5px solid var(--sig);color:#ece5d4;padding:7px 12px;background:rgba(255,61,18,.18)}
+.nav .mb{display:none;all:unset;cursor:none;border:1.5px solid #ece5d4;padding:7px 12px}
+@media(max-width:760px){.nav ul{display:none}.nav .mb{display:block}}
+.tl,.tr{top:70px!important}
+</style></head><body>
+<canvas id="sky"></canvas><header class="nav"><a class="wm" href="#" aria-label="Tara home"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z"/></svg>TARA</a><ul><li><a href="#features">Features</a></li><li><a href="#layouts">Layouts</a></li><li><a href="#widgets">Widgets</a></li><li><a href="#about">About</a></li></ul><span class="pre">Pre-release · no download yet</span><button class="mb" aria-label="Menu">Menu</button></header>
+<div id="hud"><div class="tl">Tara · Concept A · <b>Aim, don't hunt</b></div><div class="tr">Sky time <b id="clk">05:00</b><br><span id="ph">Dawn</span> · scroll or drag the wheel</div>
+<h1>Your apps are <em>stars.</em> Aim.</h1>
+<p class="sub">Tara is a drawer that lives under your windows. Here it is a sky. Press Alt+Space (or the button), type a few letters, and the telescope slews to the star you mean. Pre-release: no download yet. Stand-in apps, illustration only.</p>
+<div class="hint"><span class="key" id="kb">Alt + Space</span> or just type</div></div>
+<div id="q"><input id="in" autocomplete="off" spellcheck="false" aria-label="Search apps" maxlength="14"><small id="qs">Type a name or initials · Enter to launch · Esc to close</small></div>
+<div id="cur"><i class="r"></i><i class="h"></i><i class="v"></i><i class="t" id="ct"></i></div>
+<script>
+const $=s=>document.querySelector(s),cv=$('#sky'),cx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,DPR=Math.min(devicePixelRatio||1,2);
+const APPS=['Browser','Mail','Notes','Music','Calendar','Photos','Code','Terminal','Files','Docs','Sheets','Books','Maps','Clock','Camera','Draw','Video','Podcasts'];
+// Constellation: fixed layout from a seeded hash so it's the same every visit.
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const stars=APPS.map((n,i)=>({n,x:.1+rnd()*.8,y:.14+rnd()*.56,m:1+rnd()*2.2,ph:rnd()*6}));
+const dust=Array.from({length:240},()=>({x:rnd(),y:rnd(),r:rnd()*1.1+.2,p:rnd()*6}));
+const LINES=[[0,1],[1,2],[2,3],[3,4],[5,6],[6,7],[7,8],[9,10],[10,11],[12,13],[13,14],[15,16],[16,17],[4,9],[8,12]];
+let t=5,tt=5,mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my,focus=-1,query='';
+// sky keyframes by hour: top, bottom (warm dawn, deliberately not purple)
+const K=[[0,'#05080d','#0e1620'],[5,'#0d1a2c','#b9704f'],[8,'#2f6fa6','#e8cfa0'],[13,'#3d85c2','#cfe3ea'],[18,'#1d2a44','#e07a3a'],[21,'#080d15','#1a2230'],[24,'#05080d','#0e1620']];
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,f)=>a.map((v,i)=>Math.round(v+(b[i]-v)*f));
+function sky(h){let i=0;while(K[i+1][0]<h)i++;const f=(h-K[i][0])/(K[i+1][0]-K[i][0]);return[mix(hx(K[i][1]),hx(K[i+1][1]),f),mix(hx(K[i][2]),hx(K[i+1][2]),f)]}
+const rgb=a=>`rgb(${a})`,night=h=>Math.max(0,Math.min(1,h<5?1:h<8?1-(h-5)/3:h<18?0:h<21?(h-18)/3:1));
+function size(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}size();addEventListener('resize',size);
+const ph=h=>h<5||h>=21?'Night':h<8?'Dawn':h<17?'Day':'Dusk';
+function match(s){return !query||s.n.toLowerCase().startsWith(query)||s.n.toLowerCase().split('').filter(c=>c===query[0]).length&&s.n.toLowerCase().includes(query)}
+function draw(ms){t+=(tt-t)*.08;const[a,b]=sky(t%24),g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,rgb(a));g.addColorStop(1,rgb(b));cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ const n=night(t%24),tw=ms/700;
+ cx.fillStyle='#ece5d4';for(const d of dust){cx.globalAlpha=n*(.35+.35*Math.sin(tw+d.p));cx.fillRect(d.x*W,d.y*H,d.r,d.r)}
+ // sun/moon disc on an arc tied to time
+ const ang=Math.PI*((t%24-6)/12),sx=W*.5-Math.cos(ang)*W*.42,sy=H*.82-Math.sin(ang)*H*.62;cx.globalAlpha=t%24>5&&t%24<19?.9:.0;cx.fillStyle='#ffd9a0';cx.beginPath();cx.arc(sx,sy,26,0,7);cx.fill();
+ // lines
+ cx.globalAlpha=1;cx.lineWidth=1;cx.strokeStyle=`rgba(236,229,212,${.1+.22*n})`;cx.setLineDash([2,5]);
+ for(const[i,j]of LINES){const p=stars[i],q=stars[j],ok=match(p)&&match(q);cx.globalAlpha=query&&!ok?.15:1;cx.beginPath();cx.moveTo(p.x*W,p.y*H);cx.lineTo(q.x*W,q.y*H);cx.stroke()}cx.setLineDash([]);
+ // pick nearest matching star to the reticle
+ let best=-1,bd=1e9;const aim=query?stars.findIndex(match):-1;
+ stars.forEach((s,i)=>{if(!match(s))return;const d=Math.hypot(s.x*W-rx,s.y*H-ry);if(d<bd){bd=d;best=i}});
+ focus=query?aim:(bd<60?best:-1);
+ stars.forEach((s,i)=>{const X=s.x*W,Y=s.y*H,ok=match(s),on=i===focus,r=(3+s.m*1.6)*(on?1.7:1)*(1+.12*Math.sin(tw*2+s.ph));
+  cx.globalAlpha=ok?1:.18;const col=t%24>7&&t%24<18?'#0b0f14':'#ece5d4';cx.fillStyle=on?'#ff3d12':col;
+  cx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=k%2?r*.34:r*2.1;cx.lineTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr)}cx.closePath();cx.fill();
+  cx.font='600 11px GM,monospace';cx.fillStyle=on?'#ff3d12':col;cx.textAlign='left';cx.letterSpacing='1.4px';cx.fillText(s.n.toUpperCase(),X+r*2.4+4,Y+4)});cx.globalAlpha=1;
+ // reticle slew
+ let tx=mx,ty=my;if(query&&focus>=0){tx=stars[focus].x*W;ty=stars[focus].y*H}
+ rx+=(tx-rx)*(query?.09:.35);ry+=(ty-ry)*(query?.09:.35);
+ const c=$('#cur');c.style.transform=`translate(${rx}px,${ry}px)`;c.classList.toggle('lock',focus>=0);$('#ct').textContent=focus>=0?stars[focus].n:'';
+ const h=t%24;$('#clk').textContent=String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor(h%1*60)).padStart(2,'0');$('#ph').textContent=ph(h);
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+addEventListener('wheel',e=>{tt=Math.max(0,Math.min(24,tt+e.deltaY*.012))},{passive:true});
+// Alt+Space opens search; typing any letter also opens it
+const inp=$('#in');function open(){document.body.classList.add('q');inp.value='';query='';inp.focus()}function close(){document.body.classList.remove('q');query='';inp.blur()}
+addEventListener('keydown',e=>{if(e.altKey&&e.code==='Space'){e.preventDefault();document.body.classList.contains('q')?close():open();return}
+ if(e.key==='Escape')close();if(!document.body.classList.contains('q')&&/^[a-z]$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){open()}});
+$('#kb').addEventListener('click',open);
+inp.addEventListener('input',()=>{query=inp.value.trim().toLowerCase();const n=stars.filter(match).length;$('#qs').textContent=query?(n?`${n} in view · Enter to launch ${stars[stars.findIndex(match)].n}`:'Nothing in this sky'):'Type a name or initials · Enter to launch · Esc to close'});
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&focus>=0&&query){const s=stars[focus];spawn(s,s.x*W,s.y*H);close()}});
+addEventListener('click',e=>{if(!document.body.classList.contains('q')&&focus>=0&&!e.target.closest('.win'))spawn(stars[focus],stars[focus].x*W,stars[focus].y*H)});
+let z=20,off=0;
+function spawn(s,x,y){const w=document.createElement('div');w.className='win';w.style.cssText=`left:${Math.min(W-320,Math.max(10,x-150+off))}px;top:${Math.min(H-200,Math.max(60,y+30+off))}px;--ox:150px;--oy:0;z-index:${++z}`;off=(off+26)%130;
+ w.innerHTML=`<div class="bar"><span>${s.n}</span><button aria-label="Close">×</button></div><div class="bd"><b>${s.n}</b>Stand-in window. In Tara this is the real app. The star it came from stays lit while it is open.</div>`;document.body.appendChild(w);
+ w.querySelector('button').onclick=()=>w.remove();const bar=w.querySelector('.bar');let d=null;
+ bar.addEventListener('pointerdown',e=>{d=[e.clientX-w.offsetLeft,e.clientY-w.offsetTop];w.style.zIndex=++z;bar.setPointerCapture(e.pointerId)});
+ bar.addEventListener('pointermove',e=>{if(d){w.style.left=e.clientX-d[0]+'px';w.style.top=e.clientY-d[1]+'px'}});bar.addEventListener('pointerup',()=>d=null)}
+if(RM)tt=t=12;
+</script></body></html>

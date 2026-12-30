@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara widget 1 · Day arc (v3)</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0f14;color:#ece5d4;font:400 13px/1.6 GM,monospace}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 22px;border-bottom:1px solid #2a2e35;position:sticky;top:0;background:#0b0f14;z-index:9}
+.sg{display:inline-flex;border:1.5px solid #ece5d4}.sg button{all:unset;cursor:pointer;padding:6px 11px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid #ece5d4}.sg button[aria-pressed=true]{background:#ece5d4;color:#0b0f14}.sg button:focus-visible{outline:2px solid #ff3d12;outline-offset:-2px}
+.lb{font:500 10.5px GM;letter-spacing:.12em;text-transform:uppercase;color:#b3ab9c}
+.wp{position:relative;height:520px;overflow:hidden;background:linear-gradient(#24344f,#8a6a68 55%,#e9a874 88%,#f3d8a6);--lx:-1}
+.wp[data-w=day]{background:linear-gradient(#3b7cbd,#8fbfe0 60%,#dcecf0)}.wp[data-w=dusk]{background:linear-gradient(#1d2a44,#7a4b48 55%,#e07a3a 92%);--lx:1}.wp[data-w=night]{background:linear-gradient(#04070c,#0c1624 60%,#1a2736);--lx:1}
+.wp[data-w=busy]{background:repeating-conic-gradient(#ff3d12 0 12%,#e9c46a 0 25%,#2b6f8f 0 37%,#0f0e0c 0 50%) 0 0/120px 120px}
+.stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1))}
+/* ===== Day arc ===== */
+.dy{--ring:#0f0e0c}
+.dy .tm1{position:absolute;left:var(--pad);top:var(--pad)}
+.dy .big{font:800 40px/40px Bric;font-stretch:75%;letter-spacing:-.01em;display:flex;height:40px;overflow:hidden}
+.dy .big i{display:block;font-style:normal;width:19px;text-align:center;height:40px;overflow:hidden}.dy .big b{display:block;transition:transform .45s var(--ease-roll)}.dy .big b span{display:block;height:40px;line-height:40px}.dy .big .sp{width:10px;text-align:center;line-height:36px}
+.dy .ph{position:absolute;right:var(--pad);top:var(--pad);text-align:right}.dy .ph b{display:block;font:800 20px/24px Bric;font-stretch:75%;text-transform:uppercase}.dy .ph span{font:600 10px/12px GM;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2)}
+.dy svg.arc{position:absolute;left:var(--pad);bottom:calc(var(--pad) + 14px);width:calc(100% - var(--pad)*2);height:70px;overflow:visible;cursor:ew-resize;touch-action:none}
+.dy .lbls{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);height:12px;font:600 10px/12px GM;letter-spacing:.08em;color:var(--fg2)}.dy .lbls span{position:absolute;transform:translateX(-50%)}
+.dy:focus-visible{outline:2px solid #ff3d12;outline-offset:3px}
+.dy .halo{opacity:0;transition:opacity .35s}.dy:hover .halo,.dy.sc .halo{opacity:.45}
+.dy.sm .ph,.dy.sm .lbls{display:none}.dy.sm .big{font-size:36px}.dy.sm svg.arc{height:40px;bottom:16px}
+.dy.lg svg.arc{height:140px;bottom:auto;top:92px}.dy.lg .lbls{display:none}
+.rowl{display:none;position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);font:600 12px/16px GM}.dy.lg .rowl{display:block}.rowl div{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid color-mix(in srgb,var(--fg) 16%,transparent);color:var(--fg2)}.rowl div.on{color:var(--fg)}.rowl div.on span:first-child::before{content:"● ";color:#ff3d12}
+.emp{display:none;position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);font:500 12px/16px GM;color:var(--fg2)}.dy.empty .emp{display:block}.dy.empty svg.arc,.dy.empty .lbls,.dy.empty .rowl{opacity:.25}
+/* page */
+.pad{max-width:1180px;margin:0 auto;padding:22px}h2{font:800 28px/1 Bric;font-stretch:75%;text-transform:uppercase;margin:36px 0 12px}.note{color:#b3ab9c;max-width:90ch;font-size:12.5px}
+.rej{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}.rj{border:1px solid #2a2e35;padding:12px}.rj .th{height:150px;background:linear-gradient(#24344f,#8a6a68 60%,#e9a874);position:relative;overflow:hidden}.rj h3{font:800 18px Bric;font-stretch:75%;text-transform:uppercase;margin:10px 0 2px}.rj p{margin:0;font-size:12px;color:#b3ab9c}
+.rj .g{position:absolute;left:50%;top:50%;width:196px;height:84px;transform:translate(-50%,-50%);border-radius:16px;background:rgba(24,27,36,.6);box-shadow:0 8px 14px -4px rgba(0,0,0,.4)}.rj .g i{position:absolute;display:block}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid #2a2e35;vertical-align:top}th{color:#b3ab9c;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}td:first-child{font-weight:700;white-space:nowrap}
+</style><style>.bare .bar,.bare .pad,.bare .wrapcap,.bare .note{display:none!important}html.bare,.bare body{background:transparent!important}.bare .wp{height:auto!important;background:none!important;overflow:visible!important}.bare .stage{position:static!important;transform:none!important;padding:22px 22px 34px}.bare .wp .stars,.bare .land,.bare .busy,.bare svg.land{display:none!important}</style><script>if(location.search.includes('bare=1'))document.documentElement.classList.add('bare')</script></head><body>
+<div class="bar"><span class="lb">Wallpaper</span><div class="sg" id="sW"></div><span class="lb">Treatment</span><div class="sg" id="sT"></div><span class="lb">Size</span><div class="sg" id="sZ"></div><span class="lb">Scale</span><div class="sg" id="sS"></div><span class="lb">State</span><div class="sg" id="sP"></div><span class="lb">Hour</span><div class="sg" id="sH"></div><span class="lb">Grid</span><div class="sg" id="sG"></div></div>
+<div class="wp" id="wp" data-w="dawn"><div class="stage" id="stage"><div class="tw baked dy md" id="np"></div></div></div>
+<div class="pad"><p class="note"><b>Day arc, v3.</b> One question: where is the day? The time is the headline; the sun rides a shallow arc across the whole card with the day's anchor hours underneath. Drag anywhere on the arc (or arrow keys, 30 min a step) to scrub, release and it springs back to now. The halo shows on hover only: nothing moves while idle. Phase colours: a warm sun by day, a pale moon with a dark ring at night. Reads the local clock only: no location, no web; "Tara sky" model, not real sunrise.</p>
+<h2>Three compositions I rejected</h2><div class="rej">
+<div class="rj"><div class="th"><div class="g"><i style="left:10px;top:10px;width:70px;height:26px;background:#fff;opacity:.9"></i><i style="left:110px;top:30px;width:76px;height:40px;border:3px solid #fff;border-bottom:0;border-radius:76px 76px 0 0"></i></div></div><h3>A · Time left, arc right</h3><p>My v2 layout. Rejected: dead space in the middle, arc crammed into 180 px, and the sun fell off the rail at the ends.</p></div>
+<div class="rj"><div class="th"><div class="g" style="width:96px;height:96px;border-radius:50%"><i style="left:44px;top:6px;width:8px;height:40px;background:#fff"></i><i style="left:46px;top:6px;width:4px;height:4px;border-radius:50%;background:#ff3d12"></i></div></div><h3>B · A clock face</h3><p>Dial with a sun hand. Rejected: duplicates the Windows clock, and there is no room for the phase or the next change.</p></div>
+<div class="rj"><div class="th"><div class="g"><i style="left:8px;top:34px;width:180px;height:14px;border-radius:7px;background:linear-gradient(90deg,#24344f,#e9a874,#f3d8a6,#e07a3a,#04070c)"></i><i style="left:96px;top:30px;width:22px;height:22px;border-radius:50%;background:#fff"></i></div></div><h3>C · Sky gradient bar</h3><p>A strip of the day's colours with a marker. Rejected: reads as a progress bar, and loses the sun, which is the memorable part.</p></div></div>
+<h2>Slint mapping</h2><table><tr><th>Part</th><th>Slint</th><th>Web-only in this mock</th></tr>
+<tr><td>Pane</td><td>Shared Glass component, baked</td><td>—</td></tr>
+<tr><td>Arc</td><td>Path: dashed track and a solid stroke for progress, real arc length for dash-offset (no pathLength)</td><td>pathLength</td></tr>
+<tr><td>Sun</td><td>Position from Tara's sky.rs (same maths as the Sky background); Circle with a dark ring; spring on release</td><td>—</td></tr>
+<tr><td>Time</td><td>Shared DigitRoll, forward-only on wrap</td><td>—</td></tr>
+<tr><td>Scrub</td><td>TouchArea moved; role slider, arrows, Home/End, Esc</td><td>—</td></tr></table>
+<p class="note" style="margin-top:14px">Not built: velocity inertia, rubber-band at ends. Not verified: AA contrast numbers, real Slint.</p></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const st={w:'dawn',m:'dark',s:1,z:'md',p:'live',h:'now',g:'off'};const NOW=(()=>{const d=new Date();return d.getHours()+d.getMinutes()/60})();let real=NOW,h=NOW,anim=0,tkey='';
+const A0=5,A1=21;const SUN=[[0,'#c9d3e6'],[5,'#ffb877'],[8,'#ffe08a'],[13,'#fff3b0'],[17.5,'#ffb06a'],[19.5,'#ff8a4a'],[21,'#c9d3e6'],[24,'#c9d3e6']];
+const ph=x=>x<5||x>=21?'Night':x<8?'Dawn':x<17?'Day':x<19.5?'Golden hour':'Dusk';
+const nxt=x=>x<5?['Dawn','05:00']:x<8?['Day','08:00']:x<17?['Golden hour','17:00']:x<19.5?['Dusk','19:30']:x<21?['Night','21:00']:['Dawn','05:00'];
+const col=x=>{let i=0;while(SUN[i+1][0]<x)i++;const a=SUN[i],b=SUN[i+1],f=(x-a[0])/(b[0]-a[0]),p=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));const A=p(a[1]),B=p(b[1]);return `rgb(${A.map((v,k)=>Math.round(v+(B[k]-v)*f))})`};
+const dg='0123456789';const colm=()=>`<b>${[...dg,'0'].map(c=>`<span>${c}</span>`).join('')}</b>`;
+function setDigit(i,d,fwd){const b=i.firstChild,cur=i.dataset.d===undefined?null:+i.dataset.d;if(cur===null){b.style.transition='none';b.style.transform=`translateY(${-d*40}px)`;void b.offsetWidth;b.style.transition='';i.dataset.d=d;return}if(cur===d)return;
+ if(fwd&&d<cur){b.style.transform='translateY(-400px)';b.addEventListener('transitionend',()=>{b.style.transition='none';b.style.transform=`translateY(${-d*40}px)`;void b.offsetWidth;b.style.transition=''},{once:true})}else b.style.transform=`translateY(${-d*40}px)`;i.dataset.d=d}
+function setBig(x,fwd){const hh=Math.floor(x),mm=Math.floor((x-hh)*60),ds=[...String(hh).padStart(2,'0')+String(mm).padStart(2,'0')];$$('#big i').forEach((i,k)=>setDigit(i,+ds[k],fwd&&k===3&&false))}
+function geom(z){return z==='lg'?{w:364,h:140,y0:128,ry:118}:z==='sm'?{w:104,h:40,y0:36,ry:30}:{w:364,h:70,y0:64,ry:58}}
+const frac=x=>(x>=A0&&x<=A1)?(x-A0)/(A1-A0):((x-A1+24)%24)/8;
+function pt(x,G){const f=Math.max(0,Math.min(1,frac(x))),a=Math.PI*(1-f);return[G.w/2+(G.w/2)*Math.cos(a),G.y0-G.ry*Math.sin(a)]}
+const PH=[['Dawn','05:00',5],['Day','08:00',8],['Golden hour','17:00',17],['Dusk','19:30',19.5],['Night','21:00',21]];
+function build(){const n=$('#np');n.className=`tw baked dy ${st.z} ${st.m==='light'?'light':''} ${st.p==='empty'?'empty':''}`;const b={dawn:['#493e44','#3d343a'],day:['#2e4254','#263849'],dusk:['#4f332d','#412b25'],night:['#223040','#18222f'],busy:['#34312c','#2a2824']}[st.w];n.style.setProperty('--bk1',b[0]);n.style.setProperty('--bk2',b[1]);
+ const G=geom(st.z),path=`M0 ${G.y0} A${G.w/2} ${G.ry} 0 0 1 ${G.w} ${G.y0}`;
+ const labs=[[5,'05'],[8,'08'],[12,'12'],[17,'17'],[21,'21']].map(([x,t])=>`<span style="left:${(x-A0)/(A1-A0)*100}%">${t}</span>`).join('');
+ n.innerHTML=`<div class="tm1"><div class="big" id="big">${[0,1].map(()=>`<i>${colm()}</i>`).join('')}<span class="sp">:</span>${[0,1].map(()=>`<i>${colm()}</i>`).join('')}</div></div>
+<div class="ph"><b id="ph"></b><span id="nx"></span></div>
+<svg class="arc" id="arc" viewBox="0 0 ${G.w} ${G.h}" preserveAspectRatio="none" style="color:var(--fg)"><path d="${path}" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/><path id="pr" d="${path}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><g id="sn"><circle class="halo" r="${st.z==='sm'?12:18}" id="hl"/><circle id="sc" r="${st.z==='sm'?6:9}" stroke="#0f0e0c" stroke-width="1.5"/></g></svg>
+<div class="lbls">${labs}</div><div class="rowl">${PH.map(p=>`<div data-p="${p[2]}"><span>${p[0]}</span><span>${p[1]}</span></div>`).join('')}</div><div class="emp">Sky background is off. This wakes when it is on.</div><div class="gridov"></div>`;
+ n.tabIndex=0;n.setAttribute('role','slider');n.setAttribute('aria-label','Time of day');n.setAttribute('aria-valuemin','0');n.setAttribute('aria-valuemax','24');n.classList.toggle('grid',st.g==='on');wire();upd(true)}
+function upd(force){const G=geom(st.z),f=Math.max(0,Math.min(1,frac(h)));const[x,y]=pt(h,G);$('#sn').setAttribute('transform',`translate(${x} ${y})`);const c=col(h);$('#sc').setAttribute('fill',c);$('#hl').setAttribute('fill',c);
+ const pr=$('#pr'),L=pr.getTotalLength();pr.style.strokeDasharray=L;pr.style.strokeDashoffset=L*(1-f);
+ const nt=!(h>=A0&&h<=A1),L2=$('.lbls');if(L2&&L2.dataset.n!==String(nt)){L2.dataset.n=nt;L2.innerHTML=(nt?[[0,'21'],[.25,'23'],[.5,'01'],[.75,'03'],[1,'05']]:[[0,'05'],[3/16,'08'],[7/16,'12'],[12/16,'17'],[1,'21']]).map(([f,t])=>`<span style="left:${f*100}%">${t}</span>`).join('')}const k=Math.floor(h*60);if(force||k!==tkey){tkey=k;setBig(h)}$('#ph').textContent=ph(h);const n=nxt(h);$('#nx').textContent='Next '+n[0]+' '+n[1]+(Math.abs(h-real)>.01?' · scrubbing':'');
+ $$('.rowl div').forEach(d=>d.classList.toggle('on',ph(h)===PH.find(p=>p[2]==d.dataset.p)[0]));const nn=$('#np');nn.setAttribute('aria-valuenow',h.toFixed(2));nn.setAttribute('aria-valuetext',`${ph(h)}, ${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor((h%1)*60)).padStart(2,'0')}`)}
+function springBack(){cancelAnimationFrame(anim);const from=h,t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/500),e=1-Math.pow(1-p,3)*Math.cos(p*5)*(1-p*.0);h=from+(real-from)*(1-Math.pow(1-p,3)*Math.cos(p*4.5));if(p<1){upd();anim=requestAnimationFrame(f)}else{h=real;upd();$('#np').classList.remove('sc')}};anim=requestAnimationFrame(f)}
+function wire(){const n=$('#np'),arc=$('#arc');const set=e=>{const r=arc.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));h=A0+f*(A1-A0);upd()};let dn=false;
+ arc.onpointerdown=e=>{cancelAnimationFrame(anim);dn=true;n.classList.add('sc');arc.setPointerCapture(e.pointerId);set(e)};arc.onpointermove=e=>dn&&set(e);arc.onpointerup=()=>{dn=false;springBack()};
+ n.onkeydown=e=>{const k=e.key;if(k==='ArrowRight'||k==='ArrowLeft'){h=Math.max(A0,Math.min(A1,h+(k==='ArrowRight'?.5:-.5)));n.classList.add('sc');upd();e.preventDefault()}if(k==='Home'){h=A0;upd()}if(k==='End'){h=A1;upd()}if(k==='Escape'){springBack()}};
+ n.onpointermove=e=>{const r=n.getBoundingClientRect();n.style.setProperty('--mx',(e.clientX-r.left)/st.s+'px');n.style.setProperty('--my',(e.clientY-r.top)/st.s+'px')}}
+const seg=(id,items,k)=>{const e=$(id);e.innerHTML=items.map(([v,n])=>`<button data-v="${v}" aria-pressed="${st[k]==v}">${n}</button>`).join('');$$(id+' button').forEach(b=>b.onclick=()=>{st[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));apply(k)})};
+function apply(k){const wp=$('#wp');wp.dataset.w=st.w;wp.style.setProperty('--lx',{dawn:-1,day:-1,dusk:1,night:1,busy:-1}[st.w]);$('#stage').style.setProperty('--s',st.s);if(k==='h'){real=h={now:NOW,dawn:6.4,noon:12.8,golden:18.1,night:23.1}[st.h]}build()}
+seg('#sW',[['dawn','Dawn'],['day','Day'],['dusk','Dusk'],['night','Night'],['busy','Busy']],'w');seg('#sT',[['dark','Dark'],['light','Light']],'m');seg('#sZ',[['sm','S'],['md','M'],['lg','L']],'z');seg('#sS',[[1,'100%'],[1.25,'125%'],[1.5,'150%']],'s');seg('#sP',[['live','Live'],['empty','Empty']],'p');seg('#sH',[['now','Now'],['dawn','06:24'],['noon','12:48'],['golden','18:06'],['night','23:06']],'h');seg('#sG',[['off','Off'],['on','On']],'g');
+const q=new URLSearchParams(location.search);for(const k of['w','m','z','s','p','h','g'])if(q.get(k))st[k]=isNaN(+q.get(k))?q.get(k):+q.get(k);
+['sW:w','sT:m','sZ:z','sS:s','sP:p','sH:h','sG:g'].forEach(x=>{const[i,k]=x.split(':');$$('#'+i+' button').forEach(b=>b.setAttribute('aria-pressed',st[k]==b.dataset.v))});
+if(st.h!=='now')real=h={dawn:6.4,noon:12.8,golden:18.1,night:23.1}[st.h];apply();
+</script></body></html>

@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tara widget · System glance</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:GM,monospace;background:#0b0f14;color:#ece5d4}
+.bar{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;padding:14px 22px;background:#0b0f14;border-bottom:1px solid #2a2e35;position:sticky;top:0;z-index:9}
+.sg{display:inline-flex;border:1.5px solid #ece5d4}.sg button,.bb{all:unset;cursor:pointer;padding:7px 12px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid #ece5d4}.sg button[aria-pressed=true]{background:#ece5d4;color:#0b0f14}.sg button:focus-visible,.bb:focus-visible{outline:2px solid #ff3d12;outline-offset:-2px}.bb{border:1.5px solid #ece5d4}
+.later{display:none}.showlater .later{display:inline-flex}   /* v1 ships baked panes only; ?later=1 shows the real-blur toggle */
+.l{font:500 10.5px GM;letter-spacing:.12em;text-transform:uppercase;color:#b3ab9c}
+/* ---------- wallpapers (same procedural set as Now playing / Day arc) ---------- */
+.wp{position:relative;height:620px;overflow:hidden;transition:background .5s}
+.wp svg.land{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
+.wp[data-w=dawn]{background:linear-gradient(#24344f,#8a6a68 55%,#e9a874 88%,#f3d8a6)}
+.wp[data-w=day]{background:linear-gradient(#3b7cbd,#8fbfe0 60%,#dcecf0)}
+.wp[data-w=dusk]{background:linear-gradient(#1d2a44,#7a4b48 55%,#e07a3a 92%)}
+.wp[data-w=night]{background:linear-gradient(#04070c,#0c1624 60%,#1a2736)}
+.wp[data-w=busy]{background:#e7dfcb}
+.wp .busy{position:absolute;inset:0;display:none}.wp[data-w=busy] .busy{display:block}.wp[data-w=busy] .land{display:none}
+.wp .stars{position:absolute;inset:0;opacity:0;transition:opacity .5s;background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 70% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 86% 36%,#fff,transparent),radial-gradient(1px 1px at 25% 8%,#fff,transparent),radial-gradient(1px 1px at 58% 22%,#fff,transparent)}
+.wp[data-w=night] .stars{opacity:.9}
+.wp .stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
+/* ---------- shared widget bits (on top of kit.css) ---------- */
+:where(.tw) button{all:unset;cursor:pointer;box-sizing:border-box}
+.tw :focus-visible{outline:2px solid #ff3d12;outline-offset:2px;border-radius:10px}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:12px;font:600 10px/12px GM;letter-spacing:.12em;text-transform:uppercase;color:var(--fg);background:color-mix(in srgb,var(--fg) 12%,transparent);box-shadow:inset 0 0 0 1px var(--rim);transition:transform .22s var(--spring-press),background .2s}
+.pill:hover{background:color-mix(in srgb,var(--fg) 18%,transparent)}.pill:active{transform:scale(.92)}
+.pill.solid{background:var(--fg);color:var(--inv)}.pill[disabled]{opacity:.4;pointer-events:none}
+/* --cap/--capfg: the matte hardware palette from w-nowplaying keys. --inv = the other treatment's kit --fg (no new colour). */
+.tw{--inv:#14161b;--cap:#2a2724;--capfg:#ece5d4}.tw.light{--inv:#fff;--cap:#e4ddcc;--capfg:#14161b}
+.dg,.sep{display:inline-grid;overflow:hidden;line-height:inherit;vertical-align:top}.sep b{font-weight:inherit}.dg b{grid-area:1/1;font-weight:inherit}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tw.grid [data-cell]{outline:1px solid rgba(255,45,149,.75);outline-offset:-1px}
+/* captions */
+.wrapcap{padding:22px;display:grid;gap:18px;max-width:1100px;margin:0 auto}
+.note{font:400 12.5px/1.65 GM;color:#b3ab9c;max-width:90ch}.note b{color:#ece5d4}
+table{border-collapse:collapse;width:100%;font:400 12px/1.5 GM}td,th{text-align:left;padding:9px 10px;border-bottom:1px solid #2a2e35;vertical-align:top}th{color:#b3ab9c;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px}td:first-child{font-weight:700;white-space:nowrap}code{color:#ece5d4}
+@media (prefers-reduced-motion:reduce){.pill{transition:none}}
+/* ---------- this widget ---------- */
+.tw{--acc:#ff3d12}
+.sg2{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gut)}
+.tw.sm .sg2,.tw.lg .sg2{grid-template-columns:minmax(0,1fr)}
+.tw.sm #h1,.tw.lg #h1{display:none}
+.hero{display:flex;flex-direction:column;min-width:0}
+.hrow{display:flex;justify-content:space-between;gap:8px;height:12px;min-width:0}
+.big{display:flex;align-items:baseline;gap:4px;margin-top:8px;height:36px;min-width:0}
+.hero .hs{margin-top:8px}
+.hrow .t-cap:first-child{color:var(--fg)}   /* measured: fg2 under the specular glare top-left fell below 4.5 */
+.hero .hs.low{color:var(--fg)}
+/* the cells are matte hardware: a battery with a nub, a drive gauge without */
+.cell{position:relative;margin-top:auto;height:24px;border-radius:8px;background:var(--cap);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.25)}
+.cell.bat{margin-right:6px}.cell.bat::after{content:"";position:absolute;right:-5px;top:7px;width:4px;height:10px;border-radius:0 3px 3px 0;background:var(--cap)}
+.cell i{position:absolute;left:3px;top:3px;bottom:3px;border-radius:5px;background:var(--capfg);width:calc((100% - 6px) * var(--v))}
+.cell.low i{background:var(--acc)}
+.cell.na i{display:none}
+.tw.sm .cell{height:8px;border-radius:4px}.tw.sm .cell i{left:2px;top:2px;bottom:2px;border-radius:2px;width:calc((100% - 4px) * var(--v))}.tw.sm .cell.bat::after{top:2px;height:4px;right:-4px;width:3px}
+.tw.sm .hero .hs{margin-top:4px}
+.tw.lg .cell{height:28px}.tw.lg .cell.bat::after{top:9px}
+.ft{display:none;align-self:end;color:var(--fg2)}.tw.lg .ft{display:block}
+/* L: the other drives as a list */
+.dl{display:none;flex-direction:column;gap:12px;min-width:0}.tw.lg .dl{display:flex}
+.tw.lg .sg2{grid-template-rows:136px auto 1fr;row-gap:20px}
+.dl .t-cap{margin-bottom:-4px}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:4px}
+.dr .ga{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.dr .ga i{position:absolute;left:2px;top:2px;bottom:2px;border-radius:2px;background:var(--capfg);width:calc((100% - 4px) * var(--v))}.dr .ga.low i{background:var(--acc)}
+.dr .fr{color:var(--fg2)}
+</style><style>.bare .bar,.bare .pad,.bare .wrapcap,.bare .note{display:none!important}html.bare,.bare body{background:transparent!important}.bare .wp{height:auto!important;background:none!important;overflow:visible!important}.bare .stage{position:static!important;transform:none!important;padding:22px 22px 34px}.bare .wp .stars,.bare .land,.bare .busy,.bare svg.land{display:none!important}</style><script>if(location.search.includes('bare=1'))document.documentElement.classList.add('bare')</script></head><body>
+<div class="bar"><span class="l">Wallpaper</span><div class="sg" id="sW"></div><span class="l">Treatment</span><div class="sg" id="sT"></div><span class="l later">Material (later mode)</span><div class="sg later" id="sM"></div><span class="l">Scale</span><div class="sg" id="sS"></div><span class="l">Size</span><div class="sg" id="sZ"></div><span class="l">Text</span><div class="sg" id="sX"></div><span class="l">Grid</span><div class="sg" id="sG"></div><span class="l">Sample data</span><div class="sg" id="sP" data-k="p"></div><button class="bb" id="reopen" type="button">Reopen drawer</button></div>
+<div class="wp" id="wp" data-w="dawn"><div class="stars"></div>
+<svg class="busy" id="busy" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice"></svg>
+<svg class="land" viewBox="0 0 1440 280" preserveAspectRatio="none" id="land"></svg>
+<div class="stage" id="stage"><div class="tw md" id="tw"><div class="sg2" id="sys">
+ <div class="hero" id="h0" data-cell></div>
+ <div class="hero" id="h1" data-cell></div>
+ <div class="dl" id="dl" data-cell></div>
+ <span class="t-cap ell ft" id="ft" data-cell></span>
+</div><div class="gridov"></div></div></div></div>
+<div class="wrapcap"><p class="note"><b>System glance.</b> <b>Battery and disk only, read when Tara opens.</b> No CPU, no RAM, no live graph: the numbers are read once on open and then sit still (L says so at the bottom: "Read when Tara opened · 14:05"). <b>Everything on this page is sample data</b>; a browser cannot read either. S shows one fact: the battery, or free space on the first drive on a PC without one. M shows two: battery + C:, or C: + D:. L shows the first as a big figure and lists the drives under it. Battery and drives are <b>matte cells</b> (the hardware palette of the Now playing keys): the battery fill is charge, the drive fill is space used. Under 15% on battery, or under 10% free on a drive, the fill turns the family red and the line says "Low", in words as well as colour. Time left is the Windows estimate, shown only when Windows gives one. Sizes use Explorer's units (1 GB = 1024³ bytes, labelled GB as Explorer does). The only motion: the fills settle in once on open (settle spring, 40 ms apart). <b>Rest rule:</b> no timers at all.</p>
+<table><tr><th>Layer</th><th>Slint build</th><th>Notes</th></tr>
+<tr><td>Glass</td><td>Kit pane component</td><td>Same as every widget.</td></tr>
+<tr><td>Battery</td><td>Rust: <code>GetSystemPowerStatus</code> (percent, AC line, BatteryLifeTime) once on open</td><td>No battery flag (128) → desktop layout. Lifetime −1 → no time line. No polling, no events.</td></tr>
+<tr><td>Disks</td><td>Rust: <code>GetLogicalDrives</code> + <code>GetDiskFreeSpaceExW</code> per fixed drive (<code>GetDriveTypeW</code> = FIXED), volume label from <code>GetVolumeInformationW</code></td><td>Fixed drives only: no network or removable drives (a sleeping NAS would stall the open).</td></tr>
+<tr><td>Cells</td><td>Rectangle in <code>--cap</code> + inner Rectangle width = value; nub = small Rectangle</td><td>Open animation: width from 0, settle easing, 40 ms stagger.</td></tr>
+<tr><td>A11y</td><td>Each cell: <code>accessible-role</code> progress-indicator with value and a sentence label</td><td>The web mock uses role=meter.</td></tr></table>
+<table><tr><th>Rejected composition</th><th>Why</th></tr>
+<tr><td>Live CPU/RAM sparkline</td><td>Cut by the brief and breaks the rest rule: it has to tick to be true.</td></tr>
+<tr><td>Ring gauges</td><td>Next to Focus a ring reads as a timer; bars compare drives faster.</td></tr>
+<tr><td>Folder breakdown of the disk</td><td>Needs a scan; far too slow for read-on-open.</td></tr></table>
+<p class="note">Not verified: real Slint rendering, real Windows readings (all numbers here are samples), high contrast mode, screen readers.</p></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE_ROLL='cubic-bezier(.2,.9,.25,1)',EASE_IN='cubic-bezier(.55,0,1,.45)',SPRING_SETTLE='cubic-bezier(.34,1.35,.64,1)';
+const st=Object.assign({w:'dawn',m:'dark',mat:'baked',s:1,z:'md',x:'short',g:'off'},{p:'laptop'});
+const LX={dawn:-1,day:-1,dusk:1,night:1,busy:-1};
+const tw=$('#tw');
+function wall(){const w=$('#wp');w.dataset.w=st.w;const c={dawn:['#2d3a4f','#1f2a3b'],day:['#5d8f6a','#3f6f55'],dusk:['#2a2230','#1a1a22'],night:['#0b1119','#070b10'],busy:['#000','#000']}[st.w];
+ $('#land').innerHTML=st.w==='busy'?'':`<path d="M0 150 L180 70 L330 140 L520 40 L700 150 L860 90 L1060 160 L1240 60 L1440 140V280H0Z" fill="${c[0]}"/><path d="M0 210 L240 150 L460 210 L720 140 L980 215 L1200 160 L1440 210V280H0Z" fill="${c[1]}"/>`;
+ tw.classList.toggle('light',st.m==='light');tw.classList.toggle('baked',st.mat==='baked');tw.classList.toggle('grid',st.g==='on');tw.classList.remove('sm','md','lg');tw.classList.add(st.z);
+ tw.style.setProperty('--lx',LX[st.w]);$('#stage').style.setProperty('--s',st.s)}
+(function(){let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647,C=['#ff3d12','#0f0e0c','#2b6f8f','#e9c46a','#d9541e','#ece5d4','#5a7f5a'];let g='';for(let i=0;i<150;i++){const x=r()*1440,y=r()*620,z=20+r()*110,c=C[(r()*C.length)|0],k=r();g+=k<.4?`<circle cx="${x}" cy="${y}" r="${z/2}" fill="${c}"/>`:k<.75?`<rect x="${x}" y="${y}" width="${z}" height="${z*(.3+r())}" fill="${c}" transform="rotate(${r()*90} ${x} ${y})"/>`:`<path d="M${x} ${y}l${z} 0l-${z/2} -${z}z" fill="${c}"/>`}$('#busy').innerHTML=g})();
+const seg=(id,items,k)=>{const e=$(id);e.innerHTML=items.map(([v,n])=>`<button data-v="${v}" aria-pressed="${st[k]==v}">${n}</button>`).join('');$$(id+' button').forEach(b=>b.onclick=()=>{st[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));wall();onSet(k)})};
+/* specular highlight follows the pointer (kit .tw::after reads --mx/--my) */
+tw.addEventListener('pointermove',e=>{const r=tw.getBoundingClientRect();tw.style.setProperty('--mx',(e.clientX-r.left)/st.s+'px');tw.style.setProperty('--my',(e.clientY-r.top)/st.s+'px')});
+/* A real spring (with velocity) for drag releases. k/c tuned to the kit's "settle": ~550 ms, ~3% overshoot.
+   Slint has no velocity-carrying spring: the port uses the settle bezier from the release value. */
+const SPR=new Map();
+function spring(key,{from,to,v=0,k=180,c=20,set,done}){cancelAnimationFrame(SPR.get(key));if(RM){set(to);done&&done();return}
+ let x=from,last=performance.now();const step=now=>{const dt=Math.min(.032,(now-last)/1000);last=now;const a=-k*(x-to)-c*v;v+=a*dt;x+=v*dt;
+  if(Math.abs(v)<.01&&Math.abs(x-to)<.005){SPR.delete(key);set(to);done&&done();return}set(x);SPR.set(key,requestAnimationFrame(step))};SPR.set(key,requestAnimationFrame(step))}
+/* Digit roll: old digit leaves, new one enters, direction-aware, never through neighbours (kit: roll 400 ms, no overshoot). */
+function roll(el,str,dir=1,instant=false){while(el.children.length>str.length)el.lastChild.remove();
+ [...str].forEach((ch,i)=>{let c=el.children[i];if(!c){c=document.createElement('span');c.className=/\d/.test(ch)?'dg':'sep';el.append(c)}
+  if(c.dataset.v===ch)return;const first=c.dataset.v==null;c.dataset.v=ch;
+  if(!/\d/.test(ch)||first||instant||RM){c.innerHTML=`<b>${ch}</b>`;return}
+  [...c.children].slice(0,-1).forEach(b=>b.remove());const old=c.lastElementChild,nb=document.createElement('b');nb.textContent=ch;c.append(nb);
+  const d=dir*100;nb.animate([{transform:`translateY(${d}%)`},{transform:'none'}],{duration:400,easing:EASE_ROLL});
+  if(old)old.animate([{transform:'none'},{transform:`translateY(${-d}%)`}],{duration:400,easing:EASE_ROLL,fill:'forwards'}).onfinish=()=>old.remove()})}
+const pad=n=>String(n).padStart(2,'0');
+const hhmm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+/* SAMPLE DATA. A browser cannot read battery or disk; the build reads them in Rust once, when Tara opens. */
+const DISKS={short:[{n:'C:',free:112.4,size:476.3},{n:'D:',free:1210,size:1863}],long:[{n:'Windows 11 system drive (C:)',free:1019.4,size:1863},{n:'Samsung SSD 990 PRO 2TB (D:)',free:1240,size:1863}]};
+const DATA={laptop:{bat:{p:64,s:'dis',t:190}},charging:{bat:{p:41,s:'chg'}},low:{bat:{p:9,s:'dis',t:24}},diskfull:{bat:{p:100,s:'full'},c:6.1},
+ desktop:{bat:null,extra:[{n:'Backup (F:)',free:2400,size:3726}]},empty:null};
+let readAt=new Date();
+const GB=v=>v>=1024?[(v/1024).toFixed(2),'TB']:[v<10?v.toFixed(1):String(Math.round(v)),'GB'];
+const hm=m=>`${Math.floor(m/60)?Math.floor(m/60)+' h ':''}${m%60} m`;
+function items(){const d=DATA[st.p];if(!d)return[{k:'na',n:'Battery'},{k:'na',n:'Disk'}];
+ const disks=DISKS[st.x].map((x,i)=>i===0&&d.c?{...x,free:d.c}:x).concat(d.extra||[]).map(x=>({k:'disk',...x}));
+ return d.bat?[{k:'bat',...d.bat},...disks]:disks}
+function hero(el,it){const rd='';
+ if(it.k==='na'){el.innerHTML=`<div class="hrow"><span class="t-cap ell">${it.n}</span>${rd}</div><div class="big"><span class="t-display">—</span></div><span class="t-body ell hs">Couldn't read</span><div class="cell na ${it.n==='Battery'?'bat':''}" role="meter" aria-label="${it.n} not available" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;return}
+ if(it.k==='bat'){const low=it.p<=15&&it.s==='dis',s=it.s==='chg'?'Charging':it.s==='full'?'Plugged in · full':it.t!=null?`${low?'Low · ':''}${st.z==='lg'?'About ':''}${hm(it.t)} left`:'On battery';
+  el.innerHTML=`<div class="hrow"><span class="t-cap ell">Battery</span>${rd}</div><div class="big"><span class="t-display t-num">${it.p}</span><span class="t-title">%</span></div><span class="t-body ell hs${low?' low':''}">${s}</span>
+  <div class="cell bat${low?' low':''}" style="--v:${it.p/100}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${it.p}" aria-label="Battery ${it.p} percent, ${s}"><i></i></div>`;return}
+ const [v,u]=GB(it.free),[sv,su]=GB(it.size),used=1-it.free/it.size,low=it.free/it.size<.1;
+ el.innerHTML=`<div class="hrow"><span class="t-cap ell">Free on ${it.n}</span>${rd}</div><div class="big"><span class="t-display t-num">${v}</span><span class="t-title">${u}</span></div><span class="t-body ell hs${low?' low':''}">${low?'Low on space · ':''}of ${sv} ${su}</span>
+ <div class="cell${low?' low':''}" style="--v:${used.toFixed(3)}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(used*100)}" aria-label="${it.n}: ${v} ${u} free of ${sv} ${su}${low?', low on space':''}"><i></i></div>`}
+function render(){const it=items();$('#ft').textContent=`Read when Tara opened · ${hhmm(readAt)}`;hero($('#h0'),it[0]);hero($('#h1'),it[1]||{k:'na',n:'Disk'});
+ const rest=it.slice(1).filter(x=>x.k!=='bat');
+ $('#dl').innerHTML=`<span class="t-cap">${it[0].k==='bat'?'Drives':'Other drives'}</span>`+(rest.length?rest:[{k:'na',n:'Disk'}]).map(x=>{
+  if(x.k==='na')return`<div class="dr"><span class="t-body ell">Disk</span><span class="t-body fr">Couldn't read</span><div class="ga"></div></div>`;
+  const [v,u]=GB(x.free),[sv,su]=GB(x.size),used=1-x.free/x.size,low=x.free/x.size<.1;
+  return`<div class="dr"><span class="t-body ell">${x.n}</span><span class="t-body fr">${low?'Low · ':''}${v} ${u} free of ${sv} ${su}</span><div class="ga${low?' low':''}" style="--v:${used.toFixed(3)}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(used*100)}" aria-label="${x.n}: ${v} ${u} free of ${sv} ${su}"><i></i></div></div>`}).join('')}
+/* the one motion: when the drawer opens, the fills settle in once (settle spring). Then nothing moves until the next open. */
+function read(){readAt=new Date();render();if(RM)return;$$('.cell i,.ga i').forEach((i,k)=>{const w=getComputedStyle(i).width;i.animate([{width:'0px'},{width:w}],{duration:550,delay:k*40,easing:SPRING_SETTLE})})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)read()});   /* stand-in for "Tara opened" */
+function onSet(k){render()}
+function init(){read()}
+seg('#sW',[['dawn','Dawn'],['day','Day'],['dusk','Dusk'],['night','Night'],['busy','Busy']],'w');seg('#sT',[['dark','Dark'],['light','Light']],'m');seg('#sM',[['wallpaper','Real blur'],['baked','Baked']],'mat');
+seg('#sS',[[1,'100%'],[1.25,'125%'],[1.5,'150%']],'s');seg('#sZ',[['sm','S'],['md','M'],['lg','L']],'z');seg('#sX',[['short','Normal'],['long','Long']],'x');seg('#sG',[['off','Off'],['on','On']],'g');
+seg('#sP',[['laptop','On battery'],['charging','Charging'],['low','Low battery'],['diskfull','Disk full'],['desktop','Desktop'],['empty','Unreadable']],'p');
+$('#reopen').onclick=()=>read();
+const q=new URLSearchParams(location.search);if(q.get('later'))document.body.classList.add('showlater');for(const k of Object.keys(st))if(q.get(k)!=null)st[k]=isNaN(+q.get(k))?q.get(k):+q.get(k);
+$$('.sg').forEach(g=>{const k=g.dataset.k||{sW:'w',sT:'m',sM:'mat',sS:'s',sZ:'z',sX:'x',sG:'g'}[g.id];g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',st[k]==b.dataset.v))});
+wall();init();
+</script></body></html>

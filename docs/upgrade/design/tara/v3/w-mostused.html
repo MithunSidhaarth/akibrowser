@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara widget 1 · Most used (v3)</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0f14;color:#ece5d4;font:400 13px/1.6 GM,monospace}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 22px;border-bottom:1px solid #2a2e35;position:sticky;top:0;background:#0b0f14;z-index:9}
+.sg{display:inline-flex;border:1.5px solid #ece5d4}.sg button{all:unset;cursor:pointer;padding:6px 11px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid #ece5d4}.sg button[aria-pressed=true]{background:#ece5d4;color:#0b0f14}.sg button:focus-visible{outline:2px solid #ff3d12;outline-offset:-2px}
+.lb{font:500 10.5px GM;letter-spacing:.12em;text-transform:uppercase;color:#b3ab9c}
+.wp{position:relative;height:520px;overflow:hidden;background:linear-gradient(#24344f,#8a6a68 55%,#e9a874 88%,#f3d8a6);--lx:-1}
+.wp[data-w=day]{background:linear-gradient(#3b7cbd,#8fbfe0 60%,#dcecf0)}.wp[data-w=dusk]{background:linear-gradient(#1d2a44,#7a4b48 55%,#e07a3a 92%);--lx:1}.wp[data-w=night]{background:linear-gradient(#04070c,#0c1624 60%,#1a2736);--lx:1}
+.wp[data-w=busy]{background:repeating-conic-gradient(#ff3d12 0 12%,#e9c46a 0 25%,#2b6f8f 0 37%,#0f0e0c 0 50%) 0 0/120px 120px}
+.stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1))}
+/* ===== Most used ===== */
+.mu{--is:52px}.mu .cap{position:absolute;left:var(--pad);top:var(--pad)}.mu .cap2{position:absolute;right:var(--pad);top:var(--pad)}
+.mu .ic{position:relative;width:var(--is);height:var(--is);border-radius:calc(var(--is)*.27);display:grid;place-items:center;color:#fff;--h:210;background:linear-gradient(160deg,hsl(var(--h) 80% 66%),hsl(calc(var(--h) + 24) 72% 42%));box-shadow:0 6px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 10px rgba(0,0,0,.14)}
+.mu .ic::after{content:"";position:absolute;inset:2px 2px 50% 2px;border-radius:calc(var(--is)*.24) calc(var(--is)*.24) 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0))}
+.mu .ic svg{width:50%;height:50%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+.mu .it{all:unset;cursor:pointer;position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .55s var(--spring-settle),left .55s var(--spring-settle),top .55s var(--spring-settle)}
+.mu .it:focus-visible{outline:2px solid #ff3d12;outline-offset:4px;border-radius:12px}.mu .it:hover .ic{transform:translateY(-3px)}.mu .ic{transition:transform .3s var(--spring-press)}.mu .it:active .ic{transform:scale(.9)}
+.mu .it.pop .ic{animation:pop .45s var(--spring-press)}@keyframes pop{40%{transform:translateY(-8px) scale(1.08)}}
+.mu .nm{font:600 10px/12px GM;letter-spacing:.12em;text-transform:uppercase;color:var(--fg);max-width:82px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.mu .ct{font:600 12px/16px GM;color:var(--fg2);font-variant-numeric:tabular-nums}
+.mu .bar2{width:var(--is);height:4px;border-radius:2px;background:color-mix(in srgb,var(--fg) 20%,transparent);overflow:hidden}.mu .bar2 i{display:block;height:100%;background:#ff3d12;width:var(--b);transition:width .5s var(--ease-out)}
+.mu .rk{position:absolute;left:-6px;top:-6px;z-index:2;min-width:18px;height:18px;border-radius:9px;background:var(--cap);color:var(--capfg);font:700 10px/18px GM;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.mu{--cap:#2a2724;--capfg:#ece5d4}.mu.light{--cap:#e4ddcc;--capfg:#14161b}
+.mu .row{position:absolute;left:var(--pad);right:var(--pad);height:44px;display:grid;grid-template-columns:20px 36px 1fr 96px 36px;gap:8px;align-items:center;cursor:pointer;border:0;background:none;color:var(--fg);transition:top .55s var(--spring-settle)}
+.mu.lg{--is:36px}.mu.lg .ic{--is:36px}.mu .row .nm{max-width:none;text-align:left;font:600 12px/16px GM;letter-spacing:.04em;text-transform:none}.mu .row .rn{font:700 11px GM;color:var(--fg2)}.mu .row .ct{text-align:right}.mu .row .bar2{width:96px}
+.mu .row:focus-visible{outline:2px solid #ff3d12;border-radius:10px}.mu .row.pop .ic{animation:pop .45s var(--spring-press)}
+.mu.sm .cap2,.mu.sm .cap{display:none}.mu.sm{--is:64px}
+.mu .emp{display:none;position:absolute;left:var(--pad);right:var(--pad);top:50%;transform:translateY(-50%);text-align:center}.mu .emp b{display:block;font:800 20px/24px Bric;font-stretch:75%}.mu .emp span{font:500 12px/16px GM;color:var(--fg2)}.mu.empty .emp{display:block}.mu.empty .it,.mu.empty .row{display:none}
+/* page */
+.pad{max-width:1180px;margin:0 auto;padding:22px}h2{font:800 28px/1 Bric;font-stretch:75%;text-transform:uppercase;margin:36px 0 12px}.note{color:#b3ab9c;max-width:90ch;font-size:12.5px}
+.rej{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}.rj{border:1px solid #2a2e35;padding:12px}.rj .th{height:150px;background:linear-gradient(#24344f,#8a6a68 60%,#e9a874);position:relative;overflow:hidden}.rj h3{font:800 18px Bric;font-stretch:75%;text-transform:uppercase;margin:10px 0 2px}.rj p{margin:0;font-size:12px;color:#b3ab9c}
+.rj .g{position:absolute;left:50%;top:50%;width:196px;height:84px;transform:translate(-50%,-50%);border-radius:16px;background:rgba(24,27,36,.6);box-shadow:0 8px 14px -4px rgba(0,0,0,.4)}.rj .g i{position:absolute;display:block}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid #2a2e35;vertical-align:top}th{color:#b3ab9c;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}td:first-child{font-weight:700;white-space:nowrap}
+</style><style>.bare .bar,.bare .pad,.bare .wrapcap,.bare .note{display:none!important}html.bare,.bare body{background:transparent!important}.bare .wp{height:auto!important;background:none!important;overflow:visible!important}.bare .stage{position:static!important;transform:none!important;padding:22px 22px 34px}.bare .wp .stars,.bare .land,.bare .busy,.bare svg.land{display:none!important}</style><script>if(location.search.includes('bare=1'))document.documentElement.classList.add('bare')</script></head><body>
+<div class="bar"><span class="lb">Wallpaper</span><div class="sg" id="sW"></div><span class="lb">Treatment</span><div class="sg" id="sT"></div><span class="lb">Size</span><div class="sg" id="sZ"></div><span class="lb">Scale</span><div class="sg" id="sS"></div><span class="lb">State</span><div class="sg" id="sP"></div><span class="lb">Grid</span><div class="sg" id="sG"></div><span class="lb">Sample data</span></div>
+<div class="wp" id="wp" data-w="dawn"><div class="stage" id="stage"><div class="tw baked mu md" id="np"></div></div></div>
+<div class="pad"><p class="note"><b>Most used, v3.</b> What do I actually open? Your top apps this week, ranked, as real app icons. Click one: it bounces, its count ticks up, and if it overtakes a neighbour the two swap places with a spring. That swap is the one gesture. Nothing moves at rest. S is your number-one app; M the top four; L the top six with bars. In the build, a click launches the app and the count comes from Tara's own launch counts (read when the drawer opens, never polled). Sample data in this mock; empty state shows "No launches yet".</p>
+<h2>Three compositions I rejected</h2><div class="rej">
+<div class="rj"><div class="th"><div class="g"><i style="left:8px;top:30px;width:180px;height:24px;background:#fff;opacity:.85"></i></div></div><h3>A · Scrolling ticker</h3><p>My v2 object. Rejected: it moves, which breaks the rest rule, and you cannot click a moving target.</p></div>
+<div class="rj"><div class="th"><div class="g"><i style="left:14px;top:14px;width:56px;height:56px;border-radius:50%;border:6px solid #fff"></i><i style="left:90px;top:20px;width:90px;height:6px;background:#fff"></i><i style="left:90px;top:40px;width:60px;height:6px;background:#fff"></i></div></div><h3>B · Donut of share</h3><p>Ring chart of share of launches. Rejected: a chart says "analytics"; the job is to launch, so icons must be big targets.</p></div>
+<div class="rj"><div class="th"><div class="g"><i style="left:12px;top:12px;width:170px;height:60px;border:2px dashed #fff"></i></div></div><h3>C · Plain list</h3><p>Rows of name and number. Rejected for M: no icons means no recognition at a glance. Kept for L, where there is room.</p></div></div>
+<h2>Slint mapping</h2><table><tr><th>Part</th><th>Slint</th><th>Web-only in this mock</th></tr>
+<tr><td>Pane</td><td>Shared Glass component, baked</td><td>—</td></tr><tr><td>Icons</td><td>The same Image/Rectangle icon Tara already draws, scaled</td><td>—</td></tr>
+<tr><td>Reorder</td><td>Items positioned by rank; animate x/y with the settle spring on change (Slint animates x and y)</td><td>—</td></tr>
+<tr><td>Counts</td><td>Launch counts Tara already reads; refresh on drawer reveal</td><td>—</td></tr>
+<tr><td>Bars</td><td>Rectangle width as a fraction</td><td>—</td></tr></table>
+<p class="note" style="margin-top:14px">Not verified: AA contrast numbers, real Slint, screen readers.</p></div>
+<script src="../tara.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const st={w:'dawn',m:'dark',s:1,z:'md',p:'live',g:'off'};
+let A=[['Code',92],['Browser',80],['Notes',54],['Music',41],['Terminal',30],['Files',22]];
+const ico=n=>{const m=TaraDesk.icon(n).match(/<div class="ic" style="--h:(\d+)"><svg[\s\S]*?<\/svg><\/div>/);const h=TaraDesk.icon(n).match(/--h:(\d+)/)[1];const svg=TaraDesk.icon(n).match(/<svg[\s\S]*?<\/svg>/)[0];return `<div class="ic" style="--h:${h}">${svg}</div>`};
+const N=()=>st.z==='sm'?1:st.z==='md'?4:6;const mx=()=>A[0][1];
+function pos(i,z){if(z==='md'){const w=(364-3*12)/4;return{l:14+i*(w+12)+(w-52)/2,t:48}}if(z==='sm')return{l:(132-64)/2,t:14};return{t:46+i*44}}
+function build(){const n=$('#np');n.className=`tw baked mu ${st.z} ${st.m==='light'?'light':''} ${st.p==='empty'?'empty':''}`;const b={dawn:['#493e44','#3d343a'],day:['#2e4254','#263849'],dusk:['#4f332d','#412b25'],night:['#223040','#18222f'],busy:['#34312c','#2a2824']}[st.w];n.style.setProperty('--bk1',b[0]);n.style.setProperty('--bk2',b[1]);
+ const z=st.z;let h=`<span class="t-cap cap">Most used · this week</span>`;
+ h+=A.slice(0,N()).map(([nm,c],i)=>{const p=pos(i,z);const bar=`<div class="bar2"><i style="--b:${c/mx()*100}%"></i></div>`;
+  return z==='lg'?`<button class="row" data-n="${nm}" style="top:${p.t}px" aria-label="Open ${nm}, ${c} launches"><span class="rn">${i+1}</span>${ico(nm)}<span class="nm">${nm}</span>${bar}<span class="ct">${c}</span></button>`
+  :`<button class="it" data-n="${nm}" style="left:${p.l}px;top:${p.t}px" aria-label="Open ${nm}, ${c} launches"><span class="rk">${i+1}</span>${ico(nm)}${z==='sm'?'':`<span class="nm">${nm}</span>${bar}<span class="ct">${c}</span>`}${z==='sm'?`<span class="nm" style="margin-top:2px">${nm}</span><span class="ct">${c} this week</span>`:''}</button>`}).join('');
+ h+=`<div class="emp"><b>No launches yet</b><span>Open an app from Tara and it shows up here.</span></div><div class="gridov"></div>`;n.innerHTML=h;n.classList.toggle('grid',st.g==='on');
+ $$('.it,.row',n).forEach(e=>e.onclick=()=>launch(e.dataset.n))}
+function launch(nm){const first={};$$('#np .it,#np .row').forEach(e=>first[e.dataset.n]=e.getBoundingClientRect().top+e.getBoundingClientRect().left);
+ const a=A.find(x=>x[0]===nm);a[1]++;A.sort((x,y)=>y[1]-x[1]);
+ const before=$$('#np .it,#np .row').map(e=>e.dataset.n).join();const z=st.z;
+ // update in place so the spring animates position changes
+ A.slice(0,N()).forEach(([n2,c],i)=>{const e=$(`#np [data-n="${n2}"]`);if(!e)return;const p=pos(i,z);if(z==='lg')e.style.top=p.t+'px';else{e.style.left=p.l+'px';e.style.top=p.t+'px'}e.querySelector('.rk,.rn')&&(e.querySelector('.rk,.rn').textContent=i+1);e.querySelector('.ct')&&(e.querySelector('.ct').textContent=z==='sm'?c+' this week':c);e.querySelector('.bar2 i')&&e.querySelector('.bar2 i').style.setProperty('--b',c/mx()*100+'%')});
+ const el=$(`#np [data-n="${nm}"]`);if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+ if(A.slice(0,N()).findIndex(x=>x[0]===nm)<0)build()}
+const seg=(id,items,k)=>{const e=$(id);e.innerHTML=items.map(([v,n])=>`<button data-v="${v}" aria-pressed="${st[k]==v}">${n}</button>`).join('');$$(id+' button').forEach(b=>b.onclick=()=>{st[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));apply()})};
+function apply(){const wp=$('#wp');wp.dataset.w=st.w;wp.style.setProperty('--lx',{dawn:-1,day:-1,dusk:1,night:1,busy:-1}[st.w]);$('#stage').style.setProperty('--s',st.s);build()}
+seg('#sW',[['dawn','Dawn'],['day','Day'],['dusk','Dusk'],['night','Night'],['busy','Busy']],'w');seg('#sT',[['dark','Dark'],['light','Light']],'m');seg('#sZ',[['sm','S'],['md','M'],['lg','L']],'z');seg('#sS',[[1,'100%'],[1.25,'125%'],[1.5,'150%']],'s');seg('#sP',[['live','Live'],['empty','Empty']],'p');seg('#sG',[['off','Off'],['on','On']],'g');
+const q=new URLSearchParams(location.search);for(const k of['w','m','z','s','p','g'])if(q.get(k))st[k]=isNaN(+q.get(k))?q.get(k):+q.get(k);
+['sW:w','sT:m','sZ:z','sS:s','sP:p','sG:g'].forEach(x=>{const[i,k]=x.split(':');$$('#'+i+' button').forEach(b=>b.setAttribute('aria-pressed',st[k]==b.dataset.v))});
+apply();
+</script></body></html>

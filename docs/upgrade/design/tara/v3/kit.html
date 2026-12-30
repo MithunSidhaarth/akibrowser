@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara widget kit</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0f14;color:#ece5d4;font:400 13px/1.6 GM,monospace}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 22px;border-bottom:1px solid #2a2e35;position:sticky;top:0;background:#0b0f14;z-index:9}
+.sg{display:inline-flex;border:1.5px solid #ece5d4}.sg button{all:unset;cursor:pointer;padding:6px 11px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid #ece5d4}.sg button[aria-pressed=true]{background:#ece5d4;color:#0b0f14}
+.l{font:500 10.5px GM;letter-spacing:.12em;text-transform:uppercase;color:#b3ab9c}
+.wp{position:relative;height:560px;overflow:hidden;background:linear-gradient(#24344f,#8a6a68 55%,#e9a874 88%,#f3d8a6);--lx:-1}
+.wp[data-w=day]{background:linear-gradient(#3b7cbd,#8fbfe0 60%,#dcecf0)}.wp[data-w=dusk]{background:linear-gradient(#1d2a44,#7a4b48 55%,#e07a3a 92%);--lx:1}.wp[data-w=night]{background:linear-gradient(#04070c,#0c1624 60%,#1a2736);--lx:1}
+.wp[data-w=busy]{background:repeating-conic-gradient(#ff3d12 0 12%,#e9c46a 0 25%,#2b6f8f 0 37%,#0f0e0c 0 50%) 0 0/160px 160px}
+.row{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1));display:flex;gap:34px;align-items:flex-start}
+.sp{display:grid;gap:14px}.sp .nm{font:600 10.5px GM;letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.cell{display:block}.rowc{display:flex;justify-content:space-between;align-items:flex-end}
+.pad{max-width:1100px;margin:0 auto;padding:22px}table{border-collapse:collapse;width:100%;font-size:12px}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid #2a2e35;vertical-align:top}th{color:#b3ab9c;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}td:first-child{font-weight:700;white-space:nowrap}
+h2{font:800 28px/1 Bric;font-stretch:75%;text-transform:uppercase;margin:34px 0 10px}
+</style><style>.later{display:none}.showlater .later{display:inline-flex}</style></head><body>
+<div class="bar"><span class="l">Wallpaper</span><div class="sg" id="sW"></div><span class="l">Treatment</span><div class="sg" id="sT"></div><span class="l later">Material (later mode)</span><div class="sg later" id="sM"></div><span class="l">Scale</span><div class="sg" id="sS"></div><span class="l">Grid</span><div class="sg" id="sG"></div></div>
+<div class="wp" id="wp" data-w="dawn"><div class="row" id="row">
+<div class="sp"><div class="nm">S · 132×132</div><div class="tw sm" id="a"><span class="t-cap">Label</span><div class="t-display t-num" style="margin-top:22px">42</div><div class="t-body" style="margin-top:6px">Caption line</div></div></div>
+<div class="sp"><div class="nm">M · 392×168</div><div class="tw md" id="b"><div class="rowc" style="height:100%"><div><span class="t-cap">Label</span><div class="t-title" style="margin-top:8px">Title, 20 on 20</div><div class="t-body" style="margin-top:4px;color:var(--fg2)">Body text, 12 on 16</div></div><div class="t-display t-num">9:41</div></div></div></div>
+<div class="sp"><div class="nm">L · 392×360</div><div class="tw lg" id="c"><span class="t-cap">Label</span><div class="t-display t-num" style="margin-top:14px">Display 40</div><div class="t-title" style="margin-top:96px">Title 20</div><div class="t-body" style="margin-top:6px;color:var(--fg2)">Body 12. Left and right edges of every row sit on the 14 px padding line.</div></div></div>
+</div></div>
+<div class="pad"><h2>Rules</h2><table>
+<tr><th>Token</th><th>Value</th><th>Why / Slint</th></tr>
+<tr><td>Sizes</td><td>S 132×132 · M 392×168 · L 392×360 (host grid, gap 12; decided by Manager 2026-12-30, Dev 1 changes the host)</td><td>Matches Dev 1's host. Widgets design inside, never resize the pane.</td></tr>
+<tr><td>Pane</td><td>radius 26, padding 14, inner S 104², M 364×140, L 364×332</td><td>One Rectangle component: tint, 1 px rim, top highlight, two shadows. No grain (Slint has no blend modes; a baked PNG tile is optional).</td></tr>
+<tr><td>Grid</td><td>4 px unit; 12 px gutter; rows on 4; text baselines on 4</td><td>The Grid toggle draws the padding box (yellow) and cells (pink). No text may sit outside it or under an overhang.</td></tr>
+<tr><td>Type</td><td>Display 40/36 Bricolage 75% · Title 20/20 · Body 12/16 Geist Mono · Caption 10/12 caps +0.12em</td><td>Four sizes only. Numerals tabular. Slint has no font-features: Geist Mono is tabular by default.</td></tr>
+<tr><td>Material</td><td>tint .52 dark / .6 light (.74 / .8 over busy); backdrop-blur 30 + saturate 1.5 (Wallpaper only); baked: gradient from the wallpaper's mean colour</td><td>v1 ships BAKED panes only (decision 2026-12-31). Real blur is a later optional mode (add ?later=1 to see the toggle) and needs a heavier tint on bright wallpapers. It re-runs every frame: only on the static Wallpaper background, and stop it when the drawer is not in front.</td></tr>
+<tr><td>Light</td><td>Shadow side flips with the wallpaper's light (dawn/day left, dusk/night right): tight 2 px + long 18 px</td><td>Two Rectangles under the pane; pre-render as a 9-slice PNG.</td></tr>
+<tr><td>Springs</td><td>press 220 ms (overshoot .08) · settle 550 ms · roll 400 ms no overshoot · out 600 ms</td><td>Slint: ease-out/spring-style bezier; no overshoot on digit columns.</td></tr>
+<tr><td>Specular</td><td>soft highlight follows pointer inside the pane</td><td>One low-alpha radial Rectangle moved with pointer-x/y. Skip if it costs frames.</td></tr>
+<tr><td>A11y</td><td>Every interactive widget: role + accessible label, keyboard (focus, arrows/Enter), visible 2 px focus ring that clears 3:1</td><td>Slint accessible-role / accessible-label + FocusScope. Required before a widget ships.</td></tr>
+<tr><td>Contrast</td><td>text ≥ 4.5:1, checked on fg2 (the first to fail) for Night+Light and Busy+Dark. NOT YET MEASURED: numbers pending</td><td>Busy uses the heavier tint. Check the numbers before shipping each widget.</td></tr>
+<tr><td>Rest rule</td><td>No timers while idle. Anything that moves does so on hover, press, or a real OS event</td><td>Matches the honest "no background polling" rule.</td></tr></table>
+<p class="l" style="margin-top:20px">Not verified: real Slint rendering, high contrast, screen readers.</p></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];const st={w:'dawn',m:'dark',mat:'wallpaper',s:1,g:'off'};
+const seg=(id,items,k)=>{const e=$(id);e.innerHTML=items.map(([v,n])=>`<button data-v="${v}" aria-pressed="${st[k]==v}">${n}</button>`).join('');$$(id+' button').forEach(b=>b.onclick=()=>{st[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));apply()})};
+const bk={dawn:['#493e44','#3d343a'],day:['#2e4254','#263849'],dusk:['#4f332d','#412b25'],night:['#223040','#18222f'],busy:['#34312c','#2a2824']};
+function apply(){const w=$('#wp');w.dataset.w=st.w;w.style.setProperty('--lx',{dawn:-1,day:-1,dusk:1,night:1,busy:-1}[st.w]);$('#row').style.setProperty('--s',st.s);$$('.tw').forEach(t=>{t.classList.toggle('light',st.m==='light');t.classList.toggle('baked',st.mat==='baked');t.classList.toggle('grid',st.g==='on');t.style.setProperty('--bk1',bk[st.w][0]);t.style.setProperty('--bk2',bk[st.w][1])})}
+seg('#sW',[['dawn','Dawn'],['day','Day'],['dusk','Dusk'],['night','Night'],['busy','Busy']],'w');seg('#sT',[['dark','Dark'],['light','Light']],'m');seg('#sM',[['wallpaper','Real blur'],['baked','Baked']],'mat');seg('#sS',[[1,'100%'],[1.25,'125%'],[1.5,'150%']],'s');seg('#sG',[['off','Off'],['on','On']],'g');
+const q=new URLSearchParams(location.search);if(q.get('later'))document.body.classList.add('showlater');for(const k of['w','m','mat','s','g'])if(q.get(k))st[k]=isNaN(+q.get(k))?q.get(k):+q.get(k);
+['sW:w','sT:m','sM:mat','sS:s','sG:g'].forEach(x=>{const[i,k]=x.split(':');$$('#'+i+' button').forEach(b=>b.setAttribute('aria-pressed',st[k]==b.dataset.v))});
+$$('.tw').forEach(t=>{const g=document.createElement('div');g.className='gridov';t.appendChild(g)});$$('.tw').forEach(t=>t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect();t.style.setProperty('--mx',(e.clientX-r.left)/st.s+'px');t.style.setProperty('--my',(e.clientY-r.top)/st.s+'px')}));apply();
+</script></body></html>

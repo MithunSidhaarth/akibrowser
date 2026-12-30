@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara desktop · widgets in place</title>
+<link rel="stylesheet" href="../tara.css"><link rel="stylesheet" href="kit.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0f14;color:#ece5d4;font:400 13px/1.6 GM,monospace}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 22px;border-bottom:1px solid #2a2e35}
+.sg{display:inline-flex;border:1.5px solid #ece5d4}.sg button{all:unset;cursor:pointer;padding:6px 11px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid #ece5d4}.sg button[aria-pressed=true]{background:#ece5d4;color:#0b0f14}.sg button:focus-visible{outline:2px solid #ff3d12;outline-offset:-2px}
+.lb{font:500 10.5px GM;letter-spacing:.12em;text-transform:uppercase;color:#b3ab9c}
+#wrap{max-width:1500px;margin:18px auto;padding:0 18px}#scr{position:relative;width:100%;overflow:hidden;border:10px solid #0f0e0c}
+/* wider library panes so the 392 px widget column fits; the host will change these constants */
+.lay.library .pane{width:360px}.lay.library .g1{left:48px}.lay.library .g2{left:424px}.lay.library .g3{left:48px}.lay.library .g4{left:424px}
+.lay.library .wzone,.lay.shelves .wzone{display:block;position:absolute;width:392px}.lay.library .wzone{left:812px;top:100px}.lay.shelves .wzone{left:238px;top:100px;width:804px}
+.wzone .w{position:absolute;border:0;background:transparent;overflow:visible;color-scheme:normal}
+.windows{display:none!important}
+.n{font:400 12.5px/1.6 GM;color:#b3ab9c;max-width:100ch;margin:14px 0}
+</style></head><body>
+<div class="bar"><span class="lb">Layout</span><div class="sg" id="sL"></div><span class="lb">Background</span><div class="sg" id="sB"></div><span class="lb">Widgets</span><div class="sg" id="sT"></div></div>
+<div id="wrap"><div id="scr"></div>
+<p class="n">Illustration, not a capture of the app. Library and Shelves from the Round 1 drawer, with the v3 widgets running live inside it (each is its own page, so every one is interactive). Baked glass panes, matte objects on them. The library panes are narrowed to 360 px here so the 392 px widget column fits: the host needs the same change. Stand-in apps and sample data. Not shown: display scale 125/150 (see each widget page), Wallpaper real-blur mode, System glance (see its page).</p></div>
+<script src="../tara.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const st={layout:'library',sky:'dawn',m:'dark'};const WP={dawn:'dawn',day:'day',sunset:'dusk',night:'night'};
+const HR={dawn:'dawn',day:'noon',sunset:'golden',night:'night'};const PAD=22;const SKYC={dawn:['#24344f','#d9926a','#f3d8a6'],day:['#3f7cbe','#8ab8de','#d6e8f0'],sunset:['#1d2a44','#c96a4e','#ffaa5a'],night:['#05080d','#0e1620','#1a2736']};
+function paint(){const c=SKYC[st.sky],d=desk.el;d.style.setProperty('--c1',c[0]);d.style.setProperty('--c2',c[1]);d.style.setProperty('--c3',c[2]);d.style.setProperty('--glow','rgba(255,230,190,.5)')}const W={nowplaying:['w-nowplaying.html','md',392,168],dayarc:['w-dayarc.html','md',392,168],focus:['w-focus.html','sm',132,132],countdown:['w-countdown.html','sm',132,132],month:['w-month.html','md',392,168],months:['w-month.html','sm',132,132],mostusedm:['w-mostused.html','md',392,168],mostuseds:['w-mostused.html','sm',132,132],clockm:['w-clock.html','md',392,168],clocks:['w-clock.html','sm',132,132],systems:['w-system.html','sm',132,132],systemm:['w-system.html','md',392,168],monthl:['w-month.html','lg',392,360]};
+const PLACE={library:[['nowplaying',0,0],['dayarc',0,184],['focus',0,368],['countdown',140,368],['mostuseds',280,368]],shelves:[['nowplaying',0,0],['dayarc',408,0],['monthl',0,184],['focus',408,184],['clocks',556,184],['mostusedm',408,332],['systems',704,184]]};
+const desk=TaraDesk.mount($('#scr'),{layout:'library',icons:'glass',sky:'dawn',windows:true});TaraDesk.fit($('#scr'),desk.el);
+function fill(){paint();const lay=$('.lay.'+st.layout+' .wzone');['library','shelves'].forEach(l=>$('.lay.'+l+' .wzone').innerHTML='');lay.innerHTML=PLACE[st.layout].map(([k,x,y])=>{const[f,z,w,h]=W[k];const q=`bare=1&z=${z}&w=${WP[st.sky]}&m=${st.m}&${/clock|system/.test(f)?'':'p=play&'}h=${HR[st.sky]}`;return `<iframe class="w" title="${k}" loading="eager" style="left:${x-PAD}px;top:${y-PAD}px;width:${w+PAD*2}px;height:${h+PAD+34}px" src="${f}?${q}"></iframe>`}).join('')}
+const seg=(id,items,get,set)=>{const e=$(id);e.innerHTML=items.map(([v,n])=>`<button data-v="${v}" aria-pressed="${get()===v}">${n}</button>`).join('');$$(id+' button').forEach(b=>b.onclick=()=>{set(b.dataset.v);$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b))})};
+seg('#sL',[['library','Library'],['shelves','Shelves']],()=>st.layout,v=>{st.layout=v;desk.set('layout',v);fill()});
+seg('#sB',[['dawn','Dawn'],['day','Day'],['sunset','Dusk'],['night','Night']],()=>st.sky,v=>{st.sky=v;desk.set('sky',v);fill()});
+seg('#sT',[['dark','Dark'],['light','Light']],()=>st.m,v=>{st.m=v;fill()});
+const q=new URLSearchParams(location.search);if(q.get('l')){st.layout=q.get('l');desk.set('layout',st.layout)}if(q.get('b')){st.sky=q.get('b');desk.set('sky',st.sky)}if(q.get('m'))st.m=q.get('m');
+['sL:layout','sB:sky','sT:m'].forEach(x=>{const[i,k]=x.split(':');$$('#'+i+' button').forEach(b=>b.setAttribute('aria-pressed',st[k]===b.dataset.v))});
+fill();setTimeout(()=>TaraDesk.placeIn(desk.el),300);
+</script></body></html>
