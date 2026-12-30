@@ -3,6 +3,8 @@
 Written for: the CEO and the Designer (mockups come from the Designer), then whoever builds it in Rust + Slint.
 Date: 2026-12-30. Research only, no code. Branch `research/tara`.
 
+> **CORRECTION (2026-12-30, see `tara-awwards.md` §4.1):** this doc says Slint has no blur-behind. That is wrong: Slint has `backdrop-blur` on `Rectangle` (Skia renderer only, which Tara uses on Windows). Whether it is in the pinned 1.19.x release is unverified. Read "no blur" below as "unverified, test first".
+
 Tags: **[V]** = read in the Tara repo at `f608c11` (cloned read-only; I have **not** built or run Tara).
 **[D]** = from my memory of Windows/Slint/Rainmeter/etc., not re-checked today. Treat as a lead, test before promising.
 
