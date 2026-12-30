@@ -143,3 +143,81 @@ These three are written up here, not coded, because they are build-gated (the en
 2. **"Customize Firefox Home" string override (Manager task 2).** Replace the Settings string "Customize Firefox Home" with Aki wording. Interception point: it is a Firefox preferences Fluent string (home pane of `browser/preferences/preferences.ftl`, message id to confirm in a build, e.g. around `home-prefs-content-header` / the home-pane title); there is no ftl-override mechanism in the repo today. Mechanism: ship an Aki override `.ftl` and register it so it wins the l10n cascade (a `jar.inc.mn` entry + a Fluent override file), or a `.patch` on the upstream `.ftl`. Files: a new override `.ftl` + its jar registration, or a patch on the upstream preferences ftl. Risk: a Fluent override must match the exact message id and attributes or the string silently falls back to upstream — confirm the id and that the override loads in a build.
 
 3. **about:newtab typed-literal redirect (Manager task 3).** Make typing `about:newtab` land on the Aki start page. Today `AboutNewTab.newTabURL` (set in `src/zen/common/ZenPreloadedScripts.js`) only governs programmatically opened new tabs; a typed `about:newtab` loads Firefox's activity-stream page. Interception point: either the about redirector / `AboutNewTabService` (so the `about:newtab` channel resolves to the Aki chrome URL) or a load-time swap in the tab/urlbar load path. Files: `src/zen/common/ZenPreloadedScripts.js` plus wherever the redirect is hooked (possibly a `.patch` on the about redirector). Risk: must not break `about:home`, session restore or the empty-tab fast path; `about:newtab` is upstream-handled, so confirm the real interception point in a build before shipping.
+
+### v2.0.2 queue (Dev 1, 2026-12-28 — notes only, do not start)
+Deferred out of 2.0.1 because the RC is frozen for the running build. Decisions
+are the Manager's (2026-12-28), from the UX-pass triage of
+`docs/upgrade/design/ux-pass-2.0.1.md`. Everything here is build-gated except
+where noted.
+
+1. **Ad-blocking control in Settings (UX-pass §3).** The spec wants Settings to
+   open with three switch rows on top — ad blocking, AI, start page. Blocked:
+   **the ad-blocking switch does not exist and cannot be a simple toggle today.**
+   uBlock Origin ships via `policies.json` (always on, enabled in private
+   windows, AMO update path); policies are read at startup, so there is no live
+   pref to bind a `moz-toggle` to. Needs, in order: (a) a Designer + CEO decision
+   on whether ad-blocking should even be user-toggleable (it is a core
+   privacy promise — turning it off weakens the product's pitch); (b) if yes, a
+   runtime mechanism to enable/disable the uBlock add-on (via `AddonManager`
+   on an `aki.adblock.enabled` pref, not by editing the frozen policy); (c) a new
+   string for the row label + helper (strings-rc1 §2 wording referenced by the
+   spec — confirm it exists or add it). Also note "the Aki pane" is not a real
+   pane: Aki rows live in the **Appearance** pane, so "open on the Aki rows"
+   means either defaulting Settings to Appearance (changes first impression for
+   everyone — a Designer call) or moving the AI + start-page groups to the top of
+   Appearance. Files: `src/zen/settings/panes/appearance.inc.xhtml`, a new pref
+   + wiring, `locales/en-US/.../zen-settings.ftl`, and the uBlock enable/disable
+   bridge. Do not start until (a) is decided.
+
+2. **First-run focus — DECIDED, no work (UX-pass §4).** Manager ruling
+   (2026-12-28): **leave the URL bar focused after first run, as Firefox does.**
+   "Land on the Quiet page" already holds (the new tab is the Aki start page).
+   The spec's "focus the in-page search field" is **not** being built: it needs
+   chrome→content focus plumbing (`ZenWelcome.finish()` is chrome; the Quiet
+   `#q` field is content), and a plain `autofocus` on `#q` would fire on every
+   new tab and fight the address-bar focus. Recorded so it is not reopened.
+
+3. **Restore placeholders → sidebar thread, after a build (UX-pass §1).** The
+   perceived-speed placeholder rows (restoring tabs as 32 px quiet rows at
+   `--aki-surface`/opacity .6, swapping to real rows with a 140 ms opacity fade;
+   reduced motion swaps instantly) are pure CSS in principle — they can ride
+   Gecko's `[pending]` tab attribute. But `src/aki/sidebar/aki-sidebar.css`
+   **already** styles `[pending]` as part of the Sleep Saver resting design
+   (shared with `[aki-resting]`, 360 ms, icon/label dim), so a row-level opacity
+   placeholder would double-dim the icon and must be reconciled with that shipped
+   treatment. **Owner: the sidebar thread**, after a build shows the actual
+   startup-restore sequence (do `[pending]` tabs appear as the spec assumes, and
+   does the resting rule conflict on screen?). Not a blind Dev 1 overlay. Also
+   per the spec: measure first-paint on real hardware before/after; do not claim
+   a start-up time until measured.
+
+4. **Error-page stylesheet (UX-pass §10 follow-up).** The audit
+   (`docs/upgrade/review/error-page-audit.md`) confirmed Aki ships Gecko's stock
+   error pages — no Aki colours. Follow-up (Low, not urgent): a small in-content
+   stylesheet mapping the error-page surfaces/accent to `--aki-*` tokens (dawn
+   accent on the primary button, Aki surface on the card), light + dark,
+   reduced-motion-safe, for `about:neterror`, `about:certerror`,
+   `about:blocked`. These are in-content documents, reached only via a privileged
+   in-content sheet (an `aboutNetError.css` patch or a registered
+   userContent-style override) — new code, a build to verify, **no new strings**
+   (pure re-colour; the error copy is Gecko's existing localized text).
+
+5. **Auto-update Phase 2 prerequisites — blocked on signing + a host.** Phase 1
+   shipped (dev1/updates-p01, merged to the RC): notify-only — a daily
+   host-pinned check against the GitHub releases list, a quiet badge, a Settings
+   row, and a Download link to the release page. **No auto-download or
+   auto-install, by design.** Phase 2 (actually delivering an update in-app)
+   cannot start until these land, none of which Dev 1 can do:
+   - **Code signing.** Desktop: the Windows installer + the updating binary must
+     be signed (SignPath application + a second approver — the repo has one
+     committer; see §4). Unsigned auto-update is a malware vector and Windows/
+     SmartScreen will fight it. Android: the release keystore must be a stable
+     GitHub secret (§4) or APKs cannot update in place.
+   - **A real update host.** The auto-update URL is the dead
+     `updates.akibrowser.invalid` on purpose (CLAUDE.md rule 4). Phase 2 needs a
+     real update server (MAR files + an update XML/AUS endpoint for Gecko's
+     updater, or a custom apply path) before that URL changes. Until then
+     notify-only is the ceiling and is the correct, honest behaviour.
+   - Only once both exist does Phase 2 design make sense (download the signed
+     MAR, verify the signature, stage, apply on restart — all Gecko-updater
+     territory, build-gated). Do not scaffold Phase 2 before signing + host.
