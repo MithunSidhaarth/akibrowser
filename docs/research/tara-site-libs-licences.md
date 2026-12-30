@@ -3,6 +3,8 @@
 Written for: the Designer and Dev 3 (site assembly). Date: 2026-12-31. Branch `research/tara-release`.
 Method: `npm view` and `npm pack` of each package into a temp dir, read `package.json` and the licence file, measured file sizes with `stat`/`gzip`, deleted the temp dir. **[V]** = measured today.
 
+> **CORRECTION 2026-12-31 (after reading the shipped files):** the site's vendored copies in `docs/upgrade/design/tara/v4/vendor` are **three.js r170** (bundle contains `revision:"170"`, licence file "Copyright (c) 2010-2024 three.js authors") and **anime.js v3.2.2** (file banner; licence file "Copyright (c) 2019 Julian Garnier"), **not** the 0.188.0 / 5.1.0 I verified from npm. Both licence files in the vendor folder are MIT, so licensing is fine; anime.js v3 has a different API from v5. **Pin and document what ships (three r170 = npm 0.170.0, anime 3.2.2)** unless you deliberately upgrade. Dev 3 measured the shipped hero bundle at 121,837 B gzip (three-hero.min.js) plus 7,118 B (anime.min.js), under the 400 KB cap. The npm-version size figures below are for the newer packages and do not apply to what ships.
+
 **PINNED for the site (exact versions verified for licence and size): `animejs@5.1.0`, `three@0.188.0`.** Use exact versions in `package.json` (no `^`). The 400 KB cap is **gzip, measured on the shipped files** (Manager, 2026-12-31). The tree-shaken three.js size is **unmeasured**: if the final lazy chunk exceeds the cap, ship the static PNG instead.
 
 | Package | Version checked | Licence | Licence file | Copyright line |

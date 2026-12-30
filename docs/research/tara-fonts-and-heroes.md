@@ -74,3 +74,11 @@ Payload for Geist x3 + Anton + Geist Mono: about 0.59 MB (under the 1.5 MB cap).
 - **Not verified:** whether fontique's Windows backend picks Nirmala UI for Kannada, Devanagari, Tamil or Telugu. (`fontique/src/fallback.rs` and `backend/*` were not read.) SystemUi on Windows is Segoe UI, which has no Indic scripts **[D]**, so the outcome hinges on that per-script fallback.
 - **So the question stays open until a build test** with a Kannada app name. If it shows tofu: name "Nirmala UI" in the `font-family` fallback or embed a Noto Indic face (size cost, not measured). The Slint docs say system fonts are "automatically picked up" (`docs/astro/src/content/docs/guide/development/fonts.mdx`).
 - Slint 1.19.1 has no `register_font_from_path`; fonts come from `.slint` `import` or the unstable `fontique_012` API.
+
+## 4. Three hero references (added 2026-12-31; text read from the live pages, no screenshots)
+
+Only page text was readable (the fetch returned extracted text, not CSS), so **no colours or CSS are verified**.
+1. **The Fold** (https://thefold.news): server-rendered; masthead "The Fold", dateline "Thursday 10 December 2026 / First edition", hero "Papers go on sale folded, and editors notice what shows". The page copy says its faces are Pavilion (masthead), Atelier Fleur (headlines), Newsreader (text), Britti Sans (small print) (claimed in text, not checked in CSS); it mentions halftone and a dark "Night edition". The strongest fit: a real printed-paper hero built with type. Look at it yourself.
+2. **storyofbrutalism.com** (Awwwards listing: Honorable Mention, 15 Jan 2024): **unverified**, listing only.
+3. **dazed100.dazed.me** (Dazed MENA 100, seen on an Awwwards listing with no award shown): **unverified**, listing only.
+Dropped after reading: **Pear** (pear.no; an SEO agency page, no editorial treatment in its text) and **Hearst Exhibit** (the live page is almost empty text, so nothing to verify).
