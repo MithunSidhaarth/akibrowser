@@ -3,6 +3,8 @@
 Written for: the Designer and Dev 3 (site assembly). Date: 2026-12-31. Branch `research/tara-release`.
 Method: `npm view` and `npm pack` of each package into a temp dir, read `package.json` and the licence file, measured file sizes with `stat`/`gzip`, deleted the temp dir. **[V]** = measured today.
 
+**PINNED for the site (exact versions verified for licence and size): `animejs@5.1.0`, `three@0.188.0`.** Use exact versions in `package.json` (no `^`). The 400 KB cap is **gzip, measured on the shipped files** (Manager, 2026-12-31). The tree-shaken three.js size is **unmeasured**: if the final lazy chunk exceeds the cap, ship the static PNG instead.
+
 | Package | Version checked | Licence | Licence file | Copyright line |
 |---|---|---|---|---|
 | animejs | 5.1.0 (npm latest today) | **MIT** (`package.json` "license": "MIT") | `LICENSE.md` in the tarball | Copyright (c) 2025 Julian Garnier |
