@@ -48,11 +48,11 @@ test("toCssLinear makes a valid linear() list", () => {
   assert.equal(s.slice(7, -1).split(", ").length, 40);
 });
 
-test("mark path lengths come from the arc geometry", () => {
+test("mark path lengths come from the mark geometry", () => {
   const L = markPathLengths();
-  assert.ok(near(L.stem, 24.99, 0.01));
-  assert.ok(L.outer > 180 && L.outer < 195, String(L.outer)); // ~3/4 of a 45-radius circle
-  assert.ok(L.inner > 55 && L.inner < 70, String(L.inner));
+  assert.ok(near(L.stem, 52, 0.01)); // stem 38->90
+  assert.ok(near(L.outer, 2 * Math.PI * 26, 0.01)); // full ring, r=26
+  assert.equal(L.inner, undefined); // new mark has no inner arc
   assert.ok(near(arcLength(10, [10, 0], [-10, 0], false), Math.PI * 10));
 });
 
@@ -71,9 +71,10 @@ test("intro follows the motionspec rubric", () => {
     assert.ok(tr.ease in EASINGS, `${tr.part} uses a known easing`);
     assert.ok(tr.keyframes.length >= 2);
   }
-  // draw order: outer arc, inner arc, stem, then the word
+  // draw order: the ring (outer), then the stem, then the word
   const start = p => tracks.find(t => t.part === p).start;
-  assert.ok(start("outer") < start("inner") && start("inner") < start("stem"));
+  assert.equal(tracks.find(t => t.part === "inner"), undefined); // no inner stroke
+  assert.ok(start("outer") < start("stem"));
   assert.ok(start("letter-0") < start("letter-1") && start("letter-1") < start("letter-2"));
 });
 
