@@ -82,3 +82,12 @@ Only page text was readable (the fetch returned extracted text, not CSS), so **n
 2. **storyofbrutalism.com** (Awwwards listing: Honorable Mention, 15 Jan 2024): **unverified**, listing only.
 3. **dazed100.dazed.me** (Dazed MENA 100, seen on an Awwwards listing with no award shown): **unverified**, listing only.
 Dropped after reading: **Pear** (pear.no; an SEO agency page, no editorial treatment in its text) and **Hearst Exhibit** (the live page is almost empty text, so nothing to verify).
+
+### 4a. The Fold: CSS verified (2026-12-31)
+
+Fetched the page HTML directly (179,918 bytes) and read its inline CSS (107,573 bytes); no screenshots were taken. `<title>`: "The Fold. Every story true. None of it new."
+- **Palette (CSS custom properties):** paper `#eeeae3`, paper shade `#e1dcd3`, newsprint `#ceccc6`, ink `#2d2926`, soft ink `#58544e`, rule `#92908b`; process inks cyan `#2295b7`, magenta `#c45f86`, yellow `#d4c14f` (with darker "ink" variants `#1e617d`, `#903d58`); `--overprint: multiply`. So it is a **printed CMYK overprint look on warm paper**, not mono with one red accent. What to borrow: warm paper + dark warm ink + multiply-blended spot colours, not its palette.
+- **Fonts (named in CSS):** Pavilion (masthead), Atelier Fleur (headlines), Newsreader Variable (text; self-hosted woff2 variable), Britti Sans (small print), IBM Plex Mono (mono). Licences of Pavilion, Atelier Fleur and Britti Sans **not checked**; do not copy them without checking. Newsreader is OFL **[D]**.
+- **Vertical rhythm:** a `--line: 1.375rem` baseline unit.
+- Still unseen: the actual layout, halftone rendering and motion (needs a real browser).
+Keep The Fold as a reference for **overprint on paper and baseline-grid editorial structure**, not for colour. For the CEO's mono-plus-one-red taste, the same technique works with ink `#2d2926`, paper `#eeeae3` and a single `multiply` red.
