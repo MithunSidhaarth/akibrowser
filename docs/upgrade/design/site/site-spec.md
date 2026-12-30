@@ -1,122 +1,93 @@
-# Aki website — design spec
+# akibrowser.tech: final site spec (new Aki brand)
 
-Written for: the site devs (repo `MithunSidhaarth/aki-website`, React 19 + Vite +
-motion + lenis + three + animejs). Mockups are the visual truth — port them, don't
-reinterpret. Same bar as the sidebar: no UX mistakes, measure everything.
+Written for: Dev 3 (repo `MithunSidhaarth/aki-website`, React 19 + Vite + motion + lenis + three + animejs). Copy files, do not redraw. This replaces the v3 spec (kept as `site-spec.v3-old.md`). Nothing here has been built or checked on the live site; mocks are static pages rendered in Chromium.
 
-**Mockups (this folder):** `site/hero.html`, `site/features.html`, `site/download.html`,
-shared tokens in `site/site.css`. Render: `node _tools/shoot.mjs site/<page>.html shots/x.png 1440 <light|dark>`.
-Shots: `shots/site-hero-{light,dark,mobile}.png`, `shots/site-features-{light,dark}.png`,
-`shots/site-download-{light,dark}.png`.
+## 0. Decisions to know before you start
+1. **Visual truth is the v6 set** in `site/immersive/v6/` (the dark, first-light look: giant mixed-weight headline, one glass object, dawn field). Where v6 has no file for a page, `v5` is the base and I list the edits. The old v3 mocks (`site/hero.html` etc., light/dark paper) are superseded.
+2. **The logo is a file, never a drawing.** The v5 mocks inline-redrew the mark with slightly different stops (`#ffb38f … #9b7bff`). The brand mark is `aki-mark.svg` (`#FF9E7A → #FF7EB0 → #8D7BFF`). Use the file in the nav and everywhere.
+3. **Gradient text rule (changes from v3).** The old "no gradient text" rule was for light paper. On the dark site, dawn-gradient text is allowed for one display phrase per page at 56 px or larger (min contrast of the gradient stops on `#07050c`: coral 9.3, pink 7.3, violet 6.0, all above 4.5). Never for body text, never on a light background.
+4. **Stats rule.** The brief asked for several figures I cannot support. See §3: I dropped or changed four of them and say why.
 
----
+## 1. Pages, and the mock for each
 
-## 1. Honesty is the brand — copy rules (hard)
-
-The site's angle IS honesty ("Only claims what it does"). Copy comes **only** from
-`docs/upgrade/release-notes-v2.0.md` (on `docs/upgrade-notes`) and
-`docs/aki-features.md`. If it isn't in those, it doesn't go on the site.
-
-**Never claim** (cut or not built — the Manager's list + the release notes):
-- "Zero ads" / "blocks all ads" → say "ad and tracker blocking built in"; name the
-  limits (server-inserted & sponsor-read ads, YouTube **not verified**).
-- **Rewind, Page Watch, Capture studio, Ghost spaces** — not implemented.
-- A **speed booster** — only **Volume boost** ships.
-- The **Rail**, **AI memory (Recall)**, **start-theme MCP** — off by default; don't
-  present as live features.
-- The **Chrome Web Store "Add to Aki" flow**, the **Aki cursor**, **Compare tabs**,
-  **"Now playing"** — all cut; keep off the site.
-- **"16 themes"** — only **4** ship (launchpad / quiet / columns / board). Say four.
-- **Window controls** are optional and the default is **Aki's Dawn dots** — don't claim
-  mac traffic lights "on every system."
-- No **"macOS / Linux later"** promise and no dated competitor line (e.g. "Arc closes…").
-- Don't imply auto-update works (it's a dead placeholder) or that the build is
-  code-signed (add the SmartScreen caveat) unless the Manager confirms otherwise.
-- The launch animation is **~1.2 s** and skippable — don't oversell it.
-- **No version number or SHA on the site.** The download is labelled **"preview"**; don't
-  design around a specific version — no tag exists yet.
-
-**Lead with:** ad/tracker blocking (uBlock + strict ETP), calm dawn-as-accent design,
-AI off until asked, the Appearance picker, light/fast (~100 MB, Gecko), Android tab
-restore. All ship in this build per the notes; the whole thing is still a preview, so the
-download page says so plainly.
-
-## 2. Brand
-
-- Mark: dawn squircle + a rising "dawn line" (sunrise). Wordmark: mark + `aki`, bold,
-  -0.02em. Keep the "Based on Zen Browser" credit and the Mozilla/Firefox trademark line
-  in the footer.
-- Dawn gradient `linear-gradient(100deg,#ff9e7a,#ff7eb0 50%,#8d7bff)`; cool accent
-  `#59d0ff`. **Dawn is an accent** — the mark, primary buttons, one keyword underline,
-  section numerals, soft page glow. Never a full-bleed background fill, never body text.
-
-## 3. Pages
-
-| Page | Role | Mockup |
+| Page | Mock (visual truth) | Edits to the mock |
 |---|---|---|
-| index (hero) | the pitch + product window + trust strip | `hero.html` ✓ |
-| features | scroll story, 6 honest features + "what we didn't ship" | `features.html` ✓ |
-| download | platform cards + preview honesty | `download.html` ✓ |
-| start-pages | the 4 shipping themes (launchpad/quiet/columns/board) | reuse `src/aki/newtab/thumbs/` |
-| about | Based-on-Zen story, team, honesty ethos | — |
-| privacy | plain-language privacy page (on-device AI, no telemetry claims only if true) | — |
+| Home | `immersive/v6/hero.html` + `story.html` scroll chapters from v5 | none for hero. Story: use the four chapters in `features.html` order, no numbers |
+| Features | `immersive/v6/features.html` | MB estimate and tracker counts removed (the slider now shows "N tabs are resting") |
+| Start pages | `immersive/v6/start-pages.html` | "128 trackers blocked" replaced by "Ad blocking is on" |
+| Download | `immersive/v6/download.html` | v6 is final: preview 1, Windows only, Android disabled |
+| Privacy | `immersive/v6/privacy.html` | copy kept; absolute telemetry and tracker claims softened (see §3) |
+| About | `immersive/v6/about.html` | copy kept; "ads and trackers don't load" softened to "fewer load" |
+| Footer (all pages) | `immersive/v6/footer.html` | real URLs for source, licence, notices |
 
-## 4. Type & layout
+All v6 pages: in-page sample data (names, tab titles, "Good morning") is decoration and is labelled sample where it looks like data. Real product screenshots from the smoke harness replace the glass-object art only when they exist and are approved. Until then keep the mocks.
 
-System fonts only (no webfont round-trip — protects LCP). Fluid scale via `clamp()`:
-hero `clamp(42,7.2vw,96)`, h2 `clamp(28,4.4vw,56)`, lead `clamp(17,1.5vw,22)`, body 17.
-Tracking: display -0.03em, head -0.02em. Max content 1200px, gutter `clamp(20,5vw,72)`.
-If a display face is wanted later, self-host ONE subset `.woff2`, `font-display:swap`,
-preload it — never a render-blocking font.
+## 2. Brand files (copy these, with exact paths)
 
-## 5. Motion tokens (transform/opacity only)
+Source of truth: `docs/upgrade/design/site/assets/` (copied from `icon/package/`, the same masters the browser uses). Destination in `aki-website`: `public/` (confirm against the repo layout; I have not seen it).
 
-- Easing: enter/settle `cubic-bezier(.16,1,.3,1)`; exit `cubic-bezier(.7,0,.84,0)`;
-  spring (mark/badge pop only) `cubic-bezier(.34,1.56,.64,1)`.
-- Durations: fast 140, base 260, slow 420, scroll-reveal 640ms.
-- **Lenis**: smooth scroll, `lerp ~0.1`, `duration ~1.1`; **disable on
-  `prefers-reduced-motion`** and don't hijack keyboard/anchor focus.
-- Reveals: `translateY(22px)+opacity` → none on enter (IntersectionObserver, threshold
-  ~0.12, stagger 80ms, max ~4 per group). Mockups use this; port to motion/animejs.
-- Hero window: a single `rotateY(-9deg) rotateX(3deg)` tilt, flat under 960px. Optional
-  parallax on the glow only — compositor-only, tiny amplitude.
-- **three.js**: at most a *deferred, behind-first-paint* dawn-gradient backdrop, with a
-  static CSS-gradient fallback, **off on reduced-motion / coarse-pointer / low-power**.
-  Don't block LCP or the main thread for a decorative mesh. When in doubt, skip it — the
-  CSS `--glow` already carries the dawn feel.
-
-## 6. Contrast (measured, WCAG 2.x — all pass)
-
-| Pair | Ratio | Needs |
+| Use | File | Notes |
 |---|---|---|
-| Light body `#17131f` / bg `#f4f2ee` | 16.34 | 4.5 |
-| Light secondary `#524d5a` / bg | 7.31 | 4.5 |
-| Light accent/link `#5b46e0` / bg | 5.53 | 4.5 |
-| Light meta `#6b6673` / bg | 4.98 | 4.5 |
-| Dark body `#f3f0f7` / bg `#0b0a0f` | 17.49 | 4.5 |
-| Dark secondary `#b4aec1` / bg | 9.17 | 4.5 |
-| Dark accent `#b4a9ff` / bg | 9.45 | 4.5 |
-| Dark meta `#8e889c` / bg | 5.78 | 4.5 |
-| Button ink `#17131f` on dawn coral `#ff9e7a` | 9.07 | 4.5 |
-| Button ink on dawn pink `#ff7eb0` | 7.71 | 4.5 |
-| Button ink on dawn violet `#8d7bff` (worst) | 5.58 | 4.5 |
+| Nav mark (and any inline logo) | `site/assets/aki-mark.svg` | 26 px in the nav, gradient built in. Use as `<img>` or inline the file's markup unchanged |
+| Wordmark on dark | `site/assets/aki-wordmark-white.svg` | footer and OG only; the nav shows the mark plus the text "aki" as in the mock |
+| Favicon (modern) | `site/assets/favicon.svg` | the small plate (pink tile, ink "a"), built to stay legible at 16 px |
+| Favicon (legacy) | `site/assets/favicon.ico` | 14-frame ICO from the browser package (it is `firefox.ico` renamed; the name is a build-system leftover, the art is the Aki plate) |
+| Apple touch icon | `site/assets/apple-touch-icon.png` | 180 x 180, full-bleed square, no rounded corners (iOS rounds it) |
+| PWA / Android icons | `site/assets/icon-192.png`, `icon-512.png` | |
+| Open Graph / Twitter card | `site/assets/og-image.png` | 1200 x 630, rendered by `_tools/build-site-assets.mjs` |
+| Large product art | `site/assets/icon-256.png` | only if a page wants the plate large |
 
-Rule that keeps this true: **dawn-gradient text is banned** (coral fails on paper). The
-gradient is a fill under ink labels, or a graphic (mark, underline, numerals). Headlines
-are solid `--text`.
+HTML head:
+```html
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:image" content="https://akibrowser.tech/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07050c">
+```
+Alt text for the nav mark: empty (`alt=""`) since "aki" text sits beside it.
 
-## 7. Performance (LCP < 2s) & a11y
+## 3. The facts (stats), with sources
 
-- LCP = the headline (system font, no image) → fast by construction. No hero `<img>`;
-  the product window is CSS/markup. Inline critical CSS, defer the rest.
-- Lazy-load below-fold visuals; `content-visibility:auto` on long feature sections.
-- Motion is compositor-only; nothing animates layout.
-- `:focus-visible` ring on every interactive; targets ≥ 44px on the site (touch).
-- Full `prefers-reduced-motion` and `forced-colors` fallbacks are in `site.css`.
-- Dark + light both ship; respect `prefers-color-scheme`, with a manual toggle.
+Only these may appear. Anything not in this table does not go on the site.
 
-## 8. Not in these mockups (build-side / later)
+| Fact | Allowed wording | Source | Status |
+|---|---|---|---|
+| Release | "Aki 2.0 preview 1" | release name given by the Manager; asset `Aki-Setup-2.0.0-win64.exe` | Show the preview name; **no version number or SHA in the hero**. The brief said "2.0.1"; the confirmed asset is 2.0.0, so I used the release name only |
+| Platform | "Windows 10 and 11, 64-bit" | Manager confirmation | OK |
+| Installer size | **no figure** | measured 88.3 MB on 2026-12-05 (CLAUDE.md §7) but the plan bans MB figures and the final size is not published | **Dropped** (the brief said "~100 MB"; that number matches nothing measured). If the CEO wants a size, use the published file size from the release page, nothing else |
+| Start themes | "Four start pages" (Quiet, Launchpad, Columns, Workbench) | CLAUDE.md §4 | OK |
+| Default spaces | "Three spaces: Job, Work, Home" | CLAUDE.md §4 | OK |
+| Tracking protection | "Tracking protection is on" | prefs | **"strict" dropped**: `prefs/zen/aki-features.yaml` says not to advertise strict until a build confirms the category is locked |
+| Ad blocking | "uBlock Origin is bundled and on by default, including private windows" | `policies.json` plan decision G | Written, needs a build; state YouTube is not verified on the Privacy page |
+| Idle tabs | "Idle tabs rest when memory runs low" | Sleep Saver | counts tabs only; never MB |
+| AI | "Off until you switch it on" | W6 | OK |
+| Updates | "Aki does not update itself yet" | dead update URL | keep until update infra exists |
+| Signing | "The installer is not code-signed" | Manager | keep with the SmartScreen steps |
+| Telemetry | "Telemetry and data reporting are off by default" | `configs/common/mozconfig` (`MOZ_TELEMETRY_REPORTING` empty) | OK. The mocks also said "nothing is sent back" and "nothing is phoning home"; both are removed from the v6 copies, because a browser still contacts update, safe-browsing and extension services |
 
-start-pages, about and privacy pages; real download links + SHA-256; the optional three
-backdrop; i18n. The hero's "scroll story" in the mockup uses reveals; the real build adds
-Lenis + optional section-pinning per §5.
+Never: "zero ads", "ad-free", "blocks all ads", tracker or MB counts, Mac or Linux promises, Android download links (Android is "not yet"), the Rail, Recall as a headline feature, anything cut in RC1.
+
+## 4. Rules (unchanged and enforced)
+- **Baked frost only.** No `backdrop-filter` or blur on any layer that moves, rotates or scrolls. The glass object is gradients and inset shadows, as in the mock.
+- **Compositor-only motion**: transform and opacity. No animated layout.
+- **Reduced motion**: no pointer orbit, no scroll camera, no parallax, no Lenis; static composition.
+- **three.js hero stays lazy**: load after first paint via dynamic `import()`, only when motion is allowed, pointer is fine and no low-power signal. CSS hero is the baseline and the LCP; the headline is HTML and system font. Static CSS fallback must look finished.
+- **Contrast AA**: muted text `#8c82a0` on `#07050c` 5.61; dim `#c3b8d4` 10.74; button ink `#1a1020` on coral 9.15 and on violet 5.86; amber `#ffc879` on card 11.79. Text over the pink bloom must be checked at its brightest point.
+- **Focus**: 2 px `#59d0ff` ring, offset 3 px, on every link and button; targets at least 44 px on touch.
+- **Keep on the Download page**: unsigned-installer note with SmartScreen steps, SHA-256 block with Copy and the `Get-FileHash` line, and "Aki does not update itself yet." The size line appears only when a real size is published.
+- **Footer**: "Based on Zen Browser", the independence and Firefox trademark line, MPL 2.0.
+
+## 5. Layout and type (from the mocks, so you do not guess)
+System fonts. Display: weights 200 / 800, tracking -0.055em, line-height .82-.86, size `clamp(44px, 9vw, 138px)` thin, `clamp(60px, 13vw, 188px)` black. Mono labels 11 px, tracking .2em. Body 17. Spacing scale 4, 8, 12, 16, 24, 32, 48, 64. Mobile breakpoint 860 px: nav collapses to logo, Download pill and menu; hero stacks (headline, glass object, lead, buttons, facts).
+
+## 6. Acceptance checklist
+1. Every logo, favicon and OG file comes from `site/assets/`; no redrawn mark anywhere (search the code for `stop-color="#ffb38f"`; it must be zero hits).
+2. No string in §3's "never" list appears; search for `MB`, `GB`, `strict`, `trackers blocked`, `Android` (only as "not yet").
+3. 1440 and 390 px screenshots of all six pages: no overlap, no horizontal scroll.
+4. Lighthouse mobile: LCP under 2.5 s on throttled 4G with the three.js chunk blocked.
+5. Reduced-motion pass and keyboard-only pass.
+
+## 7. What I could not check
+The live repo structure and current copy; real-device performance; whether the Privacy and About telemetry lines should say more or less; the final installer file size. The Manager should confirm the release name (2.0 preview 1 vs 2.0.1) before launch.
