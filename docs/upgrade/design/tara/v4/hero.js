@@ -23,7 +23,9 @@ function fit(){const w=hero.clientWidth;hero.style.setProperty('--s',MOB.matches
 fit();addEventListener('resize',fit);
 /* ---------- anime.js: headline letters + widgets arrive (after the loader) ---------- */
 /* the five widget pages start one after another, after the headline has painted, so they never compete with first paint */
-function loadFrames(){frames.forEach((f,i)=>setTimeout(()=>{if(!f.src)f.src=f.dataset.src},i*160))}
+function loadFrames(){frames.forEach((f,i)=>{if(MOB.matches&&i>1)return; /* stacked layout shows only the first two, so the rest never load */
+ setTimeout(()=>{if(!f.src)f.src=f.dataset.src},i*160)})}
+MOB.addEventListener('change',()=>{if(window.AKI&&window.AKI.ready)loadFrames()}); /* widening the window loads the rest */
 function enter(){loadFrames();loadAnime().then(enter2)}
 function enter2(){
  if(RM||!window.anime){frames.forEach(f=>f.style.opacity=1);return}

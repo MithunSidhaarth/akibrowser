@@ -155,3 +155,6 @@ html.menu-open { overflow: hidden; }
 .scene:not(.ink) h2 em, .scene:not(.ink) .big em { color: var(--signal-deep); }
 
 .swipe{display:none;margin:10px 0 0;font-size:11px;color:var(--on-ink-mute)}@media(max-width:860px){.swipe{display:block}}
+
+/* Slint attribution: flip <html data-slint-badge="off"> to "on" if the licence chosen requires it. One flag, no other change. */
+[data-slint-badge="off"] .slint-badge{display:none}
