@@ -31,3 +31,31 @@
 
 - name: aki.update.check.dismissed   # a tag the user hid from the badge, "" = none
   value: ""
+
+# ---------------------------------------------------------------------------
+# Phase 3 (2.0.2): the real Gecko MAR updater — silent download, apply on next
+# restart, NO doorhanger. Plan: docs/research/mar-updates.md.
+#
+# NOTHING is flipped here yet. This block is the reviewed pref set; the flips
+# below happen in the SAME commit that points the updater at a live host we
+# control (surfer.json updateHostname + src/build/moz-build.patch), never
+# before. Until then the compiled update URL is updates.akibrowser.invalid
+# (dead, CLAUDE.md rule 4) so the updater can reach nothing, and the forensics
+# (docs/research/mar-updates.md §0.2) show the shipped updater trusts only
+# Zen's certs, which we do not hold — double fail-safe.
+#
+# When the host exists, the SAME commit must:
+#   - flip aki.update.gecko-updater.enabled -> true   (show the Gecko About/
+#     Settings states; AkiUpdateCheck.mjs then stands down automatically — the
+#     exactly-one-of guard in init(), so the two flows are never both live);
+#   - set   aki.update.check.enabled default -> false (notify-only retired to a
+#     fallback for any build shipped with the Gecko updater off);
+#   - embed OUR public cert in the updater (windows-installer.yml runs
+#     scripts/mar_sign.sh -i) so it trusts an Aki-signed MAR, not Zen's.
+#
+# Gecko updater behaviour prefs (app.update.auto / .staging.enabled /
+# .background.enabled) default to the silent-apply values already and live in
+# the per-install update-config.json, not here (mar-updates.md §0.1), so we do
+# NOT restate them. The no-doorhanger behaviour is [?] unverified and must be
+# confirmed in a build (mar-updates.md §6, §8 test 5/6) before 2.0.2 ships.
+# ---------------------------------------------------------------------------

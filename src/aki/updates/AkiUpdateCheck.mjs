@@ -31,6 +31,13 @@ import {
 } from "chrome://browser/content/aki/aki-update-logic.mjs";
 
 const PREF_ENABLED = "aki.update.check.enabled";
+// Exactly-one-of invariant: the notify-only GitHub check and the real Gecko
+// MAR updater must never both be live, or a user sees two update flows. When
+// the Gecko updater is on this module stands down completely — no check, no
+// badge — regardless of PREF_ENABLED. Today the Gecko updater is off (dead
+// .invalid URL, docs/research/mar-updates.md), so this changes nothing in a
+// build; it is the safety belt for the 2.0.2 build that flips the updater on.
+const PREF_GECKO_UPDATER = "aki.update.gecko-updater.enabled";
 const PREF_PRERELEASES = "aki.update.check.prereleases";
 const PREF_LAST = "aki.update.check.last";
 const PREF_AVAILABLE = "aki.update.check.available";
@@ -44,6 +51,15 @@ class AkiUpdateController {
   #observing = false;
 
   init() {
+    // Stand down entirely when the real Gecko MAR updater is on, so the two
+    // update flows are never both live (exactly-one-of). Fail safe: on any
+    // error reading the pref, assume off and keep the notify-only path.
+    try {
+      if (Services.prefs.getBoolPref(PREF_GECKO_UPDATER, false)) {
+        return;
+      }
+    } catch (e) {}
+
     // Never check from a private window, and never badge one.
     try {
       const { PrivateBrowsingUtils } = ChromeUtils.importESModule(
