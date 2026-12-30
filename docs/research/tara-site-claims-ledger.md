@@ -22,11 +22,11 @@ No exe existed when this was written, so nothing is "run-verified".
 | 14 | "Baked glass panes" | `ui/widgets.slint:7` uses baked panes, no `backdrop-blur` | V |
 | 15 | "Sky follows your clock, not your city's sunrise" (scene 05) | `sky.rs` is clock-based | V. Two timers (60 s, 100 ms) exist, so avoid "no background activity" |
 | 16 | "No browser engine / web results / account" (scene 06) | No webview crate in the graph; no login/account code found | V |
-| 17 | "One small native program, written in Rust" | Rust: V. "Small": no size measured | **FIX**. Drop "small" or give the measured MB |
-| 18 | "Nothing is blurred while Tara runs" | README: wallpaper read once, tiny blurred copy kept. Not measured | **FIX**. Say "the wallpaper is read once at start-up" |
+| 17 | "A native program, written in Rust" | Rust: V. "small" removed | **V (fixed 2026-12-31, Reviewer-checked)** |
+| 18 | "The wallpaper is read once, at start-up" (replaced "nothing is blurred") | README; code-read, not measured | **W (fixed; Reviewer-checked)** |
 | 19 | "No download yet; build it yourself: `cargo run --release`" | Repo builds per Dev 1; checksum placeholder says "shown when published" | V |
 | 20 | "SmartScreen will probably warn about an unsigned app" | Plausible, never tested | U. Keep "probably" |
-| 21 | Footer font credits: Bricolage Grotesque, Instrument Serif, Geist Mono (OFL) | Do not match my recommended trio (Geist, Anton, Geist Mono) | **FIX**. Check what ships; credit Anton if it does |
+| 21 | Footer font credits: Bricolage Grotesque, Instrument Serif, Geist Mono (OFL) | **My error:** I compared against the app's fonts. The site loads exactly these three (v4 lines 190-193), so the footer is correct. Do not add Anton | **V (not a violation)** |
 | 22 | Footer has no licence line or Slint badge | Slint Royalty-free 2.0 requires the badge on a public page | **FIX** (the CEO's licence decision is pending) |
 | 23 | Hero plate "Plate I · Shelves · illustration, not a capture"; "06:24 · dawn" | Demo state, labelled | V |
 
