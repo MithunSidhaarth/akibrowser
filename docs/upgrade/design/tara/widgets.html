@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tara widgets: 8 concepts, 3 styles</title>
+<link rel="stylesheet" href="page.css"><link rel="stylesheet" href="tara.css"><link rel="stylesheet" href="widgets.css">
+<style>
+ header.top{padding:48px 0 24px} h1{font-size:44px} .lead{max-width:760px;color:var(--dim);margin:12px 0 0}
+ .ctl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:26px 0 22px} .ctl .lab{font-size:13px;color:var(--mut)}
+ .gal{--W:1280px;position:relative;border-radius:18px;padding:28px;overflow:hidden;isolation:isolate;width:100%;max-width:1280px;margin:0 auto}
+ .gal{height:auto!important}.gal .sky{position:absolute;inset:0}
+ .wgrid{position:relative;z-index:1;display:grid;grid-template-columns:128px repeat(3,1fr);gap:16px 18px;align-items:stretch}
+ .wgrid .rl{align-self:center;color:#fff;font-weight:600;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.45)} .wgrid .rl small{display:block;font-weight:400;font-size:12px;opacity:.95;margin-top:3px;line-height:1.35}
+ .wgrid .ch{color:#fff;font:600 12px/1 "Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+ .wgrid .wcard{height:auto;min-height:150px} .wgrid .wcard.span2{grid-column:auto}
+ .rule{margin:22px auto 56px;max-width:1280px;color:var(--mut);font-size:13.5px}
+ @media(max-width:900px){.wgrid{grid-template-columns:1fr}.wgrid .ch{display:none}}
+</style></head><body>
+<header class="top wrap"><div class="eyebrow">Tara · Track B</div><h1>Widgets. Eight concepts, three looks each.</h1>
+<p class="lead">All sample data. Each is built from what Tara already has: the local clock, local files and Windows state. No web, no weather, no accounts. A widget refreshes when the OS reports a change or when the drawer is brought forward, never on a timer.</p>
+<div class="ctl"><span class="lab">Background</span><div class="seg" id="skyseg"></div></div></header>
+<div class="wrap"><div class="gal desk" id="gal" data-sky="day"><div class="sky"><div class="stars"></div></div><div class="wgrid" id="wg"></div></div>
+<p class="rule"><b>Frost</b> is Tara's glass: a baked patch of the sky, a hairline and a dark scrim. <b>Tint</b> takes the widget's own hue. <b>Etched</b> is squarer and type-led, closest to Mono icons. White text sits on a scrim dark enough for AA in all four skies (see <a href="contrast.md">contrast.md</a>).</p></div>
+<script src="tara.js"></script><script src="widgets.js"></script>
+<script>
+const gal=document.getElementById('gal'),wg=document.getElementById('wg');
+const NOTE={nowplaying:'Windows media controls, on change. Title kept in memory only.',dayarc:'Clock-based "Tara sky", not real sunset. No location.',focus:'A 1 s tick only while a session runs.',month:'System clock. Optional local .ics later.',countdown:'Dates you type, saved in config.json.',mostused:'Windows launch counts Tara already reads.',clock:'Local time, no weather. Once a minute.',system:'Read when Tara opens, not live.'};
+function draw(){wg.innerHTML='<span></span>'+Widgets.STYLES.map(([n,t])=>`<div class="ch">${n} · ${t}</div>`).join('');
+ Widgets.ORDER.forEach(id=>{wg.insertAdjacentHTML('beforeend',`<div class="rl">${Widgets.W[id].name}<small>${NOTE[id]}</small></div>`+[1,2,3].map(s=>Widgets.card(id,s,gal.dataset.sky)).join(''));});place();}
+function place(){gal.style.setProperty('--H',gal.offsetHeight+'px');gal.querySelectorAll('.wcard').forEach(p=>{let x=0,y=0,n=p;while(n&&n!==gal){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}p.style.setProperty('--ox',-x+'px');p.style.setProperty('--oy',-y+'px')});}
+document.getElementById('skyseg').innerHTML=TaraDesk.SKIES.map(([v,n])=>`<button type="button" data-sky="${v}" aria-pressed="${v==='day'}">${n}</button>`).join('');
+document.querySelectorAll('#skyseg button').forEach(b=>b.onclick=()=>{gal.dataset.sky=b.dataset.sky;document.querySelectorAll('#skyseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
+const q=new URLSearchParams(location.search).get('sky');if(q){gal.dataset.sky=q;document.querySelectorAll('#skyseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.sky===q));}
+draw();addEventListener('resize',place);setTimeout(place,900);
+</script></body></html>

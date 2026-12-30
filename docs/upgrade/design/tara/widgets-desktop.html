@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tara widgets on the desktop, four layouts</title>
+<link rel="stylesheet" href="page.css"><link rel="stylesheet" href="tara.css"><link rel="stylesheet" href="widgets.css">
+<style>header.top{padding:44px 0 8px}h1{font-size:40px}.lead{max-width:780px;color:var(--dim);margin:10px 0 0}
+.ctl{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin:22px 0}.ctl .g{display:flex;gap:10px;align-items:center}.ctl .lab{font-size:13px;color:var(--mut)}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:20px}.cell{min-width:0}.cell h3{font-size:15px;margin:0 0 8px;color:var(--dim);font-weight:600}.fitw{width:100%;position:relative;overflow:hidden;border-radius:12px}
+.note{color:var(--mut);font-size:13.5px;margin:20px 0 56px;max-width:900px}@media(max-width:800px){.four{grid-template-columns:1fr}}</style></head><body>
+<header class="top wrap"><div class="eyebrow">Tara · Track B</div><h1>The same widgets in all four layouts.</h1>
+<p class="lead">Library and Shelves have natural free space. Monolith and Ribbon only get widgets because the column and strip leave room; the real build needs a widget host that decides this per layout.</p>
+<div class="ctl"><div class="g"><span class="lab">Widget look</span><div class="seg" id="ws"></div></div><div class="g"><span class="lab">Icons</span><div class="seg" id="is"></div></div><div class="g"><span class="lab">Background</span><div class="seg" id="ss"></div></div></div></header>
+<main class="wrap"><div class="four" id="four"></div><p class="note">Illustration, sample data. Widgets are not built in Tara yet; this is a design proposal.</p></main>
+<script src="tara.js"></script><script src="widgets.js"></script>
+<script>
+const q=new URLSearchParams(location.search),st={w:+(q.get('w')||1),i:q.get('i')||'glass',s:q.get('s')||'day'},desks=[];
+const only=q.get('only'); const four=document.getElementById('four');
+(only?[only]:TaraDesk.LAYOUTS.map(l=>l[0])).forEach(l=>{const c=document.createElement('div');c.className='cell';c.innerHTML=`<h3>${l[0].toUpperCase()+l.slice(1)}</h3><div class="fitw"></div>`;four.appendChild(c);
+ const w=c.querySelector('.fitw');const d=TaraDesk.mount(w,{layout:l,icons:st.i,sky:st.s,hero:false,widgets:a=>Widgets.onDesk(a,st.w)});TaraDesk.fit(w,d.el);desks.push(d);});
+if(only)four.style.gridTemplateColumns='1fr';
+const mk=(id,items,key)=>{const el=document.getElementById(id);el.innerHTML=items.map(([v,n])=>`<button type="button" aria-pressed="${String(v)===String(st[key])}" data-v="${v}">${n}</button>`).join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[key]=b.dataset.v;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  desks.forEach(d=>{if(key==='w')d.setWidgetStyle(+st.w);if(key==='i')d.set('icons',st.i);if(key==='s')d.set('sky',st.s);});});};
+mk('ws',Widgets.STYLES,'w');mk('is',TaraDesk.ICONS,'i');mk('ss',TaraDesk.SKIES,'s');
+</script></body></html>

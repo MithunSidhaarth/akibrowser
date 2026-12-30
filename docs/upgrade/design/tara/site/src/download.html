@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><!--HEAD--><title>Download · Tara</title><meta name="description" content="Tara has no public download yet. Here is how the first build will be published, and how to build it yourself today."></head>
+<body><!--NAV--><main id="main">
+<div class="wrap pagehead"><div class="eyebrow">Download</div><h1 style="margin-top:16px">Pre-release. The first build is not out yet.</h1><p class="lead">Tara 0.1 is a first version for Windows. There is no installer and no public download today. When there is, it will be on this page with its checksum.</p></div>
+<div class="wrap" style="margin-top:40px"><div class="getbox"><div class="cols">
+<div><div class="eyebrow">Status</div><h2 style="font-size:30px;margin:12px 0 6px;max-width:none">Tara 0.1 · Windows · pre-release</h2>
+<p class="mutedp" style="margin:0">One portable <b>tara.exe</b>. No installer, no account, no auto-update.</p>
+<p style="margin-top:22px"><span class="btn" aria-disabled="true" role="link">Download is not available yet</span></p>
+<div class="chk"><b>SHA-256</b>Shown here when the first build is published.</div>
+<p class="small" style="margin-top:14px">After downloading, check it in PowerShell:</p><pre class="code" style="margin-top:6px">Get-FileHash .\tara.exe -Algorithm SHA256</pre></div>
+<div><div class="panel"><h3>Windows may warn you</h3><p>Tara is not code-signed yet, so Windows SmartScreen will probably say it doesn't recognise the app. If you trust where you got it, choose <b>More info</b>, then <b>Run anyway</b>. Compare the checksum first.</p></div>
+<div class="panel" style="margin-top:16px"><h3>Where updates will come from</h3><p>Tara does not update itself. New builds will appear here and on the GitHub releases page.</p></div></div></div></div>
+
+<h2 style="font-size:34px;margin-top:80px">Build it yourself</h2><p class="mutedp" style="max-width:640px">If you can't wait, build Tara from source. You need Rust, the default MSVC toolchain from rustup.rs. It will offer to install the Visual Studio C++ build tools if you don't have them.</p>
+<pre class="code">cargo run --release</pre><p class="small" style="margin-top:10px">The program ends up at <code>target\release\tara.exe</code>. Or push the folder to a GitHub repository and let the included workflow build it on GitHub's Windows machines; the file appears under the run's Artifacts.</p>
+<h3 style="font-size:20px;margin-top:36px">Start with Windows</h3><p class="mutedp">Press Win + R, type <code>shell:startup</code>, and put a shortcut to tara.exe in that folder.</p>
+
+<h2 style="font-size:34px;margin-top:72px">Know before you install</h2>
+<table class="t"><tr><th>Item</th><th>Today</th></tr>
+<tr><td>Windows</td><td>Built for Windows 11. Windows 10 is intended but has not been verified yet.</td></tr>
+<tr><td>Monitors</td><td>One. On a second monitor, Tara uses the main screen only.</td></tr>
+<tr><td>Alt + Space</td><td>The only hotkey. If another app (such as PowerToys Run) already uses it, Tara prints a note and works without it; click it on the desktop instead.</td></tr>
+<tr><td>Wallpaper</td><td>Read at start-up. Restart Tara after changing it.</td></tr>
+<tr><td>Live desktop</td><td>Switching to or from it restarts Tara.</td></tr></table>
+</div></main><!--FOOT--><!--SCRIPTS--></body></html>

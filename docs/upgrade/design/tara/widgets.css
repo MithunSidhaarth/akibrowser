@@ -1,0 +1,106 @@
+/* Tara widgets: 7 concepts x 3 styles (s1 Frost, s2 Tint, s3 Etched).
+   Every card draws its own patch of the baked-frost sky, like the panes do.
+   Text is white on a dark scrim; tint cards use L<=28% fills so white text stays AA. */
+.wcard { --h: 210; position: relative; height: 150px; border-radius: 24px; overflow: hidden; isolation: isolate; padding: 16px 18px; color: #fff;
+  display: flex; flex-direction: column; justify-content: space-between; min-width: 0;
+  box-shadow: 0 16px 40px rgba(8,12,30,.26), 0 0 0 1px rgba(255,255,255,.22) inset; }
+.wcard.span2 { grid-column: span 2; }
+.wcard { container-type: inline-size; }
+.wcard .k { white-space: nowrap; }
+@container (max-width: 340px) { .w-np .ctl > svg { display: none; } .w-np .ctl { gap: 0; } .w-focus .m { display: none; } .w-most .ms .app:nth-child(5) { display: none; } }
+.wcard .ampm { font-size: 18px; font-weight: 500; margin-left: 8px; letter-spacing: 0; }
+.wcard::before { content:""; position:absolute; inset:0; z-index:-2; background: var(--sky); background-size: var(--W,1280px) var(--H,760px); background-position: var(--ox,0) var(--oy,0); background-repeat: no-repeat; }
+.wcard::after { content:""; position:absolute; inset:0; z-index:-1; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0) 40%), rgba(12,20,36,.67); }
+.wcard .k { font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; color: rgba(255,255,255,.96); }
+.wcard .m { color: rgba(255,255,255,.94); font-size: 13px; }
+.wcard .big { font-weight: 300; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.wcard .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wcard svg { display: block; }
+.wcard .accent { color: hsl(var(--h) 100% 84%); }
+
+/* s2: Tint — the widget's own hue, dark enough for white text */
+.wcard.s2::after { background: radial-gradient(120% 120% at 0% 0%, hsla(var(--h), 70%, 45%, .22), transparent 62%), linear-gradient(145deg, hsla(var(--h), 55%, 26%, .9), hsla(calc(var(--h) + 34), 50%, 18%, .92)); }
+.wcard.s2 { box-shadow: 0 16px 40px rgba(8,12,30,.3), 0 0 0 1px hsla(var(--h), 100%, 85%, .35) inset; }
+
+/* s3: Etched — squarer, hairline, type-led, no coloured fill */
+.wcard.s3 { border-radius: 10px; padding: 14px 18px; box-shadow: 0 0 0 1px rgba(255,255,255,.34) inset, 0 10px 30px rgba(8,12,30,.2); }
+.wcard.s3::after { background: linear-gradient(180deg, rgba(10,16,30,.66), rgba(10,16,30,.6)); }
+.wcard.s3 .k { letter-spacing: .14em; font-size: 10.5px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.3); }
+.wcard.s3 .big { font-weight: 200; }
+
+/* ---- Clock ---- */
+.w-clock .big { font-size: 64px; }
+.w-clock.s2 .face { width: 92px; height: 92px; }
+.w-clock .ampm { font-size: 18px; font-weight: 500; margin-left: 6px; letter-spacing: 0; }
+.w-clock.s3 .big { font-size: 78px; font-family: "Cascadia Mono", Consolas, monospace; font-weight: 200; letter-spacing: -.04em; }
+
+/* ---- Calendar glance ---- */
+.w-cal .ev { display: flex; gap: 10px; align-items: baseline; font-size: 13.5px; }
+.w-cal .ev b { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 46px; }
+.w-cal .ev i { font-style: normal; color: rgba(255,255,255,.8); }
+.w-cal .dots { display: flex; gap: 6px; }
+.w-cal .dots span { width: 30px; text-align: center; font-size: 11.5px; padding: 5px 0; border-radius: 9px; color: rgba(255,255,255,.88); }
+.w-cal .dots span.on { background: #fff; color: #0c1424; font-weight: 700; }
+.w-cal .num { font-size: 52px; }
+.w-cal.s3 .tl { position: relative; height: 24px; border-top: 1px solid rgba(255,255,255,.34); }
+.w-cal.s3 .tl i { position: absolute; top: -4px; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.w-cal.s3 .tl i.now { background: #59d0ff; box-shadow: 0 0 0 3px rgba(89,208,255,.3); }
+.w-cal.s3 .tl em { position: absolute; top: 8px; font: normal 11.5px "Cascadia Mono", Consolas, monospace; color: rgba(255,255,255,.88); transform: translateX(-50%); }
+
+/* ---- Now playing ---- */
+.art { width: 66px; height: 66px; border-radius: 14px; flex: none; background: linear-gradient(135deg, #ff9e7a, #ff7eb0 50%, #8d7bff); box-shadow: 0 8px 18px rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.35); position: relative; }
+.art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.55), transparent 45%); }
+.w-np .ti { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-np .ctl { display: flex; gap: 16px; align-items: center; }
+.w-np .ctl svg { width: 20px; height: 20px; fill: #fff; }
+.w-np .ctl .pp { width: 34px; height: 34px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.w-np .ctl .pp svg { fill: #0c1424; width: 16px; height: 16px; }
+.prog { height: 3px; border-radius: 2px; background: rgba(255,255,255,.28); overflow: hidden; }
+.prog i { display: block; height: 100%; width: var(--p, 38%); background: #fff; border-radius: 2px; }
+.w-np.s2 .art { width: 100%; height: 100%; position: absolute; inset: 0; border-radius: 0; z-index: -1; opacity: .55; box-shadow: none; }
+.w-np.s3 .ti { font-size: 20px; font-weight: 300; }
+
+/* ---- Focus timer ---- */
+.w-focus .big { font-size: 56px; }
+.w-focus .go { height: 34px; padding: 0 16px; border-radius: 17px; background: #fff; color: #0c1424; font-weight: 700; font-size: 13px; display: inline-grid; place-items: center; border: 0; }
+.w-focus .sess { display: flex; gap: 6px; } .w-focus .sess i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff; } .w-focus .sess i.d { background: #fff; }
+.w-focus.s3 .go { background: none; color: #fff; border: 1px solid rgba(255,255,255,.7); border-radius: 6px; }
+
+/* ---- Notes ---- */
+.w-notes .ln { font-size: 14px; line-height: 1.55; display: flex; gap: 9px; align-items: baseline; }
+.w-notes .ln u { text-decoration: none; width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid rgba(255,255,255,.9); flex: none; transform: translateY(2px); }
+.w-notes .ln.d { color: rgba(255,255,255,.78); text-decoration: line-through; text-decoration-color: rgba(255,255,255,.5); } .w-notes .ln.d u { background: #fff; }
+.w-notes.s3 .ln { border-bottom: 1px solid rgba(255,255,255,.2); padding: 1px 0; }
+
+/* ---- System glance ---- */
+.w-sys .meter { display: grid; grid-template-columns: 62px 1fr 38px; gap: 10px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.w-sys .meter .prog { height: 6px; border-radius: 3px; }
+.w-sys .rings { display: flex; gap: 14px; justify-content: space-around; }
+.w-sys .rings > div { text-align: center; font-size: 12px; color: rgba(255,255,255,.88); }
+.w-sys .rings b { display: block; font-size: 17px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+.w-sys.s3 .tab { display: flex; justify-content: space-between; font: 300 26px "Cascadia Mono", Consolas, monospace; }
+.w-sys.s3 .tab small { display: block; font: 500 10.5px "Segoe UI", sans-serif; letter-spacing: .12em; color: rgba(255,255,255,.84); text-transform: uppercase; }
+
+/* ---- Sky card ---- */
+.w-sky .arc { width: 100%; height: 56px; }
+.w-sky .phase { font-size: 30px; font-weight: 300; letter-spacing: -.01em; }
+.w-sky.s3 .phase { font-size: 44px; font-weight: 200; letter-spacing: .02em; text-transform: lowercase; }
+
+.wzone .wcard { animation: none; }
+
+/* ---- research-aligned set: Month glance, Countdown, Most used, Day arc ---- */
+.w-month .mg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+.w-month .mg span { padding: 1.5px 0; color: rgba(255,255,255,.88); } .w-month .mg .h { color: rgba(255,255,255,.92); font-weight: 600; }
+.w-month .mg .on { background: #fff; color: #0c1424; border-radius: 50%; font-weight: 700; }
+.w-month .num { font-size: 60px; }
+.w-month .wk { display: flex; gap: 8px; } .w-month .wk span { flex: 1; text-align: center; font: 500 11px "Cascadia Mono", Consolas, monospace; padding-top: 18px; position: relative; color: rgba(255,255,255,.88); }
+.w-month .wk span::before { content:""; position:absolute; top:0; left:50%; width:8px; height:8px; margin-left:-4px; border-radius:50%; border: 1.5px solid #fff; }
+.w-month .wk span.on::before { background:#59d0ff; border-color:#59d0ff; box-shadow: 0 0 0 3px rgba(89,208,255,.3); }
+.w-count .big { font-size: 64px; } .w-count .li { display:flex; justify-content:space-between; font-size: 14px; padding: 3px 0; } .w-count .li b { font-variant-numeric: tabular-nums; }
+.w-most .ms { display: flex; gap: 14px; justify-content: space-between; }
+.w-most .ms .app { width: 60px; gap: 5px; } .w-most .ms .ic { width: 46px; height: 46px; } .w-most .ms .ic svg { width: 23px; height: 23px; }
+.w-most .ms .app span { font-size: 11px; } .w-most .ms .bar { width: 38px; height: 3px; background: rgba(255,255,255,.28); border-radius: 2px; overflow: hidden; } .w-most .ms .bar i { display:block; height:100%; background:#fff; width: var(--b); }
+.w-most.s3 .ms { gap: 6px; } .w-most.s3 .rk { font: 300 22px "Cascadia Mono", Consolas, monospace; }
+.w-most.s3 .rows div { display:flex; justify-content:space-between; font-size: 13.5px; padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,.2); }
+.w-sky .dayline { display:flex; justify-content: space-between; align-items: baseline; }
+.w-sys .foot { font-size: 11.5px; color: rgba(255,255,255,.78); }

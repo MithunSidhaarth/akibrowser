@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara mockups · for CEO approval</title>
+<link rel="stylesheet" href="page.css"><style>
+ .wrap{max-width:1280px} header{padding:56px 0 8px} h1{font-size:clamp(34px,5vw,56px);line-height:1.02;max-width:20ch} .lead{color:var(--dim);max-width:760px;font-size:18px;margin:14px 0 0}
+ h2{font-size:30px;margin:64px 0 6px} .sub{color:var(--mut);margin:0 0 22px;max-width:760px}
+ .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px} .opts.two{grid-template-columns:repeat(2,1fr)} .opts.four{grid-template-columns:repeat(4,1fr)}
+ figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.03);display:flex;flex-direction:column}
+ figure a.img{display:block;background:#000;aspect-ratio:16/10;overflow:hidden} figure a.img img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+ figure.tall a.img{aspect-ratio:9/12} figcaption{padding:14px 16px 16px;font-size:14.5px;color:var(--dim)} figcaption b{display:block;color:#fff;font-size:16px;margin-bottom:3px}
+ .rec{display:inline-block;margin-top:8px;font-size:13px;color:#0b0f1d;background:#9be3ff;border-radius:999px;padding:3px 10px;font-weight:600} .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+ .notes{border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-top:56px} .notes li{margin:7px 0;color:var(--dim)} .notes b{color:#fff}
+ @media(max-width:900px){.opts,.opts.two,.opts.four{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header><div class="eyebrow">Tara · mockups for CEO approval</div><h1>Tara: a website, and widgets.</h1>
+<p class="lead">Two tracks. Open any picture for the live, clickable page. Everything is plain HTML/CSS/JS, with baked frost, compositor-only motion, AA contrast measured on the render, and reduced motion. Illustrations use stand-in apps and sample data. Tara has no release yet, so the Download page says so.</p>
+<div class="links"><a class="btn pri" href="site/index.html">Open the site</a><a class="btn" href="widgets.html">Open the widget gallery</a><a class="btn" href="widgets-desktop.html">Widgets in 4 layouts</a><a class="btn" href="contrast.md">Contrast and checks</a></div></header>
+
+<h2>Track A · The website</h2><p class="sub"><b style="color:#fff">Recommendation:</b> approve this single direction. The hero is a desktop; drag a window away and Tara is underneath; Alt + Space brings it forward. Cue's WebGL is deliberately not used: a page about a light native app should be light (no WebGL, no third-party requests, no scroll hijack).</p>
+<div class="opts two">
+<figure><a class="img" href="site/index.html"><img src="shots/site-hero-default.png" alt="Home hero: a desktop with two windows over Tara"></a><figcaption><b>Hero: Tara lives under your windows</b>Default state. Drag either window; Tara's Library layout is underneath.<br><span class="rec">Recommended hero</span></figcaption></figure>
+<figure><a class="img" href="site/index.html?revealed=1&layout=shelves&sky=night&icons=frost"><img src="shots/site-hero-revealed-shelves-night.png" alt="Hero after Alt+Space: Shelves layout, night sky, frost icons"></a><figcaption><b>After Alt + Space</b>Windows fade away, Tara comes forward. Shown: Shelves, Night, Frost tint.</figcaption></figure>
+</div>
+<div class="opts four" style="margin-top:18px">
+<figure><a class="img" href="site/index.html?drag=1"><img src="shots/site-hero-dragged.png" alt="Windows dragged aside"></a><figcaption><b>Dragged aside</b>The interaction that explains the product.</figcaption></figure>
+<figure><a class="img" href="site/index.html?revealed=1&layout=ribbon&sky=day&icons=mono"><img src="shots/site-hero-ribbon-day-mono.png" alt="Ribbon, day, mono"></a><figcaption><b>Ribbon · Day · Mono</b>Layout, icon and sky switchers under the stage.</figcaption></figure>
+<figure><a class="img" href="site/index.html?revealed=1&layout=monolith&sky=sunset"><img src="shots/site-hero-monolith-sunset.png" alt="Monolith, sunset"></a><figcaption><b>Monolith · Sunset</b></figcaption></figure>
+<figure><a class="img" href="site/index.html#alt"><img src="shots/site-search-1440.png" alt="Search demo"></a><figcaption><b>Search demo</b>By name, initials, letters in order, intent. Canned examples.</figcaption></figure></div>
+<h2 style="font-size:22px;margin-top:40px">All five pages, desktop 1440</h2>
+<div class="opts four" style="grid-template-columns:repeat(5,1fr)">
+<figure><a class="img" href="site/index.html"><img src="shots/site-home-1440.png" alt="Home"></a><figcaption><b>Home</b>Hero, Alt + Space, 4 layouts, icons, 24 h sky, light on purpose, get it</figcaption></figure>
+<figure><a class="img" href="site/features.html"><img src="shots/site-features-1440.png" alt="Features"></a><figcaption><b>Features</b></figcaption></figure>
+<figure><a class="img" href="site/download.html"><img src="shots/site-download-1440.png" alt="Download"></a><figcaption><b>Download</b>Pre-release state, checksum + SmartScreen pattern, no fake button</figcaption></figure>
+<figure><a class="img" href="site/privacy.html"><img src="shots/site-privacy-1440.png" alt="Privacy"></a><figcaption><b>Privacy</b></figcaption></figure>
+<figure><a class="img" href="site/about.html"><img src="shots/site-about-1440.png" alt="About"></a><figcaption><b>About</b></figcaption></figure></div>
+<h2 style="font-size:22px;margin-top:40px">Mobile 390</h2>
+<div class="opts" style="grid-template-columns:repeat(6,1fr)">
+<figure class="tall"><a class="img" href="site/index.html"><img src="shots/site-hero-mobile.png" alt="Mobile hero"></a><figcaption><b>Hero</b></figcaption></figure>
+<figure class="tall"><a class="img" href="site/index.html?revealed=1&sky=night"><img src="shots/site-hero-mobile-revealed.png" alt="Mobile revealed"></a><figcaption><b>Revealed</b></figcaption></figure>
+<figure class="tall"><a class="img" href="site/index.html"><img src="shots/site-home-390.png" alt="Mobile home"></a><figcaption><b>Home</b></figcaption></figure>
+<figure class="tall"><a class="img" href="site/features.html"><img src="shots/site-features-390.png" alt="Mobile features"></a><figcaption><b>Features</b></figcaption></figure>
+<figure class="tall"><a class="img" href="site/download.html"><img src="shots/site-download-390.png" alt="Mobile download"></a><figcaption><b>Download</b></figcaption></figure>
+<figure class="tall"><a class="img" href="site/privacy.html"><img src="shots/site-privacy-390.png" alt="Mobile privacy"></a><figcaption><b>Privacy</b></figcaption></figure></div>
+
+<h2>Track B · Widgets</h2><p class="sub">Eight concepts, three looks each, all built from what Tara already has (local clock, local files, Windows state). Every widget refreshes on an OS event or when the drawer comes forward, never on a timer. No weather, no web, no accounts.</p>
+<div class="opts">
+<figure><a class="img" href="widgets.html?sky=day"><img src="shots/widgets-gallery-day.png" alt="Widget gallery, day"></a><figcaption><b>Gallery · Day</b>8 widgets x Frost, Tint, Etched.</figcaption></figure>
+<figure><a class="img" href="widgets.html?sky=night"><img src="shots/widgets-gallery-night.png" alt="Widget gallery, night"></a><figcaption><b>Gallery · Night</b></figcaption></figure>
+<figure><a class="img" href="widgets.html?sky=dawn"><img src="shots/widgets-gallery-dawn.png" alt="Widget gallery, dawn"></a><figcaption><b>Gallery · Dawn</b></figcaption></figure></div>
+<h2 style="font-size:22px;margin-top:40px">Pick a look: the same desktop, four layouts</h2>
+<div class="opts">
+<figure><a class="img" href="widgets-desktop.html?w=1&s=day"><img src="shots/widgets-desk-frost-day.png" alt="Frost look"></a><figcaption><b>Frost</b>Tara's own glass: baked sky patch, hairline, dark scrim. Quietest; feels part of the drawer.<br><span class="rec">Recommended default</span></figcaption></figure>
+<figure><a class="img" href="widgets-desktop.html?w=2&s=day"><img src="shots/widgets-desk-tint-day.png" alt="Tint look"></a><figcaption><b>Tint</b>Each widget takes its own hue. Most colourful, most "designed"; busiest next to Glass icons.<br><span class="rec">Recommended as an option in Look</span></figcaption></figure>
+<figure><a class="img" href="widgets-desktop.html?w=3&s=day"><img src="shots/widgets-desk-etched-day.png" alt="Etched look"></a><figcaption><b>Etched</b>Squarer, hairline, type-led. Pairs with Mono icons.<br><span class="rec">Recommended with Mono icons</span></figcaption></figure></div>
+<div class="opts four" style="margin-top:18px">
+<figure><a class="img" href="widgets-desktop.html?only=library&w=2&s=dawn"><img src="shots/widgets-library-tint-dawn.png" alt="Library with widgets"></a><figcaption><b>Library</b>Widget column on the right. Natural home.</figcaption></figure>
+<figure><a class="img" href="widgets-desktop.html?only=shelves&w=2&s=dawn"><img src="shots/widgets-shelves-tint-dawn.png" alt="Shelves with widgets"></a><figcaption><b>Shelves</b>The free middle. Best home.</figcaption></figure>
+<figure><a class="img" href="widgets-desktop.html?only=monolith&w=2&s=dawn"><img src="shots/widgets-monolith-tint-dawn.png" alt="Monolith with widgets"></a><figcaption><b>Monolith</b>Widgets beside the column.</figcaption></figure>
+<figure><a class="img" href="widgets-desktop.html?only=ribbon&w=2&s=dawn"><img src="shots/widgets-ribbon-tint-dawn.png" alt="Ribbon with widgets"></a><figcaption><b>Ribbon</b>A band above the strip.</figcaption></figure></div>
+<div class="opts" style="margin-top:18px">
+<figure><a class="img" href="widgets-desktop.html?w=1&s=night&i=frost"><img src="shots/widgets-desk-frost-night.png" alt="Frost, night"></a><figcaption><b>Frost · Night · Frost-tint icons</b></figcaption></figure>
+<figure><a class="img" href="widgets-desktop.html?w=2&s=night&i=frost"><img src="shots/widgets-desk-tint-night.png" alt="Tint, night"></a><figcaption><b>Tint · Night</b></figcaption></figure>
+<figure><a class="img" href="widgets-desktop.html?w=3&s=night&i=frost"><img src="shots/widgets-desk-etched-night.png" alt="Etched, night"></a><figcaption><b>Etched · Night</b></figcaption></figure></div>
+
+<div class="notes"><h3 style="margin:0 0 8px">Flags for the CEO</h3><ul>
+<li><b>No release, no licence.</b> Tara has no download and no LICENSE file (Cargo.toml says MIT). The site says "pre-release" and "licence to be published"; there is no Download button. A release plus LICENSE is the real blocker, not design.</li>
+<li><b>Windows 10.</b> The README says Windows 10 and 11. Nobody has verified 10, so the Download page says "Built for Windows 11. Windows 10 is intended but not verified". The home page avoids naming a version.</li>
+<li><b>"No background polling."</b> The code runs two Sky timers (60 s and 100 ms). The site says "little runs while idle" and "the interface only redraws when something changes", never "zero". No CPU or RAM numbers anywhere.</li>
+<li><b>Name on About:</b> "Made by Mithun Sidhaarth". Confirm you want your name there.</li>
+<li><b>Widgets are not on the website</b> on purpose (not built yet). They only appear on these Track B pages.</li>
+<li><b>Widget host needed.</b> Tara has no widget concept today. The Monolith and Ribbon placements are proposals the host must define.</li>
+<li><b>Assumptions to confirm with Dev:</b> Now playing via Windows media controls; Countdown dates typed by the user; Month glance has no calendar events (would need a local .ics file); Day arc is "Tara sky", not real sunset.</li>
+<li><b>Not checked:</b> real Windows rendering, SmartScreen wording on a real tara.exe, 125/150% scaling, screen readers, any real device. Fonts fall back to system fonts, so Geist (the app's own) is not shown; the site would look more like Tara with Geist self-hosted once its licence is checked.</li></ul></div>
+<p class="small" style="margin:40px 0 80px">Rebuild: <code>python tara/site/_build.py</code> (pages), <code>node _tools/tara-shots.mjs</code> (screenshots), <code>node _tools/tara-contrast.mjs</code> (contrast), run from <code>docs/upgrade/design</code>.</p>
+</div></body></html>

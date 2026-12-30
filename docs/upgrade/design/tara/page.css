@@ -1,0 +1,12 @@
+/* shared page shell for Tara mockups (dark, calm, system fonts) */
+:root { --bg:#06070d; --ink:#f3f5fb; --dim:#c4cad9; --mut:#9aa3b8; --line:rgba(255,255,255,.12); --cy:#59d0ff; --coral:#ff8f7a; --vio:#8d7bff; --blue:#6ea2ff; }
+* { box-sizing: border-box; } html { color-scheme: dark; scroll-behavior: smooth; }
+body { margin:0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; } .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+h1,h2,h3 { font-family: "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; letter-spacing: -.02em; margin: 0; font-weight: 600; }
+.eyebrow { font: 600 12px/1 "Segoe UI",sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+.btn { display:inline-flex; align-items:center; gap:8px; height:46px; padding:0 22px; border-radius:23px; border:1px solid var(--line); color:var(--ink); text-decoration:none; font-weight:600; background: rgba(255,255,255,.06); cursor:pointer; font-size:15px; }
+.btn.pri { background:#fff; color:#0b0f1d; border-color:#fff; } .btn[aria-disabled="true"] { opacity:1; cursor: default; color: var(--dim); border-style: dashed; }
+.btn:focus-visible, a:focus-visible, button:focus-visible { outline:2px solid var(--cy); outline-offset:3px; }
+.mutedp { color: var(--dim); } .small { font-size: 13.5px; color: var(--mut); }
+.grad { background: linear-gradient(100deg,#8cb4ff,#a58bff 45%,#ff8f9c); -webkit-background-clip:text; background-clip:text; color:transparent; }
