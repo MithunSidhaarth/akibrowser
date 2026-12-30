@@ -50,3 +50,27 @@ Unverified: from listing only: SYBIOSME https://sybiosme.com/en (HM Oct 2026, ha
 **Best 6 to look at first (my pick, by fit to "broadsheet / print / mono + one accent"):** The Fold, Hearst Exhibit, then the halftone/ascii listings Pear, SYBIOSME, aino.agency, Bohdan Ratiiev. Only the first two have any page text support.
 
 **What to borrow regardless of source [I]:** a hero that is a *printed object* (folded sheet, masthead, dateline, column rules) with one product image set into it; type does the heavy lifting; the red accent used only on the one thing that should be clicked. This matches the team brief's anti-slop rubric.
+
+## 3. Font decision (added 2026-12-31)
+
+Downloaded each TTF to a temp dir, recorded sizes, checked with fontTools, deleted the temp dir. Sources are raw GitHub files [V].
+
+| Role | Pick | Static file | Bytes | Licence file |
+|---|---|---|---|---|
+| UI sans | **Geist** (Regular/Medium/SemiBold) | already in `ui/fonts`: 90,344 / 90,372 / 90,432. Upstream `vercel/geist-font/fonts/Geist/ttf/Geist-Regular.ttf` is 126,048 B (so Tara's copy is a trimmed build; same 975 glyphs and digit widths; record its origin) | ~271 KB for 3 | `vercel/geist-font/LICENSE.txt` (4,368 B) |
+| Condensed display | **Anton** | `google/fonts/ofl/anton/Anton-Regular.ttf` | 170,812 | `google/fonts/ofl/anton/OFL.txt` (4,484 B) |
+| Small mono | **Geist Mono** Regular | `vercel/geist-font/fonts/GeistMono/ttf/GeistMono-Regular.ttf` | 149,284 | same repo LICENSE.txt |
+| (alternative mono) | JetBrains Mono | `JetBrains/JetBrainsMono/fonts/ttf/JetBrainsMono-Regular.ttf` / `-Bold` | 270,224 / 274,096 | `JetBrains/JetBrainsMono/OFL.txt` (4,399 B) |
+
+Payload for Geist x3 + Anton + Geist Mono: about 0.59 MB (under the 1.5 MB cap). Drop Outfit (110 KB) if unused. Geist Mono Medium/Bold sizes not fetched.
+
+**Digit facts [V, fontTools]:** Geist digit advance widths are **proportional** (384 to 663 of 1000); it has a `tnum` feature but Slint cannot enable it. Geist Mono and JetBrains Mono digits are all 600 (tabular). Anton's digits use two widths (677 and 1012 of 2048): near-tabular, one digit differs; check which before using it for a counting rank. **Rule: anything that changes (clock, timers, counts) uses the mono face.**
+
+**Coverage [V, fontTools]:** none of Geist, Geist Mono, JetBrains Mono, Anton has Kannada (U+0C95), Devanagari (U+0915), Tamil (U+0B95) or Telugu (U+0C15).
+
+**Indic fallback, from Slint v1.19.1 source:**
+- Slint uses **fontique/parley** for font selection; Skia only rasterises (`internal/renderers/skia/font_cache.rs`).
+- The family list is the requested family plus `FALLBACK_FAMILIES = [SystemUi, SansSerif]` (`internal/common/sharedfontique.rs`; `FontRequest::query_fontique` in `internal/core/graphics.rs`), and parley does per-character fallback. Imported fonts are registered into the same collection as system fonts.
+- **Not verified:** whether fontique's Windows backend picks Nirmala UI for Kannada, Devanagari, Tamil or Telugu. (`fontique/src/fallback.rs` and `backend/*` were not read.) SystemUi on Windows is Segoe UI, which has no Indic scripts **[D]**, so the outcome hinges on that per-script fallback.
+- **So the question stays open until a build test** with a Kannada app name. If it shows tofu: name "Nirmala UI" in the `font-family` fallback or embed a Noto Indic face (size cost, not measured). The Slint docs say system fonts are "automatically picked up" (`docs/astro/src/content/docs/guide/development/fonts.mdx`).
+- Slint 1.19.1 has no `register_font_from_path`; fonts come from `.slint` `import` or the unstable `fontique_012` API.
