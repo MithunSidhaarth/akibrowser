@@ -7,7 +7,7 @@ const LOWPOW=(navigator.connection&&navigator.connection.saveData)||(navigator.d
 const WS=[['w-nowplaying','md',76,520],['w-dayarc','md',500,520],['w-mostused','md',924,520],['w-focus','sm',76,722],['w-clock','sm',240,722]];
 const plate=$('#hplate'),hero=$('#heroS'),MOB=matchMedia('(max-width:860px)'),frames=WS.map(([f,z,x,y],i)=>{const e=document.createElement('iframe');e.className='w';e.tabIndex=-1;e.title=f.replace('w-','').replace(/^./,c=>c.toUpperCase())+' widget (sample data)';e.loading='eager';
  e.style.cssText=`left:${x-51}px;top:${y-491}px;width:${z==='md'?436:176}px;height:${z==='md'?216:180}px;opacity:${RM?1:0}`;
- e.src=`../v3/${f}.html?bare=1&z=${z}&w=dawn&m=dark&p=play`+(f==='w-dayarc'?'&h=dawn':'');plate.appendChild(e);return e});
+ e.dataset.src=`../v3/${f}.html?bare=1&z=${z}&w=dawn&m=dark&p=play`+(f==='w-dayarc'?'&h=dawn':'');plate.appendChild(e);return e});
 const ORIGIN=location.origin==='null'?'*':location.origin; /* file:// has an opaque origin; hosted pages are same-origin */
 const PH=h=>h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night';
 const GROUND={dawn:'#241b17',day:'#1d2831',dusk:'#2a1a1a',night:'#0d131b'};
@@ -22,7 +22,9 @@ frames.forEach(f=>f.addEventListener('load',()=>{f.contentWindow.postMessage({ta
 function fit(){const w=hero.clientWidth;hero.style.setProperty('--s',MOB.matches?1:Math.min(1,w/1440));hero.style.setProperty('--m',Math.min(1,(w-78)/436))}
 fit();addEventListener('resize',fit);
 /* ---------- anime.js: headline letters + widgets arrive (after the loader) ---------- */
-function enter(){loadAnime().then(enter2)}
+/* the five widget pages start one after another, after the headline has painted, so they never compete with first paint */
+function loadFrames(){frames.forEach((f,i)=>setTimeout(()=>{if(!f.src)f.src=f.dataset.src},i*160))}
+function enter(){loadFrames();loadAnime().then(enter2)}
 function enter2(){
  if(RM||!window.anime){frames.forEach(f=>f.style.opacity=1);return}
  document.querySelectorAll('#h1 .ln>span').forEach(s=>{s.style.transform='translateY(105%)'});
@@ -41,7 +43,8 @@ function boot(){
  if(RM||LOWPOW||MOB.matches||!webgl()){return}  /* static PNG stays; the page works the same without WebGL */
  const s=document.createElement('script');s.src='vendor/three-hero.min.js';s.async=true;s.onload=()=>document.fonts.load('800 100px Bricolage').then(init,init);document.head.appendChild(s)}
 /* load three only after first paint, when the browser is idle and the hero is on screen */
-function bootLater(){const go=()=>{const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();boot()}});io.observe(hero)};('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:2500}):setTimeout(go,1200)}
+function bootLater(){const go=()=>{const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();boot()}});io.observe(hero)};const later=()=>setTimeout(go,1500); /* wait out first paint and LCP */
+ ('requestIdleCallback' in window)?requestIdleCallback(later,{timeout:2500}):setTimeout(go,2500)}
 function init(){
  T=window.T;const W=660,H=240,r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:/export=1/.test(location.search)});
  r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W,H,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;

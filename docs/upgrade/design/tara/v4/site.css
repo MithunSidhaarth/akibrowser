@@ -153,3 +153,5 @@ html.menu-open { overflow: hidden; }
 
 /* light sections: the red italic accent must hold 3:1 as large text (signal-deep on bone-2 = 3.31) */
 .scene:not(.ink) h2 em, .scene:not(.ink) .big em { color: var(--signal-deep); }
+
+.swipe{display:none;margin:10px 0 0;font-size:11px;color:var(--on-ink-mute)}@media(max-width:860px){.swipe{display:block}}

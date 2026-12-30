@@ -30,7 +30,7 @@
   <h1 id="h1"><span class="ln"><span>Your apps.</span></span><span class="ln"><span>Under <em>your</em></span></span><span class="ln"><span>windows.</span></span></h1>
   <p class="lead">Tara keeps every app on your desktop, <b>underneath</b> whatever you have open. By default, press <span class="kb">Alt</span> + <span class="kb">Space</span>, type a few letters, press <span class="kb">Enter</span>.</p>
   <p class="fine">Windows only. First version. No download yet.</p>
-  <button class="keys" id="keys" type="button" aria-label="Space key. Click to move the time of day forward: dawn, day, dusk, night."><canvas id="gl" hidden></canvas><img id="fb" alt="" src="keys-fallback.png" width="660" height="240"><span class="hint" id="hint">Click the key</span></button>
+  <button class="keys" id="keys" type="button" title="Moves the time of day forward: dawn, day, dusk, night"><canvas id="gl" hidden aria-hidden="true"></canvas><img id="fb" alt="Space key. " src="keys-fallback.png" width="660" height="240"><span class="hint" id="hint">Click the key</span></button>
   <span class="tag">Plate I · Shelves · illustration, not a capture</span>
   <div class="clock"><label for="tod">Time of day</label><input id="tod" type="range" min="0" max="24" step="0.25" value="6.4"><output id="todo" for="tod">06:24 · dawn</output></div>
   <div class="hplate" id="hplate" role="group" aria-label="Illustration: five Tara widgets on a desktop. Sample data."></div>
@@ -71,6 +71,7 @@
       <span class="seg" role="group" aria-label="Layout"><button type="button" data-l="library" aria-pressed="true">Library</button><button type="button" data-l="shelves" aria-pressed="false">Shelves</button></span>
       <span class="seg" role="group" aria-label="Pane material"><button type="button" data-m="dark" aria-pressed="true">Dark</button><button type="button" data-m="light" aria-pressed="false">Light</button></span></div>
     <div class="stage" id="widDesk" role="group" aria-label="Illustration: Tara's widgets in the Library and Shelves layouts. Sample data."></div>
+    <p class="swipe mono">Swipe sideways to see the whole drawer.</p>
     <figcaption class="mono">Illustration, not a capture of the app · eight widgets across the two layouts · sample data · baked glass panes</figcaption>
   </figure>
 </div></section>

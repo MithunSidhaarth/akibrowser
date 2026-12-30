@@ -37,10 +37,12 @@
   function mount(el, o = {}) {
     const st = { layout: o.layout || 'library', hour: o.hour == null ? 6 : o.hour, mode: o.mode || 'dark', phase: null, tmr: 0 };
     el.classList.add('adesk');
+    /* panel labels are not document headings; patch them the moment they are inserted (before any paint), not after mount */
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { if (n.tagName === 'H4') n.setAttribute('role', 'presentation'); n.querySelectorAll && n.querySelectorAll('h4').forEach((h) => h.setAttribute('role', 'presentation')); } }))).observe(el, { childList: true, subtree: true });
     const desk = TaraDesk.mount(el, { layout: st.layout, icons: 'glass', sky: TARA_SKY[phaseOf(st.hour)], windows: true });
     TaraDesk.fit(el, desk.el);
-    /* the engine emits h4 headings; they sit before the first page h2, so level 2 avoids a skip from h1 */
-    desk.el.querySelectorAll('h4').forEach((h) => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); });
+    /* the engine emits h4 headings; they are panel labels, not document sections, so they carry no heading role */
+    desk.el.querySelectorAll('h4').forEach((h) => { h.setAttribute('role', 'presentation'); });
     const paint = () => { const c = colours(st.hour), d = desk.el; d.style.setProperty('--c1', c[0]); d.style.setProperty('--c2', c[1]); d.style.setProperty('--c3', c[2]); d.style.setProperty('--glow', 'rgba(255,230,190,.5)'); };
     function fill() {
       const zone = (l) => desk.el.querySelector('.lay.' + l + ' .wzone');
