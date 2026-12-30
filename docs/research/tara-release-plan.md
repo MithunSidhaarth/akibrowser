@@ -185,6 +185,47 @@ Cue already has wording for the SmartScreen note (`cue-site/src/download.tsx` L9
 
 ---
 
+## 10. Addendum (second pass, 2026-12-31): facts now verified
+
+A second researcher session checked the items §7 and §9 left as [D]. These **override** the [D] rows above.
+
+**Licence scan, done for real [V].** `cargo metadata --locked --filter-platform x86_64-pc-windows-msvc` on the Tara repo (Cargo.lock as of `f608c11`) resolves **330 packages** (not 564: the 564 includes other platforms). Licence field counts, from each crate's own manifest:
+
+| Licence expression (as declared) | Packages |
+|---|---|
+| MIT OR Apache-2.0 (and spelling variants) | about 205 |
+| MIT | 42 |
+| Unicode-3.0 | 27 |
+| Apache-2.0 | 11 |
+| **Slint: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0** | **13** (slint, i-slint-core, i-slint-renderer-skia and the other i-slint crates, 1.19.1) |
+| Zlib / BSD-2 / BSD-3 / ISC / BSL-1.0 / 0BSD / CC0 variants | about 30 |
+
+- **No GPL, LGPL, AGPL, MPL or unknown licence** appears outside Slint's own triple licence. This is the declared licence field only; a real `cargo deny`/`cargo about` run with licence-file checks is still the release gate in §7.
+- **Skia:** `skia-safe` and `skia-bindings` 0.157.0 are declared **MIT** [V]. (My §7 guess of BSD-3 applies to Google's Skia itself **[D]**; the prebuilt Skia binaries are downloaded at build time by default per rust-skia's README, so their notices need confirming.)
+- `windows` 0.58.0 and 0.62.2, `winresource` 0.1.34, `image`, `chrono`, `serde`, `serde_json`: MIT or Apache-2.0 (winresource MIT) [V].
+- **Fonts:** Geist and Outfit are SIL OFL 1.1 [V repo readmes + OFL.txt]. Outfit's repository is **archived** (read-only, Feb 2025) [V]. The OFL permits bundling and embedding in software; Inter's page quotes that and also reserves the name "Inter" [V]. Whether the OFL text must travel with the binary: the OFL requires its licence and copyright to accompany redistributed font files **[D]**, so ship it.
+
+**Slint licensing, verified [V]** (slint-ui/slint `LICENSE.md`, `FAQ.md`, `LICENSES/LicenseRef-Slint-Royalty-free-2.0.md`, slint.dev/pricing):
+- Three choices: **Royalty-free**, **GPLv3**, **Commercial**. Pricing lists GPLv3 and Royalty-free at $0.
+- Royalty-free 2.0 requires either the **AboutSlint widget** in an About screen (or splash) **or** the **Slint attribution badge on a public webpage**. It has no embedded-systems use, forbids distributing an app that exposes Slint's APIs, and forbids removing notices. The licence text has no registration step; the pricing page sends you through a sign-up link, so check whether an account is expected.
+- FAQ: your own files may stay MIT under any option. But on GPLv3 "the work as a whole must be licensed under the GPL", so the **binary** would be GPLv3.
+- **Pick GPLv3 if SignPath is the goal.** Royalty-free is a proprietary licence and SignPath's terms ask for no proprietary components **[V terms read earlier, marked Draft]**. Pick Royalty-free if Tara must ship as MIT: then add the AboutSlint widget or badge.
+
+**`backdrop-blur` is in the Slint version Tara uses [V].** The locked Slint 1.19.1 compiler source (`i-slint-compiler-1.19.1/builtin_elements.rs` L712) documents `backdrop-blur`: "blur what's drawn underneath a rectangle". This closes the question left open in `tara-awwards.md` §4.1. Skia renderer only, which Tara uses on Windows. Running it is still unverified.
+
+**Windows 10/11 [V from Microsoft/Rust docs, fetched 2026-12-31].**
+- Microsoft's lifecycle page: Windows 10 Home/Pro "will reach end of support on October 14, 2025" (retirement 10/15/2025 6:59:59 AM PT). The lifecycle FAQ says consumers may enrol in **paid ESU** (critical and important security updates only). No ESU price or end date appeared on those two pages: §6's disputed ESU row stays disputed.
+- Rust's `x86_64-pc-windows-msvc` target: "Windows 10 or higher is required for client installs, Windows Server 2016 or higher is required for server installs." (Rust platform-support page; no date shown.) This confirms the §6 [D] row.
+- Slint's backends page (labelled as unreleased/next-version docs) gives **no minimum Windows version** for the Skia renderer, says Skia has a "heavy disk-footprint", requires Visual Studio 2022 to build, and suggests the VC++ Redistributable if the exe exits silently. Expect a larger exe than a non-Skia build: **measure it**.
+
+**Azure Artifact Signing:** Microsoft Learn (updated 2026-08-03) calls it "currently in public preview", with Basic and Premium SKUs. Country eligibility, price and individual availability were **not found** on the pages read; keep treating "not available from India" (earlier research) as the working assumption and verify on the identity-validation page.
+
+**SignPath Foundation terms (signpath.org/terms, still marked draft):** OSI licence with no commercial dual-licensing, no proprietary code, maintained and already released, functionality on a download page, own binaries only, MFA for all members, a published code-signing policy, manual approval for every release; discretionary ("no obligation to accept your project").
+
+**Still unverified after this pass:** installer overhead numbers and `PrivilegesRequired=lowest` (Inno), NSIS/WiX/MSIX per-user behaviour, SmartScreen and Smart App Control behaviour, autostart guidance, Defender false-positive handling, and whether Skia's prebuilt binary licences need extra notices.
+
+---
+
 # Appendix A: README.md draft for the public Tara repo
 
 Pre-release text. Edit the bracketed parts after decisions in §0. Do not publish claims beyond what is tested.
