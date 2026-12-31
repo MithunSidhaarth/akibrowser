@@ -1,0 +1,46 @@
+# Post-release site delta (when Tara 0.1.0 is live)
+
+For Dev 3, one pass over `v4/index.html` (+ `404.html` where noted), then rebuild, re-run layout and Lighthouse. Apply only when the release exists, the Reviewer has passed the exe, and the Manager says go. Do all of it in one commit so the site never says two things.
+
+## 1. Words "not ready to download" (every place, index.html unless noted)
+| Where | Today | After release |
+|---|---|---|
+| meta description (line 2) and og:description (line 4) | "...Early version for Windows, not ready to download yet." | "...Early version for Windows. Download it from the releases page." |
+| Nav pill, desktop (line 22) | "Early version · not ready to download" | "Early version · for Windows" |
+| Nav pill, menu (line 25) | "Early version · not ready to download · for Windows" | "Early version · for Windows" |
+| Hero fine print (line 33) | "Early version for Windows. Not ready to download yet." | "Early version for Windows." + a link "Download (pre-release, unsigned)" to the release page |
+| Ticket top (line 115) | "Coming soon" / "For Windows" | "Pre-release" / "For Windows" |
+| Ticket heading (line 116) | "Early version. Soon." | "Early version." (drop the "Soon.") |
+| Ticket paragraph (line 117) | "...Not ready to download yet. When it is, you will find it here." | "Early version for Windows. Windows may warn about a new app it does not know yet." |
+| Footer (line 127) | "Tara 0.1 · early version." | "Tara 0.1.0 · early version." |
+| Footer licence (line 127) | "Licence: to be announced before release" | "Licence: MIT" (Slint badge and OFL fonts line stay) |
+
+## 2. Download block (from release/download-block.html, held until now)
+- Put it in the ticket, above the two `<details>`. Button label: "Download pre-release (unsigned)", link = the GitHub release asset URL for TaraSetup.exe. Remove `aria-disabled`.
+- Only the exact asset name the release has. If the release has a portable zip instead, label it that way.
+- Tap target at least 44 px on phones (the mobile block at the end of scenes.css already covers `.btn`-style links; check the new link).
+
+## 3. SHA-256 box
+- In "Check your download": replace "It will appear when the first build is published." with the real 64-hex value from the release's `SHA256SUMS.txt`, copied by hand, never retyped from memory.
+- Copy button enabled; works with keyboard; test that the clipboard text equals the displayed value.
+- Keep the plain line: "Windows may warn about a new app it does not know yet." and the `Get-FileHash` how-to (three calm lines). Do not say the warning is safe or unsafe.
+
+## 4. Links
+- "Source on GitHub" stays. Add "All releases" next to it, pointing to the repo's releases page.
+- The hero link and ticket button go to the same release URL (one constant, so they cannot drift).
+
+## 5. Head tags (needs the final hosted address)
+- `og:image` and `twitter:image`: change `icons/og-image.png` to the full https URL on the final domain. Add `og:url` and `<link rel="canonical">` with the same domain.
+- Check with a link preview (paste the URL in a chat or a social card validator) that the 1200x630 card shows.
+- 404.html: same canonical is not needed (noindex); only confirm the host serves it for unknown paths.
+
+## 6. Things that do NOT change
+- No Windows 10 or 11 claim, no speed or memory figures, no "free", "safe", "never", "always".
+- The held hand-off/DuckDuckGo and Start-with-Windows sentences go in only if the Reviewer confirmed them on the exe and the Manager releases them; they are separate from this pass.
+- Screenshots stay the RC2 set. If the final build looks different, re-shoot before changing captions.
+
+## 7. After the pass
+- sync strips HTML comments; grep the output for `<!--`, "not ready to download", "Coming soon", "to be announced".
+- Layout: scrollWidth equals clientWidth at 390/768/1280/1440/1920/2560/3440 and 404.
+- Lighthouse mobile on a quiet host (performance 90 or more, accessibility 100). Tap targets 44 px on the new link and Copy.
+- Open the live URL once on a real phone and click the download link end to end; check the downloaded file's SHA-256 against the box.
