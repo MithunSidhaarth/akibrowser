@@ -74,11 +74,16 @@ the CEO answers (kits A=GPL-3.0, B=MIT+Slint royalty-free staged on
 `feat/tara-installer-spike`). Reviewer caveat: the default `LicenseFile=..\LICENSE`
 means the installer **currently presents a fixed MIT page**, so no pre-decision
 build should reach a release channel until the kit is wired (or `LicenseFile` is
-nulled until decided). **DECIDED 2026-12-31 (CEO): kit B** (MIT + Slint
-Royalty-free 2.0). L-1 is now a **wiring task = acceptance S20**: Dev 2 wires kit B
-(installer → combined MIT+Slint licence page; `Cargo.toml` `license`), Dev 1 shows
-`AboutSlint`, Dev 3 puts the "Made with Slint" badge on the download page.
-**Mandatory because RC1 is a PUBLIC release.** I re-gate against S20 on the build.
+nulled until decided). **STATUS 2026-12-31: PROVISIONAL kit B** — this is the **Manager's default** for
+the public RC1, **NOT the CEO's decision**. The CEO chose a public pre-release but
+has **not answered A or B**; he may switch to **A (GPL-3.0)**. So L-1 stays OPEN
+as a decision. Wiring under the provisional (acceptance S20): **Dev 2** does the
+installer (combined MIT+Slint page), `Cargo.toml` `license`, AND the in-app
+`AboutSlint` (Dev 1 is silent); **Dev 3** adds the "Made with Slint" badge on the
+download page (`data-slint-badge` on). **Mandatory because RC1 is a PUBLIC
+release.** **Release HOLD:** no public release until (1) my RC1 verdict, (2) the
+About-Slint screen is in, and (3) the networking-claim wording is in. I re-gate
+against S20 on the build.
 
 ## Site — issue table
 
