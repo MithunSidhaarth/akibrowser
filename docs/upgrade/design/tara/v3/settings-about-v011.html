@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara About screen, v0.1.1 redesign (mock, later version)</title>
+<style>
+@font-face{font-family:"Geist";src:url(fonts/Geist-400.ttf);font-weight:400}@font-face{font-family:"Geist";src:url(fonts/Geist-500.ttf);font-weight:500}@font-face{font-family:"Geist";src:url(fonts/Geist-600.ttf);font-weight:600}
+*{box-sizing:border-box}body{margin:0;padding:28px;background:linear-gradient(180deg,#3d63b8,#7da0d8 60%,#f1c7a6);min-height:100vh;color:#fff4ee;font:400 15px/1.5 Geist,system-ui,sans-serif;display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+h2.k{font:600 12px/1 Geist;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.win{width:520px;border-radius:26px;padding:26px;background:linear-gradient(160deg,#3b3040,#2b2434 55%,#1f1a26);box-shadow:inset 0 0 0 1.5px rgba(255,214,196,.42),inset 0 1px 0 rgba(255,230,220,.3),0 24px 50px rgba(0,0,0,.4)}
+h1{font:600 24px/29px Geist;margin:0 0 4px}.s{margin:0 0 18px;color:#e9d6d2}
+.id{display:flex;gap:14px;align-items:center;margin-bottom:18px}.mk{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#ff9e7a,#ff7eb0 55%,#8d7bff);flex:none}
+.id b{font:600 20px/24px Geist;display:block}.id span{color:#e9d6d2;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.28);margin-top:8px}
+.row .l b{font:600 14px/17px Geist;display:block}.row .l span{font:400 13px/18px Geist;color:#e9d6d2}
+.btn{all:unset;cursor:pointer;flex:none;padding:8px 16px;border-radius:99px;box-shadow:inset 0 0 0 1.5px #ffb396;color:#ffd2bf;font:500 13px/16px Geist}.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{max-width:440px;font:600 13px/18px Geist;color:#ffd2bf;margin:0 0 14px}
+.stage{width:440px;height:760px;position:relative;border-radius:18px;background:rgba(10,14,30,.55);overflow:hidden}
+.card{position:absolute;left:20px;right:20px;top:50%;transform:translateY(-50%);max-height:80%;display:flex;flex-direction:column;border-radius:26px;background:linear-gradient(160deg,#3b3040,#2b2434 55%,#1f1a26);box-shadow:inset 0 0 0 1.5px rgba(255,214,196,.42),inset 0 1px 0 rgba(255,230,220,.3),0 24px 50px rgba(0,0,0,.4)}
+.body{overflow:auto;padding:24px 24px 8px}
+.body:focus-visible{outline:3px solid #fff;outline-offset:-3px;border-radius:26px}
+.sl{display:flex;justify-content:center;margin:16px 0}.sl i{display:block;padding:10px 20px;border-radius:99px;background:#fff;color:#0b1020;font:600 14px/16px Geist;font-style:normal}
+.t{font:600 14px/17px Geist;color:#fff4ee;margin:18px 0 6px}.t:first-of-type{margin-top:0}
+.p{font:400 13px/18px Geist;color:#e9d6d2;margin:0}
+.lic{margin-top:6px}.lic .p+.p{margin-top:6px}
+.foot{display:flex;justify-content:flex-end;padding:12px 24px 20px}
+.done{all:unset;cursor:pointer;min-height:40px;padding:0 26px;display:inline-flex;align-items:center;border-radius:99px;box-shadow:inset 0 0 0 1.5px #ffb396;color:#ffd2bf;font:500 14px/16px Geist}.done:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.spec{width:380px;font:400 13px/18px Geist;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}.spec li{margin-bottom:6px}
+</style></head><body>
+<div><h2 class="k">About, v0.1.1 redesign</h2><p class="note">Later version, not in RC2. Wording from the Researcher's check (docs/research/tara-about-text-check.md).</p>
+<div class="stage"><div class="card" role="dialog" aria-label="About Tara"><div class="body" tabindex="0">
+<h1>About Tara</h1><p class="s" style="margin-bottom:6px">Version 0.1 · early version for Windows</p><p class="p">Your apps, right on your desktop. What Tara reads stays on your PC, except the text you send to your browser.</p>
+<div class="sl" role="img" aria-label="Made with Slint"><i>slint · Made with Slint</i></div>
+<h3 class="t">What Tara reads</h3><p class="p">Your apps from the Start menu, and your wallpaper once, to draw the frosted look. How often you open each app, from Windows' own records and Tara's own counts. With the System widget on, your battery and drives, and their available and total space.</p>
+<h3 class="t">What Tara saves</h3><p class="p">Only Tara's settings file: your counts and last-opened times, and the groups, hidden apps and favourites you set. Song, battery, drive and wallpaper details are kept in memory only, not saved or sent.</p>
+<h3 class="t">When Tara reaches out</h3><p class="p">Tara has no networking code. If you press Enter on text that is not an app, Tara hands it to your browser, as a web address or a DuckDuckGo search. Your browser does the networking, not Tara. Now playing shows what your media apps report to Windows, and you can hide titles with Hide titles.</p>
+<h3 class="t">Licences</h3><div class="lic"><p class="p">Tara is released under the MIT licence.</p><p class="p">Built with Slint, used under its royalty-free desktop licence.</p><p class="p">Fonts: Geist, Geist Mono and Bricolage Grotesque, under the SIL Open Font Licence 1.1.</p></div>
+</div><div class="foot"><button class="done">Done</button></div></div></div></div>
+<div class="spec"><h2 class="k">Spec for Dev 2</h2><ul>
+<li>Card 400 wide, max height 80% of the window, body scrolls inside (focusable, arrow keys scroll).</li>
+<li>Three titled rows as plain paragraphs: titles 14/17 600, text 13/18 `t2`, 18 above each title.</li>
+<li>Done sits inside the card, bottom right, accent rim, height 40, focused by default. Esc also closes.</li>
+<li>No paths, registry names or "UserAssist" on screen. "available", not "free".</li>
+<li>The Slint badge keeps its own artwork and text; do not add more text under it.</li>
+<li>Wording is final only after the Researcher re-checks it on the new exe.</li></ul></div>
+</body></html>
