@@ -51,7 +51,7 @@
       z.innerHTML = PLACE[st.layout].map(([k, x, y]) => {
         const [f, sz, w, h] = W[k], p = st.phase;
         const q = `bare=1&z=${sz}&w=${p}&m=${st.mode}&${/clock|system/.test(f) ? '' : 'p=play&'}h=${HOUR[p]}`;
-        return `<iframe class="w" tabindex="-1" title="${k.replace(/[sml]$/, '')} widget (sample data)" loading="eager" style="left:${x - PAD}px;top:${y - PAD}px;width:${w + PAD * 2}px;height:${h + PAD + 34}px" src="${BASE}${f}?${q}"></iframe>`;
+        return `<iframe class="w" tabindex="-1" scrolling="no" title="${k.replace(/[sml]$/, '')} widget (sample data)" loading="eager" style="left:${x - PAD}px;top:${y - PAD}px;width:${w + PAD * 2}px;height:${h + PAD + 34}px" src="${BASE}${f}?${q}"></iframe>`;
       }).join('');
     }
     const refill = (now) => { clearTimeout(st.tmr); st.tmr = setTimeout(fill, now ? 0 : 260); };
