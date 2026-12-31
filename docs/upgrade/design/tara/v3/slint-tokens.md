@@ -269,3 +269,18 @@ Scope: RC2-true. Just "Press Alt + Space". No key change, no looks, no widgets.
 - Show once: config.json key `first_run_done` (bool, default false). Set true on close. Not shown again.
 - Motion: fade + 8 px rise, 160 ms, opacity/transform only; none under reduced motion.
 - Contrast: same tokens as the Dawn look, already checked AA.
+
+## About screen: delta from the RC2 shot (shots/real-rc2/about.png)
+
+Read from the real shot at 1440x900, not from code. Contrast of the grey "Done" pill is estimated by eye and not measured. Nothing here is built.
+
+What works: centred card over a dimmed desktop, clear title, version line, Slint badge visible, Licences listed. Keep.
+
+Changes, most important first:
+1. **Privacy is a wall of text** (about 15 lines at 11 px). Split into 3 short titled rows, 13/18 `t2`, gap 8, each at most 3 lines: "What Tara reads" (Start menu apps, wallpaper once, launch counts from Windows' usage records and Tara's own settings), "When it reaches out" (only when you press Enter on text that is not an app: it passes the text to your browser, and to DuckDuckGo if there is none; the browser does the networking, not Tara), "Now playing and System" (song title and artist, battery and drive names and space are kept in memory only, not saved or sent; titles can be hidden).
+2. **Plain words.** Remove `%APPDATA%\Tara\config.json`, `HKEY_CURRENT_USER`, "UserAssist", "decoded", "URL", "no installed-app match". Use "Tara's settings file" and "Windows' own records". Replace "built in Rust with Slint" with nothing on this screen (the Slint badge already credits it).
+3. **Claims to check with the Researcher before release:** "runs entirely on your PC" next to the browser hand-off is contradictory in tone; say "stays on your PC, except the text you send to your browser". "None of which leaves your PC" and "All of this is kept in memory only" are absolute; keep only what the code proves. "free and total space" should read "available and total space".
+4. **Done button** sits outside the card, grey on a grey-blue wall, and reads as a disabled control. Put it inside the card, bottom right, `btn` style (1.5 px accent rim, 8x16), height at least 40, and focus it by default; Esc also closes.
+5. **Spacing.** 22 px between the version line and the lead line, then the Slint badge with 16 above and below. Slint's own "Version 1.19.1 / slint.dev" text is 9 px: it is the badge's own artwork, leave it, but do not add more text that small.
+6. **Licences block:** three separate lines with 6 px between them, same 13/18. Title "Licences" in `t` 14/17 600, same as "Privacy".
+7. **Card:** max height 80% of the window, body scrolls inside the card (keyboard focusable) rather than growing past the screen on small displays.
