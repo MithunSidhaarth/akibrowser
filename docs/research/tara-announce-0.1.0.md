@@ -1,7 +1,7 @@
 # Tara v0.1.0 announce text (DRAFT for the CEO to post; do not post before the release is live)
 
 Written for: the CEO's own accounts and groups, in the CEO's voice. Built only from `tara-release-notes-ready.md`. Replace `{LINK}` with the Releases page URL (`https://github.com/MithunSidhaarth/tara/releases`) **after** `gh release view v0.1.0` shows it live and the installer hash matches. Until then, no download claim anywhere.
-Clean of: never, free, safe, light, small, fast, tiny, zero; no speed/memory/size figures; no Windows 10 claim; no "no network calls". Facts used: Windows only, built and run on Windows 11, unsigned, early, no networking code, MIT, source public.
+Clean of: never, free, safe, light, small, fast, tiny, zero; no speed/memory/size figures; no Windows 10 claim; no "no network calls". Facts used: Windows only, built and run on Windows 11 (the installer has not had a clean-machine test yet), unsigned, early, no networking code, MIT, source public.
 
 ## 1. LinkedIn (long)
 ```
@@ -26,7 +26,7 @@ Tara is out: an app drawer for Windows that sits on your desktop, behind your wi
 
 Alt + Space, type a few letters, Enter. Your app opens.
 
-Early version. Windows 11 tested. Not code-signed yet, so Windows may warn you; the release page has a SHA-256 to check your download. No networking code. Built with Rust and Slint, source is public.
+Early version. Built and run on Windows 11. Not code-signed yet, so Windows may warn you; the release page has a SHA-256 to check your download. No networking code. Built with Rust and Slint, source is public.
 
 Link in bio: {LINK}
 Tell me what breaks.
@@ -37,13 +37,14 @@ Tell me what breaks.
 
 ## 3. WhatsApp (short)
 ```
-Tara is out. It's an app drawer for Windows: Alt + Space, type a few letters, Enter, and your app opens. Early version, tested on Windows 11, not code-signed yet (Windows may warn you; check the SHA-256 on the page). Source is public. {LINK}
+Tara is out. It's an app drawer for Windows: Alt + Space, type a few letters, Enter, and your app opens. Early version, built and run on Windows 11, not code-signed yet (Windows may warn you; check the SHA-256 on the page). Source is public. {LINK}
 If it breaks, tell me your Windows version and what you clicked.
 ```
 
 ## 4. Checks before posting (tick)
 - [ ] `gh release view v0.1.0 --repo MithunSidhaarth/tara --json isPrerelease,assets` shows the 3 assets and `isPrerelease: true`; the release body is the reviewed text; the hash of the installer matches the page.
 - [ ] `{LINK}` replaced; the link opens without login.
+- [ ] "out today" / "is out": post only on release day; edit to "is out" without "today" on any later day.
 - [ ] If the CEO wants it: mention BMSCE / the tech team, a demo video or the portfolio link (`https://mithunsidhaarth.in/projects/tara/`); none of that is claimed above.
 - [ ] No screenshot with personal data; use the sample-data hero (`tara.webp`), labelled sample.
 - [ ] Do not add: "free", "safe", "lightweight", "fast", "private by design", "Windows 10 and 11", "no tracking". If asked "is it safe?", reply with FAQ 1.
