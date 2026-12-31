@@ -1,7 +1,7 @@
 # Tara 0.1.0: release-day runbook (DRAFT, DO NOT RUN)
 
 **Every step below is "CEO says go first".** Nothing here has been run. Nothing is public until the CEO says go in a message. Owners run their own steps; this is a script for them, not an instruction to anyone today.
-Facts used: `Cargo.toml` version `0.1.0`; repo `MithunSidhaarth/tara`; `.github/workflows/build.yml` builds on every push; `installer/tara.iss` exists on Dev 2's `feat/tara-installer-spike` (I have not read it). The tag-triggered release workflow does **not** exist yet [CONFIRM with Dev 2]. The site's `data-slint-badge="off"` switch is in `work/tara-site/site/index.html` (3 places).
+Facts used: `Cargo.toml` version `0.1.0`; repo `MithunSidhaarth/tara`; `.github/workflows/build.yml` builds on every push; `installer/tara.iss` is on Dev 2's `feat/tara-installer-spike` (read 2026-12-31; Inno Setup 6.3+, per-user, no admin, startup shortcut off by default, `LicenseFile=..\LICENSE`). **No tag-triggered release workflow exists:** the spike branch's `build.yml` runs on `push` and `workflow_dispatch`, runs `cargo test --release` and `cargo build --release`, and uploads `tara.exe` as an artifact only. Nothing builds the zip, the installer or `SHA256SUMS`, or creates a release. Dev 2 must add that, or the steps below are done by hand. The site's `data-slint-badge="off"` switch is in `work/tara-site/site/index.html` (3 places).
 
 ## 0. Gates (all must be ticked in `tara-release-checklist.md`)
 - [ ] CEO's licence answer recorded; `LICENSE`, `Cargo.toml` and README match.
@@ -20,7 +20,7 @@ Why: the tag is what the CI keys on. A wrong SHA means shipping an untested buil
 
 ## 2. Build (Dev 2, CI or a clean machine)
 CEO says go first.
-- Preferred: the tag-triggered workflow builds on `windows-latest`: `cargo build --release --locked`, then the portable zip and the installer.
+- There is no release workflow yet (see above). Preferred: Dev 2 adds one triggered by `v*` tags on `windows-latest` that runs the commands below and creates the release as a **pre-release** itself. Until then, build by hand.
 - Manual fallback on a clean machine (Rust stable, MSVC build tools):
   ```powershell
   git clone https://github.com/MithunSidhaarth/tara.git; cd tara
@@ -29,7 +29,9 @@ CEO says go first.
   ```
   Output: `target\release\tara.exe`.
 - Build the zip: `tara.exe`, `LICENSE`, `THIRD-PARTY-NOTICES.txt`, the OFL texts, a short README. Name: `Tara-0.1.0-win-x64.zip`.
-- Build the installer with Inno Setup (`ISCC installer\tara.iss`) [CONFIRM the exact command with Dev 2]. Name: `Tara-0.1.0-Setup.exe`. Per-user, no admin, autostart off by default.
+- Build the installer with Inno Setup 6.3 or newer (`winget install JRSoftware.InnoSetup` if missing), after the release exe exists: `iscc /DAppVersion=0.1.0 installer\tara.iss`. It writes `target\installer\TaraSetup.exe`. **Rename it to `Tara-0.1.0-Setup.exe`** after hashing is planned, or keep `TaraSetup.exe` and keep the name consistent everywhere (site, notes, `SHA256SUMS`). The installer also needs `THIRD-PARTY-LICENSES.txt` at the repo root and `ui\fonts\OFL-*.txt`, or `iscc` fails. It installs per-user, with no admin, and the startup shortcut is off by default.
+- Licence page: the script hard-codes the MIT `LICENSE` page. If the CEO picks option A, apply `installer/licence-A/APPLY.md` first (Dev 2 wrote A and B variants). If B, apply `installer/licence-B/APPLY.md`.
+- Dev 2 verified compile, silent per-user install and uninstall with a stub exe on Inno 6.7.3, not with the real release exe. Repeat on the real one (Reviewer, §5).
 - Record `tara.exe` size and the installer size. Publish only measured numbers.
 
 ## 3. Sign (only if the CEO decided to sign)
@@ -72,7 +74,7 @@ CEO says go first. One commit, on a review branch first.
 5. **SmartScreen note:** keep "Windows SmartScreen will probably warn about an unsigned app" if unsigned; remove "unsigned" wording only if signed.
 6. Remove the "build it yourself" fallback only if the CEO wants; it is harmless to keep.
 7. Check: the claims ledger is re-run on the new page; 0 third-party requests; the link and SHA match the release; Reviewer PASS.
-8. Publish the site only on the CEO's go (the deploy step is outside this repo's notes; the owner is [CONFIRM: who deploys and where]).
+8. Publish the site only on the CEO's go (the deploy step is outside this repo's notes; the owner is [CONFIRM: who deploys the site and where]).
 
 ## 8. Rollback
 CEO says go first for each action; they are all reversible except a download that someone already made.
