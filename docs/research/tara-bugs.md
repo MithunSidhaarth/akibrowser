@@ -44,7 +44,14 @@ installer `LicenseFile` at the **combined** `installer-licence-page.txt` (which
 includes the Slint royalty-free notice), not bare `LICENSE`, and meet Slint §2
 (AboutSlint widget + download badge). (b) if truly undecided, the installer
 should not present a definitive MIT page yet. Verified on `dev2/tara-integration
-@ 6b46502`. Not a merge blocker; a pre-ship gate.
+@ 6b46502`. Not a merge blocker; a pre-ship gate. **Owner/plan:** Dev 2 has
+escalated the licence choice to the CEO/Manager and will wire the chosen kit AND
+reconcile the site/settings copy + `Cargo.toml` `license` field in one pass once
+the CEO answers (kits A=GPL-3.0, B=MIT+Slint royalty-free staged on
+`feat/tara-installer-spike`). Reviewer caveat: the default `LicenseFile=..\LICENSE`
+means the installer **currently presents a fixed MIT page**, so no pre-decision
+build should reach a release channel until the kit is wired (or `LicenseFile` is
+nulled until decided).
 
 ## Site — issue table
 
