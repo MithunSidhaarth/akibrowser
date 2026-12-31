@@ -102,3 +102,15 @@ footer.fin .cols { display: flex; flex-wrap: wrap; gap: 24px 64px; justify-conte
 .spec figure { min-width: 0; max-width: 100%; }
 
 @media (max-width: 860px) { .qticket { --rot: 0deg; } } /* no tilt on narrow screens: a tilted card is wider than its column */
+
+/* Phone tap targets: every button, toggle, slider and link at least 44 px */
+@media (max-width:860px){
+.brand,.menubtn,.dock .seg button,.getticket .more summary,.cp,.getticket .lnk a,.fin a{min-height:44px;display:inline-flex;align-items:center}
+.dock .seg button{min-width:44px;justify-content:center;padding-left:12px;padding-right:12px}
+.getticket .more summary{display:flex}
+.cp{min-width:56px;justify-content:center}
+.getticket .lnk a{padding:0 6px}
+input[type=range]{min-height:44px}
+.fin .cols a{padding:12px 4px}
+}
+@media (max-width:860px){.getticket pre .cp,.skiplink{min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}.skiplink{min-width:44px}}
