@@ -144,7 +144,7 @@ html.menu-open { overflow: hidden; }
 .adesk .windows { display: none !important; }
 .hero .stagewrap { margin-bottom: 0; } .hero .stage { border-bottom: 0; border-radius: 0; box-shadow: none; } .hero .stagewrap figcaption { position: absolute; left: 18px; bottom: 14px; margin: 0; color: #fff; background: rgba(11,15,20,.82); padding: 5px 9px; border-radius: 99px; z-index: 3; }
 /* widgets scene */
-.s-wid .pin { grid-template-columns: 1fr; gap: clamp(22px, 4vh, 44px); align-content: center; }
+.s-wid .pin { grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 4vh, 44px); align-content: center; }
 .s-wid .whead { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 70px); align-items: end; } .s-wid h2 { margin: 14px 0 0; }
 .s-wid .copy { margin: 0; max-width: 52ch; }
 .s-wid .dock { background: var(--bone); } .s-wid .stage { border-color: var(--bone); } .s-wid .dock { border-color: var(--bone); }

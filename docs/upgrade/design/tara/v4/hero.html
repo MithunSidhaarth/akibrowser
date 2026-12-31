@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tara · hero prototype (v4)</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Hero prototype, v4. Almanac language: bone paper, ink, ONE accent (vermilion). Colour inside the panes is the product's own.
+   Interactive: 3D keycaps (three.js, lazy), anime.js entrance, time-of-day drives every widget via postMessage. */
+@font-face{font-family:Bricolage;src:url(../v2/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(../v2/fonts/iserif-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#0f0e0c;--bone:#ece5d4;--bone2:#ddd4bd;--sig:#ff3d12;--sigd:#c92700;--ground:#241b17;--disp:Bricolage,"Arial Narrow",sans-serif;--ser:"Instrument Serif",serif;--mono:"Geist Mono",ui-monospace,monospace;--pad:48px}
+*{box-sizing:border-box}html{background:var(--ink)}body{margin:0;background:var(--bone);color:var(--ink);font:400 15px/1.5 var(--mono);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--sig);outline-offset:3px}
+.hero{position:relative;width:100%;min-width:1100px;height:900px;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:40;opacity:.10;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 .08  0 0 0 0 .05  0 0 0 1.1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+/* top bar: solid, always visible, ink on bone (contrast 16:1) */
+.nav{position:absolute;left:0;right:0;top:0;height:58px;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);background:var(--bone);border-bottom:2px solid var(--ink)}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);font:800 24px/1 var(--disp);font-stretch:75%;letter-spacing:.03em;text-transform:uppercase}
+.brand i{width:20px;height:20px;background:var(--sig);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.nav ul{display:flex;gap:34px;margin:0;padding:0;list-style:none}.nav ul a{color:var(--ink);text-decoration:none;font:600 14px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 0;background:linear-gradient(var(--sig),var(--sig)) 0 100%/0 2px no-repeat;transition:background-size .35s cubic-bezier(.16,1,.3,1)}.nav ul a:hover,.nav ul a:focus-visible{background-size:100% 2px}
+.pill{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--ink);border-radius:99px;padding:9px 14px;display:flex;gap:8px;align-items:center}.pill b{width:8px;height:8px;border-radius:50%;background:var(--sig)}
+.menu{display:none}
+.folio{position:absolute;left:var(--pad);right:var(--pad);top:70px;display:flex;justify-content:space-between;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:8px}
+h1{position:absolute;left:44px;top:104px;margin:0;font:800 150px/.78 var(--disp);font-stretch:75%;text-transform:uppercase;letter-spacing:-.012em;text-shadow:3px 2px 0 rgba(255,61,18,.55)}
+h1 .ln{display:block;overflow:hidden;padding:.05em 0 .02em;margin:-.05em 0 -.02em}h1 .ln>span{display:inline-block;will-change:transform}
+h1 em{font:italic 400 1.02em/.7 var(--ser);text-transform:none;color:var(--sigd);letter-spacing:-.02em;text-shadow:none}
+.lead{position:absolute;left:760px;right:var(--pad);top:108px;margin:0;font:400 19px/1.5 var(--mono)}.lead b{font-weight:600;background:linear-gradient(transparent 62%,rgba(255,61,18,.4) 62%)}
+.key{display:inline-block;border:2px solid var(--ink);border-radius:8px;padding:2px 9px;box-shadow:0 3px 0 var(--ink);font:700 .85em/1.3 var(--mono);background:var(--bone2)}
+.fine{position:absolute;left:760px;right:var(--pad);top:238px;font:500 11px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#4d483f}
+/* 3D keys */
+.keys{position:absolute;left:740px;top:246px;width:660px;height:240px;z-index:6;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.keys canvas,.keys img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.keys .hint{position:absolute;left:8px;bottom:10px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--bone);padding:5px 8px;z-index:2}
+/* plate */
+.plate{position:absolute;left:var(--pad);right:var(--pad);top:488px;height:520px;border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);overflow:hidden;background:var(--ground);transition:background-color .6s}
+.plate:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,var(--sig) 2.4px,transparent 2.8px);background-size:12px 12px;-webkit-mask-image:radial-gradient(120% 90% at 30% 108%,#000 5%,transparent 62%);mask-image:radial-gradient(120% 90% at 30% 108%,#000 5%,transparent 62%)}
+.plate:after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,var(--bone) 1.4px,transparent 1.8px);background-size:12px 12px;background-position:6px 6px;opacity:.35;-webkit-mask-image:radial-gradient(70% 55% at 30% 108%,#000,transparent 70%);mask-image:radial-gradient(70% 55% at 30% 108%,#000,transparent 70%)}
+.tag,.clock{position:absolute;top:500px;z-index:7;background:var(--ink);color:var(--bone);padding:6px 9px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.tag{left:calc(var(--pad) + 12px)}
+.clock{right:calc(var(--pad) + 12px);display:flex;gap:12px;align-items:center}
+.clock input{-webkit-appearance:none;appearance:none;width:230px;height:22px;background:none;margin:0;cursor:ew-resize}
+.clock input::-webkit-slider-runnable-track{height:2px;background:var(--bone)}.clock input::-moz-range-track{height:2px;background:var(--bone)}
+.clock input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7px;border-radius:50%;background:var(--sig);border:2px solid var(--bone)}.clock input::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--sig);border:2px solid var(--bone)}
+.clock output{min-width:92px;text-align:right}
+iframe.w{position:absolute;border:0;background:transparent;z-index:5}
+.scroll{position:absolute;right:calc(var(--pad) + 14px);bottom:16px;z-index:7;color:var(--bone);font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.nav ul a{transition:none}}
+</style></head>
+<body>
+<div class="hero" id="hero">
+ <header class="nav"><a class="brand" href="#top" aria-label="Tara, top of page"><i></i>Tara</a>
+  <ul id="links"><li><a href="#features">Features</a></li><li><a href="#layouts">Layouts</a></li><li><a href="#widgets">Widgets</a></li><li><a href="#about">About</a></li></ul>
+  <div class="pill"><b></b>Pre-release · no download yet</div><button class="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button></header>
+ <div class="folio"><span>Almanac № 0.1 · Windows · pre-release</span><span>Plate I below</span><span>p. 1</span></div>
+ <h1 id="h1"><span class="ln"><span>Your apps.</span></span><span class="ln"><span>Under <em>your</em></span></span><span class="ln"><span>windows.</span></span></h1>
+ <p class="lead">Tara keeps every app on your desktop, <b>underneath</b> whatever you have open. Press <span class="key">Alt</span> + <span class="key">Space</span>, type three letters, press <span class="key">Enter</span>.</p>
+ <p class="fine">Windows only. First version. No download yet.</p>
+ <button class="keys" id="keys" type="button" aria-label="Space key. Press to move the time of day forward: dawn, day, dusk, night."><canvas id="gl" hidden></canvas><img id="fb" alt="" src="keys-fallback.png" width="660" height="240"><span class="hint" id="hint">Press Space</span></button>
+ <div class="plate" id="plate"></div><span class="tag">Plate I · Shelves · illustration, not a capture</span>
+ <div class="clock"><label for="tod">Time of day</label><input id="tod" type="range" min="0" max="24" step="0.25" value="6.4"><output id="todo" for="tod">06:24 · dawn</output></div>
+ <span class="scroll" aria-hidden="true">Scroll ↓ Features</span>
+</div>
+<script src="vendor/anime.min.js"></script>
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LOWPOW=(navigator.connection&&navigator.connection.saveData)||(navigator.deviceMemory&&navigator.deviceMemory<=2)||/[?&]nogl=1/.test(location.search);
+/* ---------- widgets: one iframe each, placed on the plate ---------- */
+const WS=[['w-nowplaying','md',76,520],['w-dayarc','md',500,520],['w-mostused','md',924,520],['w-focus','sm',76,722],['w-clock','sm',240,722]];
+const plate=$('#plate'),frames=WS.map(([f,z,x,y],i)=>{const e=document.createElement('iframe');e.className='w';e.title=f.replace('w-','').replace(/^./,c=>c.toUpperCase())+' widget (sample data)';e.loading='eager';
+ e.style.cssText=`left:${x}px;top:${y}px;width:${z==='md'?436:176}px;height:${z==='md'?216:180}px;opacity:${RM?1:0}`;
+ e.src=`../v3/${f}.html?bare=1&z=${z}&w=dawn&m=dark&p=play`+(f==='w-dayarc'?'&h=dawn':'');document.getElementById('hero').appendChild(e);return e});
+const PH=h=>h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night';
+const GROUND={dawn:'#241b17',day:'#1d2831',dusk:'#2a1a1a',night:'#0d131b'};
+const FILL={dawn:6.4,day:12.8,dusk:18.1,night:23.1};
+const tod=$('#tod'),todo=$('#todo');let hour=6.4,phase='dawn';
+const fmt=h=>{const H=Math.floor(h),M=Math.floor((h-H)*60);return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')};
+function setHour(h,{send=true}={}){hour=h;phase=PH(h);tod.value=h;todo.textContent=fmt(h)+' · '+phase;plate.style.backgroundColor=GROUND[phase];document.documentElement.style.setProperty('--ground',GROUND[phase]);
+ document.getElementById('hero').style.setProperty('--ground',GROUND[phase]);if(send)frames.forEach(f=>f.contentWindow&&f.contentWindow.postMessage({taraPhase:phase,taraHour:h},'*'))}
+tod.addEventListener('input',()=>setHour(+tod.value));
+frames.forEach(f=>f.addEventListener('load',()=>{f.contentWindow.postMessage({taraPhase:phase,taraHour:hour},'*')}));
+/* ---------- anime.js: headline letters + widgets arrive ---------- */
+if(!RM&&window.anime){
+ document.querySelectorAll('#h1 .ln>span').forEach(s=>{s.style.transform='translateY(105%)'});
+ anime({targets:'#h1 .ln>span',translateY:['105%','0%'],duration:900,easing:'cubicBezier(.16,1,.3,1)',delay:anime.stagger(110,{start:150})});
+ anime({targets:frames,opacity:[0,1],translateY:[26,0],duration:800,easing:'spring(1, 90, 12, 0)',delay:anime.stagger(90,{start:700})});
+}
+/* ---------- 3D keycaps: three.js, loaded only here, only when it can pay for itself ---------- */
+const cv=$('#gl'),fb=$('#fb'),btn=$('#keys');let T=null,press=0,pv=0,tiltX=0,tiltY=0,tx=0,ty=0,need=true,raf=0,drop=RM?0:1,ready=false;
+function webgl(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+function legend(txt,w,h,fs){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);x.fillStyle='#0f0e0c';x.font=`800 ${fs}px Bricolage, "Arial Narrow", sans-serif`;if('fontStretch' in x)x.fontStretch='condensed';x.textAlign='left';x.textBaseline='alphabetic';x.fillText(txt.toUpperCase(),w*.09,h*.86);return c}
+function boot(){
+ if(RM||LOWPOW||!webgl()){return}  /* static PNG stays; the page works the same without WebGL */
+ const s=document.createElement('script');s.src='vendor/three-hero.min.js';s.onload=()=>document.fonts.load('800 100px Bricolage').then(init,init);document.head.appendChild(s)}
+function init(){
+ T=window.T;const W=660,H=240,r=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:/export=1/.test(location.search)});
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W,H,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(24,W/H,.1,60);cam.position.set(0,6.6,6.5);cam.lookAt(0,-.25,.25);
+ sc.add(new T.HemisphereLight(0xfffaf0,0xcfc3a6,1.5));const d=new T.DirectionalLight(0xfff2e0,1.7);d.position.set(-4,9,5);d.castShadow=true;d.shadow.mapSize.set(1024,1024);
+ Object.assign(d.shadow.camera,{left:-6,right:6,top:5,bottom:-5,near:1,far:25});d.shadow.radius=5;d.shadow.bias=-.0006;sc.add(d);
+ const g=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.34,color:0x2a1608}));g.rotation.x=-Math.PI/2;g.position.y=-.30;g.receiveShadow=true;sc.add(g);
+ const grp=new T.Group();sc.add(grp);
+ function key(w,txt,x,fs){const kh=.6,geo=new T.RoundedBoxGeometry(w,kh,1.6,5,.13),m=new T.MeshStandardMaterial({color:0xe9e0c9,roughness:.9,metalness:0}),b=new T.Mesh(geo,m);b.castShadow=true;b.receiveShadow=true;
+  const tex=new T.CanvasTexture(legend(txt,Math.round(w*180),288,fs));tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+  const pl=new T.Mesh(new T.PlaneGeometry(w-.34,1.26),new T.MeshBasicMaterial({map:tex,transparent:true}));pl.rotation.x=-Math.PI/2;pl.position.y=kh/2+.003;b.add(pl);
+  const k=new T.Group();k.add(b);k.position.x=x;grp.add(k);return k}
+ const alt=key(1.9,'Alt',-2.4,190),space=key(4.4,'Space',1.35,230);const pressed=space;
+ const KEYS=[alt,space];
+ function frame(){const t=performance.now();
+  /* spring on the Space key: underdamped, so it settles with one small bounce */
+  const dt=.016,k=240,c=15,a=-k*(pv-press)-c*vel;vel+=a*dt;pv+=vel*dt;
+  tiltX+=(tx-tiltX)*.09;tiltY+=(ty-tiltY)*.09;
+  grp.rotation.x=tiltX;grp.rotation.y=tiltY;grp.position.y=drop*1.4;
+  pressed.position.y=-pv*.2;
+  r.render(sc,cam);
+  const moving=Math.abs(vel)>.01||Math.abs(pv-press)>.002||Math.abs(tx-tiltX)>.0006||Math.abs(ty-tiltY)>.0006||drop>.001;
+  need=moving;raf=moving?requestAnimationFrame(frame):0}
+ let vel=0;window.__kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ cv.hidden=false;fb.style.display='none';ready=true;
+ r.render(sc,cam);
+ if(window.anime&&!RM){const o={v:1};anime({targets:o,v:0,duration:1300,delay:300,easing:'spring(1, 70, 9, 0)',update:()=>{drop=o.v;window.__kick()}})}
+ else{drop=0;window.__kick()}
+ window.__setPress=v=>{press=v;window.__kick()};
+}
+/* pointer + keyboard */
+btn.addEventListener('pointermove',e=>{if(RM||!ready)return;const b=btn.getBoundingClientRect();ty=((e.clientX-b.left)/b.width-.5)*.34;tx=((e.clientY-b.top)/b.height-.5)*.22;window.__kick&&window.__kick()});
+btn.addEventListener('pointerleave',()=>{tx=0;ty=0;window.__kick&&window.__kick()});
+function go(){const keys=['dawn','day','dusk','night'],i=(keys.indexOf(phase)+1)%4;setHour(FILL[keys[i]]);$('#hint').textContent='Press Space again';
+ if(window.__setPress){window.__setPress(1);setTimeout(()=>window.__setPress(0),130)}}
+btn.addEventListener('click',go);
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.altKey&&!e.repeat&&!/^(INPUT|TEXTAREA|BUTTON|SELECT|A)$/.test(document.activeElement&&document.activeElement.tagName)){e.preventDefault();go()}});
+/* mobile menu */
+const mb=$('.menu');mb.addEventListener('click',()=>{const o=mb.getAttribute('aria-expanded')==='true';mb.setAttribute('aria-expanded',String(!o))});
+setHour(6.4,{send:false});boot();
+})();
+</script></body></html>

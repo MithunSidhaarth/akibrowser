@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" class="is-loading" data-slint-badge="off" data-real-strip="off"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tara · your apps, always on display</title><meta name="description" content="Tara is a frosted-glass app drawer for Windows. It sits on your desktop, under your windows. By default, press Alt + Space, type, press Enter.">
+<title>Tara · your apps, right on your desktop</title><meta name="description" content="Tara shows your apps on your wallpaper, behind your windows. Press the Alt key and the Space bar together, type a few letters, and press Enter to open one. Early version for Windows, not ready to download yet.">
 <meta name="theme-color" content="#0f0e0c"><link rel="icon" href="../assets/tara-256.png">
 <link rel="stylesheet" href="../tara.css"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="scenes.css">
 <noscript><style>#loader{display:none}html.is-loading{overflow:auto;height:auto}</style></noscript></head>
@@ -9,7 +9,7 @@
 
 <div id="loader" role="status" aria-label="Loading Tara">
   <div class="strips"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="ld-top mono"><span>Tara · Almanac № 0.1</span><span class="skip">Click to skip</span></div>
+  <div class="ld-top mono"><span>Tara · early version</span><span class="skip">Click to skip</span></div>
   <div class="ld-mid"><svg class="ld-star" viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z"/></svg></div>
   <div class="ld-words" aria-hidden="true"><span><i>Your apps.</i></span><span><i><em>Always</em> on display.</i></span></div>
   <div class="ld-bot"><span class="mono">Reading the sky</span><span id="ldn">000</span></div>
@@ -18,20 +18,20 @@
 <a class="skiplink" href="#press">Skip to content</a>
 <header class="nav" id="nav"><a class="brand" href="#top" aria-label="Tara, top of page"><svg aria-hidden="true"><use href="#star" fill="currentColor"/></svg>Tara</a>
 <nav aria-label="Main" class="links"><a href="#press"><i>01</i>Features</a><a href="#layouts"><i>02</i>Layouts</a><a href="#widgets"><i>03</i>Widgets</a><a href="#light"><i>04</i>About</a></nav>
-<span class="state mono" role="status"><b aria-hidden="true"></b>Pre-release · no download yet</span>
+<span class="state mono" role="status"><b aria-hidden="true"></b>Early version · not ready to download</span>
 <button class="menubtn" type="button" id="menubtn" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button></header>
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu"><nav aria-label="Menu"><a href="#press"><i>01</i>Features</a><a href="#layouts"><i>02</i>Layouts</a><a href="#widgets"><i>03</i>Widgets</a><a href="#sky"><i>04</i>Sky</a><a href="#light"><i>05</i>About</a></nav>
-<p class="mono"><b aria-hidden="true"></b>Pre-release · no download yet · for Windows</p></div>
+<p class="mono"><b aria-hidden="true"></b>Early version · not ready to download · for Windows</p></div>
 
 <main id="top">
 <section class="hero" id="heroS" aria-labelledby="h1">
  <div class="hv" id="hv">
-  <div class="folio"><span>Almanac № 0.1 · Windows</span><span>Plate I below</span><span>p. 1</span></div>
-  <h1 id="h1"><span class="ln"><span>Your apps.</span></span><span class="ln"><span>Under <em>your</em></span></span><span class="ln"><span>windows.</span></span></h1>
-  <p class="lead">Tara keeps the apps from your Start menu on your desktop, <b>underneath</b> whatever you have open. By default, press <span class="kb">Alt</span> + <span class="kb">Space</span>, type a few letters, press <span class="kb">Enter</span>.</p>
+  <div class="folio"><span>Early version · for Windows</span><span>Scroll to see more</span></div>
+  <h1 id="h1"><span class="ln"><span>Your apps,</span></span><span class="ln"><span>right on <em>your</em></span></span><span class="ln"><span>desktop.</span></span></h1>
+  <p class="lead">Tara shows your apps on your wallpaper, <b>behind</b> your windows. To open one, press the <span class="kb">Alt</span> key and the <span class="kb">Space</span> bar together, type a few letters, and press <span class="kb">Enter</span>.</p>
   <p class="fine">Windows only. First version. No download yet.</p>
   <button class="keys" id="keys" type="button" title="Moves the time of day forward: dawn, day, dusk, night"><canvas id="gl" hidden aria-hidden="true"></canvas><img id="fb" alt="Space key. " src="keys-fallback.png" width="660" height="240"><span class="hint" id="hint">Click the key</span></button>
-  <span class="tag">Plate I · Shelves · illustration, not a capture</span>
+  <span class="tag">A drawing of how Tara looks</span>
   <div class="clock"><label for="tod">Time of day</label><input id="tod" type="range" min="0" max="24" step="0.25" value="6.4"><output id="todo" for="tod">06:24 · dawn</output></div>
   <div class="hplate" id="hplate" role="group" aria-label="Illustration: five Tara widgets on a desktop. Sample data."></div>
   <span class="scroll" aria-hidden="true">Scroll ↓ Features</span>
@@ -106,14 +106,18 @@
 </div></section>
 <!-- 07 GET: the ticket sits in its own section, never on top of the desk demo -->
 <section class="getsec ink" id="getsec" aria-label="Download status"><div class="getin">
-  <div class="getticket" id="gt"><div class="top mono"><span>Admit one</span><span>№ 0001</span></div>
-    <h3>Pre-release.<br><em>Soon.</em></h3>
-    <p>Tara 0.1 is a first version for Windows. There is no download yet; when there is, it will be here with its checksum. Until then, build it yourself.</p>
-    <pre><span>cargo run --release</span><button class="cp" type="button" id="cp">Copy</button></pre>
-    <div class="chk"><b>SHA-256</b>Shown here when the first build is published. Windows SmartScreen will probably warn about an unsigned app.</div>
+  <div class="getticket" id="gt"><div class="top mono"><span>Coming soon</span><span>For Windows</span></div>
+    <h3>Early version.<br><em>Soon.</em></h3>
+    <p>Early version for Windows. Not ready to download yet. When it is, you will find it here.</p>
+    <details class="more"><summary>How it works</summary>
+      <ul><li>Tara reads the list of apps in your Start menu and draws them on your desktop, behind your windows.</li><li>The frosted-glass look is made once, when Tara starts, from your wallpaper.</li><li>The moving sky follows your computer's clock, not the weather.</li><li>Tara is written in the Rust language.</li></ul></details>
+    <details class="more"><summary>Check your download</summary>
+      <p class="chk" style="margin:8px 0">Each download will have a fingerprint (SHA-256). Compare it with the one shown here. It will appear when the first build is published. Windows may warn about a new app it does not know yet.</p>
+      <p style="margin:8px 0">Developers can build Tara themselves:</p>
+      <pre><span>cargo run --release</span><button class="cp" type="button" id="cp">Copy</button></pre></details>
     <div class="lnk"><a href="https://github.com/MithunSidhaarth/tara">Source on GitHub</a><a href="#top">Back to top ↑</a></div></div>
 </div></section>
-<footer class="fin"><div class="big">Tara<em>.</em></div><div class="cols"><span>Tara 0.1 · first version. Your apps, always on display.</span><span>Windows is a trademark of Microsoft. Tara is an independent project and is not affiliated with Microsoft.</span><span><a href="https://github.com/MithunSidhaarth/tara">GitHub</a><span class="slint-badge"> · <a href="https://slint.dev">Built with Slint</a></span> · Type: Bricolage Grotesque, Instrument Serif, Geist Mono (SIL OFL) · Licence: to be announced before release</span></div></footer>
+<footer class="fin"><div class="big">Tara<em>.</em></div><div class="cols"><span>Tara 0.1 · early version. Your apps, right on your desktop.</span><span>Windows is a trademark of Microsoft. Tara is an independent project and is not affiliated with Microsoft.</span><span><a href="https://github.com/MithunSidhaarth/tara">GitHub</a><span class="slint-badge"> · <a href="https://slint.dev">Built with Slint</a></span> · Type: Bricolage Grotesque, Instrument Serif, Geist Mono (SIL OFL) · Licence: to be announced before release</span></div></footer>
 <div class="progress mono" id="progress" aria-hidden="true"><span id="pn">01</span><i></i><span id="pt">Press</span></div>
 </main>
 <script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/lenis.min.js"></script><script src="../tara.js"></script><script src="desk.js"></script><script src="hero.js"></script><script src="scenes.js"></script><script src="site.js"></script>

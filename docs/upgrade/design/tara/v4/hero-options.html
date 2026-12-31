@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tara v4 · hero compositions</title>
+<meta name="viewport" content="width=1440">
+<style>
+/* Three hero compositions, 1440x900 each. Open with ?o=1 | 2 | 3. Widgets are the approved v3 pages, embedded bare. */
+@font-face{font-family:Bricolage;src:url(../v2/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:"Instrument Serif";src:url(../v2/fonts/iserif-italic.woff2) format("woff2");font-style:italic}
+@font-face{font-family:"Geist Mono";src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900}
+:root{--ink:#0f0e0c;--bone:#ece5d4;--bone2:#ddd4bd;--sig:#ff3d12;--sigd:#d92b00;--disp:Bricolage,"Arial Narrow",sans-serif;--ser:"Instrument Serif",serif;--mono:"Geist Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bone);color:var(--ink);font:400 15px/1.5 var(--mono)}
+.f{position:relative;width:1440px;height:900px;overflow:hidden;display:none}
+body[data-o="1"] .o1,body[data-o="2"] .o2,body[data-o="3"] .o3{display:block}
+.dots{background-image:radial-gradient(circle,rgba(15,14,12,.5) 1.2px,transparent 1.6px);background-size:14px 14px}
+.nav{position:absolute;left:0;right:0;top:0;height:60px;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:0 48px;background:var(--bone);border-bottom:2px solid var(--ink)}
+.nav.dk{background:var(--ink);color:var(--bone);border-color:var(--bone)}
+.brand{font:800 24px/1 var(--disp);font-stretch:75%;letter-spacing:.03em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+.brand i{width:22px;height:22px;background:var(--sig);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.nav ul{display:flex;gap:34px;margin:0;padding:0;list-style:none;font:600 14px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.pill{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:2px solid currentColor;border-radius:99px;padding:9px 14px;display:flex;gap:8px;align-items:center}
+.pill b{width:8px;height:8px;border-radius:50%;background:var(--sig)}
+h1{margin:0;font:800 230px/.78 var(--disp);font-stretch:75%;text-transform:uppercase;letter-spacing:-.012em}
+h1 em{font:italic 400 1.03em/.7 var(--ser);text-transform:none;color:var(--sigd);letter-spacing:-.02em}
+iframe{position:absolute;border:0;background:transparent;color-scheme:normal}
+.sky{background:linear-gradient(180deg,#24344f 0%,#7c6a79 38%,#d9926a 72%,#f3d8a6 100%)}
+.cap{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.key{display:inline-block;border:2px solid var(--ink);border-radius:8px;padding:6px 12px;box-shadow:0 4px 0 var(--ink);font:700 13px/1 var(--mono);background:var(--bone2)}
+
+/* ---- 1 THE PLATE ---- */
+.o1 h1{position:absolute;left:44px;top:86px;font-size:192px}
+.o1 .promise{position:absolute;right:48px;top:96px;width:560px;font:400 20px/1.5 var(--mono)}
+.o1 .promise b{background:linear-gradient(transparent 62%,rgba(255,61,18,.4) 62%);font-weight:600}
+.o1 .plate{position:absolute;left:48px;right:48px;top:432px;height:560px;border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.o1 .plate .halft{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.35;-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%);mask-image:linear-gradient(180deg,#000,transparent 80%)}
+.o1 .plate .tag{position:absolute;left:14px;top:12px;color:#f3d8a6}
+.o1 .scrub{position:absolute;right:16px;top:10px;color:#f3d8a6;display:flex;gap:10px;align-items:center}
+.o1 .scrub i{display:block;width:260px;height:2px;background:rgba(255,255,255,.55);position:relative}.o1 .scrub i:after{content:"";position:absolute;left:12%;top:-7px;width:16px;height:16px;border-radius:50%;background:#ffd48a;border:2px solid var(--ink)}
+/* ---- 2 THE WORDMARK ---- */
+.o2{background:var(--ink);color:var(--bone)}
+.o2 .big{position:absolute;left:30px;top:48px;font:800 640px/.74 var(--disp);font-stretch:75%;letter-spacing:-.03em;text-transform:uppercase;color:var(--bone)}
+.o2 .big .st{display:inline-block;width:.46em;height:.46em;background:var(--sig);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);vertical-align:.1em}
+.o2 .line{position:absolute;left:48px;top:560px;width:430px;color:var(--bone)}
+.o2 .line h2{margin:0;font:800 54px/.9 var(--disp);font-stretch:75%;text-transform:uppercase}.o2 .line h2 em{font:italic 400 1.05em/.8 var(--ser);color:var(--sig);text-transform:none}
+.o2 .line p{margin:18px 0 0;font:400 16px/1.5 var(--mono);color:#cfc7b4}
+/* ---- 3 THE DESK ---- */
+.o3 .wall{position:absolute;inset:60px 0 0 0;background:linear-gradient(180deg,#24344f 0%,#6d6477 34%,#d9926a 70%,#f3d8a6 100%)}
+.o3 .wall .halft{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.3}
+.o3 .strip{position:absolute;left:-20px;right:-20px;top:92px;transform:rotate(-1.4deg);background:var(--bone);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);padding:18px 68px 22px;z-index:12;box-shadow:0 10px 0 rgba(15,14,12,.35)}
+.o3 .strip h1{font-size:150px;line-height:.8;white-space:nowrap}
+.o3 .strip .sub{position:absolute;right:68px;bottom:24px;width:330px;font:400 14px/1.45 var(--mono)}
+.o3 .dial{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:12;background:var(--bone);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:12px 18px;display:flex;gap:16px;align-items:center}
+.o3 .dial i{display:block;width:380px;height:2px;background:var(--ink);position:relative}.o3 .dial i:after{content:"";position:absolute;left:8%;top:-8px;width:18px;height:18px;border-radius:50%;background:var(--sig);border:2px solid var(--ink)}
+</style></head>
+<body>
+<!-- 1 -->
+<div class="f o1">
+ <div class="nav"><div class="brand"><i></i>Tara</div><ul><li>Features</li><li>Layouts</li><li>Widgets</li><li>About</li></ul><div class="pill"><b></b>Pre-release · no download yet</div></div>
+ <h1><span>Every app,</span><br><span><em>always</em> on display</span></h1>
+ <p class="promise">Tara is a frosted-glass app drawer for Windows. It sits <b>under your windows</b>, so every app is one glance away. Alt + Space finds any of them.</p>
+ <div class="plate sky"><div class="halft dots"></div><span class="cap tag">Plate I · Shelves layout · dawn · illustration</span><div class="cap scrub">Time of day <i></i> 05:40</div>
+  <iframe style="left:26px;top:60px;width:436px;height:216px" src="../v3/w-nowplaying.html?bare=1&z=md&w=dawn&m=dark&p=play"></iframe>
+  <iframe style="left:450px;top:60px;width:436px;height:216px" src="../v3/w-dayarc.html?bare=1&z=md&w=dawn&m=dark&h=dawn"></iframe>
+  <iframe style="left:874px;top:60px;width:436px;height:216px" src="../v3/w-mostused.html?bare=1&z=md&w=dawn&m=dark"></iframe>
+  <iframe style="left:26px;top:260px;width:176px;height:180px" src="../v3/w-focus.html?bare=1&z=sm&w=dawn&m=dark"></iframe>
+  <iframe style="left:190px;top:260px;width:176px;height:180px" src="../v3/w-clock.html?bare=1&z=sm&w=dawn&m=dark"></iframe>
+  <iframe style="left:354px;top:260px;width:176px;height:180px" src="../v3/w-countdown.html?bare=1&z=sm&w=dawn&m=dark"></iframe>
+ </div>
+</div>
+<!-- 2 -->
+<div class="f o2">
+ <div class="nav dk"><div class="brand"><i></i>Tara</div><ul><li>Features</li><li>Layouts</li><li>Widgets</li><li>About</li></ul><div class="pill"><b></b>Pre-release · no download yet</div></div>
+ <div class="big">Tara<span class="st"></span></div>
+ <div class="line"><h2>Every app, <em>always</em> on display.</h2><p>A frosted-glass app drawer for Windows. It sits under your windows. Alt + Space finds anything.</p></div>
+ <iframe style="left:560px;top:470px;width:436px;height:216px" src="../v3/w-nowplaying.html?bare=1&z=md&w=night&m=dark&p=play"></iframe>
+ <iframe style="left:560px;top:668px;width:436px;height:216px" src="../v3/w-dayarc.html?bare=1&z=md&w=night&m=dark&h=night"></iframe>
+ <iframe style="left:980px;top:470px;width:176px;height:180px" src="../v3/w-focus.html?bare=1&z=sm&w=night&m=dark"></iframe>
+ <iframe style="left:1144px;top:470px;width:176px;height:180px" src="../v3/w-clock.html?bare=1&z=sm&w=night&m=dark"></iframe>
+</div>
+<!-- 3 -->
+<div class="f o3">
+ <div class="nav"><div class="brand"><i></i>Tara</div><ul><li>Features</li><li>Layouts</li><li>Widgets</li><li>About</li></ul><div class="pill"><b></b>Pre-release · no download yet</div></div>
+ <div class="wall"><div class="halft dots"></div></div>
+ <div class="strip"><h1><span>Every app, <em>always</em> on display</span></h1><p class="sub">A frosted-glass app drawer for Windows. It sits under your windows. Alt + Space finds anything.</p></div>
+ <iframe style="left:120px;top:450px;width:436px;height:216px" src="../v3/w-nowplaying.html?bare=1&z=md&w=dawn&m=dark&p=play"></iframe>
+ <iframe style="left:544px;top:450px;width:436px;height:216px" src="../v3/w-dayarc.html?bare=1&z=md&w=dawn&m=dark&h=dawn"></iframe>
+ <iframe style="left:968px;top:450px;width:436px;height:216px" src="../v3/w-month.html?bare=1&z=md&w=dawn&m=dark"></iframe>
+ <iframe style="left:120px;top:650px;width:176px;height:180px" src="../v3/w-focus.html?bare=1&z=sm&w=dawn&m=dark"></iframe>
+ <iframe style="left:284px;top:650px;width:176px;height:180px" src="../v3/w-clock.html?bare=1&z=sm&w=dawn&m=dark"></iframe>
+ <iframe style="left:448px;top:650px;width:176px;height:180px" src="../v3/w-system.html?bare=1&z=sm&w=dawn&m=dark"></iframe>
+ <iframe style="left:612px;top:650px;width:176px;height:180px" src="../v3/w-countdown.html?bare=1&z=sm&w=dawn&m=dark"></iframe>
+ <div class="dial"><span class="cap">Time of day</span><i></i><span class="cap">05:40 · dawn</span></div>
+</div>
+<script>document.body.dataset.o=new URLSearchParams(location.search).get('o')||'1'</script>
+</body></html>

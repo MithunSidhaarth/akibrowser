@@ -1,0 +1,4 @@
+/* TARA v4 · WScene (Dev 3): widget iframes sit absolutely inside their container (hero plate or a desk .wzone).
+   The bare-mode page draws its own pane and shadow on a transparent page, so the frame itself is invisible. */
+.wframe { position: absolute; border: 0; background: transparent; overflow: hidden; }
+.wzone:has(.wframe) { display: block; }   /* the zone's grid is for the old cards; frames are placed by x/y */

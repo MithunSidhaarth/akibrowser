@@ -97,3 +97,5 @@ footer.fin .cols { display: flex; flex-wrap: wrap; gap: 24px 64px; justify-conte
 .getsec .getin { width: 100%; display: flex; justify-content: center; }
 .getsec .getticket { margin: 0 auto; }
 .getsec { padding-block: clamp(40px, 7vh, 88px) clamp(24px, 4vh, 48px); }
+
+.getticket .more{margin:10px 0;border-top:1px dashed var(--ink);padding-top:8px}.getticket .more summary{cursor:pointer;font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.08em}.getticket .more ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5}.getticket .more summary:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
