@@ -34,7 +34,7 @@ Press Alt + Space, type a few letters, press Enter to open an app.
 - **Search box:** Tara has no networking code and makes no connections itself.
   If you press Enter on text that matches no app, Tara asks Windows to open your
   browser with that text (a web address, or a search). Your browser does the
-  networking. With no browser Tara can use, the search goes to DuckDuckGo.
+  networking. A web search goes to DuckDuckGo, or to your browser's own search if it is Firefox-based.
   Only http and https addresses are opened.
 - Main screen only on a second monitor. Restart Tara after changing wallpaper.
 
@@ -51,7 +51,7 @@ Royalty-free licence, and the About screen credits Slint. [CONFIRM About
 screen is in the tagged build] Fonts are under the SIL Open Font License.
 All third-party licences: `THIRD-PARTY-LICENSES.txt`.
 ```
-[CONFIRM] "With no browser Tara can use": check `handoff.rs` for exactly when DuckDuckGo is used (it is the fallback when no browser is configured, and the search URL for non-Firefox-family browsers). If the Reviewer reads it differently, use their wording.
+Settled on `95b3b93`: README and About say DuckDuckGo by default; a Firefox-family browser runs the search through its own engine (`handoff.rs`).
 
 ## 2. Releases page text (replaces the `notes.md` text in `release.yml`)
 Title: `Tara 0.1.0 (early pre-release)`. Marked **Pre-release**.
@@ -71,7 +71,7 @@ Good to know
   blocks it completely, please wait for a signed version.
 - Tara has no networking code. If you press Enter on text that matches no
   app, it asks Windows to open your browser with that text (an address, or a
-  search; DuckDuckGo if no browser is found). Your browser does the networking.
+  search: DuckDuckGo, or your browser's own search if it is Firefox-based). Your browser does the networking.
 - Start with Windows is a setting, off until you turn it on.
 - While it runs, Alt + Space opens Tara instead of the window menu.
 - It reads your Start-menu list, your wallpaper (once) and how often you open
@@ -96,7 +96,7 @@ Source: https://github.com/MithunSidhaarth/tara
 ## 3. Exact RC2-true wording for the Designer (site v4)
 Use only after the Reviewer confirms the hand-off on the RC2 exe.
 - Hand-off line: "Type something that isn't an app and press Enter: Tara opens it in your browser."  (Do not name Aki or any browser; do not say "search engine of your choice".)
-- Privacy line (must carry the DuckDuckGo fallback, same as the README): "Tara has no networking code. If you press Enter on something that is not an app, Tara hands your text to your browser, and to DuckDuckGo if it cannot find one. The browser does the networking, not Tara."
+- Privacy line (must carry the DuckDuckGo fallback, same as the README): "Tara has no networking code. If you press Enter on something that is not an app, Tara hands your text to your browser, as a DuckDuckGo search or, in a Firefox-based browser, that browser's own search. The browser does the networking, not Tara."
 - Startup line: "Start with Windows: optional, off by default."
 - Keep out: hotkey setting, looks picker, extra widgets, "no network calls", "free", "safe", "never", Windows 10, any speed or memory figure, "always on display".
 - Download button: only once the release page exists and is a pre-release; label it "Download pre-release (unsigned)".
