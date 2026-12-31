@@ -14,12 +14,14 @@ Caption on every shot: "Screenshot of the early version". Add the line below it.
 | 1 | lib-dawn | Tara on a Windows desktop at dawn: apps grouped into frosted folders over the wallpaper. | Your apps, grouped, on your wallpaper. |
 | 2 | phases-4 | Four screenshots of the same Tara screen at dawn, day, dusk and night, with the wallpaper changing colour. | The wallpaper follows your computer's clock. |
 | 3 | search-ph | Tara's search box with the letters "ph" typed and matching apps listed below it. | Type a few letters and press Enter. |
-| 4 | widgets | Tara next to a column of small widgets, such as a clock and a calendar, showing example information. | Widgets, once you turn them on in Tara's settings. |
-| 5 | settings-startup | Tara's settings with the "Start with Windows" switch turned off. | Starting with Windows is optional and off until you turn it on. |
-| 6 | about | Tara's About page with the version number and a list of credits and licences. | Version and credits, on the About page. |
+| 4 | widgets | Tara with a column of widgets beside the folders: the real shot lists what is on (Most used, Now playing, Day arc, Focus). Example information. | Eight widgets, once you turn them on from the TARA button. |
+| 5 | hide-titles (crop to the panel only after the overflow is fixed) | The panel under the TARA button: Layout (Library, Shelves, Monolith, Ribbon), Icons (Glass, Frost tint, Mono), Motion, Background, Start with Windows set to Off, and When Tara opens (Show Tara, Start hidden). | Four layouts, three icon styles. Starting with Windows is optional and off until you turn it on. |
+| 6 | about (HOLD: card overflow, see slint-tokens.md item 8) | Tara's About card with the version number, a privacy note, the Slint badge and a list of licences. | Version, privacy and licences, on the About page. |
 
 ## Rules
 - Alt text describes what is visible, not what it means. No "stunning", "beautiful", "sleek".
 - Say "example information" for sample data. Never say "mockup" for a real shot.
-- No Windows 11 claim, no first-run card (not in RC2), no Look picker, no key-change screen.
+- No Windows 11 claim, no ten-looks picker, no key-change screen. First-run card: the panel has "Replay welcome", so do not say RC2 has none or has one until Dev 2 or the Reviewer confirms.
+- Option counts must match the panel: four layouts, three icon styles, three motion settings, eight widgets (Most used, Now playing, Day arc, Focus, Countdown, Month, Clock, System). The Day arc and Focus widgets are real, not later.
+- Do not post hide-titles.png or about.png as they are: both show text spilling outside the card (slint-tokens.md items 8 and 9).
 - Check each shot for a username, folder path or email before it goes up.

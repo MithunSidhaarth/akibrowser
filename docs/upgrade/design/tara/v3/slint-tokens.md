@@ -284,3 +284,11 @@ Changes, most important first:
 5. **Spacing.** 22 px between the version line and the lead line, then the Slint badge with 16 above and below. Slint's own "Version 1.19.1 / slint.dev" text is 9 px: it is the badge's own artwork, leave it, but do not add more text that small.
 6. **Licences block:** three separate lines with 6 px between them, same 13/18. Title "Licences" in `t` 14/17 600, same as "Privacy".
 7. **Card:** max height 80% of the window, body scrolls inside the card (keyboard focusable) rather than growing past the screen on small displays.
+
+### Re-check against the final RC2 build (544845a9), about.png 1440x900 and hide-titles.png
+
+Items 1 to 6 still stand. What changed in the build: the Now playing line now says titles can be hidden; "free and total" is now "available and total"; the "All of this is kept in memory only" claim is narrowed to "song, battery, drive and wallpaper details". Still present: the privacy wall (about 16 lines), `%APPDATA%\Tara\config.json`, `HKEY_CURRENT_USER`, "UserAssist", "built in Rust with Slint", "none of which leaves your PC".
+New, from the final shot:
+8. **Card overflow.** The Licences lines run past the bottom edge of the card (the last two lines sit on the desktop), and Done is below the card. This is item 7 in practice: the card has no height cap or inner scroll. Fix before any About shot goes on the Releases page.
+9. **Options panel overflow** (hide-titles.png, the TARA button panel). Rows from Countdown down to Quit Tara sit outside the frosted card, as bare text on the sky. Same cause: the card does not grow or scroll with its content. Dev 2: size the card to its content or scroll inside it, and keep every row 4 px inside the edge.
+10. **Replay welcome** is in the panel, so check whether RC2 has a welcome screen. The site and captions say no first-run card until the Reviewer or Dev 2 confirms.
