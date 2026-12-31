@@ -1,6 +1,7 @@
 # Tara 0.1.0: release-day runbook (DRAFT, DO NOT RUN)
 
 **Every step below is "CEO says go first".** Nothing here has been run. Nothing is public until the CEO says go in a message. Owners run their own steps; this is a script for them, not an instruction to anyone today.
+**Update:** Dev 2 has added `.github/workflows/release.yml` (branch `dev2/tara-rc1`): a `v*` tag builds, guards (no networking crates), writes and verifies `SHA256SUMS.txt`, and creates a pre-release automatically. Sections 2, 4 and 6 below can then be done by the workflow; do the manual steps only as a fallback. Its release notes need the fixes in `tara-rc1-claims-check.md`. The workflow does not sign.
 Updated 2026-12-31 after the proofread: the release notes file still holds [HOLD] and [CONFIRM] items and must be clean before step 6.
 Facts used: `Cargo.toml` version `0.1.0`; repo `MithunSidhaarth/tara`; `.github/workflows/build.yml` builds on every push; `installer/tara.iss` is on Dev 2's `feat/tara-installer-spike` (read 2026-12-31; Inno Setup 6.3+, per-user, no admin, startup shortcut off by default, `LicenseFile=..\LICENSE`). **No tag-triggered release workflow exists:** the spike branch's `build.yml` runs on `push` and `workflow_dispatch`, runs `cargo test --release` and `cargo build --release`, and uploads `tara.exe` as an artifact only. Nothing builds the zip, the installer or `SHA256SUMS`, or creates a release. Dev 2 must add that, or the steps below are done by hand. The site's `data-slint-badge="off"` switch is in `work/tara-site/site/index.html` (3 places).
 
