@@ -116,7 +116,12 @@ Owner: Dev 1. Numeric fixes from the Designer.
 | A-1 | Medium | Most used (S) | **Bottom icon row overflowed the pane** — 52 px icons in a 132 px pane spilled over the rim. | **FIXED (code-verified, `c1fdde2`/`59e7ee2`):** icons 44→36 px, `clip:true` on the container, `x:18+col*42` / `y:38+row*42` → 6 px gaps, bottom row ends 116 ≤ 118 inner. Visual pending Dev 3's new shots. |
 | A-2 | Medium | Now playing / Countdown | **Elapsed time had no colon + a stray `:` glyph on the rim** ("00 00"). | **FIXED (code-verified, `c1fdde2`):** `TimeRoll` is now a single `Text "{mm}:{ss}"` in Geist Mono (zero-padded, `max(0,sec)` clamp kept); applies to both Now playing and Countdown. Visual pending shots. |
 | A-3 | Low-Med | Day arc (M) | **"05" start label hung outside the pane's left; "21" pushed off the right.** | **FIXED (code-verified, `149766e`):** `for a[i]` → `i==0` pins x:0, `i==4` pins `width−self.width`, middle ticks keep arc-fraction. Visual pending shots. |
-| F-1 | Medium | fonts (licence) | **`OFL-GeistMono.txt` and `OFL-Geist.txt` are MISSING from `ui/fonts`** on `dev2/tara-bugfix-a` — only `OFL-bricolagegrotesque.txt` is present. The branch adds `GeistMono-600.ttf` (and Geist 400/500/600 already ship) **without their OFL**, which SIL OFL requires; the installer copies `..\ui\fonts\OFL-*.txt` to `{app}\licenses`, so it would ship Bricolage's OFL only. | Dev 2 | **OPEN** — add `OFL-GeistMono.txt` + `OFL-Geist.txt` to `ui/fonts` before merge/ship (they exist on `feat/tara-installer-spike`; bring them here or guarantee via merge order). |
+| F-1 | Medium | fonts (licence) | Geist + Geist Mono shipped without their OFL in `ui/fonts`. | Dev 2 | **FIXED & VERIFIED (`a987b5d`):** `ui/fonts` now has `OFL-Geist.txt`, `OFL-GeistMono.txt`, `OFL-bricolagegrotesque.txt` — one per shipped family (Geist 400/500/600, GeistMono-600, Bricolage Condensed), canonical headers, all named `OFL-*.txt` so the installer `..\ui\fonts\OFL-*.txt` copy catches all three. |
+
+**`dev2/tara-bugfix-a @ a987b5d` = MERGE-READY** on code + licence: A-1/A-2/A-3
+fixes code-verified, Outfit→Geist clean, no new panics/`unsafe`, F-1 resolved.
+Caveat: **visual before/after of A-1/A-2/A-3 still rides on Dev 3's next real-build
+shots** (I can't render the GUI here) — a verify item, not a merge-block.
 | A-4 | Low | S widgets | Focus/Countdown/Most-used (132 px) are **centred** in the 392 column, so left edges don't align. | Left-pack: x = column left; two S widgets fit side by side (132+12+132=276). |
 | A-5 | Low | Folders | Icon grid **left-aligned** → 1/3-icon folders look lopsided (Creative, Games, Utilities). | Centre the icon block in the folder. |
 
