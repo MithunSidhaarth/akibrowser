@@ -291,4 +291,4 @@ Items 1 to 6 still stand. What changed in the build: the Now playing line now sa
 New, from the final shot:
 8. **Card overflow.** The Licences lines run past the bottom edge of the card (the last two lines sit on the desktop), and Done is below the card. This is item 7 in practice: the card has no height cap or inner scroll. Fix before any About shot goes on the Releases page.
 9. **Options panel overflow** (hide-titles.png, the TARA button panel). Rows from Countdown down to Quit Tara sit outside the frosted card, as bare text on the sky. Same cause: the card does not grow or scroll with its content. Dev 2: size the card to its content or scroll inside it, and keep every row 4 px inside the edge.
-10. **Replay welcome** is in the panel, so check whether RC2 has a welcome screen. The site and captions say no first-run card until the Reviewer or Dev 2 confirms.
+10. **Replay welcome** is the RC2 welcome intro animation (confirmed by the Manager from source: the star docks into the search bar). It is not the text first-run card above, which stays a later version.

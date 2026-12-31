@@ -21,7 +21,7 @@ Caption on every shot: "Screenshot of the early version". Add the line below it.
 ## Rules
 - Alt text describes what is visible, not what it means. No "stunning", "beautiful", "sleek".
 - Say "example information" for sample data. Never say "mockup" for a real shot.
-- No Windows 11 claim, no ten-looks picker, no key-change screen. First-run card: the panel has "Replay welcome", so do not say RC2 has none or has one until Dev 2 or the Reviewer confirms.
+- No Windows 11 claim, no ten-looks picker, no key-change screen. Welcome: RC2 has a welcome intro animation (the star docks into the search bar) and a "Replay welcome" button. The card-based first run (Alt + Space card) is a later version, so do not show or describe it.
 - Option counts must match the panel: four layouts, three icon styles, three motion settings, eight widgets (Most used, Now playing, Day arc, Focus, Countdown, Month, Clock, System). The Day arc and Focus widgets are real, not later.
 - Do not post hide-titles.png or about.png as they are: both show text spilling outside the card (slint-tokens.md items 8 and 9).
 - Check each shot for a username, folder path or email before it goes up.

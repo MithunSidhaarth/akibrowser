@@ -39,7 +39,8 @@
 
   /* ---- smooth scroll + scroll-driven bits (later scenes register here) ---- */
   function scroll() {
-    if (calm) return; gsap.registerPlugin(ScrollTrigger);
+    /* ?noscroll=1 is a measuring switch only: skips Lenis and every scroll scene so Lighthouse can show what they cost. Remove after the perf pass. */
+    if (calm || /[?&]noscroll=1/.test(location.search)) return; gsap.registerPlugin(ScrollTrigger);
     const lenis = new Lenis({ lerp: .09, wheelMultiplier: .95 }); window.lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
     $$('.nav .links a[href^="#"], .menu a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const t = $(a.getAttribute('href')); if (t) { e.preventDefault(); lenis.scrollTo(t, { offset: 0, duration: 1.4 }); } }));

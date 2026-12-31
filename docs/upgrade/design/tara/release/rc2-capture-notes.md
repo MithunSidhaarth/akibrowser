@@ -9,7 +9,7 @@ Rule: the public site shows only what RC2 really has. Real captures from the rel
 | 2 | Same screen at day, dusk, night (4 phases) | "Real capture" strip (flip `data-real-strip` to on) | Same crop in all four. Time of day only from the PC clock |
 | 3 | Search open with a few letters typed ("ph") and results | "Press. Type. Enter." scene | Real results from the clean profile. No web results shown unless hand-off ships and is confirmed |
 | 4 | Widgets that exist in RC2 (Now playing, Day arc, Most used, Clock, Month, Focus or Countdown, whichever RC2 has) | Widgets scene reference | Shoot only the ones the build has. Show real data or label "example information" |
-| 5 | First run card with Alt + Space | Optional, below the fold | Only the one-card version (no change-keys link) |
+| 5 | First run card with Alt + Space | NOT in RC2: RC2 has a welcome intro animation, not this card | Skip |
 | 6 | Settings: Startup toggle (off by default) | "How it works" or FAQ | Shows the toggle off |
 | 7 | About and Licences | "How it works" | Shows the Slint credit row. Check no path or username in the shot |
 
