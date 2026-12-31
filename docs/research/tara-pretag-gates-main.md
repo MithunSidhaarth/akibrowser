@@ -1,0 +1,27 @@
+# Pre-tag gates checked against `main` of tara (2332c2e, read via gh api) and release.yml
+
+The RC2 sha has not landed, so {TAG}/{DATE}/{SHA256} in `tara-release-body-final.md` are NOT filled (they come from the published `SHA256SUMS.txt` after CI runs; the hashes cannot exist earlier). When the tag build finishes: copy the file, substitute the four placeholders, save as `release-notes.md`.
+
+## release.yml on main (same as the version I audited earlier; no diff)
+OK: triggers on `v*` tags and manual dispatch; builds only if tag; security guard; installer built only if `installer/tara.iss` exists (it does on main); SHA256SUMS written and verified; prerelease flag; actions pinned.
+Note: it publishes automatically on the tag push with CI's short notes, so the reviewed body must be applied after with `gh release edit` (step 1 of `tara-post-release-steps.md`).
+
+## Gates: all unchecked unless marked
+| Gate | State on main |
+|---|---|
+| RC2 code on the tagged commit (handoff, startup toggle, privacy, About) | **UNCHECKED: `main` has none of it.** No `src/handoff.rs`, no `startup.rs`, no About; those are on `dev2/tara-features`. Tagging main now would publish a build older than the text. Needs a PR `dev2/tara-features` -> `main` merged first. |
+| Installer on the tagged commit | Present (`installer/tara.iss`, AppVersion 0.1.0). OK. |
+| Start-with-Windows: one mechanism only | **UNCHECKED / conflict:** `tara.iss:61,66,81` still has the installer startup task plus the RC2 app setting. |
+| Version agree: Cargo.toml 0.1.0, tara.iss 0.1.0, tag | Cargo and iss agree at 0.1.0; a tag `v0.1.0-rc2` would not match `0.1.0`: pick the tag and keep the version (CI uses the tag only for the title). Decide. |
+| About screen with Slint credit | UNCHECKED (no About file on main; only `installer/licence-B/about-screen.txt` text). |
+| README fixes (tagline, "no network access", few MB, privacy, licence) | UNCHECKED (main README still stale; see `tara-main-audit.md`). |
+| THIRD-PARTY-LICENSES banner and fonts line | UNCHECKED (still "CEO DECISION", "Geist, Outfit"). |
+| `release.yml` notes text | Stale ("Windows 10 is intended"), fixed by the post-release `gh release edit`. |
+| CONTRIBUTING.md, CHANGELOG.md | Not in repo (drafts in `tara-repo-files/`). Optional for the tag. |
+| Licence option B: LICENSE MIT, Slint text shipped | LICENSE MIT present; Slint texts present in THIRD-PARTY; About credit unchecked. |
+| Reviewer PASS on the exact commit | UNCHECKED. |
+| Network runs (used + blocked) on the RC2 exe | UNCHECKED (sheet ready: `CEO-hand-run-sheet-rc2.html`). |
+| Hand-off + startup toggle confirmed on the exe | UNCHECKED (Reviewer). |
+| Windows 11 QA pass on the installer, uninstall, SmartScreen text | UNCHECKED. |
+| CEO "go" for the exact SHA | UNCHECKED. |
+| No-browser DuckDuckGo case on a clean Windows | UNCHECKED (Reviewer). |
