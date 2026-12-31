@@ -26,7 +26,7 @@ In PowerShell, in the folder you saved the files:
 The result must match the `TaraSetup.exe` line in `SHA256SUMS.txt` on this release page (use the same command with `tara.exe` for the program on its own). If it does not, do not run it, and tell us.
 
 ## Licence
-Tara's own code is MIT. It is built with Slint, used under the Slint Royalty-free licence, and the About screen credits Slint. The bundled fonts are under the SIL Open Font License. All licences: THIRD-PARTY-LICENSES.txt.
+Tara's own code is MIT. It is built with Slint, used under the Slint Royalty-free licence, and the About screen credits Slint. The bundled fonts are under the SIL Open Font License. All licences: https://github.com/MithunSidhaarth/tara/blob/main/THIRD-PARTY-LICENSES.txt
 
 Source: https://github.com/MithunSidhaarth/tara
 Found a problem? Open an issue with your Windows version and what you clicked. Please don't post passwords, emails or screenshots with personal data.
