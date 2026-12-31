@@ -12,7 +12,7 @@ Smart App Control blocks unsigned programs with no "Run anyway" button, and we c
 Unsigned, brand-new programs are often flagged by reputation checks. Don't run it if you are unsure; check the SHA-256 first, and if it matches, the source is public to read. If you'd like, send us the scanner's name and the message so we can report a false positive.
 
 **4. "Alt + Space does nothing / another app uses it."**
-Only one program can hold a shortcut, and another app (PowerToys Run, for example) may have it. Quit that app or change its shortcut; Tara has no hotkey setting in this version. [CONFIRM: Tara prints a note when it can't get the key]
+Only one program can hold a shortcut, and another app (PowerToys Run, for example) may already have it, so Tara can't take it. Quit that app or change its shortcut, then restart Tara; there is no hotkey setting in this version, and you can still click Tara on the desktop. [Dev 3 / Reviewer: write what Tara shows on screen when the key is taken, once seen; until then we say nothing more.]
 
 **5. "Alt + Space no longer opens the window menu."**
 Right: while Tara runs it uses that shortcut. Quit Tara to get the window menu back.

@@ -23,10 +23,7 @@ In PowerShell, in the folder you saved the files:
 
     Get-FileHash .\TaraSetup.exe -Algorithm SHA256
 
-The result must match this line (also in SHA256SUMS.txt). If it does not, do not run it, and tell us.
-
-    261dfb12e0ff61011099d2943f1b6e7f1e3809b5141ec01e9e5afee4013ad78f  TaraSetup.exe
-    6ac08bdbfbbeadb8cf93c3e14c2c3df12ad0f441466b307a2cdd580e595f2413  tara.exe
+The result must match the `TaraSetup.exe` line in `SHA256SUMS.txt` on this release page (use the same command with `tara.exe` for the program on its own). If it does not, do not run it, and tell us.
 
 ## Licence
 Tara's own code is MIT. It is built with Slint, used under the Slint Royalty-free licence, and the About screen credits Slint. The bundled fonts are under the SIL Open Font License. All licences: THIRD-PARTY-LICENSES.txt.

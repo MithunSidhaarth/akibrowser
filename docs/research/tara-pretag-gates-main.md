@@ -29,3 +29,8 @@ Note: it publishes automatically on the tag push with CI's short notes, so the r
 ## Manager decisions (2026-12-31)
 - Tag name: **v0.1.0** (pre-release via the `--prerelease` flag). Cargo.toml and tara.iss already say 0.1.0.
 - RC2 reaches `main` by a PR from `dev2/tara-rc2` after the Reviewer's RC2 verdict (the Manager opens and merges it). Gate 1 stays unchecked until then.
+
+## Staged RC2 build (INTERNAL, not for public text): `tara-artifacts/fc225cf`
+- TaraSetup.exe sha256 `261dfb12e0ff61011099d2943f1b6e7f1e3809b5141ec01e9e5afee4013ad78f`, 10,740,841 B
+- tara.exe sha256 `6ac08bdbfbbeadb8cf93c3e14c2c3df12ad0f441466b307a2cdd580e595f2413`, 25,547,264 B
+CI rebuilds on the tag, so the published `SHA256SUMS.txt` will differ. If you want identical bytes, upload the staged files instead of rebuilding; otherwise compare nothing against these except as a sanity check.
