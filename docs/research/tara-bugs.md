@@ -19,6 +19,20 @@ a11y 100, contrast clean, honesty clean (claims re-audit #2), S-1 + S-2 FIXED &
 verified. Only two **Low non-blockers** remain: S-3 (no-JS loader — content still
 shows) and S-5 (mobile LCP ~2.7 s, watch).
 
+**L-1 | Medium (licence consistency / honesty) | OPEN — reconcile before ship.**
+The repo `LICENSE` is **MIT** ("MIT License, Copyright (c) 2026 Mithun Sidhaarth
+A M") and the installer presents an **MIT licence page** (`tara.iss`
+`LicenseFile=..\LICENSE`), but the **site footer and `settings.html` both say
+"Licence to be announced before release."** These contradict — you can't ship an
+MIT `LICENSE` + MIT installer page while telling users the licence is undecided.
+Reconcile: (a) if the own-code licence IS MIT, update the site + settings copy to
+say so; and if the choice is kit B (MIT + Slint royalty-free), point the
+installer `LicenseFile` at the **combined** `installer-licence-page.txt` (which
+includes the Slint royalty-free notice), not bare `LICENSE`, and meet Slint §2
+(AboutSlint widget + download badge). (b) if truly undecided, the installer
+should not present a definitive MIT page yet. Verified on `dev2/tara-integration
+@ 6b46502`. Not a merge blocker; a pre-ship gate.
+
 ## Site — issue table
 
 | # | Sev | Area | Defect | Repro | Owner | Status |
@@ -217,6 +231,7 @@ panic. Not reachable in practice. **Low, WONTFIX unless the step is unbounded.**
 | Dev 2 release v3 | `dev2/tara-release @ efbac58` (hardened) | **PASS** | Both my caveats fixed: banned list + curl/isahc/attohttpc/surf/async-std/smol; Cargo.toml feature check recurses every workspace member; **new source grep rejects `TcpStream`/`UdpSocket`/`std::net::`**; publish job rejects any file in `out/` not in the manifest. Strong tripwire now. Optional: add `TcpListener` to the socket pattern; raw ws2_32 FFI stays a code-review matter. |
 | Dev 2 installer | `feat/tara-installer-spike @ d252949` (licence kits A/B, not wired) | **PASS** | Texts canonical (GPL-3.0, Slint Royalty-free 2.0/SixtyFPS, SIL OFL). Kit B attribution legally correct and well-owned: Slint §2(a) via `AboutSlint{}` → Dev 1; §2(b) badge → Dev 3; MIT for Tara's own code, no misrepresentation. Resolves #22/P-1. Honest "not wired." Pre-ship: obligations bind only if Dev 1 places the widget AND Dev 3 adds the badge. Type pre-ship still OPEN: Geist Mono + Bricolage-Condensed TTF binaries not in this branch's `ui/fonts` (only Geist sans + the OFL texts) — confirm on the build. |
 | Designer claims re-audit #2 | v4 site copy + ember/terminal vs `tara-claims-reaudit-2.md` | **PASS** | Every "still open" site claim fixed: hero "Your apps. Under your windows."; ticker "Finds your Start menu apps"; icons "from your Start menu"; widgets "These are page demos"; Sky dial labelled a page demo (dropped unverifiable sun/moon/stars); no csage/screen-time claims on the site. Nit: Rust para says "at start-up" twice. Mock csage/screen-time "nothing recorded" lines stay **U** — must not reach README/site until built + run (they don't). |
+| Dev 2 integration | `dev2/tara-integration @ 6b46502` (merge + built artifacts) | **PASS w/ L-1** | **Hashes verified** by recompute: `tara.exe` 4aa8e257…4d88 (25,383,936 B), `TaraSetup.exe` 55aa35e2…ad31 (10,691,926 B) — match Dev 2's claim + sidecars. Merge clean: hardened `release.yml` (TcpListener + out/ manifest check) + `installer/tara.iss` both present; kits staged, APPLY not run. OFL + THIRD-PARTY install to `{app}\licenses`. Non-reproducible build (hash pins THIS artifact only). **Finding L-1:** repo LICENSE/installer say MIT while site/settings say "to be announced" — reconcile before ship. |
 | Designer settings | `v3/settings.html` (About+Slint, Licence, hotkey, browser chooser, 3 looks) | **PASS** (spec) | Honesty strong — everything unbuilt labelled ("nothing built in Slint"; hotkey/chooser "unverified"). Chooser security design correct: http/https allowlist, rejects file:/javascript:/UNC/bare paths, address passed as **one argument** (no shell string), nothing typed persisted, no self-preference, demos refusing cmd.exe. Hotkey: "Needs a modifier" (bare-key reject) + "Reserved by Windows" (Win+L) states present. Contrast inherits verified tokens (buttons dark-on-accent, worst 5.50:1). **Security is a spec → build-condition B-1** (no browser code in af9a8fc). |
 
 > Theme-mock caveat: `themes.html` Dawn uses `backdrop-filter:blur(20px)` — **mock
