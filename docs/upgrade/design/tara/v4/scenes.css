@@ -89,3 +89,11 @@ footer.fin .cols { display: flex; flex-wrap: wrap; gap: 24px 64px; justify-conte
 .s-light .row2 { display: grid; grid-template-columns: .8fr 2fr; gap: clamp(18px, 3vw, 48px); align-items: end; margin-top: clamp(10px, 2vh, 24px); } .s-light .row2 .frost3 { margin-top: 0; }
 .s-final .deskwrap .look { right: 70px; } .s-final .deskwrap .pane::after, .s-final .deskwrap .search::after { background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 38%), rgba(18,26,44,.5); }
 @media (max-width: 860px) { .s-light .row2 { grid-template-columns: 1fr; } }
+
+/* the ticket has its own section: it never covers the desk demo, whatever the window size */
+.getsec { background: var(--ink); padding: clamp(56px, 9vh, 120px) clamp(18px, 4vw, 60px); display: grid; place-items: center; }
+.getsec .getticket { position: relative; right: auto; top: auto; translate: none; transform: none; width: min(100%, 560px); z-index: 1; }
+.s-final .deskwrap .look, .s-final .deskwrap .lookpanel { display: none; } /* the demo desk in this scene is a picture: no controls */
+.getsec .getin { width: 100%; display: flex; justify-content: center; }
+.getsec .getticket { margin: 0 auto; }
+.getsec { padding-block: clamp(40px, 7vh, 88px) clamp(24px, 4vh, 48px); }

@@ -69,7 +69,7 @@
     <div class="dock mono"><span class="rd"><output id="wClk">05:30</output><small id="wPh">Dawn</small></span>
       <label class="sl"><span>Hour</span><input type="range" id="wSl" min="0" max="23.5" step=".5" value="5.5" aria-label="Time of day, hour" aria-valuetext="05:30, dawn"></label>
       <span class="seg" role="group" aria-label="Layout"><button type="button" data-l="library" aria-pressed="true">Library</button><button type="button" data-l="shelves" aria-pressed="false">Shelves</button></span>
-      <span class="seg" role="group" aria-label="Pane material"><button type="button" data-m="dark" aria-pressed="true">Dark</button><button type="button" data-m="light" aria-pressed="false">Light</button></span></div>
+      <span class="seg" role="group" aria-label="Pane material, page demo"><button type="button" data-m="dark" aria-pressed="true">Dark</button><button type="button" data-m="light" aria-pressed="false">Light</button></span><span class="dnote">Light: page demo, the app has none yet</span></div>
     <div class="stage" id="widDesk" role="group" aria-label="Illustration: Tara's widgets in the Library and Shelves layouts. Sample data."></div>
     <p class="swipe mono">Swipe sideways to see the whole drawer.</p>
     <figcaption class="mono">Illustration, not a capture of the app · eight widgets across the two layouts · sample data · baked glass panes</figcaption>
@@ -102,13 +102,16 @@
 <section class="scene s-final" id="get" data-scene="Get it"><div class="pin">
   <div class="deskwrap" aria-label="Illustration: Tara living on a desktop under two windows"><div id="fdesk"></div></div>
   <canvas id="peel" aria-hidden="true"></canvas>
+  <div class="getcap">Illustration, not a capture of the app</div>
+</div></section>
+<!-- 07 GET: the ticket sits in its own section, never on top of the desk demo -->
+<section class="getsec ink" id="getsec" aria-label="Download status"><div class="getin">
   <div class="getticket" id="gt"><div class="top mono"><span>Admit one</span><span>№ 0001</span></div>
     <h3>Pre-release.<br><em>Soon.</em></h3>
     <p>Tara 0.1 is a first version for Windows. There is no download yet; when there is, it will be here with its checksum. Until then, build it yourself.</p>
     <pre><span>cargo run --release</span><button class="cp" type="button" id="cp">Copy</button></pre>
     <div class="chk"><b>SHA-256</b>Shown here when the first build is published. Windows SmartScreen will probably warn about an unsigned app.</div>
     <div class="lnk"><a href="https://github.com/MithunSidhaarth/tara">Source on GitHub</a><a href="#top">Back to top ↑</a></div></div>
-  <div class="getcap">Illustration, not a capture of the app</div>
 </div></section>
 <footer class="fin"><div class="big">Tara<em>.</em></div><div class="cols"><span>Tara 0.1 · first version. Your apps, always on display.</span><span>Windows is a trademark of Microsoft. Tara is an independent project and is not affiliated with Microsoft.</span><span><a href="https://github.com/MithunSidhaarth/tara">GitHub</a><span class="slint-badge"> · <a href="https://slint.dev">Built with Slint</a></span> · Type: Bricolage Grotesque, Instrument Serif, Geist Mono (SIL OFL) · Licence: to be announced before release</span></div></footer>
 <div class="progress mono" id="progress" aria-hidden="true"><span id="pn">01</span><i></i><span id="pt">Press</span></div>

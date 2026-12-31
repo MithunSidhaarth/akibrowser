@@ -118,7 +118,7 @@ html.menu-open { overflow: hidden; }
 
 /* ---------- the drawer stage (hero + widgets scene) ---------- */
 .stagewrap { position: relative; margin: 0; width: 100%; max-width: 1560px; margin-inline: auto; }
-.dock { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 12px 18px; border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 22px 22px 0 0; background: var(--bone-2); color: var(--ink); }
+.dock { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding: 14px 26px; border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 22px 22px 0 0; background: var(--bone-2); color: var(--ink); }
 .dock .rd { display: inline-flex; align-items: baseline; gap: 12px; } .dock output { font: 800 34px/1 var(--display); font-stretch: 75%; letter-spacing: 0; font-variant-numeric: tabular-nums; min-width: 2.6em; }
 .dock small { font: italic 400 20px var(--serif); text-transform: none; letter-spacing: 0; color: var(--signal-ink); min-width: 3.6em; }
 .dock .sl { display: inline-flex; align-items: center; gap: 12px; flex: 1 1 260px; min-width: 200px; } .dock .sl span { font-weight: 600; }
@@ -129,8 +129,12 @@ html.menu-open { overflow: hidden; }
 .dock input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11px; border-radius: 50%; background: var(--signal); border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); transition: transform .22s cubic-bezier(.34,1.8,.64,1); }
 .dock input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--signal); border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
 .dock input[type=range]:active::-webkit-slider-thumb { transform: scale(1.18); } .dock input[type=range]:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
-.seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 99px; overflow: hidden; } .seg button { all: unset; cursor: pointer; padding: 8px 14px; font-weight: 600; }
-.seg button + button { border-left: 1.5px solid var(--ink); } .seg button[aria-pressed=true] { background: var(--ink); color: var(--bone); } .seg button:focus-visible { outline: 2px solid var(--signal); outline-offset: -3px; }
+/* page controls (the widget scene's dock). Scoped to .dock so the Look panel inside the demo desk keeps the engine's own segmented style. */
+.dock .seg { display: inline-flex; flex-wrap: nowrap; gap: 4px; padding: 4px; border: 1.5px solid var(--ink); border-radius: 99px; background: transparent; box-shadow: none; }
+.dock .seg button { all: unset; box-sizing: border-box; cursor: pointer; padding: 8px 16px; border-radius: 99px; font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.dock .seg button:hover { background: rgba(15,14,12,.08); } .dock .seg button[aria-pressed=true] { background: var(--ink); color: var(--bone); } .dock .seg button:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+.dnote { font: 600 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.lookpanel { width: 284px; } .lookpanel .seg button { padding: 8px 2px; font-size: 11.5px; }
 .stage { position: relative; width: 100%; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 0 0 22px 22px; background: #0b0f14; box-shadow: 0 14px 0 -2px rgba(15,14,12,.16); }
 .stagewrap figcaption { margin-top: 18px; color: var(--mute); font-size: 11px; }
 /* the library panes are narrowed to 360 px so the 392 px widget column fits (the host changes the same constant) */
