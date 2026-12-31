@@ -1,6 +1,7 @@
 # Tara 0.1.0: release-day runbook (DRAFT, DO NOT RUN)
 
 **Every step below is "CEO says go first".** Nothing here has been run. Nothing is public until the CEO says go in a message. Owners run their own steps; this is a script for them, not an instruction to anyone today.
+**Update 2 (licence B decided, per the Manager 2026-12-31):** Tara stays MIT with Slint under its Royalty-free licence. So: (a) apply `installer/licence-B/APPLY.md` before the tag (installer licence page, Slint terms in `{app}\licenses`, README block, `THIRD-PARTY-LICENSES.txt` line); (b) Dev 1 must have the **About screen with `AboutSlint`** in the build; (c) the site badge flips on (section 7 step 3) at release; (d) **free code signing is probably not available** under B (SignPath wants OSI licences for all components; see `tara-licence-decision.md`), so 0.1.0 ships **unsigned** and the SmartScreen wording in section 9 applies. The release assets from `release.yml` are **`TaraSetup.exe`, `tara.exe`, `SHA256SUMS.txt`** (no zip), so ignore the zip and the renamed-installer wording below.
 **Update:** Dev 2 has added `.github/workflows/release.yml` (branch `dev2/tara-rc1`): a `v*` tag builds, guards (no networking crates), writes and verifies `SHA256SUMS.txt`, and creates a pre-release automatically. Sections 2, 4 and 6 below can then be done by the workflow; do the manual steps only as a fallback. Its release notes need the fixes in `tara-rc1-claims-check.md`. The workflow does not sign.
 Updated 2026-12-31 after the proofread: the release notes file still holds [HOLD] and [CONFIRM] items and must be clean before step 6.
 Facts used: `Cargo.toml` version `0.1.0`; repo `MithunSidhaarth/tara`; `.github/workflows/build.yml` builds on every push; `installer/tara.iss` is on Dev 2's `feat/tara-installer-spike` (read 2026-12-31; Inno Setup 6.3+, per-user, no admin, startup shortcut off by default, `LicenseFile=..\LICENSE`). **No tag-triggered release workflow exists:** the spike branch's `build.yml` runs on `push` and `workflow_dispatch`, runs `cargo test --release` and `cargo build --release`, and uploads `tara.exe` as an artifact only. Nothing builds the zip, the installer or `SHA256SUMS`, or creates a release. Dev 2 must add that, or the steps below are done by hand. The site's `data-slint-badge="off"` switch is in `work/tara-site/site/index.html` (3 places).
@@ -96,3 +97,17 @@ SmartScreen "Windows protected your PC" is expected for an unsigned, little-know
 
 ## 10. After publishing (7 days)
 Watch issues; a fix path is a new tag. If signing arrives later: publish the Code signing policy page, then sign the next release.
+
+## Appendix: RC1 pre-release steps with `release.yml` (licence B)
+Same rule: **every step "CEO says go first". Nothing here has been run.** Assets: `TaraSetup.exe`, `tara.exe`, `SHA256SUMS.txt`. Workflow: `.github/workflows/release.yml` (on `main` after tara PR #2; RC1 changes on `dev2/tara-rc1`).
+
+1. **Gates ticked** in `tara-release-checklist.md`: Reviewer PASS on the exact commit; used and blocked-network runs PASS; Windows 11 QA pass; About screen with `AboutSlint` built (kit B); `THIRD-PARTY-LICENSES.txt` has the Slint line; README and release notes fixed per `tara-rc1-claims-check.md` (#7 disclosure first). The CEO says "go".
+2. **Merge RC1 to `main`** by pull request (owner merges). Merge `main` into the branch first (multiple merge bases). Confirm `main` builds green on CI.
+3. **Edit the release notes** in the workflow's `notes.md` heredoc to the draft body in `tara-rc1-claims-check.md` (unsigned, early version, Windows only, "no networking code", no "free"). The heredoc is part of the tag's commit, so fix it before tagging.
+4. **Tag** the merge commit: `git tag -a v0.1.0 <SHA> -m "Tara 0.1.0 (pre-release)"`, then `git push origin v0.1.0` (the CEO says go on the push itself; never `main`, never force). The tag starts the workflow.
+5. **Watch the workflow:** the security guard passes (no networking crates or socket APIs); the build and installer succeed; the `SHA256SUMS.txt` check passes and no unexpected file is in `out/`; the release is created as a **pre-release**.
+6. **Verify the release page, logged out:** three assets only; "Pre-release" badge; notes read right; the Latest badge not on it.
+7. **Verify the artifacts:** download all three; `Get-FileHash` each and compare with `SHA256SUMS.txt`; on a clean Windows 11 PC run `TaraSetup.exe` (SmartScreen behaviour recorded with a screenshot), run QA §1, §2, §10; check the About screen shows the Slint credit.
+8. **Flip the site** (Designer and Dev 3, section 7 above): link to the release page, bake the SHA-256 values, turn `data-slint-badge` on, set the licence line (MIT + Slint Royalty-free), keep the SmartScreen wording. The CEO says go before it is deployed.
+9. **Portfolio and studio sites:** add the release link (not before); the portfolio image is still waiting on Dev 3's fixed capture.
+10. **Rollback:** `gh release edit v0.1.0 --draft` (or delete the release), revert the site commit, tell the CEO; a fix is a new tag `v0.1.1`.

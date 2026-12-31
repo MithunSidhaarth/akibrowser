@@ -54,9 +54,11 @@ What you should know
 Files
 - TaraSetup.exe: installs for your user only, no admin rights. [CONFIRM on the release exe]
 - tara.exe: the program on its own.
-- SHA256SUMS.txt: check your download against this.
+- SHA256SUMS.txt: check your download against this. (These three are what release.yml uploads; there is no zip.)
 
-Licence: MIT. [CONFIRM: add the Slint line the CEO's A/B decision requires]
+Licence: Tara's own code is MIT. Built with Slint, used under the Slint
+Royalty-free licence; the app credits Slint in its About screen.
+Full licences: THIRD-PARTY-LICENSES.txt. [Option B, decided per the Manager's message 2026-12-31; confirm the About screen exists before tagging]
 Source: https://github.com/MithunSidhaarth/tara
 ```
 Not claimed: speed, memory, size, "safe", "free of charge", Windows 10 support, "no network calls", Indic support beyond one Kannada test.
