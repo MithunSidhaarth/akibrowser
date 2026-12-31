@@ -67,7 +67,7 @@
     el.innerHTML = `<div class="desk${o.hero ? ' hero' : ''}" data-layout="${o.layout}" data-icons="${o.icons}" data-sky="${o.sky}">
       <div class="sky"><div class="stars"></div><div class="orb"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
       ${o.windows ? `<div class="windows" aria-hidden="true">
-        <div class="win a"><div class="bar"><i></i><i></i><i></i><b>main.rs</b></div><div class="code"><u>fn</u> <em>main</em>() {\n    <u>let</u> apps = <em>scan_start_menu</em>();\n    <u>let</u> ui = <em>Tara</em>::<em>new</em>(apps);\n    ui.<em>run</em>();   <s>// closes with Esc</s>\n}\n\n<s>// 214 apps found</s>\n<u>for</u> app <u>in</u> apps.<em>iter</em>() {\n    group::<em>sort</em>(app);\n}</div></div>
+        <div class="win a"><div class="bar"><i></i><i></i><i></i><b>Notes</b></div><div class="blocks"><div></div><div></div><div></div><div></div></div></div>
         <div class="win b light"><div class="bar"><i></i><i></i><i></i><b>Reading list</b></div><div class="blocks"><div></div><div></div><div></div><div></div></div></div></div>` : ''}
       <div class="tara"><div class="bar-top"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search apps, or say what you want to do</div></div>
         <button class="look" type="button" aria-expanded="false">Look</button>
