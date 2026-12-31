@@ -53,14 +53,14 @@ table{border-collapse:collapse;width:100%;font:500 12px/1.4 GM;margin:8px 0 20px
 <tr><td>Idle</td><td>Shows the current shortcut as keycaps. Default <b>Alt + Space</b>. "Change" starts listening. "Reset" returns to the default and is hidden while the default is set.</td></tr>
 <tr><td>Listening</td><td>Captures one chord, ignores key repeat, Esc cancels with no change. The field carries the caret (steps blink, static under reduced motion).</td></tr>
 <tr><td>Needs a modifier</td><td>A chord must include Alt, Ctrl, Shift or Win. A bare letter would stop the user typing it anywhere. Rejected with the message shown.</td></tr>
-<tr><td>Already taken</td><td>Shown if registering the hotkey fails (another app holds it). Old shortcut stays active. <b>Unverified:</b> whether the Slint build can tell "taken" from other failures; if it cannot, the text falls back to "Windows would not let Tara use this. Try another."</td></tr>
+<tr><td>Already taken</td><td>Shown if registering the hotkey fails (another app holds it). Old shortcut stays active. Per the Manager, the real app already detects a taken Alt + Space, disables the hotkey and prints a message (I have not seen that code). So the same state also appears at start-up when the default is taken: the message reads "Another app already uses Alt + Space. Pick another shortcut here." and the hotkey stays off until the user picks one. If a failure can't be told apart from "taken", the text falls back to "Windows would not let Tara use this. Try another."</td></tr>
 <tr><td>Reserved</td><td>Win + L and Ctrl + Alt + Del are never offered: "Windows keeps this one."</td></tr>
 <tr><td>Saved</td><td>"Saved." and the field returns to idle. The new shortcut works without a restart <b>(unverified until built)</b>. Stored in Tara's config only.</td></tr></table>
 
 <h2>4 · First use: choose a browser for links</h2>
 <div class="stagebox"><div class="row" id="r4"></div></div>
 <table><tr><th>Rule</th><th>Why</th></tr>
-<tr><td>Only addresses starting http:// or https:// are opened. Anything else shows the "only web addresses" state and nothing launches.</td><td>Allowlist, no shell strings: a typed line can never become a command.</td></tr>
+<tr><td>Only addresses starting http:// or https:// are opened. Anything else (file:, javascript:, UNC paths, bare paths, other schemes) shows the "only web addresses" state and nothing launches. The address is passed to the system URL opener as one argument, never as a command line.</td><td>Allowlist, no shell strings: a typed line can never become a command.</td></tr>
 <tr><td>The browser list is read from the installed browsers; icons are each browser's own. This mock uses letter tiles as placeholders.</td><td>Black tiles are a build bug. How browsers are enumerated is <b>unverified</b>.</td></tr>
 <tr><td>"Always use this browser" is off by default and changeable in Settings. The typed address is not stored or logged.</td><td>Nothing typed is persisted.</td></tr>
 <tr><td>Aki is listed first only if it is installed. No default is pre-ticked except the system default browser.</td><td>No hidden preference for our own browser.</td></tr></table>
@@ -94,6 +94,7 @@ return card('Idle',f(kc(['Alt','Space'])+'<span style="margin-left:auto"><span c
 card('Listening',f('<span style="color:var(--t2)">Press the keys you want</span><span class="cu" aria-hidden="true"></span>','rec')+'<p class="msg"><i>i</i><span>Esc cancels. Nothing changes until you press a full shortcut.</span></p>')+
 card('Needs a modifier',f(kc(['K'])+'<span style="margin-left:auto" class="lab">not allowed</span>','rec')+'<p class="msg err"><i>!</i><span>Add <b>Alt</b>, <b>Ctrl</b>, <b>Shift</b> or <b>Win</b>. A single key would stop you typing it.</span></p>')+
 card('Already taken',f(kc(['Alt','K'])+'<span style="margin-left:auto" class="lab">in use</span>','rec')+'<p class="msg err"><i>!</i><span>Another app already uses <b>Alt + K</b>. Pick another. Your old shortcut still works.</span></p>')+
+card('Reserved by Windows',f(kc(['Win','L'])+'<span style="margin-left:auto" class="lab">reserved</span>','rec')+'<p class="msg err"><i>!</i><span>Windows keeps this one. Pick another.</span></p>')+
 card('Saved',f(kc(['Ctrl','Alt','T'])+'<span style="margin-left:auto"><span class="btn ghost" style="height:34px">Reset</span></span>')+'<p class="msg"><i>✓</i><span>Saved. "Reset" brings back Alt + Space.</span></p>')}
 const BR=[['Aki','#7c6bff','A',1],['Microsoft Edge','#1d7fd1','E',0],['Google Chrome','#d9602a','C',0],['Firefox','#d9602a','F',0]];
 const brw=()=>{const card=(cap,body)=>`<figure><div class="pn" style="width:440px"><h3>Open this link with</h3>${body}</div><figcaption>${cap}</figcaption></figure>`;
