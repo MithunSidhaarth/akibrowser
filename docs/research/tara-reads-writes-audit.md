@@ -27,3 +27,5 @@ Clipboard (no read or write); list of running processes; enumeration of other wi
 3. Say in the About text that Tara reads the installed-app list and wallpaper file (items 1, 6): the README does; About does not.
 4. Optional: mention that Tara writes only to `%APPDATA%\Tara` (and the `Tara` Run value if you turn Start with Windows on).
 I updated my release text, FAQ and verify page for item 7; **item 8 is not yet in them**: waiting for Dev 2's answer on whether the widget is on by default.
+
+**Update:** Dev 2 confirmed the System glance widget is off by default (widgets=false; even with widgets on only Most used is seeded). Item 8 is now disclosed in the FAQ, release text and public text as "If you add the System widget...". Now playing is likewise off unless the widget is added, so those texts say "if".

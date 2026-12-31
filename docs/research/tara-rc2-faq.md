@@ -19,7 +19,7 @@ If you used the installer: Settings, Apps, Installed apps, Tara, Uninstall. It i
 It is off until you turn it on. To turn it off: click the TARA button at the top right, find "Start with Windows" and choose Off. Tara removes its start-up entry when you do.
 
 **6. What does it read from Windows?**
-Your Start-menu list of apps, your wallpaper (once, when Tara starts), and how often you open each app (from Windows' own records, the UserAssist keys under your user registry, plus the launches you make from Tara). If the Now playing widget is shown, Tara also reads the title and artist of what is playing from Windows' media controls and shows them on screen; this is kept in memory only, not saved, and there is an option to hide the titles. Your settings and those counts are saved in `%APPDATA%\Tara\config.json` on your PC.
+Your Start-menu list of apps, your wallpaper (once, when Tara starts), and how often you open each app (from Windows' own records, the UserAssist keys under your user registry, plus the launches you make from Tara). If the Now playing widget is shown, Tara also reads the title and artist of what is playing from Windows' media controls and shows them on screen; this is kept in memory only, not saved, and there is an option to hide the titles. If you add the System widget, Tara reads the battery, drive letters, drive names and free space when it opens; this is kept in memory only, not saved or sent. Your settings and those counts are saved in `%APPDATA%\Tara\config.json` on your PC.
 
 **7. Which Windows versions work?**
 Built and run on Windows 11. Windows 10 hasn't been tested, so we can't say. Windows only; no Mac or Linux version.
