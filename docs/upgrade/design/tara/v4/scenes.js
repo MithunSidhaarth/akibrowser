@@ -98,7 +98,7 @@
       pin('#layouts', 300, tl, { onUpdate: (s) => { const t = s.progress * 7; setName(t < 1.5 ? 0 : t < 3.5 ? 1 : t < 5.5 ? 2 : 3); }, invalidateOnRefresh: true }); }
 
     /* 03 icons: the specimen cards drop in */
-    gsap.from('#spec figure', { y: 140, rotate: (i) => [-5, 3, -3][i], opacity: 0, stagger: .14, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '#spec', start: 'top 85%' } });
+    gsap.from('#spec figure', { y: 140, rotate: (i) => (innerWidth < 900 ? 0 : [-1, .6, -.6][i]), opacity: 0, stagger: .14, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '#spec', start: 'top 85%' } });
 
     /* 04 sky: one full day on scroll, the dial turns, the wallpaper plate follows (drag adds an offset) */
     { const o = { t: 5 }; const tl = gsap.timeline(); tl.to(o, { t: 29, ease: 'none', duration: 1, onUpdate: () => { baseT = o.t; setSky(baseT + dragOff); } });

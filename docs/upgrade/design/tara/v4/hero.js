@@ -22,7 +22,7 @@ frames.forEach(f=>f.addEventListener('load',()=>post(f,{taraPhase:phase,taraHour
 /* ---------- fit: the plate is drawn at 1440 px and scaled; under 860 px it stacks ---------- */
 /* the plate is drawn at 1440x1008. It scales to the window: never wider than the window, and tall enough to fill the first screen (hero + ticker) on big monitors, but not under 0.92 on short ones */
 function fit(){const w=hero.clientWidth,H=innerHeight;hero.style.setProperty('--s',MOB.matches?1:Math.min(w/1440,Math.max(.92,(H-44)/1008)));hero.style.setProperty('--m',Math.min(1,(w-78)/436))}
-fit();addEventListener('resize',fit);
+fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(hero); /* refit when a scrollbar appears or the loader leaves */
 /* ---------- anime.js: headline letters + widgets arrive (after the loader) ---------- */
 /* the five widget pages start one after another, after the headline has painted, so they never compete with first paint */
 function loadFrames(){frames.forEach((f,i)=>{if(MOB.matches&&i>1)return; /* stacked layout shows only the first two, so the rest never load */

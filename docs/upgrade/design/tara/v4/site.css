@@ -176,3 +176,5 @@ html.menu-open { overflow: hidden; }
 
 .hero h1 .ln { white-space: nowrap; } .hero h1 .ln:nth-child(2) { margin-bottom: .0em; } /* a little air under UNDER your, for the tail of the y */
 @media (max-width: 860px) { .hero h1 em { font-size: 1.12em; } }
+
+.hero { overflow: clip; } /* clip, not hidden: scrollWidth then equals the visible width */
