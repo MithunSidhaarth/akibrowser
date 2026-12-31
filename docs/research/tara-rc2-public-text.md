@@ -96,7 +96,7 @@ Source: https://github.com/MithunSidhaarth/tara
 ## 3. Exact RC2-true wording for the Designer (site v4)
 Use only after the Reviewer confirms the hand-off on the RC2 exe.
 - Hand-off line: "Type something that isn't an app and press Enter: Tara opens it in your browser."  (Do not name Aki or any browser; do not say "search engine of your choice".)
-- Privacy line: "Tara has no networking code. When you search the web, your browser does it, not Tara."
+- Privacy line (must carry the DuckDuckGo fallback, same as the README): "Tara has no networking code. If you press Enter on something that is not an app, Tara hands your text to your browser, and to DuckDuckGo if it cannot find one. The browser does the networking, not Tara."
 - Startup line: "Start with Windows: optional, off by default."
 - Keep out: hotkey setting, looks picker, extra widgets, "no network calls", "free", "safe", "never", Windows 10, any speed or memory figure, "always on display".
 - Download button: only once the release page exists and is a pre-release; label it "Download pre-release (unsigned)".
