@@ -1,0 +1,35 @@
+Tara 0.1.0: an early version for Windows
+
+Tara puts your apps on your desktop, behind your windows. Press Alt + Space, type a few letters, press Enter to open one.
+
+This is an early pre-release ({DATE}). It has not been widely tested.
+
+## What you should know
+- Windows only. Built and run on Windows 11. Windows 10 has not been tested.
+- Not code-signed. Windows may warn you ("Windows protected your PC"). Check the SHA-256 below first. If it matches, choose "More info", then "Run anyway". If Smart App Control blocks it completely, please wait for a signed version.
+- Tara has no networking code. If you press Enter on text that matches no app, it asks Windows to open your browser with that text, as a web address or a search (DuckDuckGo if no browser is found). Only http and https addresses are opened. Your browser does the networking, not Tara.
+- Start with Windows is a setting. It is off until you turn it on.
+- While Tara runs, Alt + Space opens Tara instead of the window menu. Quit Tara to get the window menu back.
+- Tara reads your Start-menu list of apps, your wallpaper (once, at start-up) and how often you open each app (from Windows' own records, plus the launches you make from Tara). Settings and those counts are kept in %APPDATA%\Tara\config.json on your PC.
+- On a second monitor, Tara uses the main screen only. Restart Tara after changing your wallpaper.
+
+## Files
+- TaraSetup.exe (10.2 MB): installs for your user only, no admin rights. Uninstall from Settings, Apps. Your settings in %APPDATA%\Tara stay until you delete that folder.
+- tara.exe (24.4 MB): the program on its own.
+- SHA256SUMS.txt: the expected hashes.
+
+## Check your download
+In PowerShell, in the folder you saved the files:
+
+    Get-FileHash .\TaraSetup.exe -Algorithm SHA256
+
+The result must match this line (also in SHA256SUMS.txt). If it does not, do not run it, and tell us.
+
+    261dfb12e0ff61011099d2943f1b6e7f1e3809b5141ec01e9e5afee4013ad78f  TaraSetup.exe
+    6ac08bdbfbbeadb8cf93c3e14c2c3df12ad0f441466b307a2cdd580e595f2413  tara.exe
+
+## Licence
+Tara's own code is MIT. It is built with Slint, used under the Slint Royalty-free licence, and the About screen credits Slint. The bundled fonts are under the SIL Open Font License. All licences: THIRD-PARTY-LICENSES.txt.
+
+Source: https://github.com/MithunSidhaarth/tara
+Found a problem? Open an issue with your Windows version and what you clicked. Please don't post passwords, emails or screenshots with personal data.

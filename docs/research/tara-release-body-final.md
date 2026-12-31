@@ -3,7 +3,7 @@
 Paste only the text between the two `=====` lines into `release-notes.md`, then:
 `gh release edit {TAG} --repo MithunSidhaarth/tara --notes-file release-notes.md --prerelease`
 
-Placeholders to fill (only these): `{TAG}`, `{DATE}`, `{SHA256_SETUP}`, `{SHA256_EXE}` (copy from the published `SHA256SUMS.txt`; the hashes below must be copied from it, not from a dry run).
+Placeholders to fill (only these): `{TAG}`, `{DATE}`, `261dfb12e0ff61011099d2943f1b6e7f1e3809b5141ec01e9e5afee4013ad78f`, `6ac08bdbfbbeadb8cf93c3e14c2c3df12ad0f441466b307a2cdd580e595f2413` (copy from the published `SHA256SUMS.txt`; the hashes below must be copied from it, not from a dry run).
 
 Gates that make this text true (tick before pasting): RC2 build `dev2/tara-features` at or after `8d16117`; About screen with the Slint credit is in the tagged exe; the installer is in the release (if not, delete the `TaraSetup.exe` line and the install/uninstall sentence); Reviewer confirmed the hand-off and the Start with Windows toggle on this exe; network runs done on this exe (until then the text only says "no networking code", which is what it says).
 
@@ -24,8 +24,8 @@ This is an early pre-release ({DATE}). It has not been widely tested.
 - On a second monitor, Tara uses the main screen only. Restart Tara after changing your wallpaper.
 
 ## Files
-- TaraSetup.exe: installs for your user only, no admin rights. Uninstall from Settings, Apps. Your settings in %APPDATA%\Tara stay until you delete that folder.
-- tara.exe: the program on its own.
+- TaraSetup.exe (10.2 MB): installs for your user only, no admin rights. Uninstall from Settings, Apps. Your settings in %APPDATA%\Tara stay until you delete that folder.
+- tara.exe (24.4 MB): the program on its own.
 - SHA256SUMS.txt: the expected hashes.
 
 ## Check your download
@@ -35,8 +35,8 @@ In PowerShell, in the folder you saved the files:
 
 The result must match this line (also in SHA256SUMS.txt). If it does not, do not run it, and tell us.
 
-    {SHA256_SETUP}  TaraSetup.exe
-    {SHA256_EXE}  tara.exe
+    261dfb12e0ff61011099d2943f1b6e7f1e3809b5141ec01e9e5afee4013ad78f  TaraSetup.exe
+    6ac08bdbfbbeadb8cf93c3e14c2c3df12ad0f441466b307a2cdd580e595f2413  tara.exe
 
 ## Licence
 Tara's own code is MIT. It is built with Slint, used under the Slint Royalty-free licence, and the About screen credits Slint. The bundled fonts are under the SIL Open Font License. All licences: THIRD-PARTY-LICENSES.txt.
