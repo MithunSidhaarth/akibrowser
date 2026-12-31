@@ -1,6 +1,7 @@
 <!doctype html><html lang="en" class="is-loading" data-slint-badge="off" data-real-strip="off"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tara · your apps, right on your desktop</title><meta name="description" content="Tara shows your apps on your wallpaper, behind your windows. Press the Alt key and the Space bar together, type a few letters, and press Enter to open one. Early version for Windows, not ready to download yet.">
-<meta name="theme-color" content="#0f0e0c"><link rel="icon" href="../assets/tara-256.png">
+<meta name="theme-color" content="#0f0e0c"><link rel="icon" type="image/svg+xml" href="icons/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Tara · your apps, right on your desktop"><meta property="og:description" content="Tara shows your apps on your wallpaper, behind your windows. Early version for Windows, not ready to download yet."><meta property="og:image" content="icons/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tara: your apps, right on your desktop. Press Alt and Space."><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../tara.css"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="scenes.css">
 <noscript><style>#loader{display:none}html.is-loading{overflow:auto;height:auto}</style></noscript></head>
 <body>
@@ -94,7 +95,11 @@
 <section class="scene s-light" id="light" data-scene="Light"><div class="pin">
   <span class="mono kicker">06 · Kept simple · what Tara leaves out</span>
   <div class="nos"><div class="no">No web browser inside</div><div class="no">No web results of its own</div><div class="no">No account</div></div>
-  <!-- PUT BACK WHEN BROWSER HAND-OFF SHIPS (handoff.rs, not in RC1): "When you type a web address or a search and press Enter, Tara hands it to your browser, and your browser does the connecting. If you have not chosen a browser, a search opens on duckduckgo.com in your default browser." Needs Reviewer confirmation first. -->
+  <!-- RC2 WORDING, HELD until the Reviewer confirms hand-off on the RC2 exe (Researcher, tara-rc2-public-text.md section 3; the no-browser DuckDuckGo case is still being tested on a clean Windows, so the wording may change).
+     To publish: after "Tara does not keep what you type." in the paragraph below, add:
+       Tara has no networking code. If you press Enter on something that is not an app, Tara hands your text to your browser, and to DuckDuckGo if it cannot find one. The browser does the networking, not Tara. Start with Windows: optional, off by default.
+     Then delete this comment. Keep out: hotkey setting, looks picker, extra widgets, "no network calls", "free", "safe", "never", Windows 10, speed or memory figures, "always on display". Do not name Aki or any browser.
+     Download button only when a pre-release page exists, labelled "Download pre-release (unsigned)". -->
 <div class="row2"><p class="copy" style="margin:0">Tara shows the apps from your Start menu. To put the ones you use most first, it reads how often you have opened each app from Windows' own records, and keeps those counts in a small settings file on your computer. Limits for now: press Alt + Space to open it. There is no setting to change those keys yet. Tara does not keep what you type. The frosted look is made once, when Tara starts, from your wallpaper:</p>
   <div class="frost3"><figure><div class="pl a"></div><figcaption>1 · Reads your wallpaper once</figcaption></figure><figure><div class="pl b"></div><figcaption>2 · Keeps a tiny blurred copy</figcaption></figure><figure><div class="pl c"><i style="left:8%;top:18%;width:32%;height:60%"></i><i style="left:46%;top:18%;width:46%;height:24%"></i><i style="left:46%;top:52%;width:46%;height:28%"></i></div><figcaption>3 · Each pane draws its patch</figcaption></figure></div></div>
 </div></section>

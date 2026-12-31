@@ -27,3 +27,12 @@ No Download button, no Windows 10 claim, no CPU/RAM figures. Every drawer/widget
 - Hero loader/sweep not yet shot at 125/150 % display scale.
 - Widget iframes are same-origin first-party pages; add `sandbox` if that ever changes.
 - Widget pages cost 12 iframes across two desks; fine on a laptop, watch low-end mobiles.
+
+## Share image, icons, accessibility and 404 (latest pass)
+- **Icons and share image** (`icons/`): `favicon.svg` (the Tara star in coral on near-black), `icon-16.png`, `icon-32.png`, `apple-touch-icon.png` (180), `icon-512.png`, `og-image.png` (1200x630). Wired in `index.html` with `<link rel="icon">`, `apple-touch-icon`, Open Graph and Twitter card tags. Note: `og:image` is a relative path. Once the site has a real address, change it to the full `https://…` URL, because most share previews ignore relative links. Regenerate with `_tools/tara-icons-gen.mjs`.
+- **Alt text:** every `<img>`, canvas and iframe is either labelled or `aria-hidden` (checked by script, none missing). The Releases header and real-capture images say what is visible.
+- **Reduced motion:** with `prefers-reduced-motion: reduce` the 3D keys are not loaded (the still image is used), anime.js is not loaded, the ticker animation is off, and scenes use the calm path. Checked in a browser run: `#gl` hidden, no running animations, no `anime`/three globals.
+- **No JavaScript:** the headline, lead and fine print are visible with JS off (loader hidden by `noscript`). The demos need JS and say so.
+- **Keyboard:** a tab-through of the page reaches 19 stops in a logical order (skip link, brand, nav, keys, sliders, toggles, dial, "How it works", "Check your download", links), and every stop shows a visible focus ring. The widget demo's Look panel joins the order once it has loaded.
+- **404:** `404.html` in the same style, with a link home. Set it as the host's not-found page.
+- **Honesty:** the hand-off, DuckDuckGo and startup sentences are still held in a comment in `index.html` until the Reviewer confirms them on the RC2 exe.
