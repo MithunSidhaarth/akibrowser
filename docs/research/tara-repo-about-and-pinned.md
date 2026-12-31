@@ -21,7 +21,7 @@ Tara 0.1.0 is an early pre-release for Windows.
 - Not code-signed, so Windows may warn you. Download TaraSetup.exe and
   SHA256SUMS.txt from the Releases page and check the SHA-256 first.
 - Tara has no networking code. If you press Enter on text that matches no app,
-  it hands the text to your browser (a DuckDuckGo search, or your browser's own search if it is Firefox-based).
+  it hands the text to your browser (a DuckDuckGo search).
 - It reads your Start-menu list, your wallpaper (once) and how often you open
   apps (Windows' own records), and saves settings in %APPDATA%\Tara\config.json.
 

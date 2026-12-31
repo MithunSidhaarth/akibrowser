@@ -31,7 +31,7 @@ To check: `Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run 
 Yes, in this version Tara uses the main screen only and reads the wallpaper once at start-up. Quit and start Tara again after changing the wallpaper.
 
 **10. "Is it sending my data? Why did it open my browser?"**
-Tara has no networking code. If you press Enter on text that matches no app, it hands that text to your browser (as an address, or a search on DuckDuckGo, or on your browser's own search if it is Firefox-based), and the browser does the networking, so don't type anything private there. The README's Privacy section lists everything Tara reads.
+Tara has no networking code. If you press Enter on text that matches no app, it hands that text to your browser (as an address, or as a DuckDuckGo search), and the browser does the networking, so don't type anything private there. The README's Privacy section lists everything Tara reads.
 
 ## Also keep ready (shorter)
 - "Where are my settings?" -> `%APPDATA%\Tara\config.json`; delete the file to reset.

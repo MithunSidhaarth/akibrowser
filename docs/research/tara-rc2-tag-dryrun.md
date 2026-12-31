@@ -43,7 +43,7 @@ After: `gh release view v0.1.0 --repo MithunSidhaarth/tara --json isPrerelease,a
 - [ ] Licence option B in the repo: `LICENSE` (MIT), `THIRD-PARTY-LICENSES.txt` reviewed, the **About screen with AboutSlint** present in this build.
 - [ ] README on that commit: the three Medium fixes from `tara-claims-reaudit-4.md` done (absolute "sends nothing" wording, "few MB" figure, licence section).
 - [ ] RC2 scope: tag commit is `dev2/tara-features` at or after `8d16117`; no hotkey setting, looks picker or deferred widgets in the build or text.
-- [ ] Hand-off checked on the release exe: Firefox-family (Aki) uses -new-tab/-search; Chrome/Edge get a plain URL; non-http(s) and paths are refused; DuckDuckGo fallback matches the README.
+- [ ] Hand-off checked on the release exe: in RC2 it always uses the OS default browser (URL or DuckDuckGo search URL; no UI sets a browser, so the Firefox-family `-new-tab`/`-search` branch runs only if `browser` is hand-edited into config.json); non-http(s) and paths are refused; DuckDuckGo fallback matches the README.
 - [ ] Start with Windows: off by default; on writes the HKCU Run entry, off removes it.
 - [ ] Network runs: used run (10 min) and blocked run (5 min) PASS by the CEO/Reviewer on the **release exe**; until then wording stays "no networking code".
 - [ ] Windows 11 QA pass on the installer from the dry-run CI artifact (install, Alt+Space, uninstall leaves no stray files); SmartScreen text seen once.

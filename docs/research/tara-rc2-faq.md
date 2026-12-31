@@ -10,7 +10,7 @@ We can't promise that, so here is what we can show. Tara is an early version, it
 Signing a program costs money and paperwork that this early version doesn't have yet, so Windows doesn't know who made it and may show "Windows protected your PC". Check the SHA-256 first. If it matches, choose "More info", then "Run anyway". If Smart App Control blocks it completely, please wait for a signed version.
 
 **3. Does it send my data anywhere?**
-Tara has no networking code, so it doesn't send anything itself. One thing to know: if you press Enter on text that isn't an app, Tara hands that text to your browser (as a web address, or a search: on DuckDuckGo, or on your browser's own search if it is Firefox-based), and the browser does the networking. What you type in that case goes to the browser, so don't type anything private into the search box.
+Tara has no networking code, so it doesn't send anything itself. One thing to know: if you press Enter on text that isn't an app, Tara hands that text to your browser (as a web address, or as a DuckDuckGo search), and the browser does the networking. What you type in that case goes to the browser, so don't type anything private into the search box.
 
 **4. How do I uninstall it?**
 If you used the installer: Settings, Apps, Installed apps, Tara, Uninstall. It installs for your user only, no admin needed. If you used `tara.exe` on its own: quit Tara and delete the file. Your settings stay in `%APPDATA%\Tara` until you delete that folder. The uninstaller also removes Tara's start-up entry if Start with Windows was on.

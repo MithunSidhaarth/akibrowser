@@ -17,7 +17,7 @@ What's fixed
 Good to know (carry over unless changed; re-verify each)
 - Windows only; built and run on {Windows versions actually tested}.
 - {Not code-signed: SmartScreen may warn; check the SHA-256 in SHA256SUMS.txt.} / {signed by <who>, only if true}
-- Tara has no networking code. If you press Enter on text that matches no app, it hands the text to your browser (a DuckDuckGo search, or your browser's own search if it is Firefox-based).
+- Tara has no networking code. If you press Enter on text that matches no app, it hands the text to your browser (a DuckDuckGo search).
 - What it reads: {list, including anything added below}
 - Settings live in %APPDATA%\Tara\config.json.
 

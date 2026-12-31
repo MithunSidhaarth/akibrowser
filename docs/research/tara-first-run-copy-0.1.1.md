@@ -31,4 +31,4 @@ This needs the registration result passed from `platform/windows.rs` (today it o
 
 ## To update when Dev 2's README/About fixes land
 - FAQ and support reply 4: once card 1b exists, replace "Tara shows no message when the key is taken" with "Tara tells you the first time it starts" and the exact card text; if the card ships only in 0.1.1, say so in the version notes, not before.
-- The two Low items (group names in README, About "a DuckDuckGo search" wording): no change to my FAQ/replies is needed today (my texts already say "a DuckDuckGo search, or your browser's own search if it is Firefox-based"); re-check after the fixes branch lands.
+- The two Low items (group names in README, About "a DuckDuckGo search" wording): no change to my FAQ/replies is needed today (my texts already say "a DuckDuckGo search"); re-check after the fixes branch lands.

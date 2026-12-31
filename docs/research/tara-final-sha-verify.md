@@ -13,7 +13,7 @@ Banned words gone from README/CHANGELOG ("never web results", "How it stays ligh
 | 3 | CONTRIBUTING.md:20,23-24 | "Never"/"safe"/"free"/"fast" as rules, not claims. | None |
 
 ## Fixed in MY texts (found while comparing)
-My FAQ, release body, ready notes, support reply, public text, CHANGELOG draft and About/pinned draft said "DuckDuckGo if no browser is found". The code and README say: a DuckDuckGo search by default, and a Firefox-family browser runs it through its own search engine. All now read "a DuckDuckGo search, or your browser's own search if it is Firefox-based" (FAQ and reply: wording in full).
+My FAQ, release body, ready notes, support reply, public text, CHANGELOG draft and About/pinned draft said "DuckDuckGo if no browser is found". The code and README say: a DuckDuckGo search by default, and a Firefox-family browser runs it through its own search engine. All now read "a DuckDuckGo search" (FAQ and reply: wording in full).
 
 ## Match
 Now playing (in memory only, not saved or sent, hide option); System widget (battery, drive letters, volume labels, free and total space; "drive names" in mine); both widgets off until turned on; installed-app list and wallpaper once; UserAssist HKCU; config.json; "no networking code of its own"; hand-off; Alt + Space; licences (MIT, Slint royalty-free, OFL fonts). The exe has the strings; **not run, not seen on screen**.
