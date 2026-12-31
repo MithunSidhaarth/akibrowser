@@ -21,6 +21,8 @@ Dev 3 for the site, Dev 1 for the widgets), cc Manager.
 | S10 | Reduced motion | `prefers-reduced-motion` → no scroll-jacking, no autoplay motion | OS flag on, reload |
 | S11 | Scroll scenes | ≥ **60 fps** (no long-task jank) on the pinned scenes | DevTools Performance, 1 pass |
 | S12 | Honesty | **No** Download button (pre-release); **no** "Windows 10/11" support claim; **no** CPU/RAM/MB figures; sample data labelled "illustration"; licences listed (fonts **OFL**, GSAP "no charge", Lenis **MIT**) | Read page + footer |
+| S13 | Wide viewport | Layout holds at **1920 / 2560 / 3440** px: content centred or max-width-capped (no dead empty strip beside it), no element overflows its frame/panel, no stray empty block | Screenshot at each width + eyeball (axe can't see this) |
+| S14 | No demo scrollbars | **No visible scrollbars** inside any widget/demo iframe at any width (content fits its frame; no `overflow:auto` showing) | Screenshot at 1366 and 2560 |
 
 **Hero rubric (S1/S3), score each 0–1, need ≥ 4/5:** (a) headline is the first
 thing the eye lands on; (b) exactly one promise, no competing poster; (c) accent
