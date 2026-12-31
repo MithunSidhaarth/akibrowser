@@ -148,3 +148,69 @@ Backdrop used in the mock only (the real app shows the wallpaper):
 | Day arc | arc + time 12:48 (caption) | big time 56/48 left, arc 150 wide right, sunrise and sunset 11/14 under | big time, caption, arc 250 wide max, sunrise/sunset row, daylight line |
 
 Arc: stroke 6, round caps, track colour for the full arc, accent for the part the sun has passed, sun dot r 8 in accent with a 3 stroke in g2. Data (example information only): the arc position comes from the local clock and sunrise/sunset must come from a source the Researcher confirms, else show only the time.
+
+## Look picker, first run and the keys screen (spec for Dev 2; pictures: settings-looks.html, ../v5-audience/first-run.html)
+
+All three use the Dawn glass (g #3b3040 / #2b2434 / #1f1a26, rim rgba(255,214,196,.42), top light rgba(255,230,220,.30), radius 26, text #fff4ee, text-2 #e9d6d2, accent #ff9e7a, small accent #ffb396, on-accent #1f1218, chip rgba(0,0,0,.28)). Font Geist 400/500/600 only. Plain words, no jargon.
+
+### Look picker (Settings, "Look")
+| Part | Spec |
+|---|---|
+| Window | max width 860, padding 28, radius 26 |
+| Title / sub | "Look" 24/29 600; "Choose how Tara looks. You can change it any time." 15/22 text-2 |
+| Status row | radius 16, pad 14x16, fill #000 .25; left "Now using: **Name**", right the look's one-line blurb in dim |
+| Grid | cards min 150 wide, gap 14, as many columns as fit (4 at 860) |
+| Card | pad 8, radius 18, fill #000 .22, rim 1 px white .14. Hover fill .32. Selected: 2.5 px inset rim #ffb396 and fill rgba(255,158,122,.12). Disabled (Paper): opacity .62, not focusable by arrows |
+| Thumb | height 84, radius 12, the look's backdrop gradient. Mini pane: left 12, top 12, width 62%, height 48, radius min(look radius, 14), the look's glass gradient and rim, text "12:48" 17 700 in the look's accent, a 5 px bar 70% wide in accent. Small pane: right 12, bottom 12, 26% x 30, radius 9 |
+| Name row | min height 24, name 14/17 600; tag pill "Default" or "Coming later" 11/13 500, fill #ffe3d6, text #2b1a14, radius 99, pad 2x8; tick 18 px circle #ffb396 with a dark check, only when selected |
+| Description | 12.5/17 text-2, under the name |
+| Keys | arrow keys move and select, Space or Enter selects, Tab leaves the group. Focus ring 3 px #ffb396, offset 2 |
+| Behaviour | choosing a look applies at once and is saved. Paper cannot be chosen until light panes exist |
+| Footer note | "Previews are drawings. Your wallpaper shows through in the real app." 13/18 dim |
+
+### First run (shown once, and again from Settings, "Show the welcome again")
+Card 400 wide, min height 250, padding 26, radius 26. Title 24/29 600, body 16/24 text-2. Keycaps: 17/17 600, pad 11x16, radius 12, fill #ece5d4, text #17140f, shadow 0 3 0 #8d856f; a "+" between them in text-2; gap 8. Primary button: pad 12x22, pill, fill #ff9e7a, text #1f1218 600. Link: #ffd2bf underlined. Message box: radius 12, pad 10x12, 14/20, fill #000 .28, rim 1 px rgba(255,214,196,.3).
+
+| State | Content | Buttons |
+|---|---|---|
+| 1 First time | "Open any app from the keyboard" / "Press this anywhere, type a few letters, then press Enter." / keycaps of the current keys | **Got it** (closes), link "Change the keys" |
+| 2 Choosing | "Press the keys you want" / "Hold a key like Alt, Ctrl or Shift, then press another key." / ghost keycap "Press now…" (transparent, 1.5 px rim) | link "Cancel". Escape cancels |
+| 3 Taken | "Try other keys" / message "Alt + Space is already used by another app, so Tara can't use it." / keycaps of the suggestion | **Use these**, link "Pick other keys" |
+| 4 Saved | "All set" / "Press these keys anywhere to open Tara. You can change them in Settings." / keycaps | **Done** |
+
+Rules: State 1 shows whatever is really registered. If registering Alt + Space fails on first start, open at state 3 directly with the message, never a silent failure. All text is read by a screen reader as it appears (message uses an alert role).
+
+### The keys screen (Settings, "Keys"; the same states 2 to 4 inside the Settings window)
+This is the screen the first-run states depend on. It does not exist in the app yet: the app has a fixed Alt + Space and no setting, so build it first.
+
+| Part | Spec |
+|---|---|
+| Row | label "Open Tara with" 14/17 600; right side: the current keys as keycaps (same style, 15/15, pad 8x12), button "Change" (secondary: rim 1.5 px #ffb396, text #ffd2bf, pill pad 8x16) |
+| Listening | the keycaps become one ghost keycap "Press now…"; a line under it: "Escape to cancel" 12/16 dim |
+| Accepted | must contain at least one of Alt, Ctrl, Shift or Win, plus one normal key. Show the live combination as keys are held |
+| Rejected (reason shown in plain words, nothing is saved) | only modifiers: "Add a letter, number or other key."; no modifier: "Add Alt, Ctrl or Shift first."; reserved by Windows (Win + L, Ctrl + Alt + Del, Win + D and similar): "Windows keeps these keys for itself. Try others."; already taken by another app (registration fails): "Alt + Space is already used by another app, so Tara can't use it." |
+| Saved | the new keys show at once, with "Saved" 12/16 in small accent for 2 s, then plain |
+| Reset | link "Use Alt + Space again" 13/18, shown only when the keys differ from the default |
+| Storage | the chosen keys are written to Tara's config only after registration succeeds. Nothing typed or pressed is logged |
+| Failure at start | if the saved keys cannot be registered on a later start, Tara shows the first-run state 3 message once and keeps running (it never exits silently) |
+
+Open items for Dev 2 and the Reviewer: registering a global hotkey is an OS call and can fail; handle every failure as state 3. Nothing here has been built or run.
+
+## About and licences (Settings, "About"; picture: settings-about.html)
+Dawn glass, same tokens as the picker. Window 520 wide, padding 26, radius 26. Title "About Tara" 24/29 600, sub 15/22 text-2.
+| Part | Spec |
+|---|---|
+| Identity | 56 px mark (radius 16) + "Tara" 20/24 600 + "Version 0.1 · early version for Windows" 14/20 text-2, gap 14 |
+| Row | min height 52, pad 10x14, radius 14, fill #000 .28, gap 8 between rows; left: title 14/17 600 over text 13/18 text-2; right: button |
+| Button | pill, pad 8x16, 1.5 px rim #ffb396, text #ffd2bf 13/16 500, focus ring 3 px white offset 2 |
+| Rows | **Licences** ("Tara is open source (MIT). Other parts have their own licences." / View licences), **Built with Slint** ("The interface toolkit. Opens slint.dev in your browser." / Open), **Source code** (github.com/MithunSidhaarth/tara / Open) |
+| Licences page | title "Licences", scrollable region max height 300, radius 14, fill #000 .28, pad 14, text 12.5/19 text-2, headings 14/18 600 text. Sections: Tara, Slint, Fonts, Other libraries. Keyboard focusable, Back button |
+Rules: licence text is generated by the build from the real files (LICENSE, Slint terms, font licences, a cargo-licence listing), never retyped. The "Built with Slint" row must stay visible while Tara uses Slint's Royalty-free licence (confirm the exact credit wording with Slint's terms). Bricolage Grotesque's reserved-font-name needs a check before the font ships. Opening a link hands it to the default browser; nothing else goes online.
+
+## Installer wording (TaraSetup): proposed text, not seen in the installer yet
+- Welcome: "Set up Tara. Tara shows your apps on your desktop, behind your windows."
+- Licence page: title "Licence"; text: Tara's MIT licence in full, then "Tara also uses other open-source parts. Their licences are in Tara, under Settings, About." Button "I agree" (not "Accept").
+- Options page, one checkbox, **unchecked by default**: "Start Tara when I sign in to Windows". Under it, dim: "You can change this later."
+- No other defaults to tick: no extras, no browser changes, no toolbars.
+- Finish: "Tara is ready. Press Alt + Space to open it." with a checkbox "Open Tara now" (checked). Never claim a signed installer or that Windows will not warn; if Windows warns, the page says nothing about it.
+- Words to avoid: "hotkey", "admin", "bloat", "lightweight", "fast" (unmeasured).
