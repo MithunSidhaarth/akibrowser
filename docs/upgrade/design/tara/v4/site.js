@@ -84,3 +84,7 @@
   navInit(); deskInit(); scroll();
   loader(() => { window.AKI.ready = true; dispatchEvent(new Event('tara:ready')); });
 })();
+
+/* real-capture strip: switch the time of day */
+(function(){const img=document.getElementById('realimg');if(!img||document.documentElement.dataset.realStrip!=='on')return;img.src=img.dataset.src;const NAMES={dawn:'dawn',day:'midday',dusk:'dusk',night:'night'};
+ document.querySelectorAll('.realseg button').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;img.src='real/lib-'+p+'.webp';img.alt='Screenshot of the Tara app at '+NAMES[p]+': eight folders of apps on the left, five widgets in a column on the right. Sample data.';document.querySelectorAll('.realseg button').forEach(x=>x.setAttribute('aria-pressed',x===b))}))})();

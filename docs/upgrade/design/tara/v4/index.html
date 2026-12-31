@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="is-loading" data-slint-badge="off"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en" class="is-loading" data-slint-badge="off" data-real-strip="off"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tara · your apps, always on display</title><meta name="description" content="Tara is a frosted-glass app drawer for Windows. It sits on your desktop, under your windows. By default, press Alt + Space, type, press Enter.">
 <meta name="theme-color" content="#0f0e0c"><link rel="icon" href="../assets/tara-256.png">
 <link rel="stylesheet" href="../tara.css"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="scenes.css">
@@ -76,6 +76,13 @@
   </figure>
 </div></section>
 
+<!-- REAL BUILD STRIP: hidden and not loaded while <html data-real-strip="off">. Switch to "on" only after the three known widget bugs are fixed and the images are re-shot. -->
+<section class="real ink" id="real" aria-labelledby="realh"><div class="realin">
+  <span class="mono kicker">Real capture</span><h2 id="realh">The app, <em>itself.</em></h2>
+  <p class="copy">Screenshots of an early build of Tara at four times of day, with five widgets. This is the first version and some details are still being fixed, so it differs from the page demos above in small ways.</p>
+  <div class="realseg" role="group" aria-label="Time of day"><button type="button" data-p="dawn" aria-pressed="true">Dawn</button><button type="button" data-p="day" aria-pressed="false">Day</button><button type="button" data-p="dusk" aria-pressed="false">Dusk</button><button type="button" data-p="night" aria-pressed="false">Night</button></div>
+  <figure class="realfig"><img id="realimg" data-src="real/lib-dawn.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Screenshot of the Tara app at dawn: eight folders of apps on the left, five widgets in a column on the right. Sample data."><figcaption class="mono">Real capture of a pre-release build · Library layout · sample data · not a mockup</figcaption></figure>
+</div></section>
 <!-- 04 SKY -->
 <section class="scene s-sky ink" id="sky" data-scene="Sky"><div class="pin">
   <div><span class="mono kicker">05 · Sky</span><h2>The wallpaper<br><em>keeps time.</em></h2><div class="readout" aria-live="off"><span id="clk">05:00</span><small id="phase">Dawn · drag the dial</small></div>
