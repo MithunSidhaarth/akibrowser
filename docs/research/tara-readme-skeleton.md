@@ -22,6 +22,7 @@ Tara shows the apps from your Start menu on your desktop, underneath whatever yo
 
 ## Install
 - [HOLD: there is no installer or download yet.]
+- The installer is per-user and needs no admin; "start with Windows" is off by default. [CONFIRM on the release exe: Dev 2 tested it with a stub exe only]
 - Build it yourself (needs Rust, Windows): `cargo run --release` [CONFIRM: steps and toolchain on a clean machine; see Dev 1's README]
 - Windows SmartScreen will probably warn about an unsigned app. [CONFIRM: signing status]
 - Checksum: [HOLD: SHA-256 shown here when the first build is published]
@@ -35,8 +36,8 @@ Dawn (frosted, default), Ember (matte black, one red accent), Terminal (mono, gr
 
 ## Privacy
 - Tara has no browser engine, no web results and no account.
-- Tara has no networking code. When you type a web address, your browser does the connecting.
-- Matching, Sky and widgets run on your PC. The wallpaper is read once, at start-up, and a tiny blurred copy is kept for the glass.
+- Tara has no networking code. [HOLD: add "When you type a web address, your browser does the connecting" only after the browser hand-off is built and has passed `tara-aki-handoff-tests.md`.]
+- Matching and the Sky run on your PC. [HOLD: add widgets after the csage and screen-time code is read.] The wallpaper is read once, at start-up, and a tiny blurred copy is kept for the glass.
 - Settings live in `%APPDATA%\Tara\config.json`.
 - [HOLD until the runtime network test passes: "Tara makes no network calls."]
 - [CONFIRM: "Tara does not log what you type."]

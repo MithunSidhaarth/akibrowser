@@ -17,14 +17,14 @@ Press **Alt + Space**, type a few letters, press Enter.
 
 ### What it leaves out
 - No browser engine, no web results, no account.
-- Tara has no networking code. When you type a web address, your browser does the connecting.
+- Tara has no networking code. [HOLD: add "When you type a web address, your browser does the connecting" only after the browser hand-off is built and tested.]
 - [HOLD until the runtime network test passes: "Tara makes no network calls."]
 
 ### Known limits
 - Windows only. [HOLD: say "Windows 11" only after it is tested; Windows 10 is not claimed.]
 - First version: expect rough edges.
 - The download is [HOLD: unsigned until signing is set up]. Windows SmartScreen will probably warn.
-- Names in Indian scripts (Kannada, Hindi, Tamil, Telugu): [HOLD: say "supported" only after the Indic test passes].
+- Names in Indian scripts: Kannada names rendered correctly in one test (100% DPI). Hindi, Tamil and Telugu are not yet tested. [HOLD: say "supported" only after the Indic checklist passes for all four.]
 
 ### Download and check
 - [HOLD: link to the release; there is no release yet.]

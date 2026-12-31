@@ -1,5 +1,7 @@
 # Proofread: public drafts vs ledger evidence (2026-12-31)
 
+**Fix status (updated):** APPLIED by me: #6, #7 (copy deck), #9, #10, #11, #13 (kept as [HOLD]), #14 (kept), #15, #16 in the README skeleton and release notes. **OPEN, owner Designer:** #1, #2, #3, #4, #5 (the live site, `tara/v4/index.html`); #14's site line ("eight widgets"). **OPEN, owner Dev 1:** #14 (how many widgets run in the app).
+
 Checked: `tara-readme-skeleton.md`, `tara-release-notes-0.1.md`, `tara-site-copy.md` (the copy deck), and the current site text. A claim is OK if it has code-read or static evidence in the ledger; fixes below are for lines without it.
 
 ## Needs a fix

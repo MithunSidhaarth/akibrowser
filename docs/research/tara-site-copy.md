@@ -20,8 +20,8 @@ Under the fold of the hero, small, as a dateline: *Windows. Built in Rust. One p
 | # | Headline | Promise |
 |---|---|---|
 | A | Stop hunting for your apps. | They are already on your desktop, behind your windows. Alt + Space brings them forward. |
-| B | The desktop was supposed to be the launcher. | Tara puts every app back where you left the wallpaper: under everything, ready when you are. |
-| C | Every app, always on display. | Tara sits behind your windows like a wallpaper made of your apps. One key brings it forward. |
+| B | The desktop was supposed to be the launcher. | Tara puts your apps back where you left the wallpaper: under everything, ready when you are. |
+| C | Your apps, on display. [dropped "Every" and "always": unverified] | Tara sits behind your windows like a wallpaper made of your apps. One key brings it forward. |
 
 (C is Tara's own tagline from the repo README; the most literal, the least opinionated.)
 
