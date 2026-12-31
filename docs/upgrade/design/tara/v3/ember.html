@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara Ember · red glass, v2</title>
+<style>
+@font-face{font-family:"Geist";src:url(fonts/Geist-400.ttf);font-weight:400}
+@font-face{font-family:"Geist";src:url(fonts/Geist-500.ttf);font-weight:500}
+@font-face{font-family:"Geist";src:url(fonts/Geist-600.ttf);font-weight:600}
+@font-face{font-family:"Cond";src:url(fonts/BricolageGrotesque-CondensedExtraBold.ttf);font-weight:800}
+@font-face{font-family:"GM";src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Page";src:url(../v2/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%}
+*{box-sizing:border-box}body{margin:0;background:#ece5d4;color:#0f0e0c;font:400 13px/1.55 GM,monospace}
+.w{max-width:1400px;margin:0 auto;padding:28px 22px 90px}h1{font:800 clamp(44px,6vw,86px)/.84 Page;font-stretch:75%;text-transform:uppercase;margin:6px 0 14px}h2{font:800 28px/1 Page;font-stretch:75%;text-transform:uppercase;margin:44px 0 12px}
+.k{font:600 11px GM;letter-spacing:.12em;text-transform:uppercase;color:#5a5449}p{max-width:82ch;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:16px 0;padding:10px 14px;border:1.5px solid #0f0e0c;background:#ddd4bd}
+.sg{display:inline-flex;border:1.5px solid #0f0e0c}.sg button{all:unset;cursor:pointer;padding:6px 12px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid #0f0e0c}.sg button[aria-pressed=true]{background:#0f0e0c;color:#ece5d4}.sg button:focus-visible{outline:2px solid #d92b00;outline-offset:-3px}
+table{border-collapse:collapse;width:100%;font:500 12px/1.4 GM;margin:8px 0 20px}th,td{border:1.5px solid #0f0e0c;padding:7px 10px;text-align:left;vertical-align:top}th{background:#0f0e0c;color:#ece5d4;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}.sw{display:inline-block;width:14px;height:14px;border:1px solid #0f0e0c;vertical-align:-2px;margin-right:6px}.ok{color:#0b6b2a;font-weight:700}.note{border-left:4px solid #d92b00;padding:6px 14px;background:#ddd4bd;max-width:92ch}
+/* ================= EMBER GLASS TOKENS ================= */
+.ember{--g1:#47160f;--g2:#2a0c09;--g3:#1a0706;--rim:rgba(255,74,46,.55);--hi:rgba(255,170,150,.35);--bloom:rgba(255,61,18,.10);--tab:rgba(255,150,130,.85);
+ --t:#ffece6;--t2:#e4aea3;--dim:#c48a80;--off:#a56b60;--acc:#ff4a2e;--acct:#ff6a4d;--on:#1a0706;--track:rgba(0,0,0,.38);--r:26px;
+ --disp:Cond;--ui:Geist;--mono:GM;color:var(--t);font-family:var(--ui)}
+.stagebox{background:#000;border:1.5px solid #0f0e0c;padding:28px;overflow:auto}
+.sc{transform-origin:0 0}
+/* the panel: one component */
+.ep{position:relative;border-radius:var(--r);padding:14px;overflow:hidden;isolation:isolate;
+ background:linear-gradient(160deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);
+ box-shadow:inset 0 0 0 1.5px var(--rim),inset 0 1px 0 var(--hi),inset 0 -34px 44px -24px rgba(255,61,18,.16),0 0 34px var(--bloom),0 2px 0 #000;font-size:13px;line-height:16px}
+.ep::before{content:"";position:absolute;left:8px;top:8px;width:34px;height:26px;border:1.5px solid var(--tab);border-right:0;border-bottom:0;border-top-left-radius:20px;pointer-events:none}
+.ep::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.07;mix-blend-mode:screen;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .5  0 0 0 0 .4  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.sm{width:132px;height:132px}.md{width:392px;height:168px}.lg{width:392px;height:360px}.xl{width:392px;height:552px}
+.hd{font:500 12px/16px var(--mono);color:var(--t2);padding-left:6px;display:flex;align-items:baseline;gap:4px;height:16px;margin:2px 0 0 0}.hd sup{font:600 9px/1 var(--mono);color:var(--acct);position:relative;top:-5px}
+.hd .sp{margin-left:auto;color:var(--dim)}
+.cap{font:500 12px/16px var(--mono);color:var(--t2)}.lab{font:500 10px/12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.big{font:800 56px/48px var(--disp);color:var(--acc);letter-spacing:-.005em;text-shadow:0 0 18px rgba(255,61,18,.35)}.sm .big{font-size:40px;line-height:36px}
+/* bars: always clamped INSIDE the track */
+.trk{position:relative;height:6px;border-radius:3px;background:var(--track);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,120,100,.14)}.trk i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--v) * 1%);max-width:100%;border-radius:3px;background:var(--acc)}
+.pill{display:flex;gap:8px;align-items:flex-end;justify-content:space-between}.pill div{flex:1;display:grid;justify-items:center;gap:6px;font:500 10px/12px var(--mono);color:var(--dim)}.pill b{display:block;width:100%;max-width:30px;height:var(--h,56px);border-radius:15px;background:var(--track);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,120,100,.16)}
+.pill b i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--v) * 1%);min-height:6px;border-radius:15px;background:linear-gradient(180deg,#ff5a36,#c9301a)}.pill .t b i{background:var(--acc);box-shadow:0 0 12px rgba(255,61,18,.55)}.pill .t{color:var(--acct)}
+/* clock */
+.led{position:relative;font:700 64px/64px var(--mono);letter-spacing:0;color:var(--acc);text-shadow:0 0 22px rgba(255,61,18,.4);white-space:nowrap}.led .gh{position:absolute;left:0;top:0;color:#4d1811;text-shadow:none;z-index:-1;opacity:.9}.led .cu{display:inline-block;width:.34em;height:.8em;margin-left:.06em;background:var(--acc);border-radius:3px;vertical-align:-.04em;animation:bl 1.06s steps(1) infinite;box-shadow:0 0 16px rgba(255,61,18,.6)}
+@keyframes bl{50%{opacity:0}}@media(prefers-reduced-motion:reduce){.led .cu{animation:none}}
+.sm .led{font-size:30px;line-height:32px}.prompt{font:500 12px/16px var(--mono);color:var(--dim)}.prompt b{color:var(--acct);font-weight:600}
+/* month */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}.cal span{display:grid;place-items:center;height:36px;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,120,100,.14);font:500 14px var(--mono);color:var(--t)}
+.cal .wd{height:16px;background:none;box-shadow:none;font:500 11px var(--mono);color:var(--dim)}.cal .we{color:var(--acct)}.cal .x{color:var(--off);background:none;box-shadow:none}.cal .today{background:var(--acc);color:var(--on);font-weight:700;box-shadow:0 0 18px rgba(255,61,18,.6)}
+.nv{display:flex;gap:6px;margin-left:auto}.nv i{display:grid;place-items:center;width:28px;height:24px;border-radius:9px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px rgba(255,120,100,.3);font:600 13px var(--mono);color:var(--t2);font-style:normal}
+/* csage */
+.acc{border-radius:16px;padding:8px 12px 8px;background:rgba(0,0,0,.24);box-shadow:inset 0 0 0 1px rgba(255,120,100,.16);margin-top:6px}.acc.on{background:rgba(255,61,18,.10);box-shadow:inset 0 0 0 1.5px var(--rim),0 0 14px rgba(255,61,18,.18)}
+.acc .nm{display:flex;align-items:center;gap:8px;font:500 14px/18px var(--ui);color:var(--t)}.acc .nm i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--t2)}.acc.on .nm i{background:var(--acc);box-shadow:0 0 8px var(--acc)}.acc .nm em{margin-left:auto;font:500 11px var(--mono);color:var(--dim);font-style:normal}.acc.on .nm em{color:var(--acct)}
+.rw{display:grid;grid-template-columns:20px 1fr 36px 58px;gap:10px;align-items:center;height:20px;font:500 11px/14px var(--mono);color:var(--dim)}.rw .p{text-align:right;color:var(--t);font-variant-numeric:tabular-nums}.rw .r{text-align:right;white-space:nowrap}
+/* favorites */
+.fv{display:grid;gap:10px 8px;margin-top:12px}.fv div{display:grid;justify-items:center;gap:6px;text-align:center;font:500 11px/13px var(--ui);color:var(--t)}.fv i{display:grid;place-items:center;width:var(--is,52px);height:var(--is,52px);border-radius:calc(var(--is,52px) * .26);font:700 15px var(--mono);font-style:normal;color:#fff;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 2px 0 rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.14)}
+/* most used */
+.mu{margin-top:8px}.mu .row{display:grid;grid-template-columns:34px 30px 1fr 34px;gap:10px;align-items:center;height:42px}.mu .n{font:800 28px/28px var(--disp);color:var(--t2)}.mu .row:first-child .n{color:var(--acc);text-shadow:0 0 14px rgba(255,61,18,.4)}.mu .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 11px var(--mono);color:#fff;background:linear-gradient(160deg,var(--a),var(--b))}.mu .nm{font:500 14px/16px var(--ui);color:var(--t);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu .c{font:600 12px var(--mono);color:var(--t2);text-align:right}
+/* prompt bar */
+.pbar{width:392px;height:56px;padding:0 14px 0 22px;display:flex;align-items:center;gap:12px;border-radius:20px}.pbar .prompt{font-size:13px;color:var(--t2)}.pbar .key{margin-left:auto;font:600 11px var(--mono);letter-spacing:.06em;color:var(--on);background:var(--acc);padding:7px 12px;border-radius:9px;box-shadow:0 2px 0 #7a1a0a,0 0 14px rgba(255,61,18,.45)}
+.gal{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}.gal figure{margin:0}.gal figcaption{font:600 10px GM;letter-spacing:.1em;text-transform:uppercase;color:#b9b3a8;margin-top:8px}
+.desk{position:relative;width:1240px;height:760px}
+.desk>*{position:absolute}
+.fn{font:500 11px GM;color:#b9b3a8;margin:14px 0 0}
+</style></head><body><div class="w">
+<span class="k">Tara · Ember v2 · red glass · for Dev 1 and the Reviewer</span>
+<h1>Ember,<br>now <em style="font:italic 400 1em Georgia,serif;text-transform:none;color:#d92b00">properly.</em></h1>
+<p>Source: the CEO's installed Tara (red terminal glass), "like this most, but much much better looking". Kept: red glass on black, the corner-tab on every panel, <code>~/</code> headers, huge LED digits, pill bars, per-account rows. Changed: one panel component, a strict column grid, bars that cannot leave their track, ghost LED digits, edge light plus inner glow plus grain, dark text on red fills, and three new widgets (csage, screen-time, favorites). Sample data throughout.</p>
+<div class="bar"><span class="k">Hide my labels</span><div class="sg" id="sh"><button data-v="1" aria-pressed="true">On (default)</button><button data-v="0" aria-pressed="false">Off</button></div>
+<span class="k">Display scale</span><div class="sg" id="ss"><button data-v="1" aria-pressed="true">100%</button><button data-v="1.25" aria-pressed="false">125%</button><button data-v="1.5" aria-pressed="false">150%</button></div></div>
+
+<h2>The desk</h2>
+<div class="stagebox ember"><div class="sc" id="scd"><div class="desk" id="desk"></div></div></div>
+<p class="fn">Illustration, not a capture of the app · sample data · placeholder icons (the product shows each app's own icon, read from the app itself) · labels hidden by default.</p>
+
+<h2>Every widget, every size</h2>
+<div class="stagebox ember"><div class="sc" id="scg"><div class="gal" id="gal"></div></div></div>
+
+<h2>What was wrong in the screenshot, and the fix</h2>
+<table><tr><th>Seen</th><th>Fix</th></tr>
+<tr><td>Most used: bars run off the right edge of the panel</td><td>Every bar is a track with <code>overflow: hidden</code> and a fill clamped to 100% of the track. The row is a 4-column grid: rank 34 · icon 30 · name+bar 1fr · count 34 (right-aligned). Slint: a clipped Rectangle for the track.</td></tr>
+<tr><td>csage: % and time columns drift between rows</td><td>One grid for every row: label 20 · bar 1fr · percent 36 right-aligned tabular (mono) · reset 48 right-aligned. Same grid on all accounts, so the columns are optically straight.</td></tr>
+<tr><td>Plain digits; huge clock looked like default mono</td><td>Ghost "88:88" at 5.8% behind the live digits (LED feel), glow, fixed cells, block caret. Big counts (214M, 38m) in the condensed display face, red with a soft bloom.</td></tr>
+<tr><td>Flat panels</td><td>Glass edge light (1 px top highlight), red rim, inner bottom glow, soft outer bloom, 7% grain (baked PNG), corner-tab arc on every panel.</td></tr>
+<tr><td>Red pill with light text</td><td>Light text on #ff3d12 is 3.10:1. Dark text #1a0706 on red is 5.50:1; used for today and the key.</td></tr>
+<tr><td>Small red text on glass</td><td>#ff4a2e is 4.51:1 at the lightest point of the glass: fine for graphics and big numerals only. Small red text uses #ff6a4d (5.34:1 minimum).</td></tr>
+<tr><td>Real account names visible</td><td>Privacy: rows read "account 1…" by default, plan tags stay. The user may type a label per slot (kept in Tara's config); Tara never reads or shows an email.</td></tr></table>
+
+<h2>Ember tokens (replaces the Ember column in themes.html)</h2>
+<table id="tt"><tr><th>Token</th><th>Value</th><th>Notes</th></tr></table>
+<h2>Contrast (computed, WCAG 2.x; glass worst point = lightest stop #47160f)</h2>
+<table id="ct"><tr><th>Pair</th><th>On lightest #47160f</th><th>On #2a0c09</th><th>On darkest #1a0706</th><th>Use</th></tr></table>
+<h2>Widget specs</h2>
+<table><tr><th>Widget</th><th>S 132²</th><th>M 392×168</th><th>L 392×360</th><th>Data and rules</th></tr>
+<tr><td><b>clock</b></td><td>LED time + date</td><td>prompt line, LED time, date</td><td>M + day/week progress</td><td>Local clock only. Digits are mono in fixed cells. Block caret blinks in steps; static under reduced motion.</td></tr>
+<tr><td><b>month</b></td><td>big date + month</td><td>week strip, today red</td><td>full month grid, prev/next</td><td>Local calendar only. Today = red pill with dark text. Weekends red text (#ff6a4d). Other-month days dim (inactive).</td></tr>
+<tr><td><b>screen-time</b></td><td>38m today</td><td>38m + vs-yesterday + 7-day pills</td><td>M + top 3 apps with bars</td><td>Read on reveal, from existing OS data only; nothing is recorded by Tara. If the OS data is missing, the widget shows "no data" and no bars.</td></tr>
+<tr><td><b>csage</b></td><td>214M tokens today</td><td>total + 7-day pills + active account</td><td>L: active + 1 account and "+ 3 more". XL 392×552 (optional): all accounts</td><td>Claude usage tracker. Accounts = rows (5h and weekly bars, percent, reset countdown, plan tag); active account highlighted and pinned first. <b>Names (decision 2026-12-31, option a):</b> Tara never reads or shows an account email. Each csage slot shows "Account 1, 2, …" by default; the user may type their own label per slot, stored in Tara's config only. "Hide my labels" (default ON) switches between "Account N" and the typed label. Sample data only here. <b>Approved source (Manager, 2026-12-31):</b> csage's local usage cache/store only. Never credentials, OAuth tokens or keychain files; no network calls. If csage is not installed or the cache is missing: the calm "csage not found" state (see gallery).</td></tr>
+<tr><td><b>favorites</b></td><td>2×2 icons, no labels</td><td>3–4 icons with names</td><td>6 icons, 3×2</td><td>The user's pinned apps. All icons are the apps' real icons (black tiles are a build bug).</td></tr>
+<tr><td><b>most-used</b></td><td>top app</td><td>top 3</td><td>top 5</td><td>Ranks 01–05 in condensed; counts mono; bars clamped.</td></tr></table>
+<p class="note"><b>Open and unverified:</b> the exact csage cache path and format are not known to me; Dev 1 must read them from csage itself and the Reviewer must confirm that no credential or token file is touched. Nothing here has been seen in a Slint build. Clock L, favorites S and csage XL are my additions to the kit sizes.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let hide=true;
+const IC=[['#ff9a6b','#d9602a','Cl'],['#7b8cff','#3d46d6','Op'],['#67e0c1','#1d9b86','Wa'],['#4aa8ff','#1d5fd1','Vs'],['#ffd166','#e0a000','Fe'],['#ff7b9a','#c2335a','Sn']];
+const NAME=['Claude','Opera GX','WhatsApp','VS Code','File Explorer','Snipping Tool'];const ico=(i,is)=>`<i style="--a:${IC[i][0]};--b:${IC[i][1]};--is:${is||52}px">${IC[i][2]}</i>`;
+const hd=(n,sup,sp)=>`<div class="hd">~/${n}${sup?`<sup>${sup}</sup>`:''}${sp?`<span class="sp">${sp}</span>`:''}</div>`;
+const LED=(t,gh='88:88')=>`<div class="led" role="img" aria-label="${t}"><span class="gh" aria-hidden="true">${gh}</span>${t}<span class="cu" aria-hidden="true"></span></div>`;
+const bars=(h,lab,vals,tIdx)=>`<div class="pill" style="--h:${h}px">${vals.map((v,i)=>`<div class="${i===tIdx?'t':''}"><b><i style="--v:${v}"></i></b>${lab[i]}</div>`).join('')}</div>`;
+const D7=['f','s','s','m','t','w','t'];
+const accs=[['Work','pro',0,11,'—','5d'],['Spare','free',0,0,'—','—'],['Personal','pro',5,83,'1h 00m','1h 50m'],['Lab','pro',2,0,'4h 20m','27h 50m'],['Club','max 5x',35,10,'50m','3d']];
+const accRow=(a,i,on)=>`<div class="acc${on?' on':''}"><div class="nm"><i></i>${hide?'account '+(i+1):a[0]}<em>${a[1]}</em></div><div class="rw"><span>5h</span><span class="trk"><i style="--v:${a[2]}"></i></span><span class="p">${a[2]}%</span><span class="r">${a[4]}</span></div><div class="rw"><span>wk</span><span class="trk"><i style="--v:${a[3]}"></i></span><span class="p">${a[3]}%</span><span class="r">${a[5]}</span></div></div>`;
+const act=[accs[4],...accs.slice(0,4)];
+const W={
+ clock:{sm:()=>`<div class="ep sm">${hd('clock')}<div style="margin-top:18px">${LED('02:40')}</div><div class="cap" style="margin-top:12px;padding-left:2px">thu 31 dec</div></div>`,
+  md:()=>`<div class="ep md">${hd('clock')}<div class="prompt" style="margin:8px 0 0 6px"><b>user@tara</b> ~ % date</div><div style="margin:8px 0 0 4px">${LED('02:40')}</div><div class="cap" style="margin:6px 0 0 6px">thursday &nbsp;31 dec</div></div>`,
+  lg:()=>`<div class="ep lg">${hd('clock')}<div class="prompt" style="margin:8px 0 0 6px"><b>user@tara</b> ~ % date</div><div style="margin:14px 0 0 4px;--k:1">${LED('02:40').replace('class="led"','class="led" style="font-size:92px;line-height:88px"')}</div><div class="cap" style="margin:6px 0 0 6px">thursday &nbsp;31 dec</div><div style="margin:30px 6px 0"><div class="lab" style="display:flex;justify-content:space-between"><span>day 365 of 365</span><span>week 53</span></div><div class="trk" style="margin-top:8px"><i style="--v:100"></i></div><div class="lab" style="display:flex;justify-content:space-between;margin-top:18px"><span>year 2026</span><span>ends today</span></div><div class="trk" style="margin-top:8px"><i style="--v:100"></i></div></div></div>`},
+ month:{sm:()=>`<div class="ep sm">${hd('december')}<div class="big" style="margin-top:20px">31</div><div class="cap" style="margin:10px 0 0 2px">thu · 2026</div></div>`,
+  md:()=>`<div class="ep md">${hd('december','2026')}<div class="cal" style="margin-top:14px">${['m','t','w','t','f','s','s'].map((d,i)=>`<span class="wd${i>4?' we':''}">${d}</span>`).join('')}${[25,26,27,28,29,30,31].map(d=>`<span class="${d===31?'today':''}">${d}</span>`).join('')}</div></div>`,
+  lg:()=>{const c=[['m','t','w','t','f','s','s'].map((d,i)=>`<span class="wd${i>4?' we':''}">${d}</span>`).join('')];let cells='';[30].forEach(d=>cells+=`<span class="x">${d}</span>`);for(let d=1;d<=31;d++){const col=(d+0)%7;cells+=`<span class="${d===31?'today':''}${((d+1)%7===0||(d+2)%7===0)&&d!==31?' we':''}">${d}</span>`}[1,2,3,4,5,6,7,8,9,10].forEach(d=>cells+=`<span class="x">${d}</span>`);return `<div class="ep lg">${hd('december','2026')}<div class="nv" style="position:absolute;right:14px;top:12px"><i>‹</i><i>›</i></div><div class="cal">${c}${cells}</div></div>`}},
+ 'screen-time':{sm:()=>`<div class="ep sm">${hd('screen-time')}<div class="big" style="margin-top:18px">38m</div><div class="cap" style="margin:8px 0 0 2px">today</div></div>`,
+  md:()=>`<div class="ep md">${hd('screen-time')}<div style="display:grid;grid-template-columns:1fr 168px;gap:14px;margin-top:10px"><div><div class="big">38m</div><div class="cap" style="margin-top:10px">4h 44m less than yesterday</div></div><div style="padding-top:6px">${bars(64,D7,[88,64,12,38,34,72,10],6)}</div></div></div>`,
+  lg:()=>`<div class="ep lg">${hd('screen-time')}<div class="big" style="margin:12px 0 0 6px">38m</div><div class="cap" style="margin:8px 0 0 6px">4h 44m less than yesterday</div><div style="margin:12px 6px 0">${bars(64,D7,[88,64,12,38,34,72,10],6)}</div><div class="mu" style="margin:10px 6px 0">${[[3,'Visual Studio Code','18m',100],[0,'Claude','7m',39],[4,'Microsoft Edge','3m',17]].map(r=>`<div class="row" style="grid-template-columns:30px 1fr 34px;height:40px">${`<span class="ic" style="--a:${IC[r[0]][0]};--b:${IC[r[0]][1]}">${IC[r[0]][2]}</span>`}<div><div class="nm">${r[1]}</div><div class="trk"><i style="--v:${r[3]}"></i></div></div><span class="c">${r[2]}</span></div>`).join('')}</div></div>`},
+ csage:{sm:()=>`<div class="ep sm">${hd('csage','5')}<div class="big" style="margin-top:18px">214M</div><div class="cap" style="margin:8px 0 0 2px">tokens today</div></div>`,
+  md:()=>`<div class="ep md">${hd('csage','5')}<div style="display:grid;grid-template-columns:1fr 170px;gap:14px;margin-top:6px"><div><div class="big">214M</div><div class="cap" style="margin-top:8px">tokens today</div><div class="lab" style="margin-top:8px">7.3B all time</div></div><div style="padding-top:2px">${bars(56,D7,[78,24,0,34,16,86,100],6)}</div></div></div>`,
+  lg:()=>`<div class="ep lg">${hd('csage','5')}<div style="display:grid;grid-template-columns:1fr 150px;gap:12px;margin-top:6px"><div><div class="big" style="font-size:48px;line-height:44px">214M</div><div class="cap" style="margin-top:6px">tokens today</div><div class="lab" style="margin-top:6px">7.3B all time</div></div><div>${bars(52,D7,[78,24,0,34,16,86,100],6)}</div></div><div style="margin-top:8px">${act.slice(0,2).map((a,i)=>accRow(a,[4,0][i],i===0)).join('')}<div class="lab" style="margin:10px 4px 0">+ 3 more accounts</div></div></div>`,
+  nf:()=>`<div class="ep md">${hd('csage')}<div style="margin:22px 6px 0"><div style="font:800 28px/28px Cond;color:var(--t2);text-transform:uppercase">csage not found</div><div class="cap" style="margin-top:10px;max-width:300px">Tara reads csage's local usage data only. Nothing here is fetched from the web.</div><div class="lab" style="margin-top:12px">tara never shows an account email; you can type your own labels</div></div></div>`,
+  xl:()=>`<div class="ep xl">${hd('csage','5')}<div style="display:grid;grid-template-columns:1fr 160px;gap:12px;margin-top:6px"><div><div class="big">214M</div><div class="cap" style="margin-top:8px">tokens today</div><div class="lab" style="margin-top:8px">7.3B all time</div></div><div>${bars(60,D7,[78,24,0,34,16,86,100],6)}</div></div><div style="margin-top:8px">${act.map((a,i)=>accRow(a,[4,0,1,2,3][i],i===0)).join('')}</div></div>`},
+ favorites:{sm:()=>`<div class="ep sm">${hd('favorites','4')}<div class="fv" style="grid-template-columns:repeat(2,40px);gap:8px;justify-content:center;margin-top:8px;--is:40px">${[0,1,2,3].map(i=>`<div>${ico(i,40)}</div>`).join('')}</div></div>`,
+  md:()=>`<div class="ep md">${hd('favorites','4')}<div class="fv" style="grid-template-columns:repeat(4,1fr)">${[0,1,2,3].map(i=>`<div>${ico(i,52)}${NAME[i]}</div>`).join('')}</div></div>`,
+  lg:()=>`<div class="ep lg">${hd('favorites','6')}<div class="fv" style="grid-template-columns:repeat(3,1fr);gap:30px 8px;margin-top:30px">${[0,1,2,3,4,5].map(i=>`<div>${ico(i,80)}${NAME[i]}</div>`).join('')}</div></div>`},
+ 'most-used':{sm:()=>`<div class="ep sm">${hd('most-used')}<div style="display:grid;justify-items:start;margin:10px 0 0 4px;gap:6px"><span class="mu"><span class="n" style="font:800 28px/28px Cond;color:#ff4a2e">01</span></span><span style="display:flex;gap:8px;align-items:center">${ico(4,30)}<span style="font:500 13px/15px Geist">File Explorer</span></span></div></div>`,
+  md:()=>`<div class="ep md">${hd('most-used')}<div class="mu">${[[4,'File Explorer',30],[2,'WhatsApp',55],[5,'Snipping Tool',100]].map((r,i)=>`<div class="row" style="height:38px"><span class="n">0${i+1}</span><span class="ic" style="--a:${IC[r[0]][0]};--b:${IC[r[0]][1]}">${IC[r[0]][2]}</span><div><div class="nm" style="margin-bottom:4px">${r[1]}</div><div class="trk"><i style="--v:${r[2]}"></i></div></div><span class="c">${[24,41,92][i]}</span></div>`).join('')}</div></div>`,
+  lg:()=>`<div class="ep lg">${hd('most-used')}<div class="mu" style="margin-top:12px">${[[4,'File Explorer',30,24],[2,'WhatsApp',55,41],[5,'Snipping Tool',100,92],[1,'Opera GX Browser',20,19],[3,'Visual Studio Code',12,11]].map((r,i)=>`<div class="row" style="height:54px"><span class="n">0${i+1}</span><span class="ic" style="--a:${IC[r[0]][0]};--b:${IC[r[0]][1]}">${IC[r[0]][2]}</span><div><div class="nm">${r[1]}</div><div class="trk"><i style="--v:${r[2]}"></i></div></div><span class="c">${r[3]}</span></div>`).join('')}</div></div>`}};
+const pbar=`<div class="ep pbar"><span class="prompt"><b>user@tara</b> ~ %</span><span class="prompt" style="color:#e4aea3">open anything</span><span class="key">alt space</span></div>`;
+function build(){
+ $('#desk').innerHTML=`<div style="left:0;top:0">${W.clock.md()}</div><div style="left:0;top:184px">${W.month.lg()}</div><div style="left:0;top:568px">${W['screen-time'].md()}</div>
+ <div style="left:408px;top:0">${W.csage.xl()}</div><div style="left:816px;top:0">${W.favorites.md()}</div><div style="left:816px;top:184px">${W['most-used'].lg()}</div>
+ <div style="left:816px;top:560px">${W['screen-time'].sm()}</div><div style="left:960px;top:560px">${W.csage.sm()}</div><div style="left:1104px;top:560px">${W.clock.sm()}</div><div style="left:408px;top:600px">${pbar}</div>`;
+ $('#gal').innerHTML=Object.entries(W).map(([k,v])=>Object.entries(v).map(([s,f])=>`<figure>${f()}<figcaption>${k} · ${s==='sm'?'S':s==='md'?'M':s==='lg'?'L':s==='nf'?'M · not found':'XL'}</figcaption></figure>`).join('')).join('')+`<figure>${pbar}<figcaption>prompt bar · 392×56</figcaption></figure>`;
+}
+
+let sc=1;function applyScale(){[['#scd','#desk',1240,760],['#scg',null]].forEach(([a,b,w,h])=>{const e=$(a);e.style.transform=`scale(${sc})`;if(b){e.parentElement.style.height=(h*sc+56)+'px'}else e.parentElement.style.height='auto'});}
+$$('#sh button').forEach(b=>b.onclick=()=>{hide=b.dataset.v==='1';$$('#sh button').forEach(x=>x.setAttribute('aria-pressed',x===b));build()});
+$$('#ss button').forEach(b=>b.onclick=()=>{sc=+b.dataset.v;$$('#ss button').forEach(x=>x.setAttribute('aria-pressed',x===b));applyScale()});
+build();
+/* tokens + contrast */
+const TK=[['panel fill','linear-gradient 160°: #47160f 0% → #2a0c09 55% → #1a0706 100%','glass body (baked)'],['rim','1.5 px inside, rgba(255,74,46,.55)','border'],['edge light','1 px inside top, rgba(255,170,150,.35)','top highlight'],['inner glow','bottom 34 px, rgba(255,61,18,.16), blur 44','baked PNG'],['bloom','0 0 34 rgba(255,61,18,.10) + 0 2 0 #000','outer'],['corner tab','arc 34×26, 1.5 px rgba(255,150,130,.85), inset 8 / 8, radius 20','top-left of every panel'],['grain','7% noise tile, screen blend','baked PNG tile'],['radius / pad','26 / 14','same as kit'],
+ ['text','#ffece6','titles, values'],['text-2','#e4aea3','captions'],['dim','#c48a80','labels, reset times'],['inactive','#a56b60','other-month days (inactive, exempt)'],['accent (graphics)','#ff4a2e','big numerals, bars, caret, today pill'],['accent (small text)','#ff6a4d','weekends, plan tag, sup counts, prompt user'],['on-accent','#1a0706','text on red fills'],['track','rgba(0,0,0,.38) + 1 px rgba(255,120,100,.14)','bar/pill tracks'],['fonts','Condensed (big numbers, ranks) · Geist (names) · Geist Mono (headers, clock, counts)','static TTFs']];
+$('#tt').insertAdjacentHTML('beforeend',TK.map(r=>`<tr><td><b>${r[0]}</b></td><td>${/^#[0-9a-f]{6}$/i.test(r[1])?`<span class="sw" style="background:${r[1]}"></span>`:''}${r[1]}</td><td>${r[2]}</td></tr>`).join(''));
+const lin=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},Lm=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return .2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2])};
+const rt=(a,b)=>{const x=Lm(a),y=Lm(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const G=['#47160f','#2a0c09','#1a0706'];
+$('#ct').insertAdjacentHTML('beforeend',[['text #ffece6','#ffece6','body, values',4.5],['text-2 #e4aea3','#e4aea3','captions',4.5],['dim #c48a80','#c48a80','labels',4.5],['accent #ff4a2e (graphics, big text)','#ff4a2e','numerals ≥ 24 px, bars (needs 3)',3],['accent-small #ff6a4d','#ff6a4d','small red text',4.5]].map(([n,f,u,need])=>`<tr><td>${n}</td>${G.map(g=>{const v=rt(f,g);return `<td class="${v>=need?'ok':''}">${v.toFixed(2)}:1 ${v>=need?'PASS':'FAIL'}</td>`}).join('')}<td>${u} (≥ ${need})</td></tr>`).join('')+`<tr><td>on-accent #1a0706 on #ff4a2e / #ff3d12</td><td colspan="3" class="ok">${rt('#1a0706','#ff4a2e').toFixed(2)}:1 / ${rt('#1a0706','#ff3d12').toFixed(2)}:1 PASS</td><td>today pill, key, ≥ 4.5</td></tr><tr><td>light text on #ff3d12 (rejected)</td><td colspan="3">${rt('#ffece6','#ff3d12').toFixed(2)}:1 FAIL</td><td>never used</td></tr>`);
+</script></body></html>
