@@ -29,7 +29,7 @@ Press Alt + Space, type a few letters, press Enter to open an app.
 - **Start with Windows** is a setting (TARA button, top right) and is **off** until you turn it on.
 - **What it reads:** your Start-menu app list, your wallpaper (once, at
   start-up) and how often you open each app (from Windows' own records, the
-  UserAssist keys under your user registry). If the Now playing widget is shown, Tara also reads the title and artist of what is playing from Windows' media controls and shows them on screen; this is kept in memory only, not saved, and there is an option to hide the titles. If you add the System widget, Tara reads the battery, drive letters, drive names and free space when it opens; this is kept in memory only, not saved or sent. Settings and those counts are
+  UserAssist keys under your user registry). If the Now playing widget is shown, Tara also reads the title and artist of what is playing from Windows' media controls and shows them on screen; this is kept in memory only, not saved, and there is an option to hide the titles. If you add the System widget, Tara reads the battery, drive letters, drive names and available space when it opens; this is kept in memory only, not saved or sent. Settings and those counts are
   kept in `%APPDATA%\Tara\config.json` on your PC.
 - **Search box:** Tara has no networking code and makes no connections itself.
   If you press Enter on text that matches no app, Tara asks Windows to open your
