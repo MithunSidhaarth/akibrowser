@@ -16,10 +16,10 @@ Tara has no networking code, so it doesn't send anything itself. One thing to kn
 If you used the installer: Settings, Apps, Installed apps, Tara, Uninstall. It installs for your user only, no admin needed. If you used `tara.exe` on its own: quit Tara and delete the file. Your settings stay in `%APPDATA%\Tara` until you delete that folder. The uninstaller also removes Tara's start-up entry if Start with Windows was on.
 
 **5. How do I turn off Start with Windows?**
-It is off until you turn it on. To turn it off: open Tara's settings and switch off "Start with Windows". Tara removes its start-up entry when you do. [CONFIRM the label on the RC2 exe]
+It is off until you turn it on. To turn it off: click the TARA button at the top right, find "Start with Windows" and choose Off. Tara removes its start-up entry when you do.
 
 **6. What does it read from Windows?**
-Your Start-menu list of apps, your wallpaper (once, when Tara starts), and how often you open each app (from Windows' own records, the UserAssist keys under your user registry, plus the launches you make from Tara). Your settings and those counts are saved in `%APPDATA%\Tara\config.json` on your PC.
+Your Start-menu list of apps, your wallpaper (once, when Tara starts), and how often you open each app (from Windows' own records, the UserAssist keys under your user registry, plus the launches you make from Tara). If the Now playing widget is shown, Tara also reads the title and artist of what is playing from Windows' media controls and shows them on screen; this is kept in memory only, not saved, and there is an option to hide the titles. Your settings and those counts are saved in `%APPDATA%\Tara\config.json` on your PC.
 
 **7. Which Windows versions work?**
 Built and run on Windows 11. Windows 10 hasn't been tested, so we can't say. Windows only; no Mac or Linux version.

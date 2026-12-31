@@ -32,11 +32,11 @@ Remove-NetFirewallRule -DisplayName "Tara block test"
 (If you did not use the installer, change the path to where `tara.exe` is.)
 
 ## 3. Check Start with Windows
-It is off until you turn it on in Tara's settings. Tara's start-up entry is one value named `Tara` under your user's Run key. To see it:
+It is off until you turn it on: click the TARA button at the top right and look for "Start with Windows" (Off / On). Tara's start-up entry is one value named `Tara` under your user's Run key. To see it:
 ```
 Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name Tara -ErrorAction SilentlyContinue
 ```
-A line with the path to `tara.exe` means the setting is on; nothing printed means it is off. Tara uses no Startup-folder shortcut. To turn it off, switch it off in Tara's settings.
+A line with the path to `tara.exe` means the setting is on; nothing printed means it is off. Tara uses no Startup-folder shortcut. To turn it off, choose Off there.
 
 ## 4. See what Tara saved
 ```
