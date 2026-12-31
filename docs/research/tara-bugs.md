@@ -17,9 +17,12 @@ Severity: **Blocker** (ship-stopper) · **High** (must fix before done) ·
 
 **My earlier PASS was wrong.** I gated only at 1440 + 390 with axe/console, which
 cannot see layout defects, and I never tested ≥1920 px. On the CEO's ~2555 px
-screen (screenshot `…/b9d1843a-…/images/7.png`) the site has five visible defects
-(SV-1…SV-5 below). a11y/contrast/honesty findings still hold, but the site is
-**NOT ship-ready** until the wide-viewport layout is fixed and I re-gate.
+screen (screenshot `…/b9d1843a-…/images/7.png`) the site has visible layout
+defects (SV-1…SV-7 below, incl. element overlaps). a11y/contrast/honesty findings
+still hold, but the site is **NOT ship-ready** until the placement/layout is fixed
+and I re-gate. **CEO order: "fix placement of every element"** — full placement
+audit (acceptance S15) at 390/768/1280/1440/1920/2560/3440 at every scroll
+position, gated against Dev 3's automated overlap/overflow report + my spot checks.
 
 | # | Sev | Defect | Repro | Owner |
 |---|-----|--------|-------|-------|
@@ -28,6 +31,8 @@ screen (screenshot `…/b9d1843a-…/images/7.png`) the site has five visible de
 | SV-3 | Medium | **Plate frame overflow** — widget iframes are taller than their frames inside the dark plate panel (the cause of SV-2). | ≥1920 px | Dev 3 / Designer |
 | SV-4 | Medium | **Time-of-day mismatch** — the slider reads "12:48 · DAY" while the clock widget shows "06:24 DAWN" in the same view; the control doesn't drive the widgets consistently (or initial states disagree). | Load Features scene | Dev 3 / Designer |
 | SV-5 | Medium | **Empty black block under the ticker** — a large dead black band below the marquee at the bottom of the Features scene. | ≥1920 px | Dev 3 / Designer |
+| SV-6 | High | **Download "№ 0001 / RELEASE." cream ticket overlaps the Look panel of the desk demo** (CEO shot). Two elements collide. | Download section, wide screens | Dev 3 / Designer |
+| SV-7 | Medium | **Look-panel segmented controls: the selected segment fills edge-to-edge and the "Mono" label is clipped.** | Look panel in the desk demo | Dev 3 / Designer |
 
 Previously-logged site items still open: S-3 (no-JS loader, Low), S-5 (mobile LCP
 ~2.7 s, Low). S-1/S-2 (a11y/perf) remain FIXED — SV-* are separate layout bugs.
@@ -108,9 +113,10 @@ Owner: Dev 1. Numeric fixes from the Designer.
 
 | # | Sev | Widget | Defect | Fix |
 |---|-----|--------|--------|-----|
-| A-1 | Medium | Most used (S) | **Bottom icon row overflows the pane** — 52 px icons in a 132 px pane spill over the bottom rim (`real-mu-crop.png`). Clipping/overflow. | Inner height 104 − header 16 − gap 8 = 80; two rows of 36 px icons + 6 px gaps = 78 px fit, or show 1×3. **Clip every child to the pane's inner rect.** |
-| A-2 | Medium | Now playing | **Elapsed time has no colon + a stray `:` glyph on the pane's bottom rim** — reads "00 00" with a lone ":" ~22 px below (`real-np-crop.png` ~x250,y213). Same root cause as the fixed Day-arc colon. | Draw time as one `Text "00:00"` in Geist Mono (fixed-width digits), not separate glyphs; same for the right-hand "-02:17". |
-| A-3 | Low-Med | Day arc (M) | **"05" start label hangs ~11 px outside the pane's left edge.** Also "21" end label missing in the shot — check the last tick. | Left-align start label to pane left + 14; right-align end label to pane right − 14. |
+| A-1 | Medium | Most used (S) | **Bottom icon row overflowed the pane** — 52 px icons in a 132 px pane spilled over the rim. | **FIXED (code-verified, `c1fdde2`/`59e7ee2`):** icons 44→36 px, `clip:true` on the container, `x:18+col*42` / `y:38+row*42` → 6 px gaps, bottom row ends 116 ≤ 118 inner. Visual pending Dev 3's new shots. |
+| A-2 | Medium | Now playing / Countdown | **Elapsed time had no colon + a stray `:` glyph on the rim** ("00 00"). | **FIXED (code-verified, `c1fdde2`):** `TimeRoll` is now a single `Text "{mm}:{ss}"` in Geist Mono (zero-padded, `max(0,sec)` clamp kept); applies to both Now playing and Countdown. Visual pending shots. |
+| A-3 | Low-Med | Day arc (M) | **"05" start label hung outside the pane's left; "21" pushed off the right.** | **FIXED (code-verified, `149766e`):** `for a[i]` → `i==0` pins x:0, `i==4` pins `width−self.width`, middle ticks keep arc-fraction. Visual pending shots. |
+| F-1 | Medium | fonts (licence) | **`OFL-GeistMono.txt` and `OFL-Geist.txt` are MISSING from `ui/fonts`** on `dev2/tara-bugfix-a` — only `OFL-bricolagegrotesque.txt` is present. The branch adds `GeistMono-600.ttf` (and Geist 400/500/600 already ship) **without their OFL**, which SIL OFL requires; the installer copies `..\ui\fonts\OFL-*.txt` to `{app}\licenses`, so it would ship Bricolage's OFL only. | Dev 2 | **OPEN** — add `OFL-GeistMono.txt` + `OFL-Geist.txt` to `ui/fonts` before merge/ship (they exist on `feat/tara-installer-spike`; bring them here or guarantee via merge order). |
 | A-4 | Low | S widgets | Focus/Countdown/Most-used (132 px) are **centred** in the 392 column, so left edges don't align. | Left-pack: x = column left; two S widgets fit side by side (132+12+132=276). |
 | A-5 | Low | Folders | Icon grid **left-aligned** → 1/3-icon folders look lopsided (Creative, Games, Utilities). | Centre the icon block in the folder. |
 
