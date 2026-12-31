@@ -33,9 +33,9 @@
 .plate .lab { position: absolute; right: 10px; bottom: 8px; font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 
 /* 03 · ICONS (specimen) */
-.s-icons { background: var(--bone-2); } .s-icons .pin { grid-template-columns: 1fr; align-content: center; gap: 30px; }
+.s-icons { background: var(--bone-2); } .s-icons .pin { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 30px; }
 .s-icons .head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
-.spec { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vw, 28px); }
+.spec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px); }
 .spec figure { margin: 0; border: 2px solid var(--ink); background: var(--bone); padding: clamp(14px, 1.6vw, 24px); position: relative; transition: transform .5s var(--out); } .spec figure:hover { transform: translateY(-8px) rotate(-.6deg); }
 .spec .glyphs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; aspect-ratio: 2/1; align-content: center; }
 .sp-ic { aspect-ratio: 1; display: grid; place-items: center; border-radius: 24%; position: relative; } .sp-ic svg { width: 46%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -81,7 +81,7 @@ footer.fin { background: var(--ink); color: var(--on-ink-mute); padding: clamp(4
 footer.fin .cols { display: flex; flex-wrap: wrap; gap: 24px 64px; justify-content: space-between; border-top: 1px solid #3a3731; padding-top: 22px; } footer.fin a { color: var(--bone); }
 
 @media (max-width: 860px) {
-  .s-press .pin, .s-lay .pin, .s-sky .pin { grid-template-columns: 1fr; gap: 24px; } .spec { grid-template-columns: 1fr; } .frost3 { grid-template-columns: 1fr; } .getticket { right: 50%; translate: 50% -50%; }
+  .s-press .pin, .s-lay .pin, .s-sky .pin { grid-template-columns: minmax(0, 1fr); gap: 24px; } .spec { grid-template-columns: minmax(0, 1fr); } .frost3 { grid-template-columns: minmax(0, 1fr); } .getticket { right: 50%; translate: 50% -50%; }
   .s-press .pin { align-content: start; }
 }
 @media (prefers-reduced-motion: reduce) { .qbar .caret { animation: none; } }
@@ -99,3 +99,4 @@ footer.fin .cols { display: flex; flex-wrap: wrap; gap: 24px 64px; justify-conte
 .getsec { padding-block: clamp(40px, 7vh, 88px) clamp(24px, 4vh, 48px); }
 
 .getticket .more{margin:10px 0;border-top:1px dashed var(--ink);padding-top:8px}.getticket .more summary{cursor:pointer;font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.08em}.getticket .more ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5}.getticket .more summary:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.spec figure { min-width: 0; max-width: 100%; }
