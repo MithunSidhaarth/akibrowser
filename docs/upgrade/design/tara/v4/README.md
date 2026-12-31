@@ -36,3 +36,6 @@ No Download button, no Windows 10 claim, no CPU/RAM figures. Every drawer/widget
 - **Keyboard:** a tab-through of the page reaches 19 stops in a logical order (skip link, brand, nav, keys, sliders, toggles, dial, "How it works", "Check your download", links), and every stop shows a visible focus ring. The widget demo's Look panel joins the order once it has loaded.
 - **404:** `404.html` in the same style, with a link home. Set it as the host's not-found page.
 - **Honesty:** the hand-off, DuckDuckGo and startup sentences are still held in a comment in `index.html` until the Reviewer confirms them on the RC2 exe.
+
+### Screenshot strip (RC2)
+`data-real-strip="on"` on `<html>`. `real/lib-{dawn,day,dusk,night}.webp` are the RC2 shots (1600x1000, about 40 KB each, converted from `../shots/real-rc2/`). The "dusk" button is labelled Evening because that shot is 18:30 (Golden hour). Set `off` to hide the strip.
