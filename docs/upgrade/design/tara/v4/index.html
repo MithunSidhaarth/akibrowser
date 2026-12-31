@@ -29,7 +29,7 @@
   <div class="folio"><span>Early version · for Windows</span><span>Scroll to see more</span></div>
   <h1 id="h1"><span class="ln"><span>Your apps,</span></span><span class="ln"><span>right on <em>your</em></span></span><span class="ln"><span>desktop.</span></span></h1>
   <p class="lead">Tara shows your apps on your wallpaper, <b>behind</b> your windows. To open one, press the <span class="kb">Alt</span> key and the <span class="kb">Space</span> bar together, type a few letters, and press <span class="kb">Enter</span>.</p>
-  <p class="fine">Windows only. First version. No download yet.</p>
+  <p class="fine">Early version for Windows. Not ready to download yet.</p>
   <button class="keys" id="keys" type="button" title="Moves the time of day forward: dawn, day, dusk, night"><canvas id="gl" hidden aria-hidden="true"></canvas><img id="fb" alt="Space key. " src="keys-fallback.png" width="660" height="240"><span class="hint" id="hint">Click the key</span></button>
   <span class="tag">A drawing of how Tara looks</span>
   <div class="clock"><label for="tod">Time of day</label><input id="tod" type="range" min="0" max="24" step="0.25" value="6.4"><output id="todo" for="tod">06:24 · dawn</output></div>
@@ -37,13 +37,13 @@
   <span class="scroll" aria-hidden="true">Scroll ↓ Features</span>
  </div>
 </section>
-<div class="ticker" aria-hidden="true"><div class="tr mono"><span>Finds your Start menu apps</span><span class="sig">✶</span><span>Four layouts</span><span class="sig">✶</span><span>Three icon styles</span><span class="sig">✶</span><span>A sky that keeps time</span><span class="sig">✶</span><span>Alt + Space</span><span class="sig">✶</span><span>No web results</span><span class="sig">✶</span><span>Finds your Start menu apps</span><span class="sig">✶</span><span>Four layouts</span><span class="sig">✶</span><span>Three icon styles</span><span class="sig">✶</span><span>A sky that keeps time</span><span class="sig">✶</span><span>Alt + Space</span><span class="sig">✶</span><span>No web results</span><span class="sig">✶</span></div></div>
+<div class="ticker" aria-hidden="true"><div class="tr mono"><span>Finds your apps</span><span class="sig">✶</span><span>Four layouts</span><span class="sig">✶</span><span>Three icon styles</span><span class="sig">✶</span><span>A sky that keeps time</span><span class="sig">✶</span><span>Alt + Space opens it</span><span class="sig">✶</span><span>Looks the way you like</span><span class="sig">✶</span><span>Finds your apps</span><span class="sig">✶</span><span>Four layouts</span><span class="sig">✶</span><span>Three icon styles</span><span class="sig">✶</span><span>A sky that keeps time</span><span class="sig">✶</span><span>Alt + Space opens it</span><span class="sig">✶</span><span>Looks the way you like</span><span class="sig">✶</span></div></div>
 
 <!-- 01 PRESS -->
 <section class="scene s-press ink" id="press" data-scene="Press"><div class="pin">
   <div><span class="mono kicker">01 · Alt + Space</span><h2>Press.<br>Type.<br><em>Enter.</em></h2>
   <p class="copy">From anywhere, the default hotkey, Alt + Space, brings Tara forward. Search by <b>name</b>, by <b>initials</b>, by <b>letters in order</b>, or by <b>what you want to do</b>. Apps you use often rank higher.</p>
-  <p class="copy mono" style="font-size:11px;margin-top:14px">Illustration. Examples are canned. Matching runs on your PC, with no web results.</p></div>
+  <p class="copy mono" style="font-size:11px;margin-top:14px">A drawing, with example apps. Matching happens on your own computer.</p></div>
   <div><div class="bigkeys" aria-hidden="true"><div class="bk">Alt</div><i>+</i><div class="bk space">Space</div></div>
   <div class="qticket" aria-label="Search example"><div class="qbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="qtype"></span><i class="caret"></i></div>
   <ul class="qres"><li><b>Ph</b>Photos<em>What you want to do</em></li><li><b>Dr</b>Draw<em>What you want to do</em></li></ul></div></div>
@@ -92,9 +92,9 @@
 
 <!-- 05 LIGHT -->
 <section class="scene s-light" id="light" data-scene="Light"><div class="pin">
-  <span class="mono kicker">06 · Light on purpose · what Tara leaves out</span>
-  <div class="nos"><div class="no">Browser engine</div><div class="no">Web results</div><div class="no">An account</div></div>
-  <div class="row2"><p class="copy" style="margin:0">Tara is a native program, written in Rust. The glass is made once, at start-up: your wallpaper is read, a tiny blurred copy is kept, and each pane draws its patch of it. The wallpaper is read once, at start-up.</p>
+  <span class="mono kicker">06 · Kept simple · what Tara leaves out</span>
+  <div class="nos"><div class="no">No web browser inside</div><div class="no">No web search</div><div class="no">No account</div></div>
+  <div class="row2"><p class="copy" style="margin:0">Tara shows the apps from your Start menu. To put the ones you use most first, it reads how often you have opened each app from Windows' own records, and keeps those counts in a small settings file on your computer. Limits for now: press Alt + Space to open it. There is no setting to change those keys yet. The frosted look is made once, when Tara starts, from your wallpaper:</p>
   <div class="frost3"><figure><div class="pl a"></div><figcaption>1 · Reads your wallpaper once</figcaption></figure><figure><div class="pl b"></div><figcaption>2 · Keeps a tiny blurred copy</figcaption></figure><figure><div class="pl c"><i style="left:8%;top:18%;width:32%;height:60%"></i><i style="left:46%;top:18%;width:46%;height:24%"></i><i style="left:46%;top:52%;width:46%;height:28%"></i></div><figcaption>3 · Each pane draws its patch</figcaption></figure></div></div>
 </div></section>
 

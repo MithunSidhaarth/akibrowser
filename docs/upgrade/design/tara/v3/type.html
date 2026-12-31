@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara type system</title>
+<style>
+@font-face{font-family:"Geist";src:url(fonts/Geist-400.ttf);font-weight:400}
+@font-face{font-family:"Geist";src:url(fonts/Geist-500.ttf);font-weight:500}
+@font-face{font-family:"Geist";src:url(fonts/Geist-600.ttf);font-weight:600}
+@font-face{font-family:"Cond";src:url(fonts/BricolageGrotesque-CondensedExtraBold.ttf);font-weight:800}
+@font-face{font-family:"Anton";src:url(fonts/Anton-Regular.ttf)}
+@font-face{font-family:"GeistMono";src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Page";src:url(../v2/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%}
+*{box-sizing:border-box}body{margin:0;background:#ece5d4;color:#0f0e0c;font:400 13px/1.55 GeistMono,monospace}
+.w{max-width:1280px;margin:0 auto;padding:28px 22px 80px}h1{font:800 clamp(44px,6vw,86px)/.84 Page;font-stretch:75%;text-transform:uppercase;margin:6px 0 14px}h2{font:800 28px/1 Page;font-stretch:75%;text-transform:uppercase;margin:42px 0 12px}
+.k{font:600 11px GeistMono;letter-spacing:.12em;text-transform:uppercase;color:#5a5449}p{max-width:80ch;margin:0 0 10px}table{border-collapse:collapse;width:100%;font:500 12px/1.4 GeistMono;margin:8px 0 20px}th,td{border:1.5px solid #0f0e0c;padding:7px 10px;text-align:left;vertical-align:top}th{background:#0f0e0c;color:#ece5d4;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.dk{background:#121110;color:#f4f1ea;padding:20px 22px;border:1.5px solid #0f0e0c}.dk .k{color:#b9b3a8}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{border:1.5px solid #0f0e0c;padding:16px;background:#ddd4bd}.card .big{font-size:56px;line-height:1;margin:6px 0 10px}
+.cell{display:inline-block;width:.46em;text-align:center}.ok{color:#0b6b2a;font-weight:700}.bad{color:#b00020;font-weight:700}.note{border-left:4px solid #d92b00;padding:6px 14px;background:#ddd4bd;max-width:92ch}
+.cmp{display:grid;grid-template-columns:150px repeat(2,1fr);gap:0;border:1.5px solid #0f0e0c}.cmp>div{padding:10px 14px;border-bottom:1.5px solid #0f0e0c}.cmp>div:nth-child(3n+1){background:#0f0e0c;color:#ece5d4;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.dig{font-size:44px;line-height:1.1}.ind{font-size:20px;line-height:1.5}
+@media(max-width:900px){.trio{grid-template-columns:1fr}}
+</style></head><body><div class="w">
+<span class="k">Tara · type system v1</span>
+<h1>Three faces.<br>One rule for <em style="font:italic 400 1em Georgia,serif;text-transform:none;color:#d92b00">numbers.</em></h1>
+<p>One UI sans, one condensed display face, one small mono. Static TTF only: Slint 1.19 cannot use woff2 or variable axes and has no font-features. Everything here is OFL. Payload below is measured from the files, not estimated.</p>
+
+<h2>The trio</h2>
+<div class="trio">
+<div class="card"><span class="k">UI sans</span><div class="big" style="font-family:Geist;font-weight:600">Geist</div><p style="font-family:Geist;font-weight:400;font-size:15px">Labels, body, app names, buttons. 400 · 500 · 600. Already in <code>ui/fonts</code>.</p><p style="font-family:Geist;font-weight:500">Browser · Mail · Notes · Music<br>Search apps, or say what you want to do</p></div>
+<div class="card"><span class="k">Condensed display</span><div class="big" style="font-family:Cond;font-weight:800;text-transform:uppercase">Blue Hour</div><p style="font-size:13px">Bricolage Grotesque, <b>static instance</b> (ExtraBold, condensed, 96 pt optical size), 52.9 KB. Widget titles, rank numerals, the big clock in Ember. Matches the website.</p><p style="font-family:Cond;text-transform:uppercase;font-size:28px;line-height:1">01 02 03 04 05</p></div>
+<div class="card"><span class="k">Mono</span><div class="big" style="font-family:GeistMono;font-weight:600">06:30</div><p style="font-size:13px">Geist Mono. Headers like <code>~/most-used</code>, counts, clocks, timers, the whole Terminal look. Digits are all one width.</p><p style="font-size:13px">92 · 75 · 55 · 41 · 28 &nbsp; 25:00 &nbsp; 17:00</p></div></div>
+
+<h2>Scale (px in Slint, 1× display)</h2>
+<table><tr><th>Role</th><th>Face · size / line</th><th>Used for</th></tr>
+<tr><td>Display</td><td>Condensed 800 · 40 / 36 (S widgets 36)</td><td>The time headline, big clock</td></tr>
+<tr><td>Title</td><td>Condensed 800 · 20 / 20, uppercase</td><td>Widget titles (Blue Hour), rank numerals 30 / 30</td></tr>
+<tr><td>Body</td><td>Geist 400/500 · 13 / 18</td><td>App names, descriptions, search text</td></tr>
+<tr><td>Label</td><td>Geist Mono 500 · 11 / 14, caps +.12em (Ember/Terminal: lowercase)</td><td>Headers, captions, counts</td></tr>
+<tr><td>Key</td><td>Geist 600 · 12 / 14</td><td>Buttons, TARA menu (mono 700, +.14em)</td></tr></table>
+
+<h2>The digit rule (measured)</h2>
+<p>Advance widths of the digits 0–9, from the font files (fontTools), in 1/1000 em:</p>
+<table><tr><th>Face</th><th>Digit widths</th><th>Behaviour</th><th>Use for</th></tr>
+<tr><td>Geist 400</td><td>384 – 663</td><td>Proportional (no tabular feature available in Slint)</td><td>Never for changing numbers</td></tr>
+<tr><td>Condensed (Bricolage)</td><td>244 – 446</td><td>Proportional: "1" is the narrowest</td><td>Rank numerals, static clocks, <b>inside fixed digit cells</b></td></tr>
+<tr><td>Anton (not chosen)</td><td>331 – 494</td><td>Near-tabular, only "1" differs</td><td>Fallback if the condensed digits look off in Slint</td></tr>
+<tr><td>Geist Mono</td><td>all 600</td><td>Tabular</td><td>Anything that changes: clocks, timers, counts, percentages</td></tr></table>
+<div class="cmp"><div>Natural</div><div class="dig" style="font-family:Cond;font-weight:800">01 02 03 11 06:30</div><div class="dig" style="font-family:Geist;font-weight:600">01 02 03 11 06:30</div>
+<div>Fixed cell (0.46 em)</div><div class="dig" style="font-family:Cond;font-weight:800" id="fc1"></div><div class="dig" style="font-family:GeistMono;font-weight:600">01 02 03 11 06:30</div></div>
+<p class="k" style="margin-top:6px">Left column: condensed, natural vs one 0.46 em cell per digit (Slint: each digit in its own fixed-width Text). Right: Geist natural vs Geist Mono.</p>
+<p class="note"><b>Rule.</b> A number that changes while you look (clock, countdown, counts, progress time) is either Geist Mono, or condensed with one fixed cell per digit so the line never jitters. Static rank numerals (01–05) use fixed cells too, so a column of them aligns.</p>
+
+<h2>Indic scripts and tofu</h2>
+<p>None of the three faces (nor Anton) has Kannada, Devanagari, Tamil or Telugu glyphs (checked in the cmap tables). An app named in those scripts must fall back to a system font. This line is rendered by <b>your browser's</b> fallback, not by Slint:</p>
+<div class="dk"><span class="k">Test names for the real build (app / folder / bookmark / widget title)</span><div class="ind" style="font-family:Geist">ಕನ್ನಡ ಕ್ಯಾಲೆಂಡರ್ · हिन्दी फ़ाइलें · தமிழ் குறிப்புகள் · తెలుగు సంగీతం</div><div class="ind" style="font-family:Cond;text-transform:uppercase">ಕನ್ನಡ · हिन्दी · தமிழ் · తెలుగు</div></div>
+<table><tr><th>Item</th><th>Status</th></tr>
+<tr><td>Slint per-character fallback</td><td>Reported by the Researcher (fontique/parley: requested family, then system UI font, then sans-serif). <b>Unverified</b> that Windows then picks Nirmala UI for these four scripts.</td></tr>
+<tr><td>Acceptance test (Dev 1 / Reviewer)</td><td>Run the four names above as app names, a folder name and a bookmark in a real build, in all three looks. Pass = no tofu boxes, no clipped line height.</td></tr>
+<tr><td>If tofu</td><td>First: name <b>"Nirmala UI"</b> in the font-family list. Second: bundle one Noto Sans Indic face (not measured). Do not make the display face carry Indic; titles in Indic scripts render in the fallback at the same size.</td></tr>
+<tr><td>Line-height</td><td>Indic glyphs are taller: keep Title 20/20 → allow 24 line box for names in those scripts (clip-free).</td></tr></table>
+
+<h2>Payload (measured file sizes)</h2>
+<table id="pt"><tr><th>File</th><th>Role</th><th>Bytes</th></tr></table>
+<h2>Licences</h2>
+<table><tr><th>Face</th><th>Licence file</th><th>Notes</th></tr>
+<tr><td>Geist, Geist Mono</td><td>SIL OFL 1.1 (vercel/geist-font LICENSE.txt)</td><td>Ship the licence text with the installer; the file itself carries the copyright.</td></tr>
+<tr><td>Bricolage Grotesque (static instance)</td><td><code>fonts/OFL-bricolagegrotesque.txt</code></td><td>The instance is a derivative of the OFL font: <b>reserved font name</b> rules apply, so confirm the shipped name ("Bricolage Grotesque 96pt ExtraBold") is permitted. Unchecked: read the RFN line before release.</td></tr>
+<tr><td>Anton (kept as a fallback only)</td><td><code>fonts/OFL-anton.txt</code></td><td>Not shipped unless chosen.</td></tr></table>
+<h2>Slint wiring (Dev 1)</h2>
+<table><tr><th>Token</th><th>font-family string</th><th>font-weight</th></tr>
+<tr><td>Look.ui</td><td>"Geist"</td><td>400 / 500 / 600 (files report distinct usWeightClass, so selection should work: unverified)</td></tr>
+<tr><td>Look.display</td><td>"Bricolage Grotesque 96pt ExtraBold"</td><td>800</td></tr>
+<tr><td>Look.mono</td><td>"Geist Mono"</td><td>400 / 500 / 700</td></tr></table>
+<p class="note"><b>Updated file:</b> I re-pinned the Bricolage instance (the old one still carried an <code>opsz</code> axis). New size 52.9 KB, glyph widths identical, same family name. Please replace <code>ui/fonts/BricolageGrotesque-CondensedExtraBold.ttf</code> with <code>docs/upgrade/design/tara/v3/fonts/BricolageGrotesque-CondensedExtraBold.ttf</code>.</p>
+</div>
+<script>
+const f='01 02 03 11 06:30';$('#fc1')&&0;function $(s){return document.querySelector(s)}
+$('#fc1').innerHTML=[...f].map(c=>c===' '?'<span style="display:inline-block;width:.3em"></span>':c===':'?'<span style="display:inline-block;width:.2em;text-align:center">:</span>':`<span class="cell">${c}</span>`).join('');
+const P=[['Geist-400.ttf','UI sans regular',90344],['Geist-500.ttf','UI sans medium',90372],['Geist-600.ttf','UI sans semibold',90432],['BricolageGrotesque-CondensedExtraBold.ttf','Condensed display (static)',52916],['Geist Mono Regular (Researcher, upstream release)','Mono',149284]];
+let t=0;$('#pt').insertAdjacentHTML('beforeend',P.map(r=>{t+=r[2];return `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2].toLocaleString()}</td></tr>`}).join('')+`<tr><td colspan="2"><b>Total</b> (cap 1,500,000)</td><td><b>${t.toLocaleString()}</b> · ${(t/1e6).toFixed(2)} MB <span class="ok">under cap</span></td></tr><tr><td colspan="3">Geist Mono Medium/Bold sizes are not measured (Researcher): about 150 KB each if added. Outfit is no longer used by the looks and can be dropped (about 110 KB). Anton (170,812 bytes) is held back, not shipped.</td></tr>`);
+</script></body></html>

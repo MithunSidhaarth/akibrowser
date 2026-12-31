@@ -1,0 +1,130 @@
+@@TITLE
+Focus timer
+@@DEF
+{p:'idle',sp:1}
+@@BAR
+<span class="l">State</span><div class="sg" id="sP" data-k="p"></div><span class="l">Speed</span><div class="sg" id="sSp" data-k="sp"></div>
+@@SEGS
+seg('#sP',[['idle','Ready'],['run','Running'],['pause','Paused'],['done','Done'],['empty','Empty']],'p');seg('#sSp',[[1,'1×'],[60,'60×']],'sp');
+@@CSS
+.tw{--acc:#ff3d12}   /* the family accent: same red as the focus ring and the record label */
+.fz{position:relative;height:100%;display:grid;grid-template-columns:140px minmax(0,1fr);column-gap:var(--gut)}
+.tw.sm .fz{grid-template-columns:104px}
+.tw.lg .fz{grid-template-columns:minmax(0,1fr);grid-template-rows:228px 88px;row-gap:16px}
+.dial{position:relative;width:140px;height:140px;border-radius:50%;cursor:grab;touch-action:none}
+.dial.drag{cursor:grabbing}
+.tw.sm .dial{width:104px;height:104px}.tw.lg .dial{width:228px;height:228px;justify-self:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.face{fill:color-mix(in srgb,var(--fg) 6%,transparent);stroke:var(--rim);stroke-width:.8}
+.track{fill:none;stroke:color-mix(in srgb,var(--fg) 12%,transparent);stroke-width:8}
+.wedge{fill:none;stroke:var(--acc);stroke-width:8}
+.tick{stroke:var(--fg);stroke-opacity:.4;stroke-width:.9;stroke-linecap:round}.tick.maj{stroke-opacity:.95;stroke-width:1.6}
+.num{fill:var(--fg);font:600 6.5px GM;text-anchor:middle;dominant-baseline:central}
+.tw:not(.lg) .num{display:none}
+.index{fill:var(--acc);transform-box:fill-box;transform-origin:50% 0}
+.index.bump{animation:bump .22s var(--spring-press)}
+@keyframes bump{from{transform:scaleY(1.6)}}
+.dial.done .index{animation:ding .9s var(--ease-out)}
+@keyframes ding{0%{transform:scale(1)}20%{transform:scale(1.8)}100%{transform:scale(1)}}
+.hub{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.hubd{display:grid;justify-items:center}
+.hubd .t-cap{margin-top:0;color:var(--fg)}
+.lab{color:var(--fg)}   /* the task name is the label; measured 4.41 at the specular peak in fg2 */   /* measured: fg2 on the dial face fell to 4.17 at the specular peak */
+.tw:not(.sm) .hubd{display:none}.tw.sm .knob{display:none}
+.knob{width:36%;height:36%;border-radius:50%;display:grid;place-items:center;background:var(--cap);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.3),0 calc(4px * var(--el,1)) calc(10px * var(--el,1)) rgba(0,0,0,.28);
+ transition:transform .22s var(--spring-press),box-shadow .22s var(--spring-press)}
+.dial.press .knob{transform:scale(.9);--el:.3}
+.knob svg{position:absolute;inset:0;margin:auto;width:40%;height:40%;fill:var(--capfg);transition:opacity .2s,transform .35s var(--spring-press)}
+.knob .gp{opacity:0;transform:scale(.4) rotate(40deg)}
+.dial.run .knob .gs{opacity:0;transform:scale(.4) rotate(-40deg)}.dial.run .knob .gp{opacity:1;transform:none}
+.knob{position:relative}
+/* M: text column */
+.side{display:flex;flex-direction:column;min-width:0;height:140px;padding-top:4px}
+.side .t-display{margin-top:4px;height:36px}
+.side .st{margin-top:4px;color:var(--fg2)}
+.btns{display:flex;gap:8px}.side .btns{margin-top:auto}
+.tw:not(.md) .side{display:none}
+/* L: bottom row */
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--gut);align-items:end;height:88px}
+.row2 .t-display{height:36px;margin-top:8px}
+.r2r{display:grid;justify-items:end;gap:8px}.r2r .st{color:var(--fg2)}
+.tw:not(.lg) .row2{display:none}
+.tw.sm .fz>.side,.tw.sm .row2{display:none}
+@media (prefers-reduced-motion:reduce){.knob,.knob svg{transition:none}.index.bump,.dial.done .index{animation:none}}
+@@BODY
+<div class="fz">
+ <div class="dial" id="dial" data-cell role="slider" tabindex="0" aria-label="Focus length in minutes" aria-valuemin="0" aria-valuemax="60">
+  <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="face" cx="60" cy="60" r="59"/><circle class="track" cx="60" cy="60" r="46"/>
+   <circle class="wedge" id="wedge" cx="60" cy="60" r="46" pathLength="360"/><g id="dialg"></g><path class="index" id="index" d="M57.2 0h5.6l-2.8 7z"/></svg>
+  <div class="hub"><div class="hubd"><span class="t-display t-num" id="hd"></span><span class="t-cap" id="hu">min</span></div>
+   <div class="knob" aria-hidden="true"><svg class="gs" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><svg class="gp" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></div></div>
+ </div>
+ <div class="side" data-cell><span class="t-cap ell lab"></span><span class="t-display t-num dig"></span><span class="t-body st ell"></span>
+  <div class="btns"><button class="pill solid go" type="button">Start</button><button class="pill rs" type="button">Reset</button></div></div>
+ <div class="row2" data-cell><div style="min-width:0"><span class="t-cap ell lab" style="display:block"></span><span class="t-display t-num dig" style="display:block"></span></div>
+  <div class="r2r"><span class="t-body st"></span><div class="btns"><button class="pill solid go" type="button">Start</button><button class="pill rs" type="button">Reset</button></div></div></div>
+</div>
+@@JS
+const LABEL={short:'Focus',long:'Deep work: quarterly report draft review'};
+const dial=$('#dial');
+let setMin=25,rem=1500,run=false,done=false,doneAt=null,raf=0,last=0,disp=25,shake=0,prevC=null;
+(function(){let h='';for(let i=0;i<60;i++){const maj=i%5===0,a=i*Math.PI/30,r1=maj?51:53,r2=57;
+ h+=`<line class="tick${maj?' maj':''}" x1="${(60+r1*Math.sin(a)).toFixed(2)}" y1="${(60-r1*Math.cos(a)).toFixed(2)}" x2="${(60+r2*Math.sin(a)).toFixed(2)}" y2="${(60-r2*Math.cos(a)).toFixed(2)}"/>`;
+ if(maj)h+=`<text class="num" x="${(60+33*Math.sin(a)).toFixed(2)}" y="${(60-33*Math.cos(a)).toFixed(2)}">${i}</text>`}$('#dialg').innerHTML=h})();
+const rubber=x=>x<0?x*.3:x>60?60+(x-60)*.3:x;
+function status(){if(run)return 'Ends '+hhmm(new Date(Date.now()+rem/st.sp*1000));if(done)return 'Done '+hhmm(doneAt);if(rem<=0)return 'Set a time';if(rem<setMin*60-.5)return 'Paused';return 'Ready'}
+function draw(instant){const m=Math.max(0,disp),a=Math.min(360,m*6);
+ $('#dialg').setAttribute('transform',`rotate(${(-a+shake).toFixed(3)} 60 60)`);
+ const w=$('#wedge');w.setAttribute('stroke-dasharray',`${a.toFixed(3)} 360`);w.setAttribute('transform',`rotate(${(-90-a+shake).toFixed(3)} 60 60)`);
+ const c=Math.ceil(Math.max(0,rem)-.001),dir=prevC==null||c<prevC?-1:1;prevC=c;
+ const big=c>=60;roll($('#hd'),String(big?Math.ceil(c/60):c),dir,instant);$('#hu').textContent=big?'min':'sec';
+ $$('.dig').forEach(el=>roll(el,pad(Math.floor(c/60))+':'+pad(c%60),dir,instant));
+ $$('.st').forEach(el=>el.textContent=status());$$('.lab').forEach(el=>el.textContent=LABEL[st.x]);
+ $$('.go').forEach(b=>{b.textContent=run?'Pause':done?'Again':rem>0&&rem<setMin*60-.5?'Resume':'Start';b.toggleAttribute('disabled',!run&&!done&&rem<=0)});
+ dial.classList.toggle('run',run);dial.setAttribute('aria-valuenow',Math.round(m));dial.setAttribute('aria-valuetext',`${Math.round(m)} minutes${run?', running':''}`)}
+function loop(now){rem-=(now-last)/1000*st.sp;last=now;if(rem<=0){rem=0;disp=0;finish();return}disp=rem/60;draw();raf=requestAnimationFrame(loop)}
+function start(){if(rem<=0)return;run=true;done=false;dial.classList.remove('done');last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);draw()}
+function stop(){run=false;cancelAnimationFrame(raf);draw()}
+function finish(quiet){run=false;done=true;doneAt=new Date();cancelAnimationFrame(raf);draw();if(quiet)return;
+ dial.classList.remove('done');void dial.offsetWidth;dial.classList.add('done');
+ spring('shake',{from:5,to:0,v:-60,k:320,c:14,set:o=>{shake=o;draw()}})}           /* the mechanical stop: dial knocks past zero and settles */
+function toggle(){if(run)stop();else if(done){rem=setMin*60;disp=setMin;done=false;start()}else start()}
+function setTo(target,v=0,after){cancelAnimationFrame(raf);const wasRun=run;run=false;
+ spring('dial',{from:disp,to:target,v,set:m=>{disp=m;rem=Math.max(0,m*60);draw(true)},done:()=>{setMin=target;rem=target*60;disp=target;done=false;draw();if((wasRun||after)&&target>0)start()}})}
+/* drag: the dial follows the finger 1:1; minute detents bump the index; release springs to a whole minute with the finger's velocity */
+const ang=e=>{const r=dial.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI};
+let dr=null;
+dial.onpointerdown=e=>{dial.setPointerCapture(e.pointerId);SPR.forEach(id=>cancelAnimationFrame(id));SPR.clear();shake=0;
+ dr={a:ang(e),raw:disp,tot:0,moved:false,wasRun:run,h:[[performance.now(),disp]]};dial.classList.add('press')};
+dial.onpointermove=e=>{if(!dr)return;const a=ang(e);let d=a-dr.a;if(d>180)d-=360;if(d<-180)d+=360;dr.a=a;dr.tot+=Math.abs(d);
+ if(!dr.moved&&dr.tot<4)return;if(!dr.moved){dr.moved=true;dial.classList.add('drag');if(run){cancelAnimationFrame(raf);run=false}}
+ const before=Math.floor(disp);dr.raw-=d/6;disp=rubber(dr.raw);rem=Math.max(0,disp*60);done=false;dial.classList.remove('done');
+ if(Math.floor(disp)!==before&&disp>=0&&disp<=60){const ix=$('#index');ix.classList.remove('bump');void ix.getBBox();ix.classList.add('bump')}
+ const t=performance.now();dr.h.push([t,disp]);while(dr.h.length>2&&t-dr.h[0][0]>90)dr.h.shift();draw(true)};
+dial.onpointerup=dial.onpointercancel=()=>{if(!dr)return;dial.classList.remove('press','drag');const d=dr;dr=null;
+ if(!d.moved){toggle();return}
+ const [t0,m0]=d.h[0],t1=performance.now(),v=(disp-m0)/Math.max(.016,(t1-t0)/1000);
+ const target=Math.max(0,Math.min(60,Math.round(disp+v*.12)));if(d.wasRun)run=true;setTo(target,v)};
+dial.onkeydown=e=>{const k=e.key,base=Math.round(disp);let t=null;
+ if(k==='ArrowUp'||k==='ArrowRight')t=base+1;else if(k==='ArrowDown'||k==='ArrowLeft')t=base-1;else if(k==='PageUp')t=base+5;else if(k==='PageDown')t=base-5;else if(k==='Home')t=0;else if(k==='End')t=60;
+ else if(k==='Enter'||k===' '){e.preventDefault();toggle();return}else return;e.preventDefault();setTo(Math.max(0,Math.min(60,t)))};
+$$('.go').forEach(b=>b.onclick=toggle);$$('.rs').forEach(b=>b.onclick=()=>{stop();done=false;dial.classList.remove('done');setTo(setMin)});
+function applyState(){stop();done=false;dial.classList.remove('done');setMin=25;prevC=null;
+ if(st.p==='idle'){rem=1500}else if(st.p==='run'){rem=1500-71;disp=rem/60;start()}else if(st.p==='pause'){rem=750}else if(st.p==='done'){rem=0;disp=0;finish(true);return}else{setMin=0;rem=0}
+ disp=rem/60;draw(true)}
+function onSet(k){if(k==='p')applyState();else draw(true)}
+function init(){applyState()}
+@@NOTE
+<p class="note"><b>Focus timer.</b> A mechanical ring, like a kitchen timer. <b>Turn the dial</b> with the pointer: it follows the finger 1:1, the index notch bumps at every whole minute, and pulling past 0 or 60 meets 30% resistance. <b>Let go</b> and it springs to the nearest minute, carrying the finger's velocity, so a flick winds further. <b>Tap</b> the dial (or Start, Enter, Space) to run: the dial unwinds continuously and the digits roll down. <b>At zero</b> the dial knocks past the stop and settles, and the notch flashes once. Then nothing moves. Keyboard: arrows ±1 min, Page Up/Down ±5, Home/End. Sizes (kit): S 132² shows the minutes left; M 392×168 adds a text column; L 392×360 adds dial numbers and a bottom row. Statuses are short on purpose ("Ends 10:42", "Paused", "Done 10:42") so they never collide at 150%. Speed 60× is a demo control only.</p>
+<table><tr><th>Layer</th><th>Slint build</th><th>Notes</th></tr>
+<tr><td>Glass</td><td>The kit pane component: <code>backdrop-blur</code> only over the Wallpaper background; baked material on Sky and Live</td><td>Same component as every widget.</td></tr>
+<tr><td>Dial face + ticks</td><td>One pre-rendered Image (ticks + numbers) per size, <code>rotation-angle</code> bound to <code>-minutes × 6</code></td><td>Rotating one Image is cheaper than 72 Paths. Render 2× for 150% scale.</td></tr>
+<tr><td>Remaining wedge</td><td><code>Path</code> arc stroke with dash-offset (or a <code>conic-gradient</code> ring masked by a circle)</td><td>Both exist in Slint. The arc ends at the fixed index notch.</td></tr>
+<tr><td>Drag</td><td><code>TouchArea</code> pointer x/y → atan2 in a callback; minutes = start − Δangle/6; rubber-band outside 0–60</td><td>Velocity: keep the last 90 ms of samples in Rust. Release: animate <code>minutes</code> to the rounded target with the settle easing (Slint does not carry velocity; the projected target stands in for it).</td></tr>
+<tr><td>Detent bump</td><td>Index notch <code>height</code> animated 1.6× → 1 with the press easing, triggered on each whole-minute crossing</td><td>Visual detent only. No sound.</td></tr>
+<tr><td>Stop knock</td><td>Dial rotation offset 5° → 0 with an elastic/back easing (~400 ms)</td><td>Plays once at zero. Reduced motion: skipped.</td></tr>
+<tr><td>Knob</td><td>Circle Rectangle in the hardware cap colour (<code>--cap</code>, same as the Now playing keys) + 2 glyph Paths; press = scale .9 via width/height animate, shadow tightens</td><td>Play/pause glyphs swap with opacity + rotation.</td></tr>
+<tr><td>Digits</td><td>Two Text items per digit in a clipped cell; old moves out, new moves in (roll easing, no overshoot)</td><td>Counting down: new digit enters from above. Geist Mono is tabular, so no width jump.</td></tr>
+<tr><td>Ticking</td><td>A <code>Timer</code> only while running; stop it when the drawer is not in front and recompute from the end time</td><td>Idle = no timers (kit rest rule).</td></tr></table>
+<p class="note">Not verified: real Slint rendering, high contrast mode, screen readers. No notification or sound on finish in this mock.</p>

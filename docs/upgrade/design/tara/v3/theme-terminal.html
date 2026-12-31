@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tara · Terminal theme (red)</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Tara "Terminal" theme, first frame. Dark only. One face (Geist Mono). One accent (ember). Near-opaque ink panes, so contrast does not depend on the wallpaper.
+   Slint notes live in the table below the stage. Glow = baked PNG layer in Slint, scanlines = baked tile; neither is drawn live. */
+@font-face{font-family:"Geist Mono";src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#0b0605;--ink2:#140b09;--ember:#ff4a2a;--ember-hi:#ff7a5c;--fg:#ffb9a6;--fg2:#d98a74;--rule:#7a3a2c;--rule2:#4a241b;--mono:"Geist Mono",ui-monospace,Consolas,monospace;--r:6px}
+*{box-sizing:border-box}body{margin:0;background:#050303;color:var(--fg);font:400 12px/16px var(--mono);-webkit-font-smoothing:antialiased}
+.bar{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#120a08;border-bottom:1px solid var(--rule2);position:sticky;top:0;z-index:50}
+.bar b{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg2)}
+.bar .g{display:flex;gap:6px;align-items:center}.bar button{font:600 11px/1 var(--mono);color:var(--fg);background:none;border:1px solid var(--rule);padding:6px 9px;cursor:pointer;border-radius:3px}.bar button[aria-pressed=true]{background:var(--ember);color:#1a0703;border-color:var(--ember)}
+.bar button:focus-visible{outline:2px solid var(--ember-hi);outline-offset:2px}
+.wrap{padding:18px;overflow:auto}
+.stage{position:relative;width:1280px;height:760px;transform-origin:0 0;overflow:hidden;border:1px solid var(--rule2)}
+/* wallpapers */
+.wp1{background:radial-gradient(120% 90% at 50% 120%,#3a0f08 0%,#150806 50%,#060303 100%)}
+.wp2{background:linear-gradient(#070a1f,#11143c 60%,#292453)}
+.wp3{background:repeating-linear-gradient(45deg,#2a1812 0 18px,#3a2a1e 18px 36px,#1d1d28 36px 54px)}
+/* scanlines + vignette: ONE baked tile in Slint */
+.scan{position:absolute;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.20) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.vig{position:absolute;inset:0;z-index:29;pointer-events:none;background:radial-gradient(120% 100% at 50% 50%,transparent 60%,rgba(0,0,0,.55))}
+.glow{text-shadow:0 0 6px rgba(255,74,42,.5)}
+.rm .blink{animation:none!important}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.caret{display:inline-block;width:.6em;height:1.05em;background:var(--ember);vertical-align:-.2em;animation:blink 1.06s steps(1) infinite}
+/* panel: bracketed, near opaque */
+.p{position:absolute;background:rgba(11,6,5,.9);border:1px solid var(--rule);border-radius:var(--r)}
+.p:before,.p:after{content:"";position:absolute;width:10px;height:10px;border:2px solid var(--ember)}
+.p:before{left:-2px;top:-2px;border-right:0;border-bottom:0;border-top-left-radius:var(--r)}
+.p:after{right:-2px;bottom:-2px;border-left:0;border-top:0;border-bottom-right-radius:var(--r)}
+.p .h{display:flex;justify-content:space-between;align-items:center;height:24px;padding:0 10px;border-bottom:1px dashed var(--rule);font:600 10px/12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg2)}
+.p .h b{color:var(--ember-hi);font-weight:600}
+.fold{cursor:pointer;transition:border-color .15s,background-color .15s}
+.fold:hover{border-color:var(--ember);background:rgba(20,9,6,.95)}.fold:hover .h{color:var(--fg)}
+.fold:focus-visible{outline:2px solid var(--ember-hi);outline-offset:3px}.fold:active{background:rgba(0,0,0,.96)}
+.fold .g{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;padding:14px 12px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mono{width:48px;height:48px;border:1px solid var(--rule);border-radius:4px;display:grid;place-items:center;font:700 17px/1 var(--mono);color:var(--ember-hi);background:var(--ink2);letter-spacing:.02em}
+.app:hover .mono{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember)}
+.app span{font:500 10px/12px var(--mono);color:var(--fg2);max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty .mono{border-style:dashed;color:var(--rule);background:none}
+/* search */
+.search{left:360px;top:28px;width:560px;height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;font:500 15px/20px var(--mono);border-radius:var(--r)}
+.search .pr{color:var(--ember);font-weight:700}.search .ph{color:var(--fg2)}.search kbd{margin-left:auto;font:600 10px/1 var(--mono);color:var(--fg2);border:1px solid var(--rule);padding:4px 6px;border-radius:3px;letter-spacing:.08em}
+.look{position:absolute;right:28px;top:34px;font:600 11px/1 var(--mono);color:var(--fg);border:1px solid var(--rule);padding:8px 12px;border-radius:4px;background:rgba(11,6,5,.9);letter-spacing:.1em;text-transform:uppercase}
+.look b{color:var(--ember)}
+/* widgets as instrument read-outs */
+.w .body{position:absolute;left:12px;right:12px;top:34px;bottom:10px}
+.bigd{font:700 44px/44px var(--mono);letter-spacing:-.02em;color:var(--ember)}
+.cells{display:flex;gap:2px;height:10px}.cells i{flex:1;background:var(--rule2)}.cells i.on{background:var(--ember)}
+.keys{display:flex;gap:8px}.k{font:700 12px/1 var(--mono);color:var(--fg);border:1px solid var(--rule);border-radius:4px;padding:7px 10px;background:var(--ink2)}.k.pri{background:var(--ember);color:#1a0703;border-color:var(--ember)}
+.row3{display:flex;justify-content:space-between;color:var(--fg2);font:500 10px/12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.ttl{font:700 15px/20px var(--mono);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+svg text{font:500 9px var(--mono);fill:#d98a74;letter-spacing:.1em}
+.tbl{max-width:1280px;margin:22px 0;border-collapse:collapse;font:400 12px/1.5 var(--mono)}.tbl th,.tbl td{border:1px solid var(--rule2);padding:7px 10px;text-align:left;vertical-align:top}.tbl th{color:var(--fg2);letter-spacing:.1em;text-transform:uppercase;font-size:10px;background:#120a08}
+h2{font:700 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ember-hi);margin:26px 0 8px}
+.sw{display:inline-block;width:12px;height:12px;border:1px solid var(--rule);vertical-align:-2px;margin-right:6px}
+</style></head><body>
+<div class="bar"><b>Terminal theme · first frame · illustration</b>
+ <div class="g" id="gw"><b>Wallpaper</b><button data-v="1" aria-pressed="true">Ember night</button><button data-v="2" aria-pressed="false">Sky night</button><button data-v="3" aria-pressed="false">Busy</button></div>
+ <div class="g" id="gs"><b>Scale</b><button data-v="1" aria-pressed="true">100%</button><button data-v="1.25" aria-pressed="false">125%</button><button data-v="1.5" aria-pressed="false">150%</button></div>
+ <div class="g" id="gm"><b>Motion</b><button data-v="on" aria-pressed="true">Caret blink</button><button data-v="off" aria-pressed="false">Reduced</button></div></div>
+<div class="wrap"><div class="stage wp1" id="st"></div></div>
+<div class="wrap" style="padding-top:0">
+<h2>Palette (contrast measured live, WCAG)</h2><table class="tbl" id="pal"><tr><th>Role</th><th>Colour</th><th>On</th><th>Ratio</th></tr></table>
+<h2>Slint mapping</h2>
+<table class="tbl"><tr><th>Mock</th><th>Slint</th></tr>
+<tr><td>Near-opaque ink pane (rgba 11,6,5 at .90)</td><td><code>Rectangle { background: #0b0605e6; border-radius: 6px; border-width: 1px; border-color: #7a3a2c; }</code>. No backdrop blur, so contrast never depends on the wallpaper.</td></tr>
+<tr><td>Corner marks</td><td>Two 10 px L-shapes per panel as 2 px-wide Rectangles (4 total), colour #ff4a2a. No clip-path needed.</td></tr>
+<tr><td>Dashed header rule</td><td>A row of 3 px Rectangles (or a <code>Path</code> with dash); 1 px, #7a3a2c.</td></tr>
+<tr><td>Glow on ember text</td><td>One pre-rendered PNG per glyph run is not needed: put a single soft radial-gradient Rectangle (ember at .10) behind the large numerals only. Slint has no text-shadow.</td></tr>
+<tr><td>Scanlines</td><td>One baked 1×3 px tile (black at .20 on 1 px) repeated by an <code>Image { source: @image-url("scan.png"); image-fit: preserve; horizontal-tiling: repeat; vertical-tiling: repeat; }</code> above everything, <code>opacity: 1</code>, no animation. Skipped when the "Scanlines" setting is off.</td></tr>
+<tr><td>Caret blink</td><td>One <code>animate</code> on a Rectangle's opacity with a step-like 2-keyframe timer (Timer toggles every 530 ms). Disabled under Reduced motion; the caret stays solid.</td></tr>
+<tr><td>Monogram tiles</td><td>The mock draws 2-letter monograms. In the build, use the real icon with <code>colorize: #ff7a5c</code> on a #140b09 tile: one flat ember colour, recognisable by shape.</td></tr>
+<tr><td>Hover / focus / press</td><td>Hover: border → ember, header text → fg. Focus: 2 px #ff7a5c outline, offset 3 px. Press: fill → #000 at .96. All colour changes, no movement.</td></tr>
+<tr><td>Type</td><td>One face: Geist Mono (static TTF), tabular by nature, so clocks and countdowns never jitter. Sizes 10 / 12 / 15 / 44.</td></tr></table>
+</div>
+<script>
+const $=s=>document.querySelector(s);const st=$('#st');
+const FOLDERS=[['Development','04',[['VS','VS Code'],['Gi','Git'],['Nd','Node.js'],['Pm','Postman']]],['Study','01',[['On','OneNote'],0,0,0]],['Creative','03',[['Ps','Photoshop'],['Ai','Illustrator'],['Fg','Figma'],0]],['Social','04',[['Ml','Mail'],['Tm','Teams'],['Ol','Outlook'],['Wa','WhatsApp']]],['Games','04',[['Fc','EA FC'],['Gx','Xbox'],['Rb','Roblox'],['St','Steam']]],['Utilities','04',[['Ca','Calculator'],['Mp','Paint'],['Sc','Snipping'],['7z','7-Zip']]]];
+let h='';
+h+=`<div class="p search glow" style="left:360px"><span class="pr">&gt;</span><span class="ph">search apps, or type a URL</span><i class="caret blink"></i><kbd>ALT + SPACE</kbd></div><div class="look glow">Look · <b>Terminal</b></div>`;
+FOLDERS.forEach(([n,c,a],i)=>{const x=40+(i%3)*252,y=110+Math.floor(i/3)*206;h+=`<div class="p fold" tabindex="0" style="left:${x}px;top:${y}px;width:236px;height:190px"><div class="h"><b>[ ${n} ]</b><span>${c}</span></div><div class="g">${a.map(t=>`<div class="app ${t?'':'empty'}"><div class="mono">${t?t[0]:''}</div><span>${t?t[1]:'-- empty --'}</span></div>`).join('')}</div></div>`});
+/* widgets: Now playing M, Day arc M, Focus S, Countdown S */
+h+=`<div class="p w" style="left:848px;top:110px;width:392px;height:168px"><div class="h"><b>NOW PLAYING</b><span>01:12 / 03:34</span></div><div class="body"><div class="ttl">Blue Hour</div><div style="color:var(--fg2);margin-bottom:12px">Nila Reddy · sample</div><div class="cells">${Array.from({length:32},(_,i)=>`<i class="${i<11?'on':''}"></i>`).join('')}</div><div class="row3" style="margin:6px 0 12px"><span>01:12</span><span>-02:22</span></div><div class="keys"><span class="k">[&lt;&lt;]</span><span class="k pri">[ || ]</span><span class="k">[&gt;&gt;]</span></div></div></div>`;
+h+=`<div class="p w" style="left:848px;top:290px;width:392px;height:168px"><div class="h"><b>DAY ARC</b><span>DAWN</span></div><div class="body"><div class="bigd glow">06:24<i class="caret blink" style="height:34px;width:20px;margin-left:6px"></i></div>
+<svg viewBox="0 0 368 62" width="368" height="62" style="position:absolute;left:0;bottom:0"><path d="M6 56 Q184 -22 362 56" fill="none" stroke="#7a3a2c" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M6 56 Q44 24 74 16" fill="none" stroke="#ff4a2a" stroke-width="2"/><circle cx="74" cy="16" r="5" fill="#ff4a2a"/>${[6,96,184,272,362].map((x,i)=>`<text x="${Math.min(Math.max(x,10),350)}" y="61" text-anchor="${i==0?'start':i==4?'end':'middle'}">${['05','08','12','17','21'][i]}</text>`).join('')}</svg></div></div>`;
+h+=`<div class="p w" style="left:848px;top:470px;width:132px;height:132px"><div class="h"><b>FOCUS</b><span>25</span></div><div class="body" style="top:32px"><div class="bigd" style="font-size:34px;line-height:36px;margin-top:6px">25:00</div><div class="cells" style="margin-top:12px">${Array.from({length:10},(_,i)=>`<i class="${i<3?'on':''}"></i>`).join('')}</div><div class="row3" style="margin-top:8px"><span>ready</span></div></div></div>`;
+h+=`<div class="p w" style="left:992px;top:470px;width:248px;height:132px"><div class="h"><b>SEMESTER ENDS</b><span>30 APR</span></div><div class="body" style="top:32px"><div class="bigd glow" style="margin-top:4px">T-119<span style="font-size:18px;color:var(--fg2)">D</span> 21<span style="font-size:18px;color:var(--fg2)">H</span></div><div class="row3" style="margin-top:12px"><span>in about 4 months</span><span>[edit]</span></div></div></div>`;
+h+=`<div class="p" style="left:0;right:0;bottom:0;top:auto;height:28px;border-radius:0;border-width:1px 0 0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:500 11px/1 var(--mono);color:var(--fg2);letter-spacing:.06em"><span><b style="color:var(--ember)">tara</b> 0.1 · 24 apps · sky: dawn</span><span>[Enter] open &nbsp; [Tab] next group &nbsp; [Esc] close &nbsp; [?] keys</span></div><div class="vig"></div><div class="scan"></div>`;st.innerHTML=h;
+/* controls */
+function pick(g,f){document.querySelectorAll(g+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll(g+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));f(b.dataset.v)})}
+pick('#gw',v=>st.className='stage wp'+v);pick('#gs',v=>{st.style.transform=`scale(${v})`;st.parentElement.style.height=(760*v+36)+'px'});pick('#gm',v=>document.body.classList.toggle('rm',v==='off'));
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){document.body.classList.add('rm');document.querySelector('#gm button[data-v=off]').click()}
+/* contrast table */
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),lin=c=>(c/=255)<=.03928?c/12.92:((c+.055)/1.055)**2.4,Lm=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]),cr=(a,b)=>{a=Lm(hex(a));b=Lm(hex(b));return ((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2)};
+[['Primary text','#ffb9a6','#0b0605'],['Secondary text','#d98a74','#0b0605'],['Ember (numerals, prompt)','#ff4a2a','#0b0605'],['Ember highlight (monogram)','#ff7a5c','#140b09'],['Dark text on ember key','#1a0703','#ff4a2a'],['Header on pane','#d98a74','#0b0605']].forEach(([n,a,b])=>{$('#pal').insertAdjacentHTML('beforeend',`<tr><td>${n}</td><td><span class="sw" style="background:${a}"></span>${a}</td><td><span class="sw" style="background:${b}"></span>${b}</td><td>${cr(a,b)} : 1</td></tr>`)});
+</script></body></html>

@@ -91,6 +91,7 @@ table{border-collapse:collapse;width:100%;font:400 12px/1.5 GM}td,th{text-align:
 .back .acts{display:flex;gap:8px}.back .acts .sp{flex:1}
 .tw.sm .back .nm,.tw.sm .back #rm,.tw.sm .back .acts .sp{display:none}.tw.sm .back .of{width:100%;padding:0 6px}.tw.sm .back .acts{justify-content:space-between}
 .tw.lg .back .row{flex-direction:column}.tw.lg .back .of{width:100%}
+html,body{overflow:hidden}
 </style><style>.bare .bar,.bare .pad,.bare .wrapcap,.bare .note{display:none!important}html.bare,.bare body{background:transparent!important}.bare .wp{height:auto!important;background:none!important;overflow:visible!important}.bare .stage{position:static!important;transform:none!important;padding:22px 22px 34px}.bare .wp .stars,.bare .land,.bare .busy,.bare svg.land{display:none!important}</style><script>if(location.search.includes('bare=1'))document.documentElement.classList.add('bare')</script></head><body>
 <div class="bar"><span class="l">Wallpaper</span><div class="sg" id="sW"></div><span class="l">Treatment</span><div class="sg" id="sT"></div><span class="l later">Material (later mode)</span><div class="sg later" id="sM"></div><span class="l">Scale</span><div class="sg" id="sS"></div><span class="l">Size</span><div class="sg" id="sZ"></div><span class="l">Text</span><div class="sg" id="sX"></div><span class="l">Grid</span><div class="sg" id="sG"></div><span class="l">Face</span><div class="sg" id="sV" data-k="v"></div><span class="l">State</span><div class="sg" id="sP" data-k="p"></div><span class="l">Demo</span><button class="bb" id="plusH" type="button">+1 hour</button></div>
 <div class="wp" id="wp" data-w="dawn"><div class="stars"></div>
@@ -243,5 +244,10 @@ seg('#sV',[['digital','Digital'],['analog','Analog']],'v');seg('#sP',[['set','Tw
 $('#plusH').onclick=()=>{off+=36e5;render()};
 const q=new URLSearchParams(location.search);if(q.get('later'))document.body.classList.add('showlater');for(const k of Object.keys(st))if(q.get(k)!=null)st[k]=isNaN(+q.get(k))?q.get(k):+q.get(k);
 $$('.sg').forEach(g=>{const k=g.dataset.k||{sW:'w',sT:'m',sM:'mat',sS:'s',sZ:'z',sX:'x',sG:'g'}[g.id];g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',st[k]==b.dataset.v))});
+/* embed mode: the host page (v4 wscene.js) drives phase and mode in place. Only from our parent, only known values. */
+addEventListener('message',e=>{if(e.source!==parent||parent===window)return;const d=e.data||{},ch=[];
+ if(['dawn','day','dusk','night','busy'].includes(d.taraPhase)&&d.taraPhase!==st.w){st.w=d.taraPhase;ch.push('w')}
+ if(['dark','light'].includes(d.taraMode)&&d.taraMode!==st.m){st.m=d.taraMode;ch.push('m')}
+ if(ch.length){wall();ch.forEach(k=>onSet(k))}});
 wall();init();
 </script></body></html>

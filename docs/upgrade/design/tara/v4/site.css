@@ -65,7 +65,7 @@ html.menu-open { overflow: hidden; }
 .hero .hv > * { position: absolute; }
 .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 40; opacity: .10; mix-blend-mode: multiply; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 .hero .folio { left: 48px; right: 48px; top: 70px; display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
-.hero h1 { left: 44px; top: 104px; margin: 0; font: 800 150px/.78 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: -.012em; text-shadow: 3px 2px 0 rgba(255,61,18,.55); }
+.hero h1 { left: 44px; top: 104px; margin: 0; font: 800 134px/.78 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: -.012em; text-shadow: 3px 2px 0 rgba(255,61,18,.55); }
 .hero h1 .ln { display: block; overflow: hidden; padding: .05em 0 .34em; margin: -.05em 0 -.34em; } /* bottom room so the y of "your" is never clipped; the negative margin keeps the lines where they were */ .hero h1 .ln > span { display: inline-block; will-change: transform; }
 .hero h1 em { position: relative; z-index: 2; margin-left: .05em; font: italic 400 1.3em/0 var(--serif); text-transform: none; color: var(--signal-deep); letter-spacing: -.015em; text-shadow: 3px 2px 0 rgba(255,61,18,.55); } /* sized so its x-height reads against the caps, thickened to match their weight, same offset shadow, same baseline as UNDER */
 .hero .lead { left: 760px; right: 48px; top: 108px; margin: 0; font: 400 19px/1.5 var(--mono); max-width: none; }
@@ -91,7 +91,7 @@ html.menu-open { overflow: hidden; }
 @media (max-width: 860px) {
   .hero { height: auto; } .hero .hv { width: auto; height: auto; transform: none; margin-left: 0; padding: 84px 18px 0; } .hero .hv > * { position: static; } .hero::after { display: none; }
   .hero .folio { margin-bottom: 16px; font-size: 10px; } .hero .folio span:nth-child(2) { display: none; }
-  .hero h1 { font-size: clamp(54px, 19.5vw, 120px); line-height: .8; margin: 0 0 18px; }
+  .hero h1 { font-size: clamp(46px, 16.5vw, 110px); line-height: .8; margin: 0 0 18px; }
   .hero .lead { font-size: 16px; margin: 0 0 12px; } .hero .fine { margin: 0 0 14px; }
   .hero .keys { position: relative; left: auto; top: auto; display: block; width: 100%; height: auto; aspect-ratio: 660 / 240; margin: 0 0 6px; }
   .hero .tag { display: inline-block; margin: 14px 0 0; } .hero .clock { display: flex; margin: 0; width: 100%; justify-content: space-between; } .hero .clock input { flex: 1; width: auto; }

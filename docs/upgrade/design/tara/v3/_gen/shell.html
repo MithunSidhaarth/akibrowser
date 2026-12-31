@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tara widget · {{TITLE}}</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:GM,monospace;background:#0b0f14;color:#ece5d4}
+.bar{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;padding:14px 22px;background:#0b0f14;border-bottom:1px solid #2a2e35;position:sticky;top:0;z-index:9}
+.sg{display:inline-flex;border:1.5px solid #ece5d4}.sg button,.bb{all:unset;cursor:pointer;padding:7px 12px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid #ece5d4}.sg button[aria-pressed=true]{background:#ece5d4;color:#0b0f14}.sg button:focus-visible,.bb:focus-visible{outline:2px solid #ff3d12;outline-offset:-2px}.bb{border:1.5px solid #ece5d4}
+.later{display:none}.showlater .later{display:inline-flex}   /* v1 ships baked panes only; ?later=1 shows the real-blur toggle */
+.l{font:500 10.5px GM;letter-spacing:.12em;text-transform:uppercase;color:#b3ab9c}
+/* ---------- wallpapers (same procedural set as Now playing / Day arc) ---------- */
+.wp{position:relative;height:620px;overflow:hidden;transition:background .5s}
+.wp svg.land{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
+.wp[data-w=dawn]{background:linear-gradient(#24344f,#8a6a68 55%,#e9a874 88%,#f3d8a6)}
+.wp[data-w=day]{background:linear-gradient(#3b7cbd,#8fbfe0 60%,#dcecf0)}
+.wp[data-w=dusk]{background:linear-gradient(#1d2a44,#7a4b48 55%,#e07a3a 92%)}
+.wp[data-w=night]{background:linear-gradient(#04070c,#0c1624 60%,#1a2736)}
+.wp[data-w=busy]{background:#e7dfcb}
+.wp .busy{position:absolute;inset:0;display:none}.wp[data-w=busy] .busy{display:block}.wp[data-w=busy] .land{display:none}
+.wp .stars{position:absolute;inset:0;opacity:0;transition:opacity .5s;background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 70% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 30%,#fff,transparent),radial-gradient(1px 1px at 86% 36%,#fff,transparent),radial-gradient(1px 1px at 25% 8%,#fff,transparent),radial-gradient(1px 1px at 58% 22%,#fff,transparent)}
+.wp[data-w=night] .stars{opacity:.9}
+.wp .stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
+/* ---------- shared widget bits (on top of kit.css) ---------- */
+:where(.tw) button{all:unset;cursor:pointer;box-sizing:border-box}
+.tw :focus-visible{outline:2px solid #ff3d12;outline-offset:2px;border-radius:10px}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:12px;font:600 10px/12px GM;letter-spacing:.12em;text-transform:uppercase;color:var(--fg);background:color-mix(in srgb,var(--fg) 12%,transparent);box-shadow:inset 0 0 0 1px var(--rim);transition:transform .22s var(--spring-press),background .2s}
+.pill:hover{background:color-mix(in srgb,var(--fg) 18%,transparent)}.pill:active{transform:scale(.92)}
+.pill.solid{background:var(--fg);color:var(--inv)}.pill[disabled]{opacity:.4;pointer-events:none}
+/* --cap/--capfg: the matte hardware palette from w-nowplaying keys. --inv = the other treatment's kit --fg (no new colour). */
+.tw{--inv:#14161b;--cap:#2a2724;--capfg:#ece5d4}.tw.light{--inv:#fff;--cap:#e4ddcc;--capfg:#14161b}
+.dg,.sep{display:inline-grid;overflow:hidden;line-height:inherit;vertical-align:top}.sep b{font-weight:inherit}.dg b{grid-area:1/1;font-weight:inherit}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tw.grid [data-cell]{outline:1px solid rgba(255,45,149,.75);outline-offset:-1px}
+/* captions */
+.wrapcap{padding:22px;display:grid;gap:18px;max-width:1100px;margin:0 auto}
+.note{font:400 12.5px/1.65 GM;color:#b3ab9c;max-width:90ch}.note b{color:#ece5d4}
+table{border-collapse:collapse;width:100%;font:400 12px/1.5 GM}td,th{text-align:left;padding:9px 10px;border-bottom:1px solid #2a2e35;vertical-align:top}th{color:#b3ab9c;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px}td:first-child{font-weight:700;white-space:nowrap}code{color:#ece5d4}
+@media (prefers-reduced-motion:reduce){.pill{transition:none}}
+/* ---------- this widget ---------- */
+{{CSS}}
+</style><style>.bare .bar,.bare .pad,.bare .wrapcap,.bare .note{display:none!important}html.bare,.bare body{background:transparent!important}.bare .wp{height:auto!important;background:none!important;overflow:visible!important}.bare .stage{position:static!important;transform:none!important;padding:22px 22px 34px}.bare .wp .stars,.bare .land,.bare .busy,.bare svg.land{display:none!important}</style><script>if(location.search.includes('bare=1'))document.documentElement.classList.add('bare')</script></head><body>
+<div class="bar"><span class="l">Wallpaper</span><div class="sg" id="sW"></div><span class="l">Treatment</span><div class="sg" id="sT"></div><span class="l later">Material (later mode)</span><div class="sg later" id="sM"></div><span class="l">Scale</span><div class="sg" id="sS"></div><span class="l">Size</span><div class="sg" id="sZ"></div><span class="l">Text</span><div class="sg" id="sX"></div><span class="l">Grid</span><div class="sg" id="sG"></div>{{BAR}}</div>
+<div class="wp" id="wp" data-w="dawn"><div class="stars"></div>
+<svg class="busy" id="busy" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice"></svg>
+<svg class="land" viewBox="0 0 1440 280" preserveAspectRatio="none" id="land"></svg>
+<div class="stage" id="stage"><div class="tw md" id="tw">{{BODY}}<div class="gridov"></div></div></div></div>
+<div class="wrapcap">{{NOTE}}</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE_ROLL='cubic-bezier(.2,.9,.25,1)',EASE_IN='cubic-bezier(.55,0,1,.45)',SPRING_SETTLE='cubic-bezier(.34,1.35,.64,1)';
+const st=Object.assign({w:'dawn',m:'dark',mat:'baked',s:1,z:'md',x:'short',g:'off'},{{DEF}});
+const LX={dawn:-1,day:-1,dusk:1,night:1,busy:-1};
+const tw=$('#tw');
+function wall(){const w=$('#wp');w.dataset.w=st.w;const c={dawn:['#2d3a4f','#1f2a3b'],day:['#5d8f6a','#3f6f55'],dusk:['#2a2230','#1a1a22'],night:['#0b1119','#070b10'],busy:['#000','#000']}[st.w];
+ $('#land').innerHTML=st.w==='busy'?'':`<path d="M0 150 L180 70 L330 140 L520 40 L700 150 L860 90 L1060 160 L1240 60 L1440 140V280H0Z" fill="${c[0]}"/><path d="M0 210 L240 150 L460 210 L720 140 L980 215 L1200 160 L1440 210V280H0Z" fill="${c[1]}"/>`;
+ tw.classList.toggle('light',st.m==='light');tw.classList.toggle('baked',st.mat==='baked');tw.classList.toggle('grid',st.g==='on');tw.classList.remove('sm','md','lg');tw.classList.add(st.z);
+ tw.style.setProperty('--lx',LX[st.w]);$('#stage').style.setProperty('--s',st.s)}
+(function(){let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647,C=['#ff3d12','#0f0e0c','#2b6f8f','#e9c46a','#d9541e','#ece5d4','#5a7f5a'];let g='';for(let i=0;i<150;i++){const x=r()*1440,y=r()*620,z=20+r()*110,c=C[(r()*C.length)|0],k=r();g+=k<.4?`<circle cx="${x}" cy="${y}" r="${z/2}" fill="${c}"/>`:k<.75?`<rect x="${x}" y="${y}" width="${z}" height="${z*(.3+r())}" fill="${c}" transform="rotate(${r()*90} ${x} ${y})"/>`:`<path d="M${x} ${y}l${z} 0l-${z/2} -${z}z" fill="${c}"/>`}$('#busy').innerHTML=g})();
+const seg=(id,items,k)=>{const e=$(id);e.innerHTML=items.map(([v,n])=>`<button data-v="${v}" aria-pressed="${st[k]==v}">${n}</button>`).join('');$$(id+' button').forEach(b=>b.onclick=()=>{st[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));wall();onSet(k)})};
+/* specular highlight follows the pointer (kit .tw::after reads --mx/--my) */
+tw.addEventListener('pointermove',e=>{const r=tw.getBoundingClientRect();tw.style.setProperty('--mx',(e.clientX-r.left)/st.s+'px');tw.style.setProperty('--my',(e.clientY-r.top)/st.s+'px')});
+/* A real spring (with velocity) for drag releases. k/c tuned to the kit's "settle": ~550 ms, ~3% overshoot.
+   Slint has no velocity-carrying spring: the port uses the settle bezier from the release value. */
+const SPR=new Map();
+function spring(key,{from,to,v=0,k=180,c=20,set,done}){cancelAnimationFrame(SPR.get(key));if(RM){set(to);done&&done();return}
+ let x=from,last=performance.now();const step=now=>{const dt=Math.min(.032,(now-last)/1000);last=now;const a=-k*(x-to)-c*v;v+=a*dt;x+=v*dt;
+  if(Math.abs(v)<.01&&Math.abs(x-to)<.005){SPR.delete(key);set(to);done&&done();return}set(x);SPR.set(key,requestAnimationFrame(step))};SPR.set(key,requestAnimationFrame(step))}
+/* Digit roll: old digit leaves, new one enters, direction-aware, never through neighbours (kit: roll 400 ms, no overshoot). */
+function roll(el,str,dir=1,instant=false){while(el.children.length>str.length)el.lastChild.remove();
+ [...str].forEach((ch,i)=>{let c=el.children[i];if(!c){c=document.createElement('span');c.className=/\d/.test(ch)?'dg':'sep';el.append(c)}
+  if(c.dataset.v===ch)return;const first=c.dataset.v==null;c.dataset.v=ch;
+  if(!/\d/.test(ch)||first||instant||RM){c.innerHTML=`<b>${ch}</b>`;return}
+  [...c.children].slice(0,-1).forEach(b=>b.remove());const old=c.lastElementChild,nb=document.createElement('b');nb.textContent=ch;c.append(nb);
+  const d=dir*100;nb.animate([{transform:`translateY(${d}%)`},{transform:'none'}],{duration:400,easing:EASE_ROLL});
+  if(old)old.animate([{transform:'none'},{transform:`translateY(${-d}%)`}],{duration:400,easing:EASE_ROLL,fill:'forwards'}).onfinish=()=>old.remove()})}
+const pad=n=>String(n).padStart(2,'0');
+const hhmm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+{{JS}}
+seg('#sW',[['dawn','Dawn'],['day','Day'],['dusk','Dusk'],['night','Night'],['busy','Busy']],'w');seg('#sT',[['dark','Dark'],['light','Light']],'m');seg('#sM',[['wallpaper','Real blur'],['baked','Baked']],'mat');
+seg('#sS',[[1,'100%'],[1.25,'125%'],[1.5,'150%']],'s');seg('#sZ',[['sm','S'],['md','M'],['lg','L']],'z');seg('#sX',[['short','Normal'],['long','Long']],'x');seg('#sG',[['off','Off'],['on','On']],'g');
+{{SEGS}}
+const q=new URLSearchParams(location.search);if(q.get('later'))document.body.classList.add('showlater');for(const k of Object.keys(st))if(q.get(k)!=null)st[k]=isNaN(+q.get(k))?q.get(k):+q.get(k);
+$$('.sg').forEach(g=>{const k=g.dataset.k||{sW:'w',sT:'m',sM:'mat',sS:'s',sZ:'z',sX:'x',sG:'g'}[g.id];g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',st[k]==b.dataset.v))});
+/* embed mode: the host page (v4 wscene.js) drives phase and mode in place. Only from our parent, only known values. */
+addEventListener('message',e=>{if(e.source!==parent||parent===window)return;const d=e.data||{},ch=[];
+ if(['dawn','day','dusk','night','busy'].includes(d.taraPhase)&&d.taraPhase!==st.w){st.w=d.taraPhase;ch.push('w')}
+ if(['dark','light'].includes(d.taraMode)&&d.taraMode!==st.m){st.m=d.taraMode;ch.push('m')}
+ if(ch.length){wall();ch.forEach(k=>onSet(k))}});
+wall();init();
+</script></body></html>

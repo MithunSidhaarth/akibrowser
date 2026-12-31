@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara material: one Frost for folders and widgets</title>
+<style>
+@font-face{font-family:GM;src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:BR;src:url(../v2/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%}
+:root{--ink:#0f0e0c;--bone:#ece5d4;--bone2:#ddd4bd;--sig:#d92b00;--sigi:#a81f00;--mute:#5a5449}
+*{box-sizing:border-box}body{margin:0;background:var(--bone);color:var(--ink);font:400 13px/1.55 GM,monospace}
+.w{max-width:1380px;margin:0 auto;padding:28px 22px 80px}h1{font:800 clamp(44px,6.4vw,92px)/.84 BR;font-stretch:75%;text-transform:uppercase;margin:6px 0 14px;letter-spacing:-.01em}h2{font:800 30px/1 BR;font-stretch:75%;text-transform:uppercase;margin:46px 0 12px}
+.k{font:600 11px GM;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}p{max-width:78ch;margin:0 0 10px}b{font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:16px 0;padding:10px 14px;border:1.5px solid var(--ink);background:var(--bone2)}
+.sg{display:inline-flex;border:1.5px solid var(--ink)}.sg button{all:unset;cursor:pointer;padding:6px 12px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid var(--ink)}.sg button[aria-pressed=true]{background:var(--ink);color:var(--bone)}.sg button:focus-visible{outline:2px solid var(--sig);outline-offset:-3px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.lab{margin:18px 0 6px}
+/* ---- a phase stage: a smooth sky; every pane draws its own patch of it (baked frost) ---- */
+.st{position:relative;height:430px;border:1.5px solid var(--ink);overflow:hidden;--W:320px;--H:430px;container-type:inline-size}
+.st[data-p=dawn]{--sky:radial-gradient(120% 60% at 70% 92%,#f3d8a6,transparent 70%),linear-gradient(180deg,#24344f,#d9926a)}
+.st[data-p=day]{--sky:radial-gradient(90% 50% at 30% 18%,#e9f3f6,transparent 70%),linear-gradient(180deg,#3f7cbe,#d6e8f0)}
+.st[data-p=dusk]{--sky:radial-gradient(120% 55% at 50% 95%,#ffaa5a,transparent 72%),linear-gradient(180deg,#1d2a44,#c96a4e)}
+.st[data-p=night]{--sky:radial-gradient(70% 40% at 78% 14%,#3b5170,transparent 70%),linear-gradient(180deg,#05080d,#1a2736)}
+.st.white{--sky:linear-gradient(#fff,#fff)}.st.black{--sky:linear-gradient(#000,#000)}.st.red{--sky:linear-gradient(#f00,#f00)}
+.st{background:var(--sky)}
+.pn{position:absolute;left:12px;right:12px;border-radius:26px;overflow:hidden;isolation:isolate;padding:14px;color:#fff;--fg2:rgba(255,255,255,.8)}
+.pn::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--sky);background-size:var(--W) var(--H);background-position:var(--ox,0) var(--oy,0);background-repeat:no-repeat}
+.pn::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit}
+/* BEFORE: folder = patch + scrim .67; widget = opaque gradient slab with another edge and shadow */
+.before .fold{box-shadow:0 18px 50px rgba(8,12,30,.28),0 0 0 1px rgba(255,255,255,.22) inset;border-radius:24px}
+.before .fold::after{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 38%),rgba(12,20,36,.67)}
+.before .wid{background:linear-gradient(180deg,#223040,#18222f);box-shadow:0 3px 4px rgba(8,10,16,.28),0 18px 30px -8px rgba(8,10,16,.22),inset 0 1px 0 rgba(255,255,255,.55)}
+.before .wid::before{display:none}.before .wid::after{display:none}
+/* AFTER: one Frost. patch x .5 (baked), phase-tinted scrim .56, top light, 1px rim, one two-layer shadow */
+.after .pn{box-shadow:0 2px 3px rgba(8,10,16,.28),0 18px 30px -8px rgba(8,10,16,.22)}
+.after .pn::before{filter:brightness(.5)}
+.after .pn::after{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 38%),rgba(var(--scr),.56);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.st[data-p=dawn]{--scr:43,32,38}.st[data-p=day]{--scr:22,34,47}.st[data-p=dusk]{--scr:45,26,22}.st[data-p=night]{--scr:12,20,32}.st.white,.st.black,.st.red{--scr:12,20,32}
+.pn .t{font:600 10px/12px GM;letter-spacing:.12em;text-transform:uppercase;color:#fff;margin-bottom:10px}
+.ic{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ic i{display:block;aspect-ratio:1;border-radius:14px;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.np{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center}.np .cv{width:54px;height:54px;border-radius:12px;background:linear-gradient(#e0a060,#1e2f4a)}
+.np h4{margin:0;font:800 20px/20px BR;font-stretch:75%;text-transform:uppercase}.np small{display:block;font:500 12px/16px GM;color:var(--fg2)}
+.bar2{height:4px;border-radius:2px;background:rgba(255,255,255,.28);margin-top:8px}.bar2 i{display:block;height:100%;width:38%;background:#fff;border-radius:2px}
+.k2{font:500 10px/12px GM;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2)}
+.light .pn,.pn.lt{color:#14161b;--fg2:rgba(20,22,27,.8)}
+table{border-collapse:collapse;width:100%;font:500 12px/1.4 GM;margin:8px 0 20px}th,td{border:1.5px solid var(--ink);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--ink);color:var(--bone);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+td b{font-weight:700}.ok{color:#0b6b2a;font-weight:700}.bad{color:#b00020;font-weight:700}
+.note{border-left:4px solid var(--sig);padding:6px 14px;background:var(--bone2);max-width:90ch}
+pre{background:var(--ink);color:var(--bone);padding:14px;overflow:auto;font:500 12px/1.55 GM;max-width:100%}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="w">
+<span class="k">Tara · material spec v1 · for Dev 1 and the Reviewer</span>
+<h1>One Frost,<br>folders <em style="font:italic 400 1em Georgia,serif;text-transform:none;color:var(--sig)">and</em> widgets.</h1>
+<p>The real build puts opaque navy widget slabs next to frosted group folders. The CEO: "it has no feel of the previous theme anymore". Cause, from the code: folders are <b>sky patch + scrim .67 + 1 px rim + one big shadow</b>; widgets are <b>an opaque two-stop gradient + a bright top edge + a two-layer shadow</b>. Two materials. This page defines one, shows before and after on the four skies, and proves AA on <b>any</b> wallpaper, not just ours.</p>
+<div class="bar"><span class="k">Before / after</span><div class="sg" id="sv"><button data-v="after" aria-pressed="true">After · one Frost</button><button data-v="before" aria-pressed="false">Before · today's build</button></div>
+<span class="k">Wallpaper</span><div class="sg" id="sw"><button data-v="sky" aria-pressed="true">Tara skies</button><button data-v="white" aria-pressed="false">Worst: white</button><button data-v="black" aria-pressed="false">Black</button><button data-v="red" aria-pressed="false">Saturated red</button></div>
+<span class="k">Pane</span><div class="sg" id="sp"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div></div>
+<div class="grid after" id="g"></div>
+<p class="k lab" id="cap">Illustration: stand-in icons and sample data. Each pane draws its own patch of the sky behind it (baked), then the shared Frost layers. Same radius, rim and shadow on folders and widgets.</p>
+
+<h2>The recipe (five layers, same for folders and widgets)</h2>
+<table><tr><th>Layer</th><th>Value</th><th>Why</th></tr>
+<tr><td><b>1 Patch</b></td><td>the pre-blurred wallpaper under the pane (Gaussian, about 28 px at 1×), <b>multiplied by 0.50 at bake time</b></td><td>Halves the brightest wallpaper before any text sits on it. Hue and light direction still read through; a white wallpaper becomes mid-grey, not a glare.</td></tr>
+<tr><td><b>2 Scrim</b></td><td>phase tint, <b>alpha .56</b>: dawn #2b2026 · day #16222f · dusk #2d1a16 · night #0c1420 (user wallpaper: night tint)</td><td>The sky-tinted scrim: warm at dawn/dusk, cool by day. One alpha for all phases, so contrast does not depend on which sky is on.</td></tr>
+<tr><td><b>3 Top light</b></td><td>linear 180°: white .10 at top → 0 at 38%</td><td>Reads as glass catching light. Included in the contrast worst case at its peak.</td></tr>
+<tr><td><b>4 Rim</b></td><td>1 px inside, white .22</td><td>The folder's edge, now on widgets too. Drops the widget's bright .55 top edge, which made them look like objects, not panes.</td></tr>
+<tr><td><b>5 Shadow</b></td><td>tight 0 2 3 rgba(8,10,16,.28) + long 0 18 30 −8 rgba(8,10,16,.22); x-offset flips with the light (dawn/day −, dusk/night +)</td><td>Replaces the folder's single 0 18 50 .28. One rule for everything.</td></tr>
+<tr><td>Radius · padding · gutter</td><td>26 · 14 · 12 (folders move 24 → 26)</td><td>Settled sizes S 132², M 392×168, L 392×360.</td></tr>
+<tr><td>Text</td><td>fg white 1.0 · fg2 white .80 (dark) · ink #14161b / fg2 .80 (light)</td><td>Folder titles move from .96 → 1.0.</td></tr></table>
+<p class="note"><b>Objects stay matte.</b> Keycaps, cover art, bars and dots sit on the Frost as before. Only the pane changes. "Real blur" stays a later optional mode: the baked patch is the v1 material.</p>
+
+<h2>Contrast, computed (WCAG 2.x)</h2>
+<p>Worst case per row: the pane's brightest point (top-light peak), text white at .80 over the composite. Target ≥ 4.5; I hold ≥ 4.8 for margin. "Before" is today's folder on a white wallpaper.</p>
+<table id="ct"><tr><th>Wallpaper patch</th><th>Phase tint</th><th>fg2 (.80) after</th><th>fg (1.0) after</th><th>Result</th></tr></table>
+<p><b>Light pane</b> (patch lifted halfway to white, bone scrim #f4efe3 at .70, ink #14161b, fg2 .80): worst of black / white / red / blue / sky glow wallpapers = <b id="lw">…</b>.</p>
+<p>Today's folder (scrim .67, patch unmultiplied) on a white wallpaper at the top-light peak: <b class="bad" id="bf">…</b> for fg2 .80: it would fail the same bar. The folder changes a little (about 11% darker on bright skies); that is the price of one honest rule.</p>
+
+<h2>Slint mapping (Dev 1)</h2>
+<table><tr><th>Layer</th><th>Slint 1.19 (Skia)</th><th>Notes</th></tr>
+<tr><td>Patch</td><td>Pre-blurred wallpaper <code>Image</code> + <code>source-clip-x/y/width/height</code> at the pane's offset; the ×0.5 is baked into the image when it is blurred (no <code>brightness()</code> filter needed)</td><td>Same bake already used for folders; apply the multiply once to the whole blurred image, not per pane.</td></tr>
+<tr><td>Scrim</td><td><code>Rectangle { background: #2b2026; opacity: 0.56 }</code> per phase token</td><td>User wallpapers: use the night tint.</td></tr>
+<tr><td>Top light</td><td><code>@linear-gradient(180deg, #ffffff1a 0%, #ffffff00 38%)</code></td><td>Gradient stops OK.</td></tr>
+<tr><td>Rim</td><td><code>border-width: 1px; border-color: #ffffff38</code> on a transparent rounded rectangle (no inset shadow in Slint)</td><td>.22 alpha = 0x38.</td></tr>
+<tr><td>Shadow</td><td>Two <code>drop-shadow-*</code> layers: (x ±2, y 3, blur 4, #080a1047) and (x ±8, y 18, blur 30, #080a1038)</td><td>Negative spread (−8) is not available: use blur 22 instead. Flip x with the sun side.</td></tr>
+<tr><td>One component</td><td><code>component FrostPane</code> used by folders <b>and</b> every widget host</td><td>Guarantees they cannot drift apart again.</td></tr></table>
+<pre>/* the token table, Rust + Slint */
+FROST_PATCH_MULT   = 0.50
+FROST_SCRIM_ALPHA  = 0.56
+FROST_TINT = { dawn: #2b2026, day: #16222f, dusk: #2d1a16, night: #0c1420 }
+FROST_TOPLIGHT     = #ffffff1a → #ffffff00 @ 38%
+FROST_RIM          = 1px #ffffff38
+FROST_SHADOW_1     = (±2, 3, 4,  #080a1047)   FROST_SHADOW_2 = (±8, 18, 22, #080a1038)
+FROST_RADIUS       = 26    FROST_PAD = 14    FROST_GUTTER = 12
+FG = #ffffff   FG2 = #ffffffcc   (light: FG #14161b, FG2 #14161bcc)
+/* src/contrast.rs gate: for patch in [black, white, red, sky stops] x tint in phases:
+   composite = ((patch*0.5)*(1-0.56) + tint*0.56), then white .10 at peak; assert ratio(FG2 over composite) >= 4.5 */</pre>
+<h2>Open items</h2>
+<table><tr><th>Item</th><th>Status</th></tr><tr><td>Slint screenshots of this material</td><td>Unverified. I will list differences when Dev 1's build screenshots arrive.</td></tr>
+<tr><td>Light material on a very dark wallpaper</td><td>Computed (7.1:1 worst); not yet seen in a build.</td></tr>
+<tr><td>Widget pages (v3 w-*.html)</td><td>Still use the baked gradient inside their iframes; they switch to this recipe when kit.css gets a <code>.frost</code> treatment after the Reviewer's PASS.</td></tr></table>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const st={v:'after',w:'sky',p:'dark'};const PH=['dawn','day','dusk','night'],NM={dawn:'Dawn',day:'Day',dusk:'Dusk',night:'Night'};
+const ICS=[['#7b8cff','#3d46d6'],['#ffb36b','#d9602a'],['#67e0c1','#1d9b86'],['#ff7b9a','#c2335a']];
+function build(){const g=$('#g');g.className='grid '+st.v;g.innerHTML=(st.w==='sky'?PH:['dawn','day','dusk','night'].slice(0,4)).map(p=>`<div><div class="k lab">${st.w==='sky'?NM[p]:NM[p]+' tint'}${st.w==='sky'?'':' on '+st.w}</div><div class="st ${st.w==='sky'?'':st.w}" data-p="${p}">
+<div class="pn fold" style="top:16px;height:172px"><div class="t">Favorites</div><div class="ic">${ICS.map(c=>`<i style="--a:${c[0]};--b:${c[1]}"></i>`).join('')}</div><div class="k2" style="margin-top:14px">Folder · 24→26 radius</div></div>
+<div class="pn wid" style="top:204px;height:168px"><div class="t">Now playing · M</div><div class="np"><div class="cv"></div><div><h4>Blue Hour</h4><small>Nila Reddy · Sample</small></div></div><div class="bar2"><i></i></div><div class="k2" style="margin-top:10px">01:12 &nbsp; −02:21</div></div>
+<div class="pn wid" style="top:384px;height:36px;padding:10px 14px"><div class="k2">Widget S strip · sample</div></div></div></div>`).join('');
+ $$('#g .st').forEach(s=>{const W=s.clientWidth,H=s.clientHeight;s.style.setProperty('--W',W+'px');s.style.setProperty('--H',H+'px');$$('.pn',s).forEach(p=>{p.style.setProperty('--ox',-p.offsetLeft+'px');p.style.setProperty('--oy',-p.offsetTop+'px');p.classList.toggle('lt',st.p==='light')})});
+ if(st.p==='light'&&st.v==='after')$$('#g .pn').forEach(p=>{p.style.color='#14161b';p.style.setProperty('--fg2','rgba(20,22,27,.8)');p.querySelector('.t').style.color='#14161b'});}
+const seg=(id,k)=>$$(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;$$(id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));build()});seg('#sv','v');seg('#sw','w');seg('#sp','p');build();addEventListener('resize',build);
+/* live contrast */
+const lin=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},Lm=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);
+const mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t),hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),W3=[255,255,255];
+const rt=(f,b)=>{const x=Lm(f),y=Lm(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const TINT={dawn:'#2b2026',day:'#16222f',dusk:'#2d1a16',night:'#0c1420'};
+const PA=[['black',[0,0,0]],['Tara dawn glow',[243,216,166]],['Tara day sky',[214,232,240]],['Tara dusk glow',[255,170,90]],['saturated red',[255,0,0]],['yellow',[255,255,0]],['white (worst)',W3]];
+let rows='',minv=99;for(const [n,P] of PA)for(const p in TINT){const c=mix(mix(P.map(v=>v*.5),hx(TINT[p]),.56),W3,.10),f2=rt(mix(c,W3,.8),c),f1=rt(W3,c);minv=Math.min(minv,f2);rows+=`<tr><td>${n}</td><td>${p}</td><td>${f2.toFixed(2)}</td><td>${f1.toFixed(2)}</td><td class="${f2>=4.8?'ok':'bad'}">${f2>=4.8?'PASS':'FAIL'}</td></tr>`}
+$('#ct').insertAdjacentHTML('beforeend',rows+`<tr><td colspan="5"><b>Worst fg2 over all rows: ${minv.toFixed(2)}:1</b> (target ≥ 4.5, held ≥ 4.8)</td></tr>`);
+const INK=[20,22,27],BONE=[244,239,227];let lw=99;for(const n of [[0,0,0],[255,255,255],[255,0,0],[0,0,255],[243,216,166]]){const c=mix(mix(n,W3,.5),BONE,.7);lw=Math.min(lw,rt(mix(INK,c,.2),c))}$('#lw').textContent=lw.toFixed(2)+':1';
+{const c=mix(mix(W3,[12,20,36],.67),W3,.10);$('#bf').textContent=rt(mix(c,W3,.8),c).toFixed(2)+':1'}
+</script></body></html>

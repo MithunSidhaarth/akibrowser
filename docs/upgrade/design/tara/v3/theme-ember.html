@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tara · Ember look</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tara.css">
+<style>
+/* Tara "Ember" look. Based on the CEO's screenshot of the running Most used pane: ember-red gradient pane, "~/most-used" header,
+   big condensed rank numerals (first one red, the rest grey), red-edged icon tiles, thick ember bars on a dark track, a red handle at the top.
+   Terminal only as seasoning: the ~/ headers, one mono caption role, one small caret. No scanlines, no bracketed panels, normal search field.
+   Panes are OPAQUE (the build bug was translucent panes showing the widget behind). Slint notes below the stage. Illustration. */
+@font-face{font-family:Bricolage;src:url(../v2/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--p1:#3b0f0d;--p2:#1a0807;--p3:#0c0505;--edge:rgba(255,90,60,.30);--fg:#f4e6e1;--fg2:#cdb0a8;--mut:#a08e8a;--acc:#ff3b2a;--acc2:#ff6a4a;--track:rgba(255,255,255,.10);--r:22px;
+ --disp:Bricolage,"Arial Narrow",sans-serif;--ui:Geist,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#070304;color:var(--fg);font:500 13px/18px var(--ui);-webkit-font-smoothing:antialiased}
+.bar{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#120807;border-bottom:1px solid #3a1a14;position:sticky;top:0;z-index:50}
+.bar b{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg2)}.bar .g{display:flex;gap:6px;align-items:center}
+.bar button{font:600 12px/1 var(--ui);color:var(--fg);background:none;border:1px solid #5a2a20;padding:7px 10px;cursor:pointer;border-radius:8px}.bar button[aria-pressed=true]{background:var(--acc);color:#1a0603;border-color:var(--acc)}.bar button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.wrap{padding:18px;overflow:auto}.stage{position:relative;width:1280px;height:760px;transform-origin:0 0;overflow:hidden;border:1px solid #3a1a14}
+.wp1{background:radial-gradient(120% 90% at 50% 120%,#4a140d 0%,#170807 52%,#070304 100%)}.wp2{background:linear-gradient(#070a1f,#11143c 60%,#292453)}.wp3{background:linear-gradient(#24344f,#d9926a 70%,#f3d8a6)}
+.p{position:absolute;border-radius:var(--r);background:linear-gradient(135deg,var(--p1) 0%,var(--p2) 52%,var(--p3) 100%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,140,110,.16),0 2px 3px rgba(0,0,0,.45),0 14px 30px rgba(0,0,0,.40);overflow:hidden}
+.p:before{content:"";position:absolute;left:50%;top:0;width:30px;height:3px;margin-left:-15px;border-radius:0 0 3px 3px;background:var(--acc)}
+.hd{position:absolute;left:18px;top:12px;font:500 13px/16px var(--mono);color:var(--fg);letter-spacing:.01em}.hd i{font-style:normal;color:var(--mut)}
+.caret{display:inline-block;width:7px;height:13px;background:var(--acc);vertical-align:-2px;margin-left:3px;animation:bl 1.06s steps(1) infinite}.rm .caret{animation:none}
+@keyframes bl{0%,49%{opacity:1}50%,100%{opacity:0}}
+.cap{font:500 10px/12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.disp{font:800 44px/40px var(--disp);font-stretch:75%;letter-spacing:-.005em;color:var(--fg)}.disp.acc{color:var(--acc)}
+.ttl{font:600 15px/20px var(--ui);color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{font:500 12px/16px var(--ui);color:var(--fg2)}
+.bar5{height:5px;border-radius:3px;background:var(--track);overflow:hidden}.bar5 i{display:block;height:100%;max-width:100%;border-radius:3px;background:var(--acc)}
+/* icon tile: real Tara icon, red edge */
+.tile{width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,90,60,.75);background:rgba(255,59,42,.08);display:grid;place-items:center;flex:none}
+.tile .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,hsl(var(--h) 80% 62%),hsl(calc(var(--h) + 24) 70% 40%))}.tile .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* folders */
+.fold{cursor:pointer;transition:border-color .16s,box-shadow .16s}.fold:hover{border-color:rgba(255,90,60,.7)}.fold:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}.fold:active{filter:brightness(.8)}
+.fold .gr{position:absolute;left:16px;right:16px;top:40px;display:grid;grid-template-columns:1fr 1fr;gap:12px 8px}.app{display:flex;flex-direction:column;align-items:center;gap:6px}.app span{font:500 11px/14px var(--ui);color:var(--fg2);max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .tile{border-style:dashed;border-color:rgba(255,90,60,.30);background:none}.slot span{color:var(--mut)}
+.srch{left:360px;top:26px;width:560px;height:48px;border-radius:24px;display:flex;align-items:center;gap:12px;padding:0 20px;font:500 15px/20px var(--ui);color:var(--fg2)}.srch:before{display:none}.srch svg{width:18px;height:18px;stroke:var(--acc2);fill:none;stroke-width:2;stroke-linecap:round}.srch kbd{margin-left:auto;font:600 10px/1 var(--mono);letter-spacing:.1em;border:1px solid #5a2a20;border-radius:6px;padding:5px 7px;color:var(--mut)}
+.look{position:absolute;right:28px;top:34px;font:600 12px/1 var(--ui);color:var(--fg);border:1px solid var(--edge);border-radius:20px;padding:9px 14px;background:var(--p2)}.look b{color:var(--acc2)}
+/* widget bodies */
+.np .cov{position:absolute;left:18px;top:40px;width:110px;height:110px;border-radius:14px;background:linear-gradient(#e9a15a,#d8825a 55%,#20304a 56%,#16233a);border:1px solid var(--edge)}
+.np .cov:after{content:"";position:absolute;left:30px;top:20px;width:42px;height:42px;border-radius:50%;background:#f1d9a3}
+.np .tx{position:absolute;left:146px;right:18px;top:40px}.np .tm{display:flex;justify-content:space-between;margin-top:6px}
+.np .ctl{position:absolute;left:146px;bottom:14px;display:flex;gap:14px;align-items:center}.ctl .b{width:30px;height:30px;display:grid;place-items:center;color:var(--fg2);border-radius:50%}.ctl .b svg{width:16px;height:16px;fill:currentColor}.ctl .b:hover{color:var(--fg)}.ctl .pp{width:40px;height:40px;background:var(--acc);color:#1a0603}.ctl .pp:hover{background:var(--acc2);color:#1a0603}
+.mu .row{position:absolute;left:18px;right:18px;height:50px;display:grid;grid-template-columns:34px 44px 1fr;gap:12px;align-items:center}.mu .rn{font:800 32px/30px var(--disp);font-stretch:75%;color:var(--mut)}.mu .row:first-of-type .rn,.mu .row.top .rn{color:var(--acc)}
+.mu .nm{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dy .disp{position:absolute;left:18px;top:34px}.dy .ph{position:absolute;right:18px;top:14px}
+.dy svg{position:absolute;left:12px;bottom:6px;width:368px;height:70px}.dy svg text{font:500 9px var(--mono);fill:#a08e8a;letter-spacing:.1em}
+.sm .disp{position:absolute;left:16px;top:40px;font-size:38px}.sm .cap2{position:absolute;left:16px;bottom:14px}.sm .bar5{position:absolute;left:16px;right:16px;bottom:34px}
+.cal{position:absolute;left:18px;right:18px;top:38px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0;text-align:center;font:500 11px/18px var(--ui);color:var(--fg2)}.cal b{font:600 9px/16px var(--mono);color:var(--mut)}.cal .t{background:var(--acc);color:#1a0603;border-radius:9px;font-weight:700}
+.mo .big{position:absolute;left:18px;top:34px}
+.tbl{max-width:1280px;margin:20px 0;border-collapse:collapse;font:400 12px/1.5 var(--ui)}.tbl th,.tbl td{border:1px solid #3a1a14;padding:7px 10px;text-align:left;vertical-align:top}.tbl th{color:var(--fg2);font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:#120807}
+h2{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc2);margin:24px 0 8px}.sw{display:inline-block;width:12px;height:12px;border:1px solid #5a2a20;vertical-align:-2px;margin-right:6px}
+</style></head><body>
+<div class="bar"><b>Ember look · illustration, sample data</b>
+ <div class="g" id="gl"><b>Layout</b><button data-v="library" aria-pressed="true">Library</button><button data-v="shelves" aria-pressed="false">Shelves</button></div>
+ <div class="g" id="gw"><b>Wallpaper</b><button data-v="1" aria-pressed="true">Ember night</button><button data-v="2" aria-pressed="false">Sky night</button><button data-v="3" aria-pressed="false">Dawn</button></div>
+ <div class="g" id="gs"><b>Scale</b><button data-v="1" aria-pressed="true">100%</button><button data-v="1.25" aria-pressed="false">125%</button><button data-v="1.5" aria-pressed="false">150%</button></div>
+ <div class="g" id="gm"><b>Motion</b><button data-v="on" aria-pressed="true">Caret blinks</button><button data-v="off" aria-pressed="false">Reduced</button></div></div>
+<div class="wrap"><div class="stage wp1" id="st"></div></div>
+<div class="wrap" style="padding-top:0">
+<h2>Palette · contrast measured live (WCAG)</h2><table class="tbl" id="pal"><tr><th>Role</th><th>Colour</th><th>On</th><th>Ratio</th></tr></table>
+<h2>Slint mapping</h2>
+<table class="tbl"><tr><th>Mock</th><th>Slint</th></tr>
+<tr><td>Opaque ember pane</td><td><code>Rectangle { background: @linear-gradient(135deg, #3b0f0d 0%, #1a0807 52%, #0c0505 100%); border-radius: 22px; border-width: 1px; border-color: #ff5a3c4d; clip: true; }</code>. Opaque on purpose: no widget shows through another. No backdrop blur.</td></tr>
+<tr><td>Top handle</td><td>One 30×3 Rectangle, #ff3b2a, bottom corners rounded, centred at the top edge.</td></tr>
+<tr><td>Top inner highlight</td><td>1 px Rectangle inset by the radius, #ff8c6e29.</td></tr>
+<tr><td>Rank numerals, titles</td><td>Display face (static condensed ExtraBold TTF) 32 / 40 / 44 px. First numeral #ff3b2a, others #a08e8a.</td></tr>
+<tr><td>Names, body</td><td>UI sans (Geist static TTF) 15 / 13 / 12 / 11 px.</td></tr>
+<tr><td>~/ headers, captions</td><td>Mono (Geist Mono static) 13 px headers; 10 px caps +.12em for captions. The only mono roles.</td></tr>
+<tr><td>Bars</td><td>Track: Rectangle #ffffff1a, 5 px, radius 3, <code>clip: true</code>. Fill: child Rectangle, <code>width: parent.width * min(1.0, value)</code>, so it can never leave the track.</td></tr>
+<tr><td>Icon tile</td><td>44 px Rectangle, radius 12, 1.5 px border #ff5a3cbf, fill #ff3b2a14, the real icon (34 px) inside.</td></tr>
+<tr><td>Caret</td><td>One 7×13 Rectangle, #ff3b2a, toggled by a Timer at 530 ms. Reduced motion: solid, no Timer.</td></tr>
+<tr><td>States</td><td>Hover: border → #ff5a3cb3. Focus: 2 px #ff6a4a outline, offset 3 px. Press: brightness .8. Colour only, nothing moves.</td></tr></table>
+</div>
+<script src="../tara.js"></script>
+<script>
+const $=s=>document.querySelector(s),st=$('#st');let layout='library';
+const ico=n=>{const m=TaraDesk.icon(n),h=m.match(/--h:(\d+)/)[1],s=m.match(/<svg[\s\S]*?<\/svg>/)[0];return `<div class="tile"><div class="ic" style="--h:${h}">${s}</div></div>`};
+const P=(cls,x,y,w,h,title,body,extra='')=>`<div class="p ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${extra}><span class="hd">${title}</span>${body}</div>`;
+const arrow=`<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM9 12l10-7v14z"/></svg>`,nxt=`<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM15 12 5 5v14z"/></svg>`,pause=`<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>`;
+const W={
+ np:(x,y)=>P('np',x,y,392,168,'~/now-playing <i>· sample</i>',`<div class="cov"></div><div class="tx"><div class="ttl">Blue Hour</div><div class="sub">Nila Reddy</div><div class="bar5" style="margin-top:12px"><i style="width:34%"></i></div><div class="tm cap"><span>01:12</span><span>-02:22</span></div></div><div class="ctl"><span class="b">${arrow}</span><span class="b pp">${pause}</span><span class="b">${nxt}</span></div>`),
+ dy:(x,y)=>P('dy',x,y,392,168,'~/day-arc',`<span class="cap ph">Dawn</span><div class="disp">06:24</div><svg viewBox="0 0 368 70"><path d="M6 62 Q184 -30 362 62" fill="none" stroke="#5a2a20" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M6 62 Q40 30 76 20" fill="none" stroke="#ff3b2a" stroke-width="2.5" stroke-linecap="round"/><circle cx="76" cy="20" r="6" fill="#ff3b2a"/>${[6,96,184,272,362].map((x,i)=>`<text x="${Math.min(Math.max(x,8),356)}" y="68" text-anchor="${i==0?'start':i==4?'end':'middle'}">${['05','08','12','17','21'][i]}</text>`).join('')}</svg>`),
+ mu:(x,y,w,h,n)=>{const A=[['Files',100],['Browser',78],['Notes',64],['Music',41],['Code',22]].slice(0,n);return P('mu',x,y,w,h,'~/most-used',A.map(([a,v],i)=>`<div class="row ${i==0?'top':''}" style="top:${40+i*((h-52)/Math.min(n,5))}px"><span class="rn">0${i+1}</span>${ico(a)}<div class="nm"><div class="ttl">${a}</div><div class="bar5"><i style="width:${Math.min(100,v)}%"></i></div></div></div>`).join(''))},
+ fo:(x,y)=>P('sm',x,y,132,132,'~/focus',`<div class="disp">25:00</div><div class="bar5"><i style="width:0%"></i></div><span class="cap cap2">Ready</span>`),
+ cl:(x,y)=>P('sm',x,y,132,132,'~/clock',`<div class="disp">15:48</div><div class="bar5" style="opacity:0"></div><span class="cap cap2">New York · Wed</span>`),
+ sy:(x,y)=>P('sm',x,y,132,132,'~/system',`<div class="disp acc">64%</div><div class="bar5"><i style="width:64%"></i></div><span class="cap cap2">3 h 10 m left</span>`),
+ cd:(x,y)=>P('sm',x,y,132,132,'~/semester',`<div class="disp">119<span class="cap" style="margin-left:4px">d</span></div><div class="bar5"><i style="width:62%"></i></div><span class="cap cap2">Ends 30 Apr</span>`),
+ mo:(x,y)=>P('mo',x,y,392,168,'~/december <i>2026</i>',`<div class="cal">${'MTWTFSS'.split('').map(d=>`<b>${d}</b>`).join('')}${Array.from({length:21},(_,i)=>`<span class="${i+1==14?'t':''}">${i+1}</span>`).join('')}</div>`)
+};
+const FOLD=[['development','04',['Code','Terminal','Files','Browser']],['study','04',['Books','Maths','Notes','Docs']],['creative','03',['Photos','Draw','Music',0]],['social','03',['Chats','Mail','Video',0]],['games','02',['Games','Store',0,0]],['utilities','04',['Settings','Clock','Files','Maths']]];
+function folders(compact){return FOLD.map(([n,c,a],i)=>{const x=40+(i%3)*252,y=110+Math.floor(i/3)*206;return P('fold',x,y,236,190,`~/${n} <i>${c}</i>`,`<div class="gr">${a.map(t=>t?`<div class="app">${ico(t)}<span>${t}</span></div>`:`<div class="app slot"><div class="tile"></div><span>empty</span></div>`).join('')}</div>`,'tabindex="0"')}).join('')}
+function strip(){return FOLD.map(([n,c,a],i)=>`<div class="p fold" tabindex="0" style="left:${40+i*206}px;top:654px;width:194px;height:62px;border-radius:18px"><span class="hd" style="top:8px">~/${n} <i>${c}</i></span><div style="position:absolute;left:14px;top:28px;display:flex;gap:6px">${a.filter(Boolean).slice(0,4).map(t=>{const h=TaraDesk.icon(t).match(/--h:(\d+)/)[1];return `<i style="width:18px;height:18px;border-radius:5px;border:1px solid rgba(255,90,60,.6);background:hsl(${h} 70% 50%)"></i>`}).join('')}</div></div>`).join('')}
+function render(){let h=`<div class="p srch"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>Search apps, or what you want to do</span><i class="caret"></i><kbd>ALT + SPACE</kbd></div><div class="look">Look · <b>Ember</b></div>`;
+ if(layout==='library')h+=folders()+W.np(848,110)+W.dy(848,290)+W.fo(848,470)+W.cd(992,470);
+ else h+=W.np(40,110)+W.dy(40,290)+W.mo(40,470)+W.mu(452,110,392,360,5)+W.fo(452,482)+W.cl(596,482)+W.sy(864,110)+W.cd(864,254)+strip();
+ st.innerHTML=h}
+render();
+function pick(g,f){document.querySelectorAll(g+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll(g+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));f(b.dataset.v)})}
+pick('#gl',v=>{layout=v;render()});pick('#gw',v=>st.className='stage wp'+v);pick('#gs',v=>{st.style.transform=`scale(${v})`;st.parentElement.style.height=(760*v+36)+'px'});pick('#gm',v=>document.body.classList.toggle('rm',v==='off'));
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){document.body.classList.add('rm');document.querySelector('#gm button[data-v=off]').click()}
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),lin=c=>(c/=255)<=.03928?c/12.92:((c+.055)/1.055)**2.4,Lm=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]),cr=(a,b)=>{a=Lm(hex(a));b=Lm(hex(b));return ((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2)};
+[['Primary text','#f4e6e1','#3b0f0d'],['Secondary text','#cdb0a8','#3b0f0d'],['Grey rank numerals, captions','#a08e8a','#3b0f0d'],['Ember numerals (01, 64%)','#ff3b2a','#3b0f0d'],['Ember on mid pane','#ff3b2a','#1a0807'],['Dark text on ember pill','#1a0603','#ff3b2a'],['Search placeholder','#cdb0a8','#1a0807']].forEach(([n,a,b])=>{$('#pal').insertAdjacentHTML('beforeend',`<tr><td>${n}</td><td><span class="sw" style="background:${a}"></span>${a}</td><td><span class="sw" style="background:${b}"></span>${b} (lightest pane corner)</td><td>${cr(a,b)} : 1</td></tr>`)});
+</script></body></html>

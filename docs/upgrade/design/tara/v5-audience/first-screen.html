@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tara first screen: two directions (mock)</title>
+<style>
+:root{--bone:#efe8d6;--ink:#17140f;--coral:#e8452a;--mute:#5a5347}
+*{box-sizing:border-box}body{margin:0;background:var(--bone);color:var(--ink);font:17px/1.5 system-ui,"Segoe UI",sans-serif}
+.tag{font:600 12px/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:14px 24px;background:var(--ink);color:var(--bone)}
+section{min-height:560px;padding:56px clamp(20px,5vw,72px);border-bottom:2px solid var(--ink)}
+h1{font:400 clamp(40px,6vw,76px)/1.02 Georgia,"Times New Roman",serif;margin:0 0 18px;letter-spacing:-.02em}
+h1 em{color:var(--coral)}p.lead{font-size:20px;max-width:34ch;color:var(--mute);margin:0 0 26px}
+.btn{display:inline-block;padding:14px 22px;border-radius:99px;background:var(--ink);color:var(--bone);text-decoration:none;font-weight:600}
+.btn.o{background:none;color:var(--ink);border:1.5px solid var(--ink);margin-left:10px}
+.note{margin-top:18px;font-size:14px;color:var(--mute)}
+.shot{display:block;width:100%;border-radius:20px;box-shadow:0 24px 60px rgba(23,20,15,.28)}
+.A{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;align-items:center}
+.B{text-align:center;display:grid;gap:26px;justify-items:center}.B .shot{max-width:1000px}
+.chips{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.chips div{border:1.5px solid var(--ink);border-radius:18px;padding:12px 18px;background:#e6dec9;text-align:left;max-width:260px}
+.chips b{display:block}
+@media(max-width:800px){.A{grid-template-columns:1fr}}
+</style>
+<div class="tag">Direction A: "Say what it does" (headline + friendly Dawn picture side by side)</div>
+<section class="A"><div>
+<h1>Your apps, <em>right on your desktop.</em></h1>
+<p class="lead">Tara shows your apps on your wallpaper, behind your windows. To open one, press the Alt key and the Space bar together, type a few letters, and press Enter.</p>
+<a class="btn" href="#">See how it works</a><a class="btn o" href="#">Other looks</a>
+<p class="note">Early version for Windows. Not ready to download yet.</p></div>
+<img class="shot" src="../v4/real/lib-dawn.webp" alt="Tara's Dawn look: app folders and widgets over a soft sky. A drawing of how Tara looks."></section>
+<div class="tag">Direction B: "A calmer desktop" (picture first, three benefits underneath)</div>
+<section class="B">
+<h1>A calmer <em>Windows desktop.</em></h1>
+<p class="lead" style="max-width:48ch">Find your apps fast, and keep what matters in view. Early version for Windows. Not ready to download yet.</p>
+<img class="shot" src="../v4/real/lib-dawn.webp" alt="Tara's Dawn look. A drawing of how Tara looks.">
+<div class="chips"><div><b>Find apps fast</b>Alt + Space, a few letters, Enter.</div><div><b>Widgets you will use</b>Clock, music, calendar, day arc.</div><div><b>Looks you pick</b>Dawn, plus Ember and Terminal.</div></div>
+</section>
+<div class="tag">"How it works" (for the curious) moves below the fold in either direction: how it starts, what it reads, what it never does. Wording only after the Researcher's claims ledger.</div>

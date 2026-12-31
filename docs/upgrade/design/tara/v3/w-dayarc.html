@@ -16,7 +16,7 @@
 .dy .big i{display:block;font-style:normal;width:19px;text-align:center;height:40px;overflow:hidden}.dy .big b{display:block;transition:transform .45s var(--ease-roll)}.dy .big b span{display:block;height:40px;line-height:40px}.dy .big .sp{width:10px;text-align:center;line-height:36px}
 .dy .ph{position:absolute;right:var(--pad);top:var(--pad);text-align:right}.dy .ph b{display:block;font:800 20px/24px Bric;font-stretch:75%;text-transform:uppercase}.dy .ph span{font:600 10px/12px GM;letter-spacing:.12em;text-transform:uppercase;color:var(--fg2)}
 .dy svg.arc{position:absolute;left:var(--pad);bottom:calc(var(--pad) + 14px);width:calc(100% - var(--pad)*2);height:70px;overflow:visible;cursor:ew-resize;touch-action:none}
-.dy .lbls{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);height:12px;font:600 10px/12px GM;letter-spacing:.08em;color:var(--fg2)}.dy .lbls span{position:absolute;transform:translateX(-50%)}
+.dy .lbls{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);height:12px;font:600 10px/12px GM;letter-spacing:.08em;color:var(--fg2)}.dy .lbls span{position:absolute;transform:translateX(-50%)}.dy .lbls span:first-child{transform:none}.dy .lbls span:last-child{transform:translateX(-100%)}
 .dy:focus-visible{outline:2px solid #ff3d12;outline-offset:3px}
 .dy .halo{opacity:0;transition:opacity .35s}.dy:hover .halo,.dy.sc .halo{opacity:.45}
 .dy.sm .ph,.dy.sm .lbls{display:none}.dy.sm .big{font-size:36px}.dy.sm svg.arc{height:40px;bottom:16px}
@@ -28,6 +28,7 @@
 .rej{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}.rj{border:1px solid #2a2e35;padding:12px}.rj .th{height:150px;background:linear-gradient(#24344f,#8a6a68 60%,#e9a874);position:relative;overflow:hidden}.rj h3{font:800 18px Bric;font-stretch:75%;text-transform:uppercase;margin:10px 0 2px}.rj p{margin:0;font-size:12px;color:#b3ab9c}
 .rj .g{position:absolute;left:50%;top:50%;width:196px;height:84px;transform:translate(-50%,-50%);border-radius:16px;background:rgba(24,27,36,.6);box-shadow:0 8px 14px -4px rgba(0,0,0,.4)}.rj .g i{position:absolute;display:block}
 table{border-collapse:collapse;width:100%;font-size:12px}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid #2a2e35;vertical-align:top}th{color:#b3ab9c;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}td:first-child{font-weight:700;white-space:nowrap}
+html,body{overflow:hidden}
 </style><style>.bare .bar,.bare .pad,.bare .wrapcap,.bare .note{display:none!important}html.bare,.bare body{background:transparent!important}.bare .wp{height:auto!important;background:none!important;overflow:visible!important}.bare .stage{position:static!important;transform:none!important;padding:22px 22px 34px}.bare .wp .stars,.bare .land,.bare .busy,.bare svg.land{display:none!important}</style><script>if(location.search.includes('bare=1'))document.documentElement.classList.add('bare')</script></head><body>
 <div class="bar"><span class="lb">Wallpaper</span><div class="sg" id="sW"></div><span class="lb">Treatment</span><div class="sg" id="sT"></div><span class="lb">Size</span><div class="sg" id="sZ"></div><span class="lb">Scale</span><div class="sg" id="sS"></div><span class="lb">State</span><div class="sg" id="sP"></div><span class="lb">Hour</span><div class="sg" id="sH"></div><span class="lb">Grid</span><div class="sg" id="sG"></div></div>
 <div class="wp" id="wp" data-w="dawn"><div class="stage" id="stage"><div class="tw baked dy md" id="np"></div></div></div>
@@ -81,4 +82,6 @@ seg('#sW',[['dawn','Dawn'],['day','Day'],['dusk','Dusk'],['night','Night'],['bus
 const q=new URLSearchParams(location.search);for(const k of['w','m','z','s','p','h','g'])if(q.get(k))st[k]=isNaN(+q.get(k))?q.get(k):+q.get(k);
 ['sW:w','sT:m','sZ:z','sS:s','sP:p','sH:h','sG:g'].forEach(x=>{const[i,k]=x.split(':');$$('#'+i+' button').forEach(b=>b.setAttribute('aria-pressed',st[k]==b.dataset.v))});
 if(st.h!=='now')real=h={dawn:6.4,noon:12.8,golden:18.1,night:23.1}[st.h];apply();
+/* Embed hook: the host page (site) drives the phase. Schema: {taraPhase:'dawn'|'day'|'dusk'|'night', taraHour?:0..24}. Only the parent window is believed; anything else is ignored. */
+addEventListener('message',e=>{if(e.source!==parent)return;const d=e.data||{},p=d.taraPhase;if(['dawn','day','dusk','night'].includes(p)&&p!==st.w){st.w=p;apply('w')}if(typeof d.taraHour==='number'&&d.taraHour>=0&&d.taraHour<=24){real=h=d.taraHour;upd(true)}});
 </script></body></html>

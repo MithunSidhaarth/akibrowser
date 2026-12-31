@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara looks: Dawn, Ember, Terminal · one token table</title>
+<style>
+@font-face{font-family:GM;src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:BR;src:url(../v2/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%}
+*{box-sizing:border-box}body{margin:0;background:#ece5d4;color:#0f0e0c;font:400 13px/1.55 GM,monospace}
+.w{max-width:1380px;margin:0 auto;padding:28px 22px 80px}h1{font:800 clamp(44px,6vw,88px)/.84 BR;font-stretch:75%;text-transform:uppercase;margin:6px 0 14px}h2{font:800 28px/1 BR;font-stretch:75%;text-transform:uppercase;margin:44px 0 12px}
+.k{font:600 11px GM;letter-spacing:.12em;text-transform:uppercase;color:#5a5449}p{max-width:80ch;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:16px 0;padding:10px 14px;border:1.5px solid #0f0e0c;background:#ddd4bd}
+.sg{display:inline-flex;border:1.5px solid #0f0e0c}.sg button{all:unset;cursor:pointer;padding:6px 12px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid #0f0e0c}.sg button[aria-pressed=true]{background:#0f0e0c;color:#ece5d4}.sg button:focus-visible{outline:2px solid #d92b00;outline-offset:-3px}.sg button[disabled]{opacity:.45;cursor:not-allowed}
+/* ============ TOKENS (the one struct; Rust + Slint read the same names) ============ */
+.desk{--surface:rgba(12,20,32,.56);--edge:rgba(255,255,255,.22);--text:#fff;--text2:rgba(255,255,255,.8);--accent:#ffb36b;--onaccent:#0f0e0c;--glow:none;--r:26px;--disp:BR;--uiw:100%;--ui:BR;--mono:GM;--scan:none;--caret:none;--shadow:0 2px 3px rgba(8,10,16,.28),0 18px 30px -8px rgba(8,10,16,.22)}
+.desk[data-th=ember]{--surface:#121110;--edge:#5a554f;--text:#f4f1ea;--text2:#b9b3a8;--accent:#ff3d12;--onaccent:#0f0e0c;--glow:0 0 0 1px #ff3d12,0 0 22px rgba(255,61,18,.35);--r:10px;--shadow:0 2px 0 #000}
+.desk[data-th=terminal]{--surface:#07100a;--edge:#2f6b3f;--text:#c8f5cf;--text2:#8fcf9d;--accent:#7dff9a;--onaccent:#04140a;--glow:0 0 0 1px #7dff9a,0 0 18px rgba(125,255,154,.3);--r:2px;--disp:GM;--ui:GM;--shadow:0 0 0 #000;--scan:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);--caret:block}
+/* ============ the desk mock (Library: 2 folders + widgets) ============ */
+.desk{position:relative;width:1180px;height:640px;overflow:hidden;border:1.5px solid #0f0e0c;color:var(--text);font:500 13px/1.4 var(--ui);transform-origin:0 0}
+.desk[data-th=dawn]{background:radial-gradient(120% 60% at 70% 100%,#f3d8a6,transparent 65%),linear-gradient(180deg,#24344f,#d9926a)}
+.desk[data-th=ember]{background:#0a0a0b}
+.desk[data-th=ember]::before{content:"";position:absolute;left:-120px;bottom:-160px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#ff3d12 1.6px,transparent 2px) 0 0/9px 9px;-webkit-mask:radial-gradient(circle,#000 0,transparent 68%);mask:radial-gradient(circle,#000 0,transparent 68%);opacity:.55}
+.desk[data-th=terminal]{background:#030805}
+.desk::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--scan);z-index:9}
+.pn{position:absolute;border-radius:var(--r);padding:16px 18px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.desk[data-th=dawn] .pn{box-shadow:var(--shadow),inset 0 0 0 1px var(--edge);backdrop-filter:blur(20px)}
+.desk:not([data-th=dawn]) .pn{border:1px solid var(--edge)}
+.desk[data-th=ember] .pn{box-shadow:var(--shadow)}
+.hd{font:500 11px/14px var(--mono);letter-spacing:.04em;color:var(--text2);margin-bottom:12px;display:flex;justify-content:space-between}
+.desk[data-th=dawn] .hd{font:600 10px/12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text)}
+.desk[data-th=dawn] .px{display:none}.hd i{font-style:normal;color:var(--accent)}.desk[data-th=dawn] .hd i{color:inherit}
+.desk[data-th=terminal] .hd{text-transform:none}
+.top{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center}
+.search{width:440px;height:44px;border-radius:calc(var(--r) + 8px);background:var(--surface);display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--text2);box-shadow:var(--shadow)}
+.desk[data-th=dawn] .search{box-shadow:var(--shadow),inset 0 0 0 1px var(--edge)}.desk:not([data-th=dawn]) .search{border:1px solid var(--edge)}.desk[data-th=ember] .search{border-radius:10px}.desk[data-th=terminal] .search{border-radius:2px}
+.search b{color:var(--accent);font-weight:700;font-family:var(--mono)}.search u{display:var(--caret);width:8px;height:16px;background:var(--accent);text-decoration:none;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}@media(prefers-reduced-motion:reduce){.search u{animation:none}}
+.look{position:absolute;right:22px;top:22px;height:40px;padding:0 16px;display:flex;align-items:center;gap:8px;border-radius:calc(var(--r) + 6px);background:var(--surface);color:var(--text);font:700 12px var(--mono);letter-spacing:.14em;box-shadow:var(--shadow)}
+.desk[data-th=dawn] .look{box-shadow:var(--shadow),inset 0 0 0 1px var(--edge)}.desk:not([data-th=dawn]) .look{border:1px solid var(--edge)}.desk[data-th=ember] .look{border-radius:8px}.desk[data-th=terminal] .look{border-radius:2px}
+.look svg{width:14px;height:14px;fill:var(--accent)}
+.ic{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.ic div{text-align:center;font:500 11px var(--ui);color:var(--text2)}.ic i{display:grid;place-items:center;aspect-ratio:1;margin-bottom:6px;border-radius:calc(var(--r) * .55);font:700 15px var(--mono);font-style:normal;color:#fff;background:linear-gradient(160deg,var(--a),var(--b))}
+.desk[data-th=ember] .ic i,.desk[data-th=terminal] .ic i{background:#1d1b19;color:var(--text);border:1px solid var(--edge);box-shadow:none}.desk[data-th=terminal] .ic i{background:#0b1a10;color:var(--accent)}
+.desk[data-th=ember] .ic .sel i{border-color:var(--accent);box-shadow:var(--glow)}.desk[data-th=terminal] .ic .sel i{border-color:var(--accent);box-shadow:var(--glow)}
+.desk[data-th=ember] .ic .sel,.desk[data-th=terminal] .ic .sel{color:var(--text)}
+.desk[data-th=terminal] .hd i::before{content:"["}.desk[data-th=terminal] .hd i::after{content:"]"}
+.desk[data-th=terminal] .search b{font-size:0}.desk[data-th=terminal] .search b::before{content:"$";font-size:14px}
+.desk[data-th=terminal] .look svg{display:none}.desk[data-th=terminal] .look::before{content:">";color:var(--accent)}
+.desk[data-th=terminal] .ic i{font-size:14px}.desk[data-th=terminal] .ic div{font-size:11px}
+.desk[data-th=terminal]{text-shadow:0 0 6px rgba(125,255,154,.25)}
+.desk[data-th=terminal] .pn{box-shadow:inset 0 0 18px rgba(125,255,154,.06)}
+/* widgets */
+.np{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}.cv{width:96px;height:96px;border-radius:calc(var(--r) * .5);background:linear-gradient(#e0a060,#1e2f4a)}
+.desk[data-th=ember] .cv{background:radial-gradient(circle,#f4f1ea 1.3px,transparent 1.8px) 0 0/6px 6px,linear-gradient(135deg,#ff3d12,#121110 70%);background-blend-mode:normal;border:1px solid var(--edge)}
+.desk[data-th=terminal] .cv{background:repeating-linear-gradient(0deg,#0f2a17 0 2px,#07100a 2px 4px);border:1px solid var(--edge);display:grid;place-items:center;font:700 11px GM;color:var(--accent)}
+.np h4{margin:0;font:800 26px/24px var(--disp);font-stretch:75%;text-transform:uppercase;letter-spacing:.005em}.desk[data-th=terminal] .np h4{font:700 16px/20px GM;text-transform:none;letter-spacing:0}.desk[data-th=dawn] .np h4{font-size:20px;line-height:20px}
+.np small{display:block;color:var(--text2);font:500 12px/16px var(--mono);margin-top:4px}
+.pb{height:4px;background:rgba(255,255,255,.2);margin-top:12px;border-radius:2px}.pb i{display:block;height:100%;width:38%;background:var(--accent);border-radius:2px}.desk[data-th=terminal] .pb{border-radius:0;background:#14301b}.desk[data-th=ember] .pb{border-radius:0;background:#2a2724}
+.ctl{display:flex;gap:8px;margin-top:12px}.ctl i{width:34px;height:28px;border-radius:calc(var(--r) * .35);background:#2a2724;display:block}.desk[data-th=dawn] .ctl i{background:rgba(255,255,255,.14)}.desk[data-th=terminal] .ctl i{background:#0b1a10;border:1px solid var(--edge)}.ctl i:nth-child(2){background:var(--accent)!important;width:44px}
+.mu .row{display:grid;grid-template-columns:44px 1fr 120px 38px;gap:10px;align-items:center;height:34px;border-top:1px solid var(--edge)}.mu .hd+.row{border-top:0}
+.mu .n{font:800 30px/1 var(--disp);font-stretch:75%;color:var(--text2)}.desk[data-th=terminal] .mu .n{font:600 14px GM}.mu .hd+.row .n{color:var(--accent)}.desk[data-th=dawn] .mu .n{font:600 13px GM}
+.mu .b{height:6px;background:#2a2724;border-radius:0}.desk[data-th=dawn] .mu .b{background:rgba(255,255,255,.2);border-radius:3px}.mu .b i{display:block;height:100%;background:var(--text2)}.mu .hd+.row .b i{background:var(--accent)}.desk[data-th=terminal] .mu .b{background:#14301b}
+.mu .c{text-align:right;font:600 13px var(--mono);color:var(--text2)}
+.day{font:800 56px/48px var(--disp);font-stretch:75%;letter-spacing:-.01em}.desk[data-th=terminal] .day{font:700 34px/38px GM}.desk[data-th=terminal] .pn[style*="width:132px"] .day{font-size:26px}.desk[data-th=dawn] .day{font-size:44px}
+.arc{height:58px;margin-top:10px;border:0;border-top:2px solid var(--text2);border-radius:120px 120px 0 0;position:relative}.arc i{position:absolute;left:52%;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--surface)}
+.fn{position:absolute;left:20px;bottom:12px;font:500 11px GM;color:var(--text2);z-index:3;background:var(--surface);padding:3px 8px;border:1px solid var(--edge)}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,260px));gap:14px;margin:12px 0}.pick button{all:unset;cursor:pointer;border:1.5px solid #0f0e0c;padding:10px;background:#ece5d4}.pick button[aria-checked=true]{background:#0f0e0c;color:#ece5d4}.pick button:focus-visible{outline:3px solid #d92b00;outline-offset:2px}
+.pick i{display:block;height:84px;position:relative;margin-bottom:8px}.pick b{position:absolute;left:10px;top:12px;width:96px;height:56px;border-radius:6px}.pick em{position:absolute;right:12px;bottom:12px;width:34px;height:10px}.pick span{display:block;font:800 22px/1 BR;font-stretch:75%;text-transform:uppercase}.pick small{display:block;font:500 11px GM;opacity:.85}
+/* page furniture */
+.stage{overflow:auto;border:0}table{border-collapse:collapse;width:100%;font:500 12px/1.4 GM;margin:8px 0 20px}th,td{border:1.5px solid #0f0e0c;padding:6px 10px;text-align:left;vertical-align:top}th{background:#0f0e0c;color:#ece5d4;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}.sw{display:inline-block;width:14px;height:14px;border:1px solid #0f0e0c;vertical-align:-2px;margin-right:6px}.ok{color:#0b6b2a;font-weight:700}.bad{color:#b00020;font-weight:700}
+.note{border-left:4px solid #d92b00;padding:6px 14px;background:#ddd4bd;max-width:92ch}pre{background:#0f0e0c;color:#ece5d4;padding:14px;overflow:auto;font:500 12px/1.55 GM}
+</style></head><body><div class="w">
+<span class="k">Tara · looks spec v1.1 · Dawn · Ember · Terminal</span>
+<h1>Three looks,<br>one set of <em style="font:italic 400 1em Georgia,serif;text-transform:none;color:#d92b00">tokens.</em></h1>
+<p>Same layout, same widgets, same data. Only the tokens change. <b>Dawn</b> is today's frosted default (Frost material, see material.html). <b>Ember</b> is the red look: near-black, matte, ember-red accent, condensed bold numerals and titles, a <code>~/most-used</code> style header, terminal only as seasoning. <b>Terminal</b> is the full terminal: mono everywhere, prompt-style search, bracketed panels, baked scanlines and glow, block caret.</p>
+<div class="bar"><span class="k">Look</span><div class="sg" id="sl"><button data-v="dawn" aria-pressed="false">Dawn</button><button data-v="ember" aria-pressed="true">Ember</button><button data-v="terminal" aria-pressed="false">Terminal</button></div>
+<span class="k">Illustration · stand-in apps · sample data</span></div>
+<div class="stage" id="stage"><div class="desk" id="d" data-th="ember">
+ <div class="top"><div class="search"><b>/</b><span id="sq">Search apps, or say what you want to do</span><u></u></div></div>
+ <div class="look" aria-label="TARA menu, choose a look"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z"/></svg>TARA</div>
+ <div class="pn" style="left:40px;top:92px;width:360px;height:246px"><div class="hd"><span id="h1"><span class="px">~/</span><i>favorites</i></span><span>4</span></div><div class="ic"><div class="sel"><i style="--a:#7b8cff;--b:#3d46d6">Br</i>Browser</div><div><i style="--a:#ffb36b;--b:#d9602a">Ma</i>Mail</div><div><i style="--a:#67e0c1;--b:#1d9b86">No</i>Notes</div><div><i style="--a:#ff7b9a;--b:#c2335a">Mu</i>Music</div><div><i style="--a:#67e0c1;--b:#1d9b86">Ca</i>Calendar</div><div><i style="--a:#ffb36b;--b:#d9602a">Ph</i>Photos</div><div><i style="--a:#7b8cff;--b:#3d46d6">Se</i>Settings</div><div><i style="--a:#ff7b9a;--b:#c2335a">Ma</i>Maps</div></div></div>
+ <div class="pn" style="left:40px;top:352px;width:360px;height:246px"><div class="hd"><span><span class="px">~/</span><i>development</i></span><span>4</span></div><div class="ic"><div><i style="--a:#7b8cff;--b:#3d46d6">Co</i>Code</div><div><i style="--a:#67e0c1;--b:#1d9b86">Te</i>Terminal</div><div><i style="--a:#ffb36b;--b:#d9602a">Fi</i>Files</div><div><i style="--a:#ff7b9a;--b:#c2335a">Gi</i>Git</div><div><i style="--a:#67e0c1;--b:#1d9b86">Db</i>Database</div><div><i style="--a:#ffb36b;--b:#d9602a">Ap</i>API</div><div><i style="--a:#7b8cff;--b:#3d46d6">Do</i>Docs</div><div><i style="--a:#ff7b9a;--b:#c2335a">Ba</i>Bash</div></div></div>
+ <div class="pn" style="left:420px;top:96px;width:392px;height:168px"><div class="hd"><span><span class="px">~/</span><i>now-playing</i></span><span>sample</span></div><div class="np"><div class="cv" id="cv"></div><div><h4>Blue Hour</h4><small>Nila Reddy</small><div class="pb"><i></i></div><div class="ctl"><i></i><i></i><i></i></div></div></div></div>
+ <div class="pn mu" style="left:420px;top:280px;width:392px;height:264px"><div class="hd"><span><span class="px">~/</span><i>most-used</i></span><span>this week</span></div>
+  <div class="row"><span class="n">01</span><span>Code</span><span class="b"><i style="width:100%"></i></span><span class="c">92</span></div><div class="row"><span class="n">02</span><span>Browser</span><span class="b"><i style="width:81%"></i></span><span class="c">75</span></div><div class="row"><span class="n">03</span><span>Terminal</span><span class="b"><i style="width:60%"></i></span><span class="c">55</span></div><div class="row"><span class="n">04</span><span>Music</span><span class="b"><i style="width:44%"></i></span><span class="c">41</span></div><div class="row"><span class="n">05</span><span>Mail</span><span class="b"><i style="width:30%"></i></span><span class="c">28</span></div></div>
+ <div class="pn" style="left:832px;top:96px;width:300px;height:168px"><div class="hd"><span><span class="px">~/</span><i>day</i></span><span>dawn</span></div><div class="day">06:30</div><div class="arc"><i></i></div></div>
+ <div class="pn" style="left:832px;top:280px;width:132px;height:132px"><div class="hd"><span><span class="px">~/</span><i>focus</i></span></div><div class="day" style="font-size:40px;line-height:40px">25:00</div></div>
+ <div class="fn">Illustration, not a capture of the app · sample data</div></div></div>
+
+<h2>The picker (TARA menu)</h2>
+<p>The top-right button reads just <b>TARA</b> (star kept; accessible name "TARA menu, choose a look"). It opens a small panel with three radio cards. Hover or arrow-key onto a card previews that look on the real desk behind the panel at once; Enter or click keeps it; Esc puts the old look back. The choice is saved as <code>look</code> in config.json. Under reduced motion the preview swaps with no transition.</p>
+<div class="pick" role="radiogroup" aria-label="Look"><button role="radio" aria-checked="false" data-v="dawn"><i style="background:linear-gradient(180deg,#24344f,#d9926a)"><b style="background:rgba(12,20,32,.56);border:1px solid rgba(255,255,255,.3)"></b></i><span>Dawn</span><small>Frosted glass on the sky</small></button>
+<button role="radio" aria-checked="true" data-v="ember"><i style="background:#0a0a0b"><b style="background:#121110;border:1px solid #5a554f"></b><em style="background:#ff3d12"></em></i><span>Ember</span><small>Matte black, one red accent</small></button>
+<button role="radio" aria-checked="false" data-v="terminal"><i style="background:#030805"><b style="background:#07100a;border:1px solid #2f6b3f"></b><em style="background:#7dff9a"></em></i><span>Terminal</span><small>Mono everywhere, green on black</small></button></div>
+<h2>One token table</h2>
+<p>Every look is this struct. Dev 1: one Rust <code>Look</code> struct, one Slint <code>global Look</code>, three constants. Nothing else differs between looks; layout, widgets and data are shared.</p>
+<table id="tt"><tr><th>Token</th><th>Dawn (Frost)</th><th>Ember</th><th>Terminal</th><th>Used for</th></tr></table>
+<h2>Ember in one paragraph (what makes it Ember)</h2>
+<table><tr><th>Move</th><th>Rule</th></tr>
+<tr><td>Surface</td><td>Matte near-black #121110 with a 1 px warm-grey edge and a hard 0 2 0 black shadow. No frost, no blur, no gradient: it is the opposite of Dawn on purpose.</td></tr>
+<tr><td>One accent</td><td>Ember red #ff3d12, used only on: rank 01, the progress fill, the play key, the selected app, the search "/" and the star. Never on body text, never as a fill bigger than a key.</td></tr>
+<tr><td>Type</td><td>Condensed bold (Bricolage static ExtraBold) for titles, rank numerals and the big clock; clean UI sans for labels; mono only in headers and counts.</td></tr>
+<tr><td>Headers</td><td><code>~/most-used</code> style: mono, lowercase, the name in the accent. The only "terminal" in Ember.</td></tr>
+<tr><td>Selection</td><td>1 px accent edge plus a short ember glow on the selected app (glow baked as a PNG in Slint).</td></tr>
+<tr><td>Texture</td><td>One dither field baked into the wallpaper (red halftone dots fading out bottom-left) and a dithered cover. Static images, nothing animates.</td></tr>
+<tr><td>Motion</td><td>Same springs as Dawn. No scanlines, no blink.</td></tr></table>
+<h2>Terminal in one paragraph</h2><table><tr><th>Move</th><th>Rule</th></tr><tr><td>Palette</td><td>Phosphor green on near-black: text #c8f5cf (16.0:1 on #07100a), text-2 #8fcf9d (10.7:1), accent #7dff9a (15.3:1), on-accent #04140a (15.0:1). Edge #2f6b3f is 3.03:1.</td></tr><tr><td>Type</td><td>Geist Mono everywhere: headers, labels, numbers, titles. No display face. Numbers are naturally tabular.</td></tr><tr><td>Chrome</td><td>2 px radius, 1 px edges, no shadow, panels headed <code>~/[name]</code>, search prompt <code>$</code> with a block caret, button reads <code>&gt; TARA</code>.</td></tr><tr><td>Texture</td><td>Scanlines baked as one 1 px line per 3 px at .18 black over panes; a faint inner green glow (6%) and text-shadow (25%). All static images/gradients in Slint.</td></tr><tr><td>Motion</td><td>Caret blinks in steps at 1 s. <b>Under reduced motion: no blink, no scan movement</b> (nothing scans anyway). Scanlines are static texture, but a Reduce-texture toggle in the picker removes them.</td></tr></table>
+<p class="note"><b>Fonts honesty:</b> this page uses Bricolage (variable, from the website) as a stand-in for the UI sans; the app ships static Geist plus the static Bricolage Condensed ExtraBold (v3/fonts, 90 KB). Check Indic fallback in a real build.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T=[['surface','rgba(12,20,32,.56) + patch ×.5 (Frost)','#121110','#07100a','panes, search, look button'],['edge','1 px rgba(255,255,255,.22)','1 px #5a554f (decorative; panes are told apart by fill)','1 px #2f6b3f','pane and key edges (non-text ≥ 3:1)'],['text','#ffffff','#f4f1ea','#c8f5cf','titles, values'],['text-2','#ffffffcc','#b9b3a8','#8fcf9d','labels, captions'],['accent','#ffb36b (sun)','#ff3d12','#7dff9a','one thing per widget'],['on-accent','#0f0e0c','#0f0e0c','#04140a','text on accent keys'],['glow','none','0 0 22px #ff3d1259 (baked)','0 0 18px #7dff9a4d (baked)','selected app only'],['radius','26','10','2','panes; search radius+8'],['display font','Geist 600 (UI)','Bricolage Condensed ExtraBold','Geist Mono 700','titles, rank numerals, big clock'],['ui font','Geist','Geist','Geist Mono','labels'],['mono font','Geist Mono','Geist Mono','Geist Mono','headers, counts'],['scanlines','off','off','baked 1 px / 3 px at .18','Terminal only; off under reduced motion'],['caret','off','off','block, blink 1 s (steps), static if reduced motion','search field'],['shadow','2-layer soft','0 2 0 #000','none','panes']];
+$('#tt').insertAdjacentHTML('beforeend',T.map(r=>`<tr><td><b>${r[0]}</b></td>${[1,2,3].map(i=>`<td>${/^#[0-9a-f]{6}$/i.test(r[i])?`<span class="sw" style="background:${r[i]}"></span>`:''}${r[i]}</td>`).join('')}<td>${r[4]}</td></tr>`).join(''));
+function th(v){$('#d').dataset.th=v;$$('#sl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#cv').textContent=v==='terminal'?'[cover]':''}
+$$('#sl button').forEach(b=>b.onclick=()=>th(b.dataset.v));$$('.pick button').forEach(b=>b.onclick=()=>{th(b.dataset.v);$$('.pick button').forEach(x=>x.setAttribute('aria-checked',x===b))});const q=new URLSearchParams(location.search);if(q.get('t'))th(q.get('t'));
+</script></body></html>

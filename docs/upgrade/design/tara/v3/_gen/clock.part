@@ -1,0 +1,178 @@
+@@TITLE
+Clock
+@@DEF
+{p:'set',v:'digital'}
+@@BAR
+<span class="l">Face</span><div class="sg" id="sV" data-k="v"></div><span class="l">State</span><div class="sg" id="sP" data-k="p"></div><span class="l">Demo</span><button class="bb" id="plusH" type="button">+1 hour</button>
+@@SEGS
+seg('#sV',[['digital','Digital'],['analog','Analog']],'v');seg('#sP',[['set','Two zones'],['plan','Planning (L)'],['empty','Empty']],'p');
+$('#plusH').onclick=()=>{off+=36e5;render()};
+@@CSS
+.tw{--acc:#ff3d12}   /* the family red: focus ring, record label, Focus wedge */
+.ck{position:relative;height:100%}
+.face{position:absolute;inset:0}
+.back{display:none}.ck.edit .back{display:grid}.ck.edit .front{visibility:hidden}
+.zone{display:flex;flex-direction:column;min-width:0}
+.zrow{display:flex;align-items:center;gap:8px;height:12px;min-width:0}
+.zone .t-display{margin-top:8px;height:36px}
+.zrow .t-cap{color:var(--fg)}   /* measured: fg2 under the specular glare top-left fell below 4.5 (same fix as Countdown) */
+.zone .zd{margin-top:8px}
+/* day/night: filled = day, ring = night (shape, not colour, carries it; the word is in the label too) */
+.dot{flex:none;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg)}.dot.day{background:var(--fg)}
+.zfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;height:24px;min-width:0}
+.scap{display:none;margin-top:8px}
+.smbtn{display:none;position:absolute;inset:calc(var(--pad) * -1);border-radius:var(--r);z-index:4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* S: the other zone only (the taskbar already shows local time) */
+.tw.sm .front{display:grid;align-content:center}
+.tw.sm .zh,.tw.sm .lg-only,.tw.sm .zt .zd,.tw.sm .zt .zfoot{display:none}
+.tw.sm .scap{display:block}.tw.sm .smbtn{display:block}
+/* M: here | there */
+.tw.md .front{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gut)}
+.tw.md .lg-only{display:none}
+/* L: here | there, the ruler, a footer */
+.tw.lg .front{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr 24px;column-gap:var(--gut)}
+.tw.lg .zt .edit{display:none}
+.ruler{grid-column:1/-1;align-self:center;position:relative;display:grid;row-gap:4px;touch-action:none;cursor:ew-resize}
+.ck.empty .ruler{visibility:hidden}
+.rl{position:relative;height:12px}
+.rl span{position:absolute;top:0;transform:translateX(-50%);color:var(--fg)}   /* hour labels: fg2 measured 4.42 at the specular peak */.rl span:first-child{transform:none}.rl span:last-child{transform:translateX(-100%)}
+/* the two strips are matte hardware, like the Now playing keys */
+.strip{position:relative;height:24px;border-radius:8px;overflow:hidden;background:var(--cap);color:var(--capfg);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.25)}
+.strip b{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.42)}.tw.light .strip b{background:rgba(20,22,27,.22)}
+/* the name sits on its own cap chip above the planning line, so the line never crosses the letters (it did near midnight) */
+.strip .sn{position:absolute;left:4px;top:4px;padding:2px 4px;border-radius:4px;background:var(--cap);max-width:45%;z-index:3}
+.cur{position:absolute;top:16px;bottom:16px;left:calc(var(--t) * 100%);width:2px;margin-left:-1px;background:var(--acc);pointer-events:none;z-index:2}
+.cur::before{content:"";position:absolute;left:-4px;top:0;border:5px solid transparent;border-bottom:0;border-top:6px solid var(--acc)}
+.lfoot{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}.lfoot .t-body{flex:1;color:var(--fg2)}
+/* analog variant: a 64 px matte face in the display's slot; hour + minute hands only, they move once a minute */
+.fa{display:none;margin-top:8px;width:64px;height:64px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.ck.analog .zone .t-display{display:none}.ck.analog .fa{display:block}
+.fa .f{fill:var(--cap)}.fa .tk{stroke:var(--capfg);stroke-width:1.5;stroke-linecap:round;opacity:.7}
+.fa .hh,.fa .mh{stroke:var(--capfg);stroke-linecap:round;transform-origin:32px 32px;transition:transform .4s var(--ease-roll)}.fa .hh{stroke-width:3}.fa .mh{stroke-width:2}.fa .pin{fill:var(--acc)}
+.fa.off .hh,.fa.off .mh{display:none}
+@media (prefers-reduced-motion:reduce){.fa .hh,.fa .mh{transition:none}}
+/* edit face */
+.back{position:absolute;inset:0;align-content:start;row-gap:8px}
+.back .row{display:flex;gap:8px;min-width:0}
+.back input,.back select{all:unset;box-sizing:border-box;height:28px;padding:0 10px;border-radius:10px;font:500 12px/28px GM;color:var(--fg);background:color-mix(in srgb,var(--fg) 10%,transparent);box-shadow:inset 0 0 0 1px var(--rim);min-width:0;color-scheme:dark}
+.tw.light .back input,.tw.light .back select{color-scheme:light}
+.back select option{color:#14161b;background:#fff}
+.back .nm{flex:1}.back .of{width:120px}
+.back .acts{display:flex;gap:8px}.back .acts .sp{flex:1}
+.tw.sm .back .nm,.tw.sm .back #rm,.tw.sm .back .acts .sp{display:none}.tw.sm .back .of{width:100%;padding:0 6px}.tw.sm .back .acts{justify-content:space-between}
+.tw.lg .back .row{flex-direction:column}.tw.lg .back .of{width:100%}
+@@BODY
+<div class="ck" id="ck">
+ <div class="face front">
+  <button class="smbtn" id="smBtn" type="button"></button>
+  <div class="zone zh" data-cell>
+   <div class="zrow"><span class="t-cap ell">Here</span></div>
+   <span class="t-display t-num" id="hT"></span><svg class="fa" id="faH" viewBox="0 0 64 64" aria-hidden="true"></svg><span class="t-body ell zd" id="hD"></span>
+   <div class="zfoot"><span class="t-cap ell" id="hO"></span></div>
+  </div>
+  <div class="zone zt" data-cell>
+   <div class="zrow"><span class="dot" id="dot"></span><span class="t-cap ell" id="tN"></span></div>
+   <span class="t-display t-num" id="tT"></span><svg class="fa" id="faT" viewBox="0 0 64 64" aria-hidden="true"></svg><span class="t-body ell zd" id="tD"></span><span class="t-cap ell scap" id="sCap"></span>
+   <div class="zfoot"><span class="t-cap ell" id="tO"></span><button class="pill edit" type="button">Edit</button></div>
+  </div>
+  <div class="ruler lg-only" id="ruler" data-cell role="slider" tabindex="0" aria-label="Plan a time across both zones" aria-valuemin="0" aria-valuemax="1425">
+   <div class="rl t-cap" id="rlH"></div>
+   <div class="strip" id="stH"><span class="t-cap sn">Here</span></div>
+   <div class="strip" id="stT"><span class="t-cap sn ell" id="stTn"></span></div>
+   <div class="rl t-cap" id="rlT"></div>
+   <div class="cur" id="cur"></div>
+  </div>
+  <div class="lfoot lg-only" data-cell><span class="t-body ell" id="plan"></span><button class="pill" id="nowBtn" type="button">Now</button><button class="pill edit" type="button">Edit</button></div>
+  <span class="sr" id="sr"></span>
+ </div>
+ <form class="face back" id="back" data-cell>
+  <span class="t-cap">Second zone</span>
+  <div class="row"><input class="nm" id="inName" maxlength="40" placeholder="City or person" aria-label="Name"><select class="of" id="inOff" aria-label="Offset from UTC"></select></div>
+  <div class="acts"><button class="pill" id="rm" type="button">Remove</button><span class="sp"></span><button class="pill" id="cancel" type="button">Back</button><button class="pill solid" type="submit">Done</button></div>
+ </form>
+</div>
+@@JS
+/* Manual offset only: no time-zone database, no network. So no daylight saving either: the user changes the offset. */
+const ZONE={short:{n:'New York',o:-300},long:{n:'Chatham Islands field office',o:825}};
+let off=0,zone=null,scrub=null,timer=0,lastH='',lastT='';
+const now=()=>new Date(Date.now()+off);
+const LOC=d=>-d.getTimezoneOffset();
+const fmtOff=m=>{const a=Math.abs(m);return`UTC${m<0?'−':'+'}${Math.floor(a/60)}${a%60?':'+pad(a%60):''}`};
+const fmtDiff=m=>m?`${m<0?'−':'+'}${Math.floor(Math.abs(m)/60)}:${pad(Math.abs(m)%60)}`:'±0';
+const diffWords=m=>{if(!m)return'the same time as here';const a=Math.abs(m),h=Math.floor(a/60),mm=a%60;return`${h?h+' h':''}${h&&mm?' ':''}${mm?mm+' m':''} ${m<0?'behind':'ahead'}`};
+const inZone=(d,o)=>new Date(d.getTime()+(o-LOC(d))*6e4);   /* a Date whose local fields read as the other zone's wall clock */
+const isDay=d=>d.getHours()>=6&&d.getHours()<18;             /* no location, so "day" is 06:00-18:00 there */
+const WD=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
+const WS=d=>d.toLocaleDateString('en-GB',{weekday:'short'});
+const midnight=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const shown=()=>{const n=now();return scrub==null?n:new Date(midnight(n).getTime()+scrub*6e4)};
+const dayWord=(a,b)=>{const k=Math.round((midnight(b)-midnight(a))/864e5);return k===1?'tomorrow':k===-1?'yesterday':''};
+/* ruler: 24 local hours; the other zone's night slides by the offset */
+function nightSpans(delta){const s=((18-delta/60)%24+24)%24,e=s+12;return e>24?[[s,24],[0,e-24]]:[[s,e]]}
+function paintRuler(){const n=now(),delta=zone?zone.o-LOC(n):0,pos=[0,6,12,18,24];
+ $('#stH').querySelectorAll('b').forEach(b=>b.remove());$('#stT').querySelectorAll('b').forEach(b=>b.remove());
+ const span=(el,s,e)=>{const b=document.createElement('b');b.style.left=s/24*100+'%';b.style.width=(e-s)/24*100+'%';el.prepend(b)};
+ span($('#stH'),0,6);span($('#stH'),18,24);nightSpans(delta).forEach(([s,e])=>span($('#stT'),s,e));
+ $('#rlH').innerHTML=pos.map(h=>`<span style="left:${h/24*100}%">${pad(h)}:00</span>`).join('');
+ $('#rlT').innerHTML=zone?pos.map(h=>`<span style="left:${h/24*100}%">${hhmm(inZone(new Date(midnight(n).getTime()+h*36e5),zone.o))}</span>`).join(''):''}
+const FACE='<circle class="f" cx="32" cy="32" r="31"/>'+Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,r1=i%3?26:23;return`<line class="tk" x1="${(32+r1*Math.sin(a)).toFixed(1)}" y1="${(32-r1*Math.cos(a)).toFixed(1)}" x2="${(32+28*Math.sin(a)).toFixed(1)}" y2="${(32-28*Math.cos(a)).toFixed(1)}"/>`}).join('')+'<line class="hh" x1="32" y1="32" x2="32" y2="17"/><line class="mh" x1="32" y1="32" x2="32" y2="9"/><circle class="pin" cx="32" cy="32" r="2.5"/>';
+/* hands take the short way round (no spin-back at 59 to 00), and move once a minute */
+const ang={};function setAng(n,k,a){const p=ang[k];const v=p==null?a:p+((((a-p)%360)+540)%360-180);ang[k]=v;n.style.transform=`rotate(${v}deg)`}
+function hands(id,d){const el=$('#'+id);if(!el.firstChild)el.innerHTML=FACE;el.classList.toggle('off',!d);if(!d)return;setAng(el.querySelector('.mh'),id+'m',d.getMinutes()*6);setAng(el.querySelector('.hh'),id+'h',(d.getHours()%12*60+d.getMinutes())*.5)}
+function setCur(min){$('#cur').style.setProperty('--t',min/1440)}
+function render(){const n=now(),t=shown(),c=$('#ck');c.classList.toggle('empty',!zone);c.classList.toggle('analog',st.v==='analog');hands('faH',t);hands('faT',zone?inZone(t,zone.o):null);
+ const H=hhmm(t);roll($('#hT'),H,H>=lastH?1:-1);lastH=H;$('#hD').textContent=WD(t);$('#hO').textContent=fmtOff(LOC(n));
+ if(zone){const d2=inZone(t,zone.o),T=hhmm(d2),dw=dayWord(t,d2),day=isDay(d2),m=zone.o-LOC(n),nm=zone.n||fmtOff(zone.o);
+  roll($('#tT'),T,T>=lastT?1:-1);lastT=T;$('#tN').textContent=st.z==='sm'?nm:`${nm} · ${day?'day':'night'}`;   /* S: name + dot only; the word stays on M/L and in the spoken sentence */$('#dot').className='dot'+(day?' day':'');$('#dot').hidden=false;
+  $('#tD').textContent=WD(d2)+(dw?` · ${dw}`:'');$('#tO').textContent=fmtOff(zone.o);$('#sCap').textContent=`${WS(d2)} · ${fmtDiff(m)}`;$('#stTn').textContent=nm;
+  $('#plan').textContent=scrub==null?`${nm} is ${diffWords(m)}`:`Planned: ${H} here is ${T} there`;
+  $('#sr').textContent=`${nm}: ${T}, ${WD(d2)}${dw?', '+dw:''}, ${day?'day':'night'}, ${diffWords(m)}.`}
+ else{roll($('#tT'),'--:--',1,true);lastT='';$('#tN').textContent='Second zone';$('#dot').hidden=true;$('#tD').textContent='Add a name and offset';$('#tO').textContent='';$('#sCap').textContent='Tap to add';$('#plan').textContent='Add a second zone to plan across both';$('#sr').textContent='No second zone set.'}
+ $$('.pill.edit').forEach(b=>b.textContent=zone?'Edit':'Add');
+ $('#nowBtn').disabled=scrub==null;$('#smBtn').setAttribute('aria-label',`${$('#sr').textContent} Edit second zone.`);
+ const r=$('#ruler'),v=scrub??(n.getHours()*60+n.getMinutes());r.setAttribute('aria-valuenow',v);r.setAttribute('aria-valuetext',zone?$('#plan').textContent:H);if(!r.classList.contains('drag'))setCur(v);
+ paintRuler();
+ /* rest rule: one timer, set for the next minute boundary; nothing ticks between */
+ clearTimeout(timer);if(!document.hidden)timer=setTimeout(render,6e4-(n.getSeconds()*1e3+n.getMilliseconds())+20)}
+/* ruler: 1:1 while held, then the line springs to the nearest 15 minutes */
+const ru=$('#ruler'),toMin=x=>{const b=ru.getBoundingClientRect();return Math.max(0,Math.min(1425,(x-b.left)/b.width*1440))};
+let held=false,curMin=0;
+ru.onpointerdown=e=>{if(!zone)return;ru.setPointerCapture(e.pointerId);held=true;ru.classList.add('drag');SPR.forEach(id=>cancelAnimationFrame(id));SPR.clear();move(e)};
+const move=e=>{curMin=toMin(e.clientX);setCur(curMin);scrub=Math.round(curMin/15)*15;render()};
+ru.onpointermove=e=>held&&move(e);
+ru.onpointerup=ru.onpointercancel=()=>{if(!held)return;held=false;ru.classList.remove('drag');spring('cur',{from:curMin,to:scrub,set:setCur})};
+ru.onkeydown=e=>{if(!zone)return;const n=now(),base=scrub??Math.round((n.getHours()*60+n.getMinutes())/15)*15,k={ArrowRight:15,ArrowUp:15,ArrowLeft:-15,ArrowDown:-15,PageUp:60,PageDown:-60}[e.key];
+ if(k){e.preventDefault();scrub=Math.max(0,Math.min(1425,base+k));render()}else if(e.key==='Home'){e.preventDefault();backToNow()}};
+function backToNow(){if(scrub==null)return;const n=now(),from=scrub;scrub=null;const to=n.getHours()*60+n.getMinutes();ru.classList.add('drag');
+ spring('cur',{from,to,set:setCur,done:()=>ru.classList.remove('drag')});render()}
+$('#nowBtn').onclick=backToNow;
+/* edit face: same squash-and-open as Countdown */
+for(let m=-720;m<=840;m+=15){const o=document.createElement('option');o.value=m;o.textContent=fmtOff(m).replace(/^UTC([−+]\d+)$/,'UTC$1:00');$('#inOff').append(o)}
+function swapFace(toBack){const ck=$('#ck'),go=()=>{ck.classList.toggle('edit',toBack);if(toBack){$('#inName').value=zone?.n||'';$('#inOff').value=String(zone?.o??0);(st.z==='sm'?$('#inOff'):$('#inName')).focus()}else (st.z==='sm'?$('#smBtn'):$$('.pill.edit').find(b=>b.offsetParent))?.focus()};
+ if(RM){go();return}ck.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:140,easing:EASE_IN}).onfinish=()=>{go();ck.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:550,easing:SPRING_SETTLE})}}
+$$('.pill.edit').forEach(b=>b.onclick=()=>swapFace(true));$('#smBtn').onclick=()=>swapFace(true);$('#cancel').onclick=()=>swapFace(false);
+$('#rm').onclick=()=>{zone=null;scrub=null;swapFace(false);setTimeout(render,RM?0:140)};
+$('#back').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();swapFace(false)}};
+$('#back').onsubmit=e=>{e.preventDefault();zone={n:$('#inName').value.trim()||zone?.n||'',o:+$('#inOff').value};swapFace(false);setTimeout(render,RM?0:140)};
+function applyState(){off=0;scrub=st.p==='plan'?18*60:null;zone=st.p==='empty'?null:{...ZONE[st.x]};lastH=lastT='';$$('.dg,.sep').forEach(e=>e.remove());render()}
+function onSet(k){if(k==='p'||k==='x')applyState();else render()}
+/* hidden drawer = no timer at all; catch up once when it shows again */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else render()});
+function init(){applyState()}
+@@NOTE
+<p class="note"><b>Clock.</b> A second time zone next to yours, set by hand: a name and an offset from UTC, in 15-minute steps (UTC−12 to UTC+14). <b>No time-zone database and no network</b>, so daylight saving does not move it: the user changes the offset. S shows only the other zone (the taskbar already shows yours): name, time, weekday and the difference. M shows both zones side by side. L adds a <b>ruler</b>: two matte strips of 24 hours, yours on top and theirs below, with night shaded (06:00 to 18:00 counts as day, because an offset has no location). <b>Drag the red line</b> to plan a time: it follows the finger 1:1, both clocks roll to the time under it, and on release it springs to the nearest 15 minutes. Arrows move 15 min, Page Up/Down an hour, Home or <b>Now</b> springs back. The day/night dot is filled for day and a ring for night, and the label says the word as well. <b>Rest rule:</b> one timer for the next minute boundary; digits roll once a minute and nothing else moves. No timer at all while the drawer is hidden; one catch-up render when it shows. <b>Face: Digital or Analog.</b> Analog puts a 64 px matte face (hour and minute hands, hands always take the short way round) in the digits' slot, on S, M and L. Edit squashes the pane and opens its back, as in Countdown.</p>
+<table><tr><th>Layer</th><th>Slint build</th><th>Notes</th></tr>
+<tr><td>Glass</td><td>Kit pane component</td><td>Same as every widget.</td></tr>
+<tr><td>Time</td><td>Rust: <code>chrono::Local::now()</code> + the stored offset (FixedOffset). Two strings to Slint</td><td>The same digit roll as Day arc (400 ms, roll easing, two Text items clipped).</td></tr>
+<tr><td>Analog face</td><td>Circle Rectangle in <code>--cap</code>, 12 tick Rectangles, two hand Rectangles with <code>rotation-angle</code> animated 400 ms (roll easing)</td><td>Rust sends unwrapped angles so 59 → 00 moves forward 6°, not back 354°.</td></tr>
+<tr><td>Strips</td><td>Two Rectangles in <code>--cap</code>; night = one or two darker Rectangles per strip, x/width from the offset</td><td>The hour ticks are a repeating gradient in the mock (web-only): pre-bake a 24-tick Image or draw 23 thin Rectangles.</td></tr>
+<tr><td>Planning line</td><td>TouchArea over the ruler; x 1:1 while pressed; on release animate to the 15-minute snap with the settle easing</td><td>No velocity in Slint's animate; the settle reads the same. The triangle is a Path.</td></tr>
+<tr><td>Edit face</td><td>LineEdit for the name; ComboBox of 105 offsets</td><td>Squash = width animation around the centre, as Countdown.</td></tr>
+<tr><td>A11y</td><td>Ruler: slider role, value text "18:00 here is 07:30 there"; arrow / page / Home keys</td><td>The S tile is one button carrying a full sentence.</td></tr></table>
+<table><tr><th>Rejected composition</th><th>Why</th></tr>
+<tr><td>Analogue with a second hand</td><td>A hand that moves every second breaks the rest rule. The Analog variant kept here has hour and minute hands only and moves once a minute.</td></tr>
+<tr><td>World map with a night line</td><td>An offset has no location, so a city cannot be placed; it needs a map asset and location data Tara does not keep.</td></tr>
+<tr><td>Split-flap for both zones</td><td>Countdown already owns the flap board; the family would repeat itself.</td></tr></table>
+<p class="note">Not verified: real Slint rendering, high contrast mode, screen readers. Storing the zone is not in this mock.</p>

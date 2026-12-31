@@ -1,0 +1,126 @@
+@@TITLE
+Month glance
+@@DEF
+{}
+@@CSS
+.mg{position:relative;height:100%;display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:var(--gut)}
+.tw.sm .mg{grid-template-columns:104px}.tw.sm .cal{display:none}
+.tw.lg .mg{grid-template-columns:minmax(0,1fr);grid-template-rows:132px minmax(0,1fr);row-gap:16px}
+/* the pad: two paper edges peek out under the top ticket */
+.stack{position:relative;height:100%}
+.stack::before,.stack::after{content:"";position:absolute;left:6px;right:6px;bottom:0;height:8px;border-radius:0 0 12px 12px;background:var(--paper2)}
+.stack::after{left:3px;right:3px;bottom:3px;background:var(--paper)}
+.tk{position:absolute;left:0;right:0;top:0;bottom:6px;border-radius:14px;padding:14px 12px 10px;background:var(--paper);color:var(--fg);text-align:left;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.18);
+ -webkit-mask:radial-gradient(circle 3px at 5px 0,#0000 96%,#000) 0 0/10px 100% repeat-x;mask:radial-gradient(circle 3px at 5px 0,#0000 96%,#000) 0 0/10px 100% repeat-x;
+ transform-origin:50% 0;touch-action:none;will-change:transform}
+.tk.top{cursor:grab;z-index:2}.tk.top.drag{cursor:grabbing}
+.tk.ghost{z-index:3;pointer-events:none}
+/* paper is opaque: a physical ticket on the glass (like the flap cards), so tomorrow never shows through today */
+/* bone paper + ink in both treatments (the Designer's --capfg bone / kit light --fg ink); its text uses the kit Light text tokens */
+.stack{--paper:#ece5d4;--paper2:#d6cdb8}
+.tk{--fg:#14161b;--fg2:rgba(20,22,27,.66)}
+.tk .perf{position:absolute;left:10px;right:10px;top:9px;border-top:1px dashed color-mix(in srgb,var(--fg) 28%,transparent)}
+.tk .in{display:flex;flex-direction:column;height:100%;min-width:0}
+.tk .t-display{margin-top:8px;height:36px}
+.tk .wd{margin-top:8px}
+.tw.sm .tk{padding:12px 10px 8px}.tw.sm .tk .t-display{margin-top:6px}.tw.sm .tk .wd{margin-top:4px}
+.tk .hold{display:none;color:var(--fg)}.tw.sm .browse .tk .hold{display:block}.tw.sm .browse .tk .mo{display:none}
+.tk .meta{margin-top:auto}
+.tw.sm .tk .meta{display:none}
+/* L ticket: number left, words right */
+.tw.lg .tk .in{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:12px 1fr;column-gap:20px;row-gap:8px}
+.tw.lg .tk .mo{grid-column:1/-1}.tw.lg .tk .t-display{margin:0;grid-row:2;align-self:end}.tw.lg .tk .lgw{grid-row:2;align-self:end}
+.tw.lg .tk .wd{display:none}.tw.lg .tk .lgw{display:flex}
+.tk .lgw{display:none;flex-direction:column;min-width:0}
+.tw.lg .tk .meta{display:none}
+/* month grid */
+.cal{display:flex;flex-direction:column;min-width:0}
+.cal-t{display:flex;justify-content:space-between;align-items:center;height:24px}
+.cal-t .t-cap{color:var(--fg)}   /* measured: fg2 fell to 4.23 on Dark baked; the month name is the heading, so fg */
+.cal-h,.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.cal-h{margin-top:4px;height:12px}
+.cal-g{grid-auto-rows:16px;margin-top:4px}
+.tw.lg .cal-g{grid-auto-rows:20px;margin-top:8px}
+.cal-g span{display:grid;place-items:center;font:600 10px/12px GM;color:var(--fg);font-variant-numeric:tabular-nums}
+.tw.lg .cal-g span{font:500 12px/16px GM}
+.cal-g span.now{color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--fg);border-radius:8px}
+.cal-g span.sel{color:var(--inv);background:var(--fg);border-radius:8px}
+.cal-g span.sel.now{box-shadow:none}
+.cal-g i{display:block}
+.tw:not(.sm) .today{visibility:hidden}.tw:not(.sm) .browse .today{visibility:visible}
+@media (prefers-reduced-motion:reduce){.tk{will-change:auto}}
+@@BODY
+<div class="mg" id="mg">
+ <div class="stack" id="stack" data-cell>
+  <div class="tk under" id="under" aria-hidden="true"></div>
+  <button class="tk top" id="top" type="button"></button>
+ </div>
+ <div class="cal" id="cal" data-cell aria-hidden="true">
+  <div class="cal-t"><span class="t-cap ell" id="calT"></span><button class="pill today" id="today" type="button" tabindex="-1">Today</button></div>
+  <div class="cal-h t-cap"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+  <div class="cal-g" id="calg"></div>
+ </div>
+</div>
+@@JS
+let off=0;
+const base=()=>{const t=new Date();return st.x==='long'?new Date(2026,8,30):new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const dayAt=o=>{const b=base();return new Date(b.getFullYear(),b.getMonth(),b.getDate()+o)};
+const MON=d=>d.toLocaleDateString('en-GB',{month:'long'}),MS=d=>d.toLocaleDateString('en-GB',{month:'short'}),WD=d=>d.toLocaleDateString('en-GB',{weekday:'long'});
+const doy=d=>Math.round((d-new Date(d.getFullYear(),0,1))/864e5)+1,diy=y=>new Date(y,1,29).getDate()===29?366:365;
+const isoWeek=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-(d.getDay()+6)%7),w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+(w1.getDay()+6)%7)/7)};
+function tkHTML(d){const left=diy(d.getFullYear())-doy(d);
+ return `<span class="perf"></span><span class="in"><span class="t-cap ell hold">${off>0?"+":"−"}${Math.abs(off)} · hold</span><span class="t-cap ell mo">${(st.z==='lg'?MON(d):MS(d))} ${d.getFullYear()}</span><span class="t-display t-num">${d.getDate()}</span>
+ <span class="t-body ell wd">${WD(d)}</span><span class="lgw"><span class="t-title ell">${WD(d)}</span><span class="t-body ell" style="margin-top:8px;color:var(--fg2)">Week ${isoWeek(d)} · day ${doy(d)} of ${diy(d.getFullYear())}</span><span class="t-body ell" style="color:var(--fg2)">${left} day${left===1?'':'s'} left in ${d.getFullYear()}</span></span>
+ <span class="t-cap ell meta">Wk ${isoWeek(d)} · day ${doy(d)}</span></span>`}
+let lastMonth=null;
+function render(dir=0){const d=dayAt(off),tk=$('#top');tk.innerHTML=tkHTML(d);$('#under').innerHTML=tkHTML(dayAt(off+1));
+ tk.setAttribute('aria-label',`${WD(d)} ${d.getDate()} ${MON(d)} ${d.getFullYear()}${off?`, ${Math.abs(off)} day${Math.abs(off)===1?'':'s'} ${off>0?'ahead':'back'}`:', today'}. Press to tear off and see the next day. Left arrow goes back, Home returns to today.`);
+ $('#mg').classList.toggle('browse',off!==0);
+ const key=d.getFullYear()*12+d.getMonth();$('#calT').textContent=`${MON(d)} ${d.getFullYear()}`;
+ const first=new Date(d.getFullYear(),d.getMonth(),1),lead=(first.getDay()+6)%7,n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),b=base();let h='';
+ for(let i=0;i<42;i++){const k=i-lead+1;if(k<1||k>n){h+='<i></i>';continue}const cls=[k===d.getDate()?'sel':'',(b.getFullYear()*12+b.getMonth()===key&&k===b.getDate())?'now':''].join(' ').trim();h+=`<span${cls?` class="${cls}"`:''}>${k}</span>`}
+ const g=$('#calg');g.innerHTML=h;
+ if(lastMonth!=null&&key!==lastMonth&&!RM){const s=key>lastMonth?1:-1;g.animate([{transform:`translateY(${10*s}px)`,opacity:0},{transform:'none',opacity:1}],{duration:400,easing:EASE_ROLL})}
+ lastMonth=key}
+/* ---- tearing ---- */
+const tk=$('#top');let tr=null;
+const pose=(el,x,y,r,origin)=>{el.style.transformOrigin=origin||'50% 0';el.style.transform=`translate(${x}px,${y}px) rotate(${r}deg)`};
+function ghost(){const g=tk.cloneNode(true);g.removeAttribute('id');g.classList.remove('top');g.classList.add('ghost');g.style.transform=tk.style.transform;g.style.transformOrigin=tk.style.transformOrigin;$('#stack').append(g);return g}
+function commit(step){off+=step;tk.style.transform='';render(step);
+ if(!RM&&step>0)tk.animate([{transform:'translateY(5px) scale(.97)'},{transform:'none'}],{duration:550,easing:SPRING_SETTLE})}
+function fling(x,y,r,vx,vy){const g=ghost();tk.style.transform='';commit(1);
+ const tx=x+vx*.25,ty=Math.max(y+vy*.25,y+180),tr2=r+(vx>=0?1:-1)*28;
+ g.animate([{transform:g.style.transform,opacity:1},{transform:`translate(${tx}px,${ty}px) rotate(${tr2}deg)`,opacity:0}],{duration:RM?1:460,easing:EASE_IN,fill:'forwards'}).onfinish=()=>g.remove()}
+function tearAuto(){if(RM){commit(1);return}const g=ghost();commit(1);g.style.transformOrigin='0 0';
+ g.animate([{transform:'none'},{transform:'translate(2px,4px) rotate(3deg)',offset:.22},{transform:'translate(30px,200px) rotate(26deg)',opacity:0}],{duration:520,easing:EASE_IN,fill:'forwards'}).onfinish=()=>g.remove()}
+function dropIn(step){commit(step);if(RM)return;tk.animate([{transform:'translateY(-36px) rotate(-3deg)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:SPRING_SETTLE})}
+tk.onpointerdown=e=>{tk.setPointerCapture(e.pointerId);SPR.forEach(id=>cancelAnimationFrame(id));SPR.clear();tr={x0:e.clientX,y0:e.clientY,x:0,y:0,r:0,torn:false,moved:false,h:[[performance.now(),0,0]]};tk.classList.add('drag')};
+tk.onpointermove=e=>{if(!tr)return;const dx=(e.clientX-tr.x0)/st.s,dy=(e.clientY-tr.y0)/st.s,dist=Math.hypot(dx,dy);if(dist>4)tr.moved=true;if(!tr.moved)return;
+ if(!tr.torn){/* still held by the perforation: 45% give, hinged at the tk */tr.x=dx*.45;tr.y=Math.max(-4,dy*.45);tr.r=Math.max(-10,Math.min(10,tr.x*.35));pose(tk,tr.x,tr.y,tr.r);if(dist>64){tr.torn=true}}
+ else{tr.x=dx;tr.y=dy;tr.r=dx*.12;pose(tk,tr.x,tr.y,tr.r,'50% 50%')}
+ const t=performance.now();tr.h.push([t,tr.x,tr.y]);while(tr.h.length>2&&t-tr.h[0][0]>90)tr.h.shift()};
+tk.onpointerup=tk.onpointercancel=e=>{if(!tr)return;tk.classList.remove('drag');const s=tr;tr=null;
+ if(!s.moved){if(e.type==='pointerup')tearAuto();return}
+ const [t0,x0,y0]=s.h[0],dt=Math.max(.016,(performance.now()-t0)/1000),vx=(s.x-x0)/dt,vy=(s.y-y0)/dt;
+ if(s.torn)fling(s.x,s.y,s.r,vx,vy);
+ else spring('tk',{from:1,to:0,v:-Math.hypot(vx,vy)/Math.max(1,Math.hypot(s.x,s.y)),set:p=>pose(tk,s.x*p,s.y*p,s.r*p)})};
+tk.onclick=e=>{if(e.detail===0)tearAuto()};   /* keyboard Enter/Space (pointer clicks are handled on pointerup) */
+tk.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();tearAuto()}else if(e.key==='ArrowLeft'){e.preventDefault();dropIn(-1)}else if(e.key==='Home'&&off){e.preventDefault();dropIn(-off)}};
+$('#today').onclick=()=>off&&dropIn(-off);
+/* S has no room for a Today pill: a long press (500 ms, no movement) restacks to today */
+let holdT=0;tk.addEventListener('pointerdown',()=>{clearTimeout(holdT);holdT=setTimeout(()=>{if(tr&&!tr.moved&&off){tr=null;tk.classList.remove('drag');dropIn(-off)}},500)});tk.addEventListener('pointerup',()=>clearTimeout(holdT));
+function onSet(k){if(k==='x')off=0;lastMonth=null;render()}
+function init(){render()}
+@@NOTE
+<p class="note"><b>Month glance.</b> A tear-off ticket on a little pad, with the month beside it. <b>Pull the ticket</b>: the perforation holds it, so it gives 45% and swings on its top edge. Past 64 px it <b>tears free</b> and follows the finger 1:1. Let go and it flies off with your flick while tomorrow settles up from the pad. Let go before it tears and it springs back. <b>Tap</b>, Enter or → tears one off. ← drops yesterday back on. Home (or the Today pill beside the month, shown only while browsing; on S a 500 ms press, as its caption says) restacks to today. The grid marks today with a ring and the ticket's day filled; crossing a month rolls the grid. Week starts Monday here; the build should follow the Windows setting. Facts only: weekday, ISO week, day of year, days left. <b>No calendar events</b>: Tara reads no calendar. Long text sets 30 September 2026, a Wednesday (the longest month and weekday names).</p>
+<table><tr><th>Layer</th><th>Slint build</th><th>Notes</th></tr>
+<tr><td>Glass</td><td>Kit pane component</td><td>Same as every widget.</td></tr>
+<tr><td>Ticket</td><td>Opaque bone Rectangle (#ece5d4, ink text, in both treatments: a matte object on the glass) + the perforation as a pre-rendered top-edge Image (row of half-holes) and a dashed line</td><td>Slint has no CSS mask; the half-holes are part of the ticket's top border image.</td></tr>
+<tr><td>Pad edges</td><td>Two narrower Rectangles under the ticket, 3 px apart</td><td>Static.</td></tr>
+<tr><td>Pull and tear</td><td><code>TouchArea</code> moved events → x, y and <code>rotation-angle</code> (origin top-centre while held, centre once torn)</td><td>Held: ×0.45 give, rotation ±10°. Tear threshold 64 px. Rotation exists on Image; render the ticket to an Image layer if Rectangle rotation is missing.</td></tr>
+<tr><td>Fling</td><td>The torn ticket animates to (x + v × 0.25, y + 180) with +28° and opacity 0, 460 ms ease-in; then it is removed</td><td>Velocity from the last 90 ms of samples, kept in Rust.</td></tr>
+<tr><td>Spring back</td><td>x, y, rotation animate to 0 with the settle easing</td><td>No velocity carry in Slint; the settle overshoot reads the same at this size.</td></tr>
+<tr><td>Next ticket</td><td>y 5 → 0 and scale .97 → 1 (or width/height) with settle</td><td>It was already drawn underneath, so there is no flash.</td></tr>
+<tr><td>Month grid</td><td>A 7×6 GridLayout of Text; today = 1.5 px stroke; selected = filled</td><td>Month change: y 10 → 0 + opacity, roll easing. Redraw once a day (midnight Timer) and when the drawer opens.</td></tr></table>
+<p class="note">Not verified: real Slint rendering, high contrast mode, screen readers (the ticket button carries the full date and the keys in its label).</p>

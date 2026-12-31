@@ -21,7 +21,7 @@ const LOOKS=[
  t:'#eef3ff',t2:'#c3d0ee',dim:'#a3b4d8',off:'#7385ad',acc:'#6ea8ff',acct:'#8fbcff',on:'#0d1428',track:'rgba(0,0,0,.38)',ar:'110,168,255',er:'140,180,255',
  b1:'#8fbcff',b2:'#4a82e0',ghost:'#1b2745',ksh:'#2a4a8a',chip:'rgba(0,0,0,.28)',grain:.06,glow:1,
  wp:'linear-gradient(180deg,#0b1430 0%,#1c2f63 60%,#33508f 100%)'},
-{id:'paper',name:'Paper',blurb:'Light and clean, like a notebook.',tilde:0,light:1,r:22,cr:12,
+{id:'paper',name:'Paper',blurb:'Light and clean, like a notebook.',later:1,tilde:0,light:1,r:22,cr:12,
  g:['#fbf7ee','#f4ecdc','#ebe1ca'],rim:'rgba(70,50,20,.28)',hi:'rgba(255,255,255,.9)',bloom:'rgba(0,0,0,.10)',tab:'rgba(0,0,0,0)',
  t:'#1d1a14',t2:'#453e33',dim:'#5f5748',off:'#8a8170',acc:'#c2410c',acct:'#9a3208',on:'#fff8f0',track:'rgba(60,40,10,.16)',ar:'194,65,12',er:'70,50,20',
  b1:'#e0581a',b2:'#b23a08',ghost:'#e2d6bc',ksh:'#7a2a06',chip:'rgba(60,40,10,.07)',grain:0,glow:0,

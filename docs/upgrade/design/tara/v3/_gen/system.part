@@ -1,0 +1,88 @@
+@@TITLE
+System glance
+@@DEF
+{p:'laptop'}
+@@BAR
+<span class="l">Sample data</span><div class="sg" id="sP" data-k="p"></div><button class="bb" id="reopen" type="button">Reopen drawer</button>
+@@SEGS
+seg('#sP',[['laptop','On battery'],['charging','Charging'],['low','Low battery'],['diskfull','Disk full'],['desktop','Desktop'],['empty','Unreadable']],'p');
+$('#reopen').onclick=()=>read();
+@@CSS
+.tw{--acc:#ff3d12}
+.sg2{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gut)}
+.tw.sm .sg2,.tw.lg .sg2{grid-template-columns:minmax(0,1fr)}
+.tw.sm #h1,.tw.lg #h1{display:none}
+.hero{display:flex;flex-direction:column;min-width:0}
+.hrow{display:flex;justify-content:space-between;gap:8px;height:12px;min-width:0}
+.big{display:flex;align-items:baseline;gap:4px;margin-top:8px;height:36px;min-width:0}
+.hero .hs{margin-top:8px}
+.hrow .t-cap:first-child{color:var(--fg)}   /* measured: fg2 under the specular glare top-left fell below 4.5 */
+.hero .hs.low{color:var(--fg)}
+/* the cells are matte hardware: a battery with a nub, a drive gauge without */
+.cell{position:relative;margin-top:auto;height:24px;border-radius:8px;background:var(--cap);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.25)}
+.cell.bat{margin-right:6px}.cell.bat::after{content:"";position:absolute;right:-5px;top:7px;width:4px;height:10px;border-radius:0 3px 3px 0;background:var(--cap)}
+.cell i{position:absolute;left:3px;top:3px;bottom:3px;border-radius:5px;background:var(--capfg);width:calc((100% - 6px) * var(--v))}
+.cell.low i{background:var(--acc)}
+.cell.na i{display:none}
+.tw.sm .cell{height:8px;border-radius:4px}.tw.sm .cell i{left:2px;top:2px;bottom:2px;border-radius:2px;width:calc((100% - 4px) * var(--v))}.tw.sm .cell.bat::after{top:2px;height:4px;right:-4px;width:3px}
+.tw.sm .hero .hs{margin-top:4px}
+.tw.lg .cell{height:28px}.tw.lg .cell.bat::after{top:9px}
+.ft{display:none;align-self:end;color:var(--fg2)}.tw.lg .ft{display:block}
+/* L: the other drives as a list */
+.dl{display:none;flex-direction:column;gap:12px;min-width:0}.tw.lg .dl{display:flex}
+.tw.lg .sg2{grid-template-rows:136px auto 1fr;row-gap:20px}
+.dl .t-cap{margin-bottom:-4px}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:4px}
+.dr .ga{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:var(--cap);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.dr .ga i{position:absolute;left:2px;top:2px;bottom:2px;border-radius:2px;background:var(--capfg);width:calc((100% - 4px) * var(--v))}.dr .ga.low i{background:var(--acc)}
+.dr .fr{color:var(--fg2)}
+@@BODY
+<div class="sg2" id="sys">
+ <div class="hero" id="h0" data-cell></div>
+ <div class="hero" id="h1" data-cell></div>
+ <div class="dl" id="dl" data-cell></div>
+ <span class="t-cap ell ft" id="ft" data-cell></span>
+</div>
+@@JS
+/* SAMPLE DATA. A browser cannot read battery or disk; the build reads them in Rust once, when Tara opens. */
+const DISKS={short:[{n:'C:',free:112.4,size:476.3},{n:'D:',free:1210,size:1863}],long:[{n:'Windows 11 system drive (C:)',free:1019.4,size:1863},{n:'Samsung SSD 990 PRO 2TB (D:)',free:1240,size:1863}]};
+const DATA={laptop:{bat:{p:64,s:'dis',t:190}},charging:{bat:{p:41,s:'chg'}},low:{bat:{p:9,s:'dis',t:24}},diskfull:{bat:{p:100,s:'full'},c:6.1},
+ desktop:{bat:null,extra:[{n:'Backup (F:)',free:2400,size:3726}]},empty:null};
+let readAt=new Date();
+const GB=v=>v>=1024?[(v/1024).toFixed(2),'TB']:[v<10?v.toFixed(1):String(Math.round(v)),'GB'];
+const hm=m=>`${Math.floor(m/60)?Math.floor(m/60)+' h ':''}${m%60} m`;
+function items(){const d=DATA[st.p];if(!d)return[{k:'na',n:'Battery'},{k:'na',n:'Disk'}];
+ const disks=DISKS[st.x].map((x,i)=>i===0&&d.c?{...x,free:d.c}:x).concat(d.extra||[]).map(x=>({k:'disk',...x}));
+ return d.bat?[{k:'bat',...d.bat},...disks]:disks}
+function hero(el,it){const rd='';
+ if(it.k==='na'){el.innerHTML=`<div class="hrow"><span class="t-cap ell">${it.n}</span>${rd}</div><div class="big"><span class="t-display">—</span></div><span class="t-body ell hs">Couldn't read</span><div class="cell na ${it.n==='Battery'?'bat':''}" role="meter" aria-label="${it.n} not available" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;return}
+ if(it.k==='bat'){const low=it.p<=15&&it.s==='dis',s=it.s==='chg'?'Charging':it.s==='full'?'Plugged in · full':it.t!=null?`${low?'Low · ':''}${st.z==='lg'?'About ':''}${hm(it.t)} left`:'On battery';
+  el.innerHTML=`<div class="hrow"><span class="t-cap ell">Battery</span>${rd}</div><div class="big"><span class="t-display t-num">${it.p}</span><span class="t-title">%</span></div><span class="t-body ell hs${low?' low':''}">${s}</span>
+  <div class="cell bat${low?' low':''}" style="--v:${it.p/100}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${it.p}" aria-label="Battery ${it.p} percent, ${s}"><i></i></div>`;return}
+ const [v,u]=GB(it.free),[sv,su]=GB(it.size),used=1-it.free/it.size,low=it.free/it.size<.1;
+ el.innerHTML=`<div class="hrow"><span class="t-cap ell">Free on ${it.n}</span>${rd}</div><div class="big"><span class="t-display t-num">${v}</span><span class="t-title">${u}</span></div><span class="t-body ell hs${low?' low':''}">${low?'Low on space · ':''}of ${sv} ${su}</span>
+ <div class="cell${low?' low':''}" style="--v:${used.toFixed(3)}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(used*100)}" aria-label="${it.n}: ${v} ${u} free of ${sv} ${su}${low?', low on space':''}"><i></i></div>`}
+function render(){const it=items();$('#ft').textContent=`Read when Tara opened · ${hhmm(readAt)}`;hero($('#h0'),it[0]);hero($('#h1'),it[1]||{k:'na',n:'Disk'});
+ const rest=it.slice(1).filter(x=>x.k!=='bat');
+ $('#dl').innerHTML=`<span class="t-cap">${it[0].k==='bat'?'Drives':'Other drives'}</span>`+(rest.length?rest:[{k:'na',n:'Disk'}]).map(x=>{
+  if(x.k==='na')return`<div class="dr"><span class="t-body ell">Disk</span><span class="t-body fr">Couldn't read</span><div class="ga"></div></div>`;
+  const [v,u]=GB(x.free),[sv,su]=GB(x.size),used=1-x.free/x.size,low=x.free/x.size<.1;
+  return`<div class="dr"><span class="t-body ell">${x.n}</span><span class="t-body fr">${low?'Low · ':''}${v} ${u} free of ${sv} ${su}</span><div class="ga${low?' low':''}" style="--v:${used.toFixed(3)}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(used*100)}" aria-label="${x.n}: ${v} ${u} free of ${sv} ${su}"><i></i></div></div>`}).join('')}
+/* the one motion: when the drawer opens, the fills settle in once (settle spring). Then nothing moves until the next open. */
+function read(){readAt=new Date();render();if(RM)return;$$('.cell i,.ga i').forEach((i,k)=>{const w=getComputedStyle(i).width;i.animate([{width:'0px'},{width:w}],{duration:550,delay:k*40,easing:SPRING_SETTLE})})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)read()});   /* stand-in for "Tara opened" */
+function onSet(k){render()}
+function init(){read()}
+@@NOTE
+<p class="note"><b>System glance.</b> <b>Battery and disk only, read when Tara opens.</b> No CPU, no RAM, no live graph: the numbers are read once on open and then sit still (L says so at the bottom: "Read when Tara opened · 14:05"). <b>Everything on this page is sample data</b>; a browser cannot read either. S shows one fact: the battery, or free space on the first drive on a PC without one. M shows two: battery + C:, or C: + D:. L shows the first as a big figure and lists the drives under it. Battery and drives are <b>matte cells</b> (the hardware palette of the Now playing keys): the battery fill is charge, the drive fill is space used. Under 15% on battery, or under 10% free on a drive, the fill turns the family red and the line says "Low", in words as well as colour. Time left is the Windows estimate, shown only when Windows gives one. Sizes use Explorer's units (1 GB = 1024³ bytes, labelled GB as Explorer does). The only motion: the fills settle in once on open (settle spring, 40 ms apart). <b>Rest rule:</b> no timers at all.</p>
+<table><tr><th>Layer</th><th>Slint build</th><th>Notes</th></tr>
+<tr><td>Glass</td><td>Kit pane component</td><td>Same as every widget.</td></tr>
+<tr><td>Battery</td><td>Rust: <code>GetSystemPowerStatus</code> (percent, AC line, BatteryLifeTime) once on open</td><td>No battery flag (128) → desktop layout. Lifetime −1 → no time line. No polling, no events.</td></tr>
+<tr><td>Disks</td><td>Rust: <code>GetLogicalDrives</code> + <code>GetDiskFreeSpaceExW</code> per fixed drive (<code>GetDriveTypeW</code> = FIXED), volume label from <code>GetVolumeInformationW</code></td><td>Fixed drives only: no network or removable drives (a sleeping NAS would stall the open).</td></tr>
+<tr><td>Cells</td><td>Rectangle in <code>--cap</code> + inner Rectangle width = value; nub = small Rectangle</td><td>Open animation: width from 0, settle easing, 40 ms stagger.</td></tr>
+<tr><td>A11y</td><td>Each cell: <code>accessible-role</code> progress-indicator with value and a sentence label</td><td>The web mock uses role=meter.</td></tr></table>
+<table><tr><th>Rejected composition</th><th>Why</th></tr>
+<tr><td>Live CPU/RAM sparkline</td><td>Cut by the brief and breaks the rest rule: it has to tick to be true.</td></tr>
+<tr><td>Ring gauges</td><td>Next to Focus a ring reads as a timer; bars compare drives faster.</td></tr>
+<tr><td>Folder breakdown of the disk</td><td>Needs a scan; far too slow for read-on-open.</td></tr></table>
+<p class="note">Not verified: real Slint rendering, real Windows readings (all numbers here are samples), high contrast mode, screen readers.</p>
