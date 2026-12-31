@@ -33,6 +33,24 @@ position, gated against Dev 3's automated overlap/overflow report + my spot chec
 | SV-5 | Medium | **Empty black block under the ticker** — a large dead black band below the marquee at the bottom of the Features scene. | ≥1920 px | Dev 3 / Designer |
 | SV-6 | High | **Download "№ 0001 / RELEASE." cream ticket overlaps the Look panel of the desk demo** (CEO shot). Two elements collide. | Download section, wide screens | Dev 3 / Designer |
 | SV-7 | Medium | **Look-panel segmented controls: the selected segment fills edge-to-edge and the "Mono" label is clipped.** | Look panel in the desk demo | Dev 3 / Designer |
+| SV-8 | Medium (triage) | **Desk code-pane content 2261 px clamped to 1280** (every width) — `main.rs` code window wider than its frame. Designer to say: intended fixed-size art, or is code text cut? | Dev 3 audit | Designer |
+| SV-9 | Low-Med | **Hero top-meta row overflows** — content 1498>1440 (at 1440), 1440>1280 (at 1280). The "Almanac № 0.1 · Windows … P.1" row is a hair wider than the viewport → horizontal overflow. | 1280/1440 | Designer |
+| SV-10 | Low | **Mobile figure overflows** at 390/768 only: `sp-glass/sp-frost/sp-mono` (~740>719), `qticket` (395>379), `#widDesk` (760>354) overflow their parents. | 390/768 | Designer |
+
+**Dev 3's automated layout audit** (`docs/upgrade/design/tara/shots/layout/`,
+`layout-check.mjs`, 7 widths × 5 scroll steps) is **accepted as the S15 report
+baseline.** Method sound; false-positive filtering (ancestor-clipped marquees,
+off-canvas decor, GSAP pin-spacer 16k-px trailing gap) is defensible. It
+**confirms SV-2/SV-3** (every widget iframe is **+8 px** content vs box → inner
+scrollbar; one fixed chrome/padding offset, not per-widget) and surfaces SV-8–10.
+**Auto-report blind spots (honest, noted by Dev 3 + confirmed by me):** the
+overlap check is **in-flow only**, so **SV-6/SV-7 (positioned-element overlaps)
+are NOT auto-detected** — must be confirmed manually on the fix; and check (e)
+page-level `rightGap` reads 0 because the full-width ticker spans the viewport, so
+**SV-1's dead strip (inside the plate band) isn't auto-caught** either. My own
+spot check of `full-2560.png` confirms SV-1 and **SV-5 is severe** (large dead
+black voids below the "Press/Type" and "Wallpaper" sections, not a single band).
+**Site still FAILS S15** — this report is the baseline to re-gate against, not a pass.
 
 Previously-logged site items still open: S-3 (no-JS loader, Low), S-5 (mobile LCP
 ~2.7 s, Low). S-1/S-2 (a11y/perf) remain FIXED — SV-* are separate layout bugs.
