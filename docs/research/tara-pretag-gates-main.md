@@ -12,7 +12,7 @@ Note: it publishes automatically on the tag push with CI's short notes, so the r
 | RC2 code on the tagged commit (handoff, startup toggle, privacy, About) | **UNCHECKED: `main` has none of it.** No `src/handoff.rs`, no `startup.rs`, no About; those are on `dev2/tara-features`. Tagging main now would publish a build older than the text. Needs a PR `dev2/tara-features` -> `main` merged first. |
 | Installer on the tagged commit | Present (`installer/tara.iss`, AppVersion 0.1.0). OK. |
 | Start-with-Windows: one mechanism only | **UNCHECKED / conflict:** `tara.iss:61,66,81` still has the installer startup task plus the RC2 app setting. |
-| Version agree: Cargo.toml 0.1.0, tara.iss 0.1.0, tag | Cargo and iss agree at 0.1.0; a tag `v0.1.0-rc2` would not match `0.1.0`: pick the tag and keep the version (CI uses the tag only for the title). Decide. |
+| Version agree: Cargo.toml 0.1.0, tara.iss 0.1.0, tag | Cargo and iss agree at 0.1.0; a tag `v0.1.0` would not match `0.1.0`: pick the tag and keep the version (CI uses the tag only for the title). Decide. |
 | About screen with Slint credit | UNCHECKED (no About file on main; only `installer/licence-B/about-screen.txt` text). |
 | README fixes (tagline, "no network access", few MB, privacy, licence) | UNCHECKED (main README still stale; see `tara-main-audit.md`). |
 | THIRD-PARTY-LICENSES banner and fonts line | UNCHECKED (still "CEO DECISION", "Geist, Outfit"). |
@@ -25,3 +25,7 @@ Note: it publishes automatically on the tag push with CI's short notes, so the r
 | Windows 11 QA pass on the installer, uninstall, SmartScreen text | UNCHECKED. |
 | CEO "go" for the exact SHA | UNCHECKED. |
 | No-browser DuckDuckGo case on a clean Windows | UNCHECKED (Reviewer). |
+
+## Manager decisions (2026-12-31)
+- Tag name: **v0.1.0** (pre-release via the `--prerelease` flag). Cargo.toml and tara.iss already say 0.1.0.
+- RC2 reaches `main` by a PR from `dev2/tara-rc2` after the Reviewer's RC2 verdict (the Manager opens and merges it). Gate 1 stays unchecked until then.

@@ -1,6 +1,6 @@
 # RC2 tag: dry-run commands and pre-tag checklist (TEXT ONLY, nothing executed)
 
-Based on `release.yml` on `dev2/tara-features` (RC2 = RC1 + startup option + Gecko-aware hand-off + privacy text + About/Licences). Tag name below is a placeholder: **v0.1.0-rc2** [CONFIRM the version; the Inno script's version should match].
+Based on `release.yml` on `dev2/tara-features` (RC2 = RC1 + startup option + Gecko-aware hand-off + privacy text + About/Licences). Tag name below is a placeholder: **v0.1.0** (decided: v0.1.0; matches Cargo.toml and tara.iss).
 
 ## What release.yml already does (so you don't do it by hand)
 Pushing a `v*` tag runs: security guard (no networking crates/features/sockets) -> `cargo build --release` -> Inno installer (if `installer/tara.iss` exists) -> stages `dist/` and writes `SHA256SUMS.txt` -> uploads artifact -> **release job** verifies sums, rejects unlisted files, runs `gh release create "$TAG" out/* --prerelease --title "Tara <ver>" --notes-file notes.md`. So the tag push **is** the publish. Nothing else needs running.
@@ -22,19 +22,19 @@ On Linux/Git Bash: `sha256sum -c SHA256SUMS.txt` in the download folder.
 git fetch origin
 git switch main            # or the exact commit the Reviewer passed
 git pull --ff-only
-git tag -a v0.1.0-rc2 -m "Tara 0.1.0 RC2 (pre-release)" <PASSED_SHA>
-git push origin v0.1.0-rc2        # plain push of one tag; never --force, never --tags
+git tag -a v0.1.0 -m "Tara 0.1.0 RC2 (pre-release)" <PASSED_SHA>
+git push origin v0.1.0        # plain push of one tag; never --force, never --tags
 ```
 CI then creates the pre-release. Its auto-notes are shorter than ours and say "Windows 10 is intended but not verified", so replace them with the reviewed text (section 2 of `tara-rc2-public-text.md`, with the confirmed marks removed):
 ```
-gh release edit v0.1.0-rc2 --repo MithunSidhaarth/tara --notes-file release-notes.md --prerelease
+gh release edit v0.1.0 --repo MithunSidhaarth/tara --notes-file release-notes.md --prerelease
 ```
 If you must create it yourself instead of CI (only if the workflow's publish job is disabled):
 ```
-gh release create v0.1.0-rc2 dist/TaraSetup.exe dist/tara.exe dist/SHA256SUMS.txt `
+gh release create v0.1.0 dist/TaraSetup.exe dist/tara.exe dist/SHA256SUMS.txt `
   --repo MithunSidhaarth/tara --prerelease --title "Tara 0.1.0 (early pre-release)" --notes-file release-notes.md
 ```
-After: `gh release view v0.1.0-rc2 --repo MithunSidhaarth/tara --json isPrerelease,assets` must show `isPrerelease: true`, three assets. If wrong, `gh release delete v0.1.0-rc2 --yes` and `git push origin :refs/tags/v0.1.0-rc2` need the CEO's yes first (public).
+After: `gh release view v0.1.0 --repo MithunSidhaarth/tara --json isPrerelease,assets` must show `isPrerelease: true`, three assets. If wrong, `gh release delete v0.1.0 --yes` and `git push origin :refs/tags/v0.1.0` need the CEO's yes first (public).
 
 ## 3. Pre-tag checklist (tick in order)
 - [ ] CEO says "go" for this exact commit (SHA written here: ________).
