@@ -60,14 +60,14 @@ a { color: inherit; } ::selection { background: var(--signal); color: var(--ink)
 html.menu-open { overflow: hidden; }
 
 /* ---------- hero: a 1440 x 900 printed plate, scaled to the viewport (stacked layout under 860 px) ---------- */
-.hero { position: relative; background: var(--bone); overflow: hidden; height: calc(960px * var(--s, 1)); }
-.hero .hv { position: relative; width: 1440px; height: 960px; transform-origin: 0 0; transform: scale(var(--s, 1)); margin-left: calc((100% - 1440px * var(--s, 1)) / 2); }
+.hero { position: relative; background: var(--bone); overflow: hidden; height: calc(1008px * var(--s, 1)); }
+.hero .hv { position: relative; width: 1440px; height: 1008px; transform-origin: 0 0; transform: scale(var(--s, 1)); margin-left: calc((100% - 1440px * var(--s, 1)) / 2); }
 .hero .hv > * { position: absolute; }
 .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 40; opacity: .10; mix-blend-mode: multiply; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 .hero .folio { left: 48px; right: 48px; top: 70px; display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
 .hero h1 { left: 44px; top: 104px; margin: 0; font: 800 150px/.78 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: -.012em; text-shadow: 3px 2px 0 rgba(255,61,18,.55); }
 .hero h1 .ln { display: block; overflow: hidden; padding: .05em 0 .34em; margin: -.05em 0 -.34em; } /* bottom room so the y of "your" is never clipped; the negative margin keeps the lines where they were */ .hero h1 .ln > span { display: inline-block; will-change: transform; }
-.hero h1 em { position: relative; z-index: 2; margin-left: .05em; font: italic 400 1.3em/0 var(--serif); text-transform: none; color: var(--signal-deep); letter-spacing: -.015em; -webkit-text-stroke: .02em var(--signal-deep); paint-order: stroke fill; text-shadow: 3px 2px 0 rgba(15,14,12,.92); } /* sized so its x-height reads against the caps, thickened to match their weight, same offset shadow, same baseline as UNDER */
+.hero h1 em { position: relative; z-index: 2; margin-left: .05em; font: italic 400 1.3em/0 var(--serif); text-transform: none; color: var(--signal-deep); letter-spacing: -.015em; text-shadow: 3px 2px 0 rgba(255,61,18,.55); } /* sized so its x-height reads against the caps, thickened to match their weight, same offset shadow, same baseline as UNDER */
 .hero .lead { left: 760px; right: 48px; top: 108px; margin: 0; font: 400 19px/1.5 var(--mono); max-width: none; }
 .hero .lead b { font-weight: 600; background: linear-gradient(transparent 62%, rgba(255,61,18,.4) 62%); }
 .hero .kb { display: inline-block; border: 2px solid var(--ink); border-radius: 8px; padding: 2px 9px; box-shadow: 0 3px 0 var(--ink); font: 700 .85em/1.3 var(--mono); background: var(--bone-2); }
@@ -77,10 +77,10 @@ html.menu-open { overflow: hidden; }
 .hero .keys canvas, .hero .keys img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hero .keys canvas[hidden] { display: none; }
 .hero .keys .hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 40px; white-space: nowrap; font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; background: var(--ink); color: var(--bone); padding: 5px 8px; z-index: 2; }
-.hero .hplate { left: 48px; right: 60px; top: 488px; height: 440px; border: 3px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); overflow: hidden; background: var(--ground, #241b17); transition: background-color .6s; }
+.hero .hplate { left: 48px; right: 60px; top: 536px; height: 440px; border: 3px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); overflow: hidden; background: var(--ground, #241b17); transition: background-color .6s; }
 .hero .hplate::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, var(--signal) 2.4px, transparent 2.8px); background-size: 12px 12px; -webkit-mask-image: radial-gradient(120% 90% at 30% 108%, #000 5%, transparent 62%); mask-image: radial-gradient(120% 90% at 30% 108%, #000 5%, transparent 62%); }
 .hero .hplate::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, var(--bone) 1.4px, transparent 1.8px); background-size: 12px 12px; background-position: 6px 6px; opacity: .35; -webkit-mask-image: radial-gradient(70% 55% at 30% 108%, #000, transparent 70%); mask-image: radial-gradient(70% 55% at 30% 108%, #000, transparent 70%); }
-.hero .tag, .hero .clock { top: 500px; z-index: 7; background: var(--ink); color: var(--bone); padding: 6px 9px; font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.hero .tag, .hero .clock { top: 548px; z-index: 7; background: var(--ink); color: var(--bone); padding: 6px 9px; font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 .hero .tag { left: 60px; } .hero .clock { right: 60px; display: flex; gap: 12px; align-items: center; }
 .hero .clock input { -webkit-appearance: none; appearance: none; width: 230px; height: 22px; background: none; margin: 0; cursor: ew-resize; }
 .hero .clock input::-webkit-slider-runnable-track { height: 2px; background: var(--bone); } .hero .clock input::-moz-range-track { height: 2px; background: var(--bone); }
@@ -170,5 +170,5 @@ html.menu-open { overflow: hidden; }
 
 @media (max-width: 860px) { .hero .keys { margin-bottom: 40px; } .hero .keys .hint { bottom: -34px; } }
 
-.hero h1 .ln { white-space: nowrap; } .hero h1 .ln:nth-child(2) { margin-bottom: -.26em; } /* a little air under UNDER your, for the tail of the y */
+.hero h1 .ln { white-space: nowrap; } .hero h1 .ln:nth-child(2) { margin-bottom: .0em; } /* a little air under UNDER your, for the tail of the y */
 @media (max-width: 860px) { .hero h1 em { font-size: 1.12em; } }

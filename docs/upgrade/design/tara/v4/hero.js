@@ -20,8 +20,8 @@ function setHour(h,{send=true}={}){hour=h;phase=PH(h);tod.value=h;todo.textConte
 tod.addEventListener('input',()=>setHour(+tod.value));
 frames.forEach(f=>f.addEventListener('load',()=>post(f,{taraPhase:phase,taraHour:hour})));
 /* ---------- fit: the plate is drawn at 1440 px and scaled; under 860 px it stacks ---------- */
-/* the plate is drawn at 1440x960. It scales to the window: never wider than the window, and tall enough to fill the first screen (hero + ticker) on big monitors, but not under 0.92 on short ones */
-function fit(){const w=hero.clientWidth,H=innerHeight;hero.style.setProperty('--s',MOB.matches?1:Math.min(w/1440,Math.max(.92,(H-44)/960)));hero.style.setProperty('--m',Math.min(1,(w-78)/436))}
+/* the plate is drawn at 1440x1008. It scales to the window: never wider than the window, and tall enough to fill the first screen (hero + ticker) on big monitors, but not under 0.92 on short ones */
+function fit(){const w=hero.clientWidth,H=innerHeight;hero.style.setProperty('--s',MOB.matches?1:Math.min(w/1440,Math.max(.92,(H-44)/1008)));hero.style.setProperty('--m',Math.min(1,(w-78)/436))}
 fit();addEventListener('resize',fit);
 /* ---------- anime.js: headline letters + widgets arrive (after the loader) ---------- */
 /* the five widget pages start one after another, after the headline has painted, so they never compete with first paint */
