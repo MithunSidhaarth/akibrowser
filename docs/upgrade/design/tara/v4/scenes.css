@@ -14,7 +14,7 @@
 .bk { width: clamp(120px, 15vw, 230px); height: clamp(110px, 13vw, 200px); border-radius: 22px; background: var(--bone); color: var(--ink); display: grid; place-items: center; font: 800 clamp(30px, 4.4vw, 66px) var(--display); font-stretch: 75%; text-transform: uppercase;
   box-shadow: 0 0 0 2px var(--bone), 0 calc(var(--d, 1) * 18px) 0 0 var(--fog); transform: translateY(calc((1 - var(--d, 1)) * 16px)); }
 .bk.space { width: clamp(220px, 30vw, 440px); } .bk.on { background: var(--signal); }
-.qticket { margin: clamp(22px, 4vh, 44px) auto 0; width: min(100%, 560px); background: var(--bone); color: var(--ink); position: relative; padding: 18px 20px 20px; transform: translateY(calc(var(--r, 1) * 40vh)) rotate(calc(var(--r, 1) * 5deg)); opacity: calc(1 - var(--r, 1) * .01);
+.qticket { margin: clamp(22px, 4vh, 44px) auto 0; width: min(100%, 560px); background: var(--bone); color: var(--ink); position: relative; padding: 18px 20px 20px; transform: translateY(calc(var(--r, 1) * 40vh)) rotate(calc(var(--r, 1) * var(--rot, 5deg))); opacity: calc(1 - var(--r, 1) * .01);
   -webkit-mask: radial-gradient(circle 10px at 0 52px, #0000 98%, #000), radial-gradient(circle 10px at 100% 52px, #0000 98%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(circle 10px at 0 52px, #0000 98%, #000), radial-gradient(circle 10px at 100% 52px, #0000 98%, #000); mask-composite: intersect; }
 .qbar { display: flex; gap: 12px; align-items: center; padding-bottom: 14px; border-bottom: 1.5px dashed var(--ink); font: 500 clamp(18px, 1.8vw, 24px) var(--mono); min-height: 44px; } .qbar svg { width: 18px; height: 18px; flex: none; }
 .qbar .caret { width: 2px; height: 1.1em; background: var(--signal-deep); animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } }
@@ -100,3 +100,5 @@ footer.fin .cols { display: flex; flex-wrap: wrap; gap: 24px 64px; justify-conte
 
 .getticket .more{margin:10px 0;border-top:1px dashed var(--ink);padding-top:8px}.getticket .more summary{cursor:pointer;font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.08em}.getticket .more ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5}.getticket .more summary:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
 .spec figure { min-width: 0; max-width: 100%; }
+
+@media (max-width: 860px) { .qticket { --rot: 0deg; } } /* no tilt on narrow screens: a tilted card is wider than its column */

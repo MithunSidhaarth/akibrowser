@@ -82,7 +82,9 @@
   }
 
   navInit(); deskInit(); scroll();
-  loader(() => { window.AKI.ready = true; dispatchEvent(new Event('tara:ready')); });
+  loader(() => { window.AKI.ready = true; dispatchEvent(new Event('tara:ready')); /* the loader hid the scrollbar while scenes were measured; measure again now that it is back, so pinned scenes are not 15 px too wide */ });
+/* Pinned scenes were measured while the loader hid the scrollbar. When the page width changes (scrollbar appears), measure again, or every pin stays 15 px too wide and the page scrolls sideways. */
+(() => { let w = document.documentElement.clientWidth, t; if (!window.ResizeObserver || !window.ScrollTrigger) return; new ResizeObserver(() => { const n = document.documentElement.clientWidth; if (n === w) return; w = n; clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 120); }).observe(document.documentElement); })();
 })();
 
 /* real-capture strip: switch the time of day */
