@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Tara download block (held mock, not linked from the site)</title>
+<style>
+@font-face{font-family:"Cond";src:url(../v3/fonts/BricolageGrotesque-CondensedExtraBold.ttf);font-weight:800}@font-face{font-family:"G";src:url(../v3/fonts/Geist-400.ttf);font-weight:400}@font-face{font-family:"G";src:url(../v3/fonts/Geist-600.ttf);font-weight:600}@font-face{font-family:"GM";src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#0f0e0c;padding:40px 20px;font:400 17px/1.55 G,system-ui,sans-serif;color:#0f0e0c;display:grid;place-items:center;min-height:100vh}
+.held{position:fixed;top:0;left:0;right:0;background:#ffe3d6;color:#2b1a14;font:600 13px/1 GM;padding:10px 16px;text-align:center}
+.card{width:min(100%,560px);background:#ece5d4;padding:30px;position:relative}
+h2{font:800 54px/.92 Cond;text-transform:uppercase;margin:0 0 8px}h2 em{font:italic 400 .9em Georgia,serif;color:#d92b00;text-transform:none}
+.sub{margin:0 0 20px;color:#3d382f}
+.file{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1.5px solid #0f0e0c;padding:14px 16px;margin-bottom:14px}
+.file b{font:600 18px GM}.file span{color:#5a5449;font-size:14px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;padding:13px 22px;border-radius:99px;background:#0f0e0c;color:#ece5d4;font:600 15px G}.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}.btn:focus-visible{outline:3px solid #d92b00;outline-offset:3px}
+.sha{border:1.5px dashed #0f0e0c;padding:12px 14px;margin-bottom:20px}.sha .l{font:600 12px GM;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sha code{display:block;font:500 13px/1.5 GM;word-break:break-all;color:#0f0e0c}.cp{all:unset;cursor:pointer;font:600 12px GM;padding:4px 10px;background:#e8452a;color:#fff;letter-spacing:.06em}.cp[aria-disabled=true]{background:#a8a091;cursor:not-allowed}.cp:focus-visible{outline:3px solid #0f0e0c;outline-offset:2px}
+h3{font:600 15px G;margin:0 0 8px}ol{margin:0 0 14px;padding-left:22px}li{margin:4px 0}.calm{font-size:15px;color:#3d382f;margin:0}
+</style></head><body>
+<div class="held">HELD · button off until the Manager says go · filename and fingerprint are placeholders until a release exists</div>
+<div class="card"><h2>Get <em>Tara.</em></h2>
+<p class="sub">Early version for Windows. It is not signed yet, so Windows may ask you to confirm.</p>
+<div class="file"><div><b>TaraSetup.exe</b><br><span>Early version · for Windows</span></div><button class="btn" aria-disabled="true" title="Not available yet">Download pre-release (unsigned)</button></div>
+<div class="sha"><div class="l"><span>SHA-256 fingerprint</span><button class="cp" id="cp" aria-disabled="true">Copy</button></div><code id="h">Shown here when the first build is published.</code></div>
+<h3>If Windows shows a warning</h3>
+<ol><li>Windows may say it protected your PC. That is normal for a new app that is not signed yet.</li><li>Choose <b>More info</b>.</li><li>Then choose <b>Run anyway</b>.</li></ol>
+<p class="calm">Want to be sure it is the right file? Open PowerShell and type <code style="font:500 14px GM">Get-FileHash</code>, a space, then the file's path. The result should match the fingerprint above. If your computer blocks the file completely, please wait for a signed version.</p></div>
+<script>/* copy works only when a real fingerprint is in #h (64 hex characters) */
+const c=document.getElementById('cp'),h=document.getElementById('h');function ready(){return /^[0-9a-f]{64}$/i.test(h.textContent.trim())}
+function sync(){c.setAttribute('aria-disabled',ready()?'false':'true')}sync();
+c.addEventListener('click',()=>{if(!ready())return;navigator.clipboard&&navigator.clipboard.writeText(h.textContent.trim()).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1600)})});</script>
+</body></html>
