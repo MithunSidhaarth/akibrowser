@@ -26,10 +26,8 @@ Press Alt + Space, type a few letters, press Enter to open an app.
 - **Alt + Space** belongs to Tara while it runs, so the window menu on that
   key is replaced. Quit Tara to get it back.
 - **What it reads:** your Start-menu app list, your wallpaper (once, at
-  start-up) and how often you open each app (from Windows' own records).
-  Settings and those counts are kept in `%APPDATA%\Tara\config.json` on your PC. [CONFIRM #7 disclosure wording]
-- **Web search box:** typing a web search opens your default browser (or
-  DuckDuckGo if none is found). Tara itself has no networking code. [CONFIRM: browser hand-off is not in RC1; delete this bullet if so]
+  start-up) and how often you open each app (from Windows' own records, the UserAssist keys under your user registry).
+  Settings and those counts are kept in `%APPDATA%\Tara\config.json` on your PC. (Settled: matches Dev 2's `5289aca` Privacy section.)
 - Main screen only on a second monitor. Restart Tara after changing wallpaper.
 
 ## Check your download
@@ -66,7 +64,7 @@ Good to know
 - While it runs, Alt + Space opens Tara instead of the window menu.
 - It reads your Start-menu list, your wallpaper (once) and how often you open
   apps (from Windows' own records), and keeps its settings and those counts in
-  %APPDATA%\Tara\config.json. [CONFIRM]
+  %APPDATA%\Tara\config.json.
 
 Files
 - TaraSetup.exe: installs for your user only, no admin rights. [CONFIRM on the release exe]
@@ -90,3 +88,7 @@ Source: https://github.com/MithunSidhaarth/tara
 - Windows 11 QA pass; SmartScreen behaviour seen on the real file.
 - Dev 2's #7 (UserAssist) disclosure and the DuckDuckGo wording agreed; the hash in this text must be the release hash, not the RC1 dev one.
 - No SignPath claim anywhere: B probably blocks free signing, so it ships unsigned.
+
+## 4. Status of the [CONFIRM] marks after Dev 2's `5289aca`
+- **Settled:** #7 disclosure wording (UserAssist named, `config.json` counts, matches the README Privacy section). DuckDuckGo / browser-hand-off bullet removed from the RC1 text: hand-off is not in RC1.
+- **Still open:** About screen with `AboutSlint` in the tagged build; the release `TaraSetup.exe` hash and its per-user-install check on the real exe; the preview image path in the README.
