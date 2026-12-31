@@ -119,7 +119,7 @@ Aki is a browser based on Zen Browser, which is based on Firefox.
 | "Alt + Space is the default; you can change it" | user-configurable hotkey built and shipped | **Team brief says planned (Dev 1); unverified until built** |
 | "Four layouts" | as in README | written, not run |
 | "Eight widgets" | built and approved mocks (brief) | **mocks approved; in-app status unverified** |
-| "Switch from the TARA button" | brief says the Look button is renamed "TARA" | **unverified until built** |
+| "Switch from the TARA button" | brief says the Look button is renamed "TARA" | **source-confirmed at 544845a (ui/app.slint:1233 label "TARA"); not seen running** |
 | "initials, or what you want to do" | search ranks both | README L43-44, `search.rs` tests; **intent is a local rules table, not AI** |
 | "opens it in Aki or any browser you choose" | browser handoff built | **brief: in progress** |
 | "reads your Start menu, how often you open each app, and your wallpaper once" | as in README | README L30-32, L92-93; fine |

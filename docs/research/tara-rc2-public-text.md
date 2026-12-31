@@ -1,7 +1,7 @@
 # Tara RC2: README top section, Releases text, and site wording (DRAFT, not published)
 
 Written for: someone landing on the GitHub repo or Releases page, plus the Designer for the site lines.
-Based on `dev2/tara-features` @ `8d16117` (RC1 + optional start-with-Windows + Gecko-aware browser hand-off + privacy text + licences). Not in RC2: hotkey setting, looks picker, deferred widgets; do not mention them.
+Based on `dev2/tara-features` @ `8d16117` (RC1 + optional start-with-Windows + Gecko-aware browser hand-off + privacy text + licences). Not in RC2: hotkey setting. (Layouts, icon styles, "When Tara opens" and the 8 widgets ARE in the final source 544845a; mention them only as the README does, never as counts that the build does not show.)
 Rules kept: no "free", "safe", "never", speed/memory/size figures, Windows 10 claim, or "no network calls". "No networking code" is used (backed by the source-grep guard in `release.yml`).
 Status of this text: Reviewer has not yet confirmed the hand-off on the RC2 exe; the hand-off sentences stay out of the site until they do. **[CONFIRM]** = settle before the tag.
 
@@ -98,7 +98,7 @@ Use only after the Reviewer confirms the hand-off on the RC2 exe.
 - Hand-off line: "Type something that isn't an app and press Enter: Tara opens it in your browser."  (Do not name Aki or any browser; do not say "search engine of your choice".)
 - Privacy line (must carry the DuckDuckGo fallback, same as the README): "Tara has no networking code. If you press Enter on something that is not an app, Tara hands your text to your browser, as a web address or a DuckDuckGo search. The browser does the networking, not Tara."
 - Startup line: "Start with Windows: optional, off by default."
-- Keep out: hotkey setting, looks picker, extra widgets, "no network calls", "free", "safe", "never", Windows 10, any speed or memory figure, "always on display".
+- Keep out: hotkey setting, "no network calls", "free", "safe", "never", Windows 10, any speed or memory figure, "always on display".
 - Download button: only once the release page exists and is a pre-release; label it "Download pre-release (unsigned)".
 
 ## 4. Gates before this is published
