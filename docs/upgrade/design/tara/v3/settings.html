@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tara settings screens · About, Licence, Hotkey, Browser chooser</title>
+<style>
+@font-face{font-family:"Geist";src:url(fonts/Geist-400.ttf);font-weight:400}
+@font-face{font-family:"Geist";src:url(fonts/Geist-500.ttf);font-weight:500}
+@font-face{font-family:"Geist";src:url(fonts/Geist-600.ttf);font-weight:600}
+@font-face{font-family:"Cond";src:url(fonts/BricolageGrotesque-CondensedExtraBold.ttf);font-weight:800}
+@font-face{font-family:"GM";src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#ece5d4;color:#0f0e0c;font:400 13px/1.55 GM,monospace}
+.w{max-width:1500px;margin:0 auto;padding:28px 22px 90px}h1{font:800 clamp(40px,5vw,72px)/.86 Cond;text-transform:uppercase;margin:6px 0 14px}h2{font:800 26px/1 Cond;text-transform:uppercase;margin:34px 0 10px}
+.k{font:600 11px GM;letter-spacing:.12em;text-transform:uppercase;color:#5a5449}p{max-width:86ch;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:16px 0;padding:10px 14px;border:1.5px solid #0f0e0c;background:#ddd4bd}
+.sg{display:inline-flex;border:1.5px solid #0f0e0c}.sg button{all:unset;cursor:pointer;padding:6px 12px;font:600 11px GM;letter-spacing:.08em;text-transform:uppercase}.sg button+button{border-left:1.5px solid #0f0e0c}.sg button[aria-pressed=true]{background:#0f0e0c;color:#ece5d4}.sg button:focus-visible{outline:2px solid #d92b00;outline-offset:2px}
+table{border-collapse:collapse;width:100%;font:500 12px/1.4 GM;margin:8px 0 20px}th,td{border:1.5px solid #0f0e0c;padding:7px 10px;text-align:left;vertical-align:top}th{background:#0f0e0c;color:#ece5d4}td.ok{color:#14602b}td.no{color:#a81f00}
+.stagebox{background:#000;border:1.5px solid #0f0e0c;padding:28px;overflow:auto}.row{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}figure{margin:0}figcaption{font:600 10px GM;letter-spacing:.1em;text-transform:uppercase;color:#b9b3a8;margin-top:8px;max-width:440px}
+/* ======= three looks: one token set each ======= */
+.look-dawn{--g1:#3a2c30;--g2:#2b2026;--g3:#221a20;--rim:rgba(255,255,255,.22);--hi:rgba(255,255,255,.10);--t:#fff;--t2:rgba(255,255,255,.80);--dim:rgba(255,255,255,.66);--acc:#ffc9a8;--btn:#f4efe3;--btnt:#16120f;--field:rgba(0,0,0,.30);--line:rgba(255,255,255,.14);--r:14px;--rp:22px;--ui:Geist;--disp:Cond;--lead:"";--ring:#fff;--sel:rgba(255,255,255,.12);--warn:#ffd9a0}
+.look-ember{--g1:#47160f;--g2:#2a0c09;--g3:#1a0706;--rim:rgba(255,74,46,.55);--hi:rgba(255,170,150,.35);--t:#ffece6;--t2:#e4aea3;--dim:#c48a80;--acc:#ff6a4d;--btn:#ff3d12;--btnt:#1a0706;--field:rgba(0,0,0,.34);--line:rgba(255,120,100,.28);--r:14px;--rp:26px;--ui:Geist;--disp:Cond;--ring:#ffece6;--sel:rgba(255,61,18,.14);--warn:#ffb199}
+.look-term{--g1:#0d1c12;--g2:#08130c;--g3:#050b07;--rim:rgba(125,255,154,.45);--hi:rgba(200,245,207,.22);--t:#c8f5cf;--t2:#8fcf9d;--dim:#7bb88a;--acc:#7dff9a;--btn:#7dff9a;--btnt:#050b07;--field:rgba(0,0,0,.45);--line:rgba(125,255,154,.28);--r:3px;--rp:10px;--ui:GM;--disp:GM;--ring:#c8f5cf;--sel:rgba(125,255,154,.12);--warn:#7dff9a}
+.pn{position:relative;width:520px;border-radius:var(--rp);padding:20px 22px 22px;color:var(--t);font:400 13px/1.5 var(--ui);background:linear-gradient(160deg,var(--g1),var(--g2) 55%,var(--g3));box-shadow:inset 0 0 0 1.5px var(--rim),inset 0 1px 0 var(--hi),0 2px 0 #000;overflow:hidden}
+.look-term .pn::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+.noscan .pn::after{display:none}
+.pn h3{margin:0 0 4px;font:800 24px/1 var(--disp);text-transform:uppercase;letter-spacing:.01em}.look-term .pn h3{font:800 18px/1.2 GM}.look-term .pn h3::before{content:"~/[";color:var(--dim);font-weight:400}.look-term .pn h3::after{content:"]";color:var(--dim);font-weight:400}.look-term .pn h3{text-transform:lowercase}
+.sub{color:var(--t2);margin:0 0 14px;font-size:13px}.lab{font:500 11px/14px GM;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.li{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid var(--line);padding:8px 0}.li:first-of-type{border-top:0}.li .v{margin-left:auto;color:var(--t2);text-align:right}.li .n{color:var(--t)}
+.btn{white-space:nowrap;all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:var(--r);background:var(--btn);color:var(--btnt);font:600 13px var(--ui)}.btn.ghost{background:transparent;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--line)}.btn:focus-visible,.fld:focus-visible,.opt:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.kc{display:inline-grid;place-items:center;min-width:44px;height:36px;padding:0 12px;border-radius:calc(var(--r) - 4px);background:var(--field);box-shadow:inset 0 0 0 1.5px var(--line),0 2px 0 rgba(0,0,0,.4);font:600 14px var(--ui)}.pl{color:var(--dim);margin:0 6px}
+.fld{display:flex;align-items:center;gap:6px;height:56px;padding:0 14px;border-radius:var(--r);background:var(--field);box-shadow:inset 0 0 0 1.5px var(--line)}.fld.rec{box-shadow:inset 0 0 0 2px var(--acc)}.fld .cu{display:inline-block;width:9px;height:18px;background:var(--acc);margin-left:4px;animation:bl 1.06s steps(1) infinite}@keyframes bl{50%{opacity:0}}@media(prefers-reduced-motion:reduce){.fld .cu{animation:none}}
+.msg{margin:10px 0 0;color:var(--t2);font-size:12.5px;display:flex;gap:8px}.msg b{color:var(--t)}.msg.err{color:var(--warn)}.msg i{flex:0 0 auto;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;display:grid;place-items:center;font:700 11px/1 var(--ui);font-style:normal;margin-top:1px}
+.opt{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px;border-radius:var(--r);cursor:pointer}.opt[aria-checked=true]{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--line)}
+.opt .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font:700 13px var(--ui);color:#fff}.opt .rd{margin-left:auto;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--dim)}.look-term .opt .rd{border-radius:3px}.opt[aria-checked=true] .rd{background:radial-gradient(var(--acc) 0 45%,transparent 50%);box-shadow:inset 0 0 0 2px var(--acc)}
+.url{font:500 12px/1.4 GM;color:var(--t2);background:var(--field);border-radius:var(--r);padding:9px 12px;margin:0 0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk{display:flex;gap:10px;align-items:center;margin:12px 0 16px;color:var(--t2)}.chk i{width:18px;height:18px;border-radius:calc(var(--r) / 2);box-shadow:inset 0 0 0 2px var(--dim);display:grid;place-items:center}.chk i.on{background:var(--acc);box-shadow:none;color:var(--btnt);font:700 12px/1 var(--ui);font-style:normal}
+.acts{display:flex;gap:10px;justify-content:flex-end}
+.sw{display:inline-block;width:12px;height:12px;border:1px solid #0f0e0c;vertical-align:-1px;margin-right:6px}
+</style></head><body><div class="w">
+<span class="k">Tara · settings screens · for Dev 1 and the Reviewer</span>
+<h1>About, licence, hotkey, browser chooser</h1>
+<p>Four small screens in all three looks, using the same panel recipe as <b>ember.html</b> and <b>terminal.html</b> (Dawn = the frosted material in <b>material.html</b>; baked in the app, the mock's gradient stands in for it). Every screen is spec: nothing here has been built in Slint. Buttons use dark text on a light or accent fill, never light text on red (3.10:1, rejected earlier).</p>
+<div class="bar"><span class="k">Look</span><div class="sg" id="sl"><button data-v="dawn" aria-pressed="true">Dawn</button><button data-v="ember" aria-pressed="false">Ember</button><button data-v="term" aria-pressed="false">Terminal</button></div>
+<span class="k">Texture</span><div class="sg" id="sx"><button data-v="0" aria-pressed="true">Scanlines (Terminal)</button><button data-v="1" aria-pressed="false">Reduced</button></div></div>
+
+<h2>1 · About, with the Slint attribution (option B)</h2>
+<div class="stagebox"><div class="row" id="r1"></div></div>
+<p>The Slint line is one row and one flag: <code>show_slint_badge</code> (config constant, default <b>off</b> until the licence is chosen). When on, the row reads "Built with Slint" and opens slint.dev in the default browser. No Slint logo asset is used here; if the licence requires the official badge, drop it into the same row (height 20). The site has the matching flag, <code>data-slint-badge</code> on <code>&lt;html&gt;</code>.</p>
+
+<h2>2 · Licence row in Settings (option A variant) and the licence page</h2>
+<div class="stagebox"><div class="row" id="r2"></div></div>
+<p>A plain row, "Licence", that opens a scrollable text page. Until the CEO decides, the page body reads <i>"Licence to be announced before release."</i> and the row is the only place it appears. Third-party notices (Slint, Geist, Geist Mono, Bricolage Grotesque, Rust crates) are listed below it, each name plus its licence name; the generated file comes from the build (Dev 2).</p>
+
+<h2>3 · Change the hotkey</h2>
+<div class="stagebox"><div class="row" id="r3"></div></div>
+<table><tr><th>State</th><th>Rule</th></tr>
+<tr><td>Idle</td><td>Shows the current shortcut as keycaps. Default <b>Alt + Space</b>. "Change" starts listening. "Reset" returns to the default and is hidden while the default is set.</td></tr>
+<tr><td>Listening</td><td>Captures one chord, ignores key repeat, Esc cancels with no change. The field carries the caret (steps blink, static under reduced motion).</td></tr>
+<tr><td>Needs a modifier</td><td>A chord must include Alt, Ctrl, Shift or Win. A bare letter would stop the user typing it anywhere. Rejected with the message shown.</td></tr>
+<tr><td>Already taken</td><td>Shown if registering the hotkey fails (another app holds it). Old shortcut stays active. <b>Unverified:</b> whether the Slint build can tell "taken" from other failures; if it cannot, the text falls back to "Windows would not let Tara use this. Try another."</td></tr>
+<tr><td>Reserved</td><td>Win + L and Ctrl + Alt + Del are never offered: "Windows keeps this one."</td></tr>
+<tr><td>Saved</td><td>"Saved." and the field returns to idle. The new shortcut works without a restart <b>(unverified until built)</b>. Stored in Tara's config only.</td></tr></table>
+
+<h2>4 · First use: choose a browser for links</h2>
+<div class="stagebox"><div class="row" id="r4"></div></div>
+<table><tr><th>Rule</th><th>Why</th></tr>
+<tr><td>Only addresses starting http:// or https:// are opened. Anything else shows the "only web addresses" state and nothing launches.</td><td>Allowlist, no shell strings: a typed line can never become a command.</td></tr>
+<tr><td>The browser list is read from the installed browsers; icons are each browser's own. This mock uses letter tiles as placeholders.</td><td>Black tiles are a build bug. How browsers are enumerated is <b>unverified</b>.</td></tr>
+<tr><td>"Always use this browser" is off by default and changeable in Settings. The typed address is not stored or logged.</td><td>Nothing typed is persisted.</td></tr>
+<tr><td>Aki is listed first only if it is installed. No default is pre-ticked except the system default browser.</td><td>No hidden preference for our own browser.</td></tr></table>
+
+<h2>Contrast (computed, WCAG 2.x, worst glass stop per look)</h2>
+<table id="ct"><tr><th>Look</th><th>Pair</th><th>Ratio</th><th>Need</th></tr></table>
+<p style="font:500 11px GM;color:#5a5449">Spec only. Slint render unseen. The placeholder browser tiles and sample URL are illustrations.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LOOKS=['dawn','ember','term'],LN={dawn:'Dawn',ember:'Ember',term:'Terminal'};let cur='dawn';
+const kc=a=>a.map((x,i)=>(i?'<span class="pl">+</span>':'')+`<span class="kc">${x}</span>`).join('');
+const about=()=>`<figure><div class="pn"><h3>Tara</h3><p class="sub">Version 0.1 · pre-release · Windows</p>
+<div class="li"><span class="n">Built with Slint</span><span class="v slintrow">slint.dev</span></div>
+<div class="li"><span class="n">Licence</span><span class="v">View ›</span></div>
+<div class="li"><span class="n">Fonts</span><span class="v">Geist, Geist Mono, Bricolage (SIL OFL)</span></div>
+<div class="li"><span class="n">Third-party notices</span><span class="v">View ›</span></div>
+<p class="sub" style="margin:14px 0 0;font-size:12px">Windows is a trademark of Microsoft. Tara is an independent project and is not affiliated with Microsoft.</p></div><figcaption>About · flag on (the Slint row shows)</figcaption></figure>
+<figure><div class="pn"><h3>Tara</h3><p class="sub">Version 0.1 · pre-release · Windows</p>
+<div class="li"><span class="n">Licence</span><span class="v">View ›</span></div>
+<div class="li"><span class="n">Fonts</span><span class="v">Geist, Geist Mono, Bricolage (SIL OFL)</span></div>
+<div class="li"><span class="n">Third-party notices</span><span class="v">View ›</span></div>
+<p class="sub" style="margin:14px 0 0;font-size:12px">Windows is a trademark of Microsoft. Tara is an independent project and is not affiliated with Microsoft.</p></div><figcaption>About · flag off (default until the licence is chosen)</figcaption></figure>`;
+const lic=()=>`<figure><div class="pn" style="height:230px"><h3>Settings</h3><p class="sub">General</p>
+<div class="li"><span class="n">Open Tara with</span><span class="v">Alt + Space</span></div>
+<div class="li"><span class="n">Open links with</span><span class="v">Ask every time</span></div>
+<div class="li"><span class="n">Licence</span><span class="v">View ›</span></div></div><figcaption>The plain Licence row in Settings</figcaption></figure>
+<figure><div class="pn" style="height:230px"><h3>Licence</h3><p class="sub">Tara 0.1</p><p style="margin:0">Licence to be announced before release.</p><p class="lab" style="margin:18px 0 6px">Third-party</p><p style="margin:0;color:var(--t2)">Slint · Geist · Geist Mono · Bricolage Grotesque · Rust crates. The full list is generated at build time.</p></div><figcaption>The licence page (scrolls; Esc or Back closes)</figcaption></figure>`;
+const hot=()=>{const f=(inner,cls='')=>`<div class="fld ${cls}">${inner}</div>`;const card=(cap,body)=>`<figure><div class="pn" style="width:440px"><h3>Open Tara with</h3><p class="sub">The shortcut that brings Tara forward.</p>${body}</div><figcaption>${cap}</figcaption></figure>`;
+return card('Idle',f(kc(['Alt','Space'])+'<span style="margin-left:auto"><span class="btn ghost" style="height:34px">Change</span></span>'))+
+card('Listening',f('<span style="color:var(--t2)">Press the keys you want</span><span class="cu" aria-hidden="true"></span>','rec')+'<p class="msg"><i>i</i><span>Esc cancels. Nothing changes until you press a full shortcut.</span></p>')+
+card('Needs a modifier',f(kc(['K'])+'<span style="margin-left:auto" class="lab">not allowed</span>','rec')+'<p class="msg err"><i>!</i><span>Add <b>Alt</b>, <b>Ctrl</b>, <b>Shift</b> or <b>Win</b>. A single key would stop you typing it.</span></p>')+
+card('Already taken',f(kc(['Alt','K'])+'<span style="margin-left:auto" class="lab">in use</span>','rec')+'<p class="msg err"><i>!</i><span>Another app already uses <b>Alt + K</b>. Pick another. Your old shortcut still works.</span></p>')+
+card('Saved',f(kc(['Ctrl','Alt','T'])+'<span style="margin-left:auto"><span class="btn ghost" style="height:34px">Reset</span></span>')+'<p class="msg"><i>✓</i><span>Saved. "Reset" brings back Alt + Space.</span></p>')}
+const BR=[['Aki','#7c6bff','A',1],['Microsoft Edge','#1d7fd1','E',0],['Google Chrome','#d9602a','C',0],['Firefox','#d9602a','F',0]];
+const brw=()=>{const card=(cap,body)=>`<figure><div class="pn" style="width:440px"><h3>Open this link with</h3>${body}</div><figcaption>${cap}</figcaption></figure>`;
+const list=(sel)=>BR.map((b,i)=>`<div class="opt" role="radio" tabindex="0" aria-checked="${i===sel}"><span class="ic" style="background:${b[1]}">${b[2]}</span><span>${b[0]}</span><span class="rd"></span></div>`).join('');
+const acts='<div class="acts"><span class="btn ghost">Cancel</span><span class="btn">Open</span></div>';
+return card('First use: ask once','<p class="sub">Pick the browser for web addresses you type into Tara.</p><div class="url">https://example.org/a-long-address/that/keeps/going</div>'+list(1)+'<div class="chk"><i></i>Always use this browser</div>'+acts)+
+card('Always use ticked','<p class="sub">Pick the browser for web addresses you type into Tara.</p><div class="url">https://example.org</div>'+list(0)+'<div class="chk"><i class="on">✓</i>Always use this browser <span class="lab" style="margin-left:auto">change in Settings</span></div>'+acts)+
+card('Not a web address','<div class="url">C:\\Windows\\System32\\cmd.exe</div><p class="msg err" style="margin:0 0 14px"><i>!</i><span>Tara only opens web addresses that start with <b>http</b> or <b>https</b>. Nothing was opened.</span></p><div class="acts"><span class="btn">OK</span></div>')}
+function render(){$('#r1').innerHTML=about();$('#r2').innerHTML=lic();$('#r3').innerHTML=hot();$('#r4').innerHTML=brw();$$('.stagebox').forEach(s=>{s.className='stagebox look-'+cur});
+ if(cur!=='dawn'||true){ $$('.slintrow').forEach(e=>e.textContent='slint.dev ›') }}
+$$('#sl button').forEach(b=>b.onclick=()=>{cur=b.dataset.v;$$('#sl button').forEach(x=>x.setAttribute('aria-pressed',x===b));render();history.replaceState(0,'','?t='+cur)});
+$$('#sx button').forEach(b=>b.onclick=()=>{document.body.classList.toggle('noscan',b.dataset.v==='1');$$('#sx button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const q=new URLSearchParams(location.search).get('t');if(LOOKS.includes(q)){cur=q;$$('#sl button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===q))}
+render();
+/* contrast: composite semi-transparent text over each look's lightest glass stop */
+const lin=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const L=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);const rt=(a,b)=>{const x=L(a),y=L(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const mix=(fg,a,bg)=>fg.map((v,i)=>Math.round(v*a+bg[i]*(1-a)));
+const T=[['Dawn','#3a2c30',[['text #fff',rgb('#ffffff'),'#3a2c30',4.5],['text-2 white .80',mix([255,255,255],.8,rgb('#3a2c30')),'#3a2c30',4.5],['dim white .66',mix([255,255,255],.66,rgb('#3a2c30')),'#3a2c30',4.5],['button #16120f on #f4efe3',rgb('#16120f'),'#f4efe3',4.5],['warn #ffd9a0',rgb('#ffd9a0'),'#3a2c30',4.5]]],
+['Ember','#47160f',[['text #ffece6',rgb('#ffece6'),'#47160f',4.5],['text-2 #e4aea3',rgb('#e4aea3'),'#47160f',4.5],['dim #c48a80',rgb('#c48a80'),'#47160f',4.5],['accent small #ff6a4d',rgb('#ff6a4d'),'#47160f',4.5],['button #1a0706 on #ff3d12',rgb('#1a0706'),'#ff3d12',4.5],['warn #ffb199',rgb('#ffb199'),'#47160f',4.5]]],
+['Terminal','#0d1c12',[['text #c8f5cf',rgb('#c8f5cf'),'#0d1c12',4.5],['text-2 #8fcf9d',rgb('#8fcf9d'),'#0d1c12',4.5],['dim #7bb88a',rgb('#7bb88a'),'#0d1c12',4.5],['accent #7dff9a',rgb('#7dff9a'),'#0d1c12',4.5],['button #050b07 on #7dff9a',rgb('#050b07'),'#7dff9a',4.5]]]];
+$('#ct').insertAdjacentHTML('beforeend',T.map(([n,bg,rows])=>rows.map(([p,f,b,need])=>{const v=rt(f,rgb(b));return `<tr><td>${n}</td><td>${p}</td><td class="${v>=need?'ok':'no'}">${v.toFixed(2)}:1 ${v>=need?'PASS':'FAIL'}</td><td>≥ ${need}</td></tr>`}).join('')).join(''));
+</script></body></html>
