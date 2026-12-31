@@ -13,7 +13,7 @@ Signing a program costs money and paperwork that this early version doesn't have
 Tara has no networking code, so it doesn't send anything itself. One thing to know: if you press Enter on text that isn't an app, Tara hands that text to your browser (to DuckDuckGo if it can't find one), and the browser does the networking. What you type in that case goes to the browser, so don't type anything private into the search box.
 
 **4. How do I uninstall it?**
-If you used the installer: Settings, Apps, Installed apps, Tara, Uninstall. It installs for your user only, no admin needed. If you used `tara.exe` on its own: quit Tara and delete the file. Your settings stay in `%APPDATA%\Tara` until you delete that folder. [CONFIRM: does the uninstaller leave `config.json`? and does it remove the start-up entry if Start with Windows was on?]
+If you used the installer: Settings, Apps, Installed apps, Tara, Uninstall. It installs for your user only, no admin needed. If you used `tara.exe` on its own: quit Tara and delete the file. Your settings stay in `%APPDATA%\Tara` until you delete that folder. The uninstaller also removes Tara's start-up entry if Start with Windows was on.
 
 **5. How do I turn off Start with Windows?**
 It is off until you turn it on. To turn it off: open Tara's settings and switch off "Start with Windows". Tara removes its start-up entry when you do. [CONFIRM the label on the RC2 exe]

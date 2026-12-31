@@ -24,7 +24,8 @@ Tara reads the Start-menu list, so an app with no Start-menu entry won't appear,
 We built and ran it on Windows 11 only, so we can't say. If you try it, tell us your Windows version and what happened.
 
 **8. "Start with Windows doesn't work."**
-It is a setting and is off until you turn it on. [CONFIRM] If it is on and Tara doesn't start at sign-in, tell us your Windows version and whether Tara was installed with the installer or run from a folder you later moved; the start-up entry points to where the program was when you switched it on. If you used the installer's own start-up option too, it may start twice; switch one off.
+It is a setting and is off until you turn it on. If it is on and Tara doesn't start at sign-in, tell us your Windows version and whether you moved `tara.exe` after switching it on (the start-up entry points to where the program was then; switch it off and on again to refresh it).
+To check: `Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name Tara` shows the path if it is on.
 
 **9. "It only shows on my main monitor / didn't update after I changed my wallpaper."**
 Yes, in this version Tara uses the main screen only and reads the wallpaper once at start-up. Quit and start Tara again after changing the wallpaper.

@@ -1,6 +1,6 @@
 # How to verify Tara yourself (one page; for the Releases page and README) (DRAFT)
 
-Written for: anyone who downloaded Tara. Copy-paste only. Open PowerShell: press the Windows key, type PowerShell, press Enter. [CONFIRM the Start-with-Windows entry location on the release exe]
+Written for: anyone who downloaded Tara. Copy-paste only. Open PowerShell: press the Windows key, type PowerShell, press Enter. (Start-with-Windows entry: the `Tara` value under HKCU Run, confirmed by Dev 2's M-1 fix.)
 
 ## 1. Check your download is the file we built
 Go to the folder where you saved the files, then:
@@ -32,12 +32,11 @@ Remove-NetFirewallRule -DisplayName "Tara block test"
 (If you did not use the installer, change the path to where `tara.exe` is.)
 
 ## 3. Check Start with Windows
-It is off until you turn it on in Tara's settings. To see if Tara has a start-up entry:
+It is off until you turn it on in Tara's settings. Tara's start-up entry is one value named `Tara` under your user's Run key. To see it:
 ```
-Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run | Out-String -Stream | Select-String Tara
-explorer shell:startup
+Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name Tara -ErrorAction SilentlyContinue
 ```
-The first line prints a Tara line if the setting is on and nothing if it is off. The second opens your Startup folder; if you used the installer's start-up option there will be a `Tara` shortcut. Both off means Tara will not start by itself. To turn it off, switch it off in Tara's settings (or delete the shortcut).
+A line with the path to `tara.exe` means the setting is on; nothing printed means it is off. Tara uses no Startup-folder shortcut. To turn it off, switch it off in Tara's settings.
 
 ## 4. See what Tara saved
 ```
@@ -54,6 +53,6 @@ Used `tara.exe` alone: quit Tara (its menu, Quit) and delete the file.
 Then, to remove your settings too, and check the start-up entries are gone:
 ```
 Remove-Item "$env:APPDATA\Tara" -Recurse
-Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run | Out-String -Stream | Select-String Tara
+Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name Tara -ErrorAction SilentlyContinue
 ```
-The last line should print nothing. If it prints a Tara line, switch Start with Windows off in Tara before uninstalling next time, or remove that entry by hand. [CONFIRM whether the uninstaller removes it]
+The last line should print nothing: the uninstaller removes the `Tara` Run value. If a Tara line is still there, tell us and remove it by hand: `Remove-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name Tara`.
