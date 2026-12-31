@@ -1,6 +1,6 @@
 # Post-release site delta (when Tara 0.1.0 is live)
 
-For Dev 3, one pass over `v4/index.html` (+ `404.html` where noted), then rebuild, re-run layout and Lighthouse. Apply only when the release exists, the Reviewer has passed the exe, and the Manager says go. Do all of it in one commit so the site never says two things.
+For Dev 3, one pass over `v4/index.html` (+ `404.html` where noted), then rebuild, re-run layout and Lighthouse. Apply only when the release exists, the Reviewer has passed the exe, and the Manager says "RC2 is out". Do not apply earlier. Do all of it in one commit so the site never says two things.
 
 ## 1. Words "not ready to download" (every place, index.html unless noted)
 | Where | Today | After release |
@@ -13,7 +13,7 @@ For Dev 3, one pass over `v4/index.html` (+ `404.html` where noted), then rebuil
 | Ticket heading (line 116) | "Early version. Soon." | "Early version." (drop the "Soon.") |
 | Ticket paragraph (line 117) | "...Not ready to download yet. When it is, you will find it here." | "Early version for Windows. Windows may warn about a new app it does not know yet." |
 | Footer (line 127) | "Tara 0.1 · early version." | "Tara 0.1.0 · early version." |
-| Footer licence (line 127) | "Licence: to be announced before release" | "Licence: MIT" (Slint badge and OFL fonts line stay) |
+| Footer licence (line 127) | "Licence: to be announced before release" | "Licence: MIT. Built with Slint (royalty-free licence)." CEO decision. Keep the existing "Built with Slint" credit link and the OFL fonts line; do not drop the Slint mention. |
 
 ## 2. Download block (from release/download-block.html, held until now)
 - Put it in the ticket, above the two `<details>`. Button label: "Download pre-release (unsigned)", link = the GitHub release asset URL for TaraSetup.exe. Remove `aria-disabled`.
