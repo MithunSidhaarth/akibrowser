@@ -1,6 +1,6 @@
 # Tara 0.1 pre-release: Windows 11 real-machine QA script
 
-For the Reviewer or the CEO. About 30 minutes. Use a real Windows 11 PC (not a VM if you can avoid it), signed in as a normal user. Nothing here has been run: there was no exe when this was written. Items that depend on features still being built are marked **[IF BUILT]**.
+For the Reviewer or the CEO. About 30 minutes. Use a real Windows 11 PC (not a VM if you can avoid it), signed in as a normal user. Updated for build **af9a8fc** (debug): Kannada passed in Dev 3's run; the Day arc colon is fixed. Not yet run by the Reviewer or CEO. Items that depend on features still being built are marked **[IF BUILT]**.
 Record for every step: PASS / FAIL, and a screenshot on FAIL. Note first: Windows build (`winver`), DPI, number of monitors, wallpaper type, Smart App Control state (Settings → Privacy & security → Windows Security → App & browser control).
 
 ## 0. Before you start
@@ -43,6 +43,7 @@ Record for every step: PASS / FAIL, and a screenshot on FAIL. Note first: Window
 ## 5. Widgets (sample data only)
 - [ ] Open each widget that is built, in both layouts that carry them. Expected: it shows what the design says; live data only where the app really reads it (media, clock).
 - [ ] Play music in a browser or Spotify: the Now Playing widget shows the track **[IF BUILT]**. Pause, skip: it follows.
+- [ ] **Day arc:** the time shows with the colon (fixed in this build) and the arc sits at the right height for the hour. (Dev 1 added a `TARA_HOUR` override for testing; do not rely on it for the QA pass.)
 - [ ] Any widget with a demo value that looks real: report it. Sample data must be labelled.
 
 ## 6. URL / bookmark hand-off  **[IF BUILT]**
@@ -51,11 +52,10 @@ Record for every step: PASS / FAIL, and a screenshot on FAIL. Note first: Window
 - [ ] Run the 22 hostile cases in `tara-aki-handoff-tests.md`. Any FAIL on 3, 4, 5, 7, 9, 11 or 12 blocks the release.
 
 ## 7. Indic text
-- [ ] Run `tara-indic-checklist.md`.
+- [ ] Run `tara-indic-checklist.md`. **Kannada already passed** (Dev 3, 100% DPI, group name). Still to do: Devanagari, Tamil, Telugu, the search box, 150% DPI and large sizes.
 
 ## 8. Network and privacy
-- [ ] With Tara running 10 minutes and used as above, run `tara-network-test.ps1` (no `-Block` first). Expected: PASS, no connections owned by tara.exe.
-- [ ] Optional, admin: run with `-Block`. Expected: Tara behaves the same.
+- [ ] Follow `tara-network-used-run.md` (run A used for 10 minutes, run B with `-Block`). An idle debug-build run already passed (`tara-network-test-result-1.md`). Expected: PASS and Tara works the same with the block.
 - [ ] Search for text you typed in `%APPDATA%\Tara`. Expected: not found in any file.
 
 ## 9. Robustness
