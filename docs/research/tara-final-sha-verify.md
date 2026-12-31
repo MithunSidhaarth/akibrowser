@@ -19,3 +19,5 @@ My FAQ, release body, ready notes, support reply, public text, CHANGELOG draft a
 Now playing (in memory only, not saved or sent, hide option); System widget (battery, drive letters, volume labels, free and total space; "drive names" in mine); both widgets off until turned on; installed-app list and wallpaper once; UserAssist HKCU; config.json; "no networking code of its own"; hand-off; Alt + Space; licences (MIT, Slint royalty-free, OFL fonts). The exe has the strings; **not run, not seen on screen**.
 
 **Correction (later, see `tara-handoff-review-011.md`):** the "Fixed in MY texts" paragraph above is superseded. In RC2 no UI sets a browser, so the hand-off always opens the OS default browser with a URL or a DuckDuckGo search URL. My texts now say "a DuckDuckGo search" (the Firefox-based wording was wrong for RC2), and the README/About "Firefox-family ... own search engine" sentence is the one that overstates.
+
+> **Correction (2026-12-31):** the "Study" group-name finding in this file is WITHDRAWN. `Study` is a real category in `src/categorize.rs:22` of the build (Manager check). No README change needed for it.

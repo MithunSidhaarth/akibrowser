@@ -29,3 +29,5 @@ None found (searched tokens, keys, passwords, private-key headers, emails, local
 - Public dev branches: harmless, but they carry the old README and "CEO DECISION" text; the CEO may want only `main` visible later. Not touched.
 - GitHub repo page has no description or topics; suggest "An app drawer for Windows, built with Rust and Slint. Early pre-release." once the CEO approves anything public.
 - Nothing was written to the repo; all reads via `gh api`.
+
+> **Correction (2026-12-31):** the "Study" group-name finding in this file is WITHDRAWN. `Study` is a real category in `src/categorize.rs:22` of the build (Manager check). No README change needed for it.

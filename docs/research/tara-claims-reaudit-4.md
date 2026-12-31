@@ -13,3 +13,5 @@ Read-only; `git show 5289aca:README.md`. Good: #7 fixed (UserAssist under HKCU n
 | 7 | "Sky/Live desktop restarts Tara", "Settings → When Tara opens": UI paths, not checked on screen. | Low | QA pass. |
 
 Note: I ran `git fetch` in `work\\tara-dev1` to see 5289aca (refs only; no checkout, no working-tree change).
+
+> **Correction (2026-12-31):** the "Study" group-name finding in this file is WITHDRAWN. `Study` is a real category in `src/categorize.rs:22` of the build (Manager check). No README change needed for it.

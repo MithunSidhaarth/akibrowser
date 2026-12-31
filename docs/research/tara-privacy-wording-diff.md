@@ -21,3 +21,5 @@
 
 ## My own texts
 Checked FAQ, release body, public text, verify page, support replies for the same words: none of "never", "free", "safe", "light", "small", "fast" used as claims ("Safe to..." does not appear; FAQ 1 uses "safe" only to say we cannot promise it). Support reply 2 uses "turn the feature off only if you are comfortable". No change needed.
+
+> **Correction (2026-12-31):** the "Study" group-name finding in this file is WITHDRAWN. `Study` is a real category in `src/categorize.rs:22` of the build (Manager check). No README change needed for it.
