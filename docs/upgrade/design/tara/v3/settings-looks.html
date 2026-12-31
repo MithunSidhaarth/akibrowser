@@ -1,35 +1,40 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TARA panel · Look picker (mock)</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TARA panel with a Look row (mock, later version)</title>
 <style>
 @font-face{font-family:"Geist";src:url(fonts/Geist-400.ttf);font-weight:400}@font-face{font-family:"Geist";src:url(fonts/Geist-500.ttf);font-weight:500}@font-face{font-family:"Geist";src:url(fonts/Geist-600.ttf);font-weight:600}
-*{box-sizing:border-box}body{margin:0;background:#26364f;color:#fff;font:400 15px/1.5 Geist,system-ui,sans-serif;padding:28px}
-.win{max-width:860px;margin:0 auto;border-radius:26px;padding:28px;background:linear-gradient(160deg,#3b3040,#2b2434 55%,#1f1a26);box-shadow:inset 0 0 0 1.5px rgba(255,214,196,.42),0 24px 60px rgba(0,0,0,.4)}
-h1{font:600 24px/1.2 Geist;margin:0 0 4px}p.s{margin:0 0 20px;color:#e9d6d2}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.c{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:8px;padding:8px;border-radius:18px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-.c:hover{background:rgba(0,0,0,.32)}.c:focus-visible{outline:3px solid #ffb396;outline-offset:2px}
-.c[aria-checked=true]{box-shadow:inset 0 0 0 2.5px #ffb396;background:rgba(255,158,122,.12)}
-.c[aria-disabled=true]{cursor:not-allowed;opacity:.62}
-.th{position:relative;height:84px;border-radius:12px;overflow:hidden}
-.pn{position:absolute;left:12px;top:12px;width:62%;height:48px;border-radius:12px;padding:6px 8px;display:grid;align-content:space-between}
-.pn b{font:700 17px/1 Geist;letter-spacing:.01em}.pn i{display:block;height:5px;border-radius:3px;width:70%}
-.pn2{position:absolute;right:12px;bottom:12px;width:26%;height:30px;border-radius:9px}
-.nm{min-height:24px;font:600 14px/1.2 Geist;display:flex;justify-content:space-between;align-items:center;gap:6px}.nm em{font:500 11px Geist;font-style:normal;background:#ffe3d6;color:#2b1a14;border-radius:99px;padding:2px 8px}
-.ds{font:400 12.5px/1.35 Geist;color:#e9d6d2}
-.tick{width:18px;height:18px;border-radius:50%;background:#ffb396;color:#1f1218;display:none;place-items:center;font:700 11px Geist}.c[aria-checked=true] .tick{display:grid}
-.note{margin-top:18px;font-size:13px;color:#cdb7b6}
-.live{margin:0 0 18px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.live b{font-weight:600}
-</style></head><body><div class="win">
-<p class="note" style="margin:0 0 14px;font-weight:600;color:#ffd2bf">Later version, not in RC2 (RC2 has no Look picker).</p><h1>Look</h1><p class="s">Choose how Tara looks. You can change it any time.</p>
-<div class="live" role="status"><span>Now using: <b id="cur"></b></span><span id="why" style="color:#cdb7b6"></span></div>
-<div class="grid" id="g" role="radiogroup" aria-label="Look"></div>
-<p class="note">Previews are drawings. Your wallpaper shows through in the real app. Paper is a light look and is coming later.</p></div>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px;background:linear-gradient(180deg,#2262d6 0%,#4c91e8 45%,#99c9f8 100%);color:#fff;font:400 14px/1.4 Geist,system-ui,sans-serif}
+.top{display:flex;justify-content:flex-end;max-width:420px;margin:0 auto 8px}.pill{padding:8px 16px;border-radius:99px;background:#1a2c4a;font:600 12px Geist;letter-spacing:.06em}
+.pan{max-width:420px;margin:0 auto;border-radius:20px;padding:18px 18px 20px;background:#243850;box-shadow:0 20px 50px rgba(8,20,50,.45)}
+.tag{margin:0 0 14px;padding:8px 10px;border-radius:10px;background:#ffe3d6;color:#2b1a14;font-weight:600;font-size:13px}
+.r{margin:0 0 14px}.r>span{display:block;font-size:12px;color:#c6d3e6;margin:0 0 6px}
+.seg{display:flex;gap:6px}.seg b{flex:1;text-align:center;padding:8px 6px;border-radius:9px;font-weight:500;font-size:13px;color:#e8eef8}.seg b.on{background:rgba(255,255,255,.2);font-weight:600;color:#fff}
+.new{padding:10px;border-radius:14px;box-shadow:0 0 0 1.5px #ffb396;background:rgba(255,158,122,.08)}.new>span{color:#ffd2bf}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.c{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;justify-items:center;padding:4px;border-radius:12px}
+.c:focus-visible{outline:3px solid #fff;outline-offset:2px}.c[aria-checked=true]{box-shadow:inset 0 0 0 2px #ffb396;background:rgba(255,255,255,.1)}
+.c[aria-disabled=true]{cursor:not-allowed;opacity:.55}
+.th{position:relative;display:block;width:100%;height:40px;border-radius:8px;overflow:hidden}.pn{position:absolute;inset:6px 18px 6px 6px;border-radius:7px}
+.nm{font-size:11px;font-weight:500;color:#fff;text-align:center;line-height:1.2}
+.now{margin:10px 0 0;font-size:12px;color:#c6d3e6}.now b{color:#fff}
+.dim{opacity:.6}
+.note{max-width:420px;margin:14px auto 0;font-size:12.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+</style></head><body>
+<div class="top"><span class="pill">TARA</span></div>
+<div class="pan">
+<p class="tag">Later version, not in RC2. The ringed row is the new one.</p>
+<div class="r"><span>Layout</span><div class="seg"><b class="on">Library</b><b>Shelves</b><b>Monolith</b><b>Ribbon</b></div></div>
+<div class="r new"><span>Look</span><div class="grid" id="g" role="radiogroup" aria-label="Look"></div><p class="now">Now using: <b id="cur"></b>. <span id="why"></span></p></div>
+<div class="r"><span>Icons</span><div class="seg"><b class="on">Glass</b><b>Frost tint</b><b>Mono</b></div></div>
+<div class="r"><span>Motion</span><div class="seg"><b>Fluid</b><b class="on">Calm</b><b>Off</b></div></div>
+<div class="r"><span>Background</span><div class="seg"><b class="on">Sky</b><b>Wallpaper</b><b>Live desktop</b></div></div>
+<div class="r dim"><span>Show, Start with Windows, When Tara opens, Widgets, Hide titles, About &amp; privacy: unchanged from RC2</span></div>
+</div>
+<p class="note">Previews are drawings. The picker is one more row in the same panel; the other rows are as in RC2. Paper is a light look and is coming later.</p>
 <script src="looks-data.js"></script><script>
 const g=document.getElementById('g');
-g.innerHTML=LOOKS.map(L=>`<button class="c" role="radio" data-id="${L.id}" aria-checked="false" ${L.later?'aria-disabled="true"':''}><span class="th" style="background:${L.wp}"><span class="pn" style="background:linear-gradient(160deg,${L.g[0]},${L.g[1]} 55%,${L.g[2]});box-shadow:inset 0 0 0 1.5px ${L.rim};border-radius:${Math.min(L.r,14)}px"><b style="color:${L.acc}">12:48</b><i style="background:${L.acc}"></i></span><span class="pn2" style="background:linear-gradient(160deg,${L.g[0]},${L.g[2]});box-shadow:inset 0 0 0 1.5px ${L.rim}"></span></span><span class="nm"><span>${L.name}</span>${L.later?'<em>Coming later</em>':(L.id==='dawn'?'<em>Default</em>':'')}<span class="tick" aria-hidden="true">✓</span></span><span class="ds">${L.blurb}</span></button>`).join('');
+g.innerHTML=LOOKS.map(L=>`<button class="c" role="radio" data-id="${L.id}" aria-checked="false" ${L.later?'aria-disabled="true"':''} aria-label="${L.name}${L.later?', coming later':''}"><span class="th" style="background:${L.wp}"><span class="pn" style="background:linear-gradient(160deg,${L.g[0]},${L.g[1]} 55%,${L.g[2]});box-shadow:inset 0 0 0 1px ${L.rim}"></span></span><span class="nm">${L.name}</span></button>`).join('');
 let cur='dawn';
 function pick(id){const L=LOOKS.find(l=>l.id===id);if(L.later)return;cur=id;document.querySelectorAll('.c').forEach(b=>b.setAttribute('aria-checked',b.dataset.id===id));document.getElementById('cur').textContent=L.name;document.getElementById('why').textContent=L.blurb}
 g.addEventListener('click',e=>{const b=e.target.closest('.c');if(b)pick(b.dataset.id)});
-g.addEventListener('keydown',e=>{const bs=[...document.querySelectorAll('.c:not([aria-disabled])')];const i=bs.findIndex(b=>b.dataset.id===cur);if(e.key==='ArrowRight'||e.key==='ArrowDown'){bs[(i+1)%bs.length].focus();pick(bs[(i+1)%bs.length].dataset.id);e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){bs[(i+bs.length-1)%bs.length].focus();pick(bs[(i+bs.length-1)%bs.length].dataset.id);e.preventDefault()}if(e.key===' '||e.key==='Enter'){const b=e.target.closest('.c');if(b){pick(b.dataset.id);e.preventDefault()}}});
+g.addEventListener('keydown',e=>{const bs=[...document.querySelectorAll('.c:not([aria-disabled])')];const i=bs.findIndex(b=>b.dataset.id===cur);const go=n=>{bs[n].focus();pick(bs[n].dataset.id);e.preventDefault()};if(e.key==='ArrowRight'||e.key==='ArrowDown')go((i+1)%bs.length);if(e.key==='ArrowLeft'||e.key==='ArrowUp')go((i+bs.length-1)%bs.length);if(e.key===' '||e.key==='Enter'){const b=e.target.closest('.c');if(b){pick(b.dataset.id);e.preventDefault()}}});
 pick('dawn');
 </script></body></html>
