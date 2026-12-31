@@ -13,11 +13,24 @@ Severity: **Blocker** (ship-stopper) · **High** (must fix before done) ·
 
 ---
 
-## FINAL SITE VERDICT: **PASS** (ship-ready from my gate)
+## FINAL SITE VERDICT: **WITHDRAWN — FAIL pending wide-viewport fixes**
 
-a11y 100, contrast clean, honesty clean (claims re-audit #2), S-1 + S-2 FIXED &
-verified. Only two **Low non-blockers** remain: S-3 (no-JS loader — content still
-shows) and S-5 (mobile LCP ~2.7 s, watch).
+**My earlier PASS was wrong.** I gated only at 1440 + 390 with axe/console, which
+cannot see layout defects, and I never tested ≥1920 px. On the CEO's ~2555 px
+screen (screenshot `…/b9d1843a-…/images/7.png`) the site has five visible defects
+(SV-1…SV-5 below). a11y/contrast/honesty findings still hold, but the site is
+**NOT ship-ready** until the wide-viewport layout is fixed and I re-gate.
+
+| # | Sev | Defect | Repro | Owner |
+|---|-----|--------|-------|-------|
+| SV-1 | High | **Empty right strip on wide screens** — the header spans full width but the body content caps at ~1960 px and is left-aligned, leaving ~600 px of dead cream on the right at 2555 px. No centering / max-width handling for wide viewports. | View at ≥1920 px | Dev 3 / Designer |
+| SV-2 | High | **Scrollbars inside every widget iframe** — each demo widget shows a vertical scrollbar (iframe content overflows its frame; `overflow:auto`). Looks broken. | Any width; obvious at 2555 | Dev 3 / Designer |
+| SV-3 | Medium | **Plate frame overflow** — widget iframes are taller than their frames inside the dark plate panel (the cause of SV-2). | ≥1920 px | Dev 3 / Designer |
+| SV-4 | Medium | **Time-of-day mismatch** — the slider reads "12:48 · DAY" while the clock widget shows "06:24 DAWN" in the same view; the control doesn't drive the widgets consistently (or initial states disagree). | Load Features scene | Dev 3 / Designer |
+| SV-5 | Medium | **Empty black block under the ticker** — a large dead black band below the marquee at the bottom of the Features scene. | ≥1920 px | Dev 3 / Designer |
+
+Previously-logged site items still open: S-3 (no-JS loader, Low), S-5 (mobile LCP
+~2.7 s, Low). S-1/S-2 (a11y/perf) remain FIXED — SV-* are separate layout bugs.
 
 **L-1 | Medium (licence consistency / honesty) | OPEN — reconcile before ship.**
 The repo `LICENSE` is **MIT** ("MIT License, Copyright (c) 2026 Mithun Sidhaarth
