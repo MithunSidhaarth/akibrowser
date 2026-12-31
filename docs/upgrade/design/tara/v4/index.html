@@ -43,8 +43,8 @@
 <!-- 01 PRESS -->
 <section class="scene s-press ink" id="press" data-scene="Press"><div class="pin">
   <div><span class="mono kicker">01 · Alt + Space</span><h2>Press.<br>Type.<br><em>Enter.</em></h2>
-  <p class="copy">From anywhere, press Alt + Space and Tara comes forward. Search by <b>name</b>, by <b>initials</b>, by <b>letters in order</b>, or by <b>what you want to do</b>. Apps you use often rank higher.</p>
-  <p class="copy mono" style="font-size:11px;margin-top:14px">A drawing, with example apps. Matching happens on your own computer.</p></div>
+  <p class="copy">From anywhere, press Alt + Space and Tara comes forward. Search by <b>name</b>, by the <b>first letters of each word</b> ("vsc" finds Visual Studio Code), or by <b>what you want to do</b>. Apps you open often come first.</p>
+  <p class="copy mono" style="font-size:11px;margin-top:14px">A drawing, with example apps. The search happens on your own computer.</p></div>
   <div><div class="bigkeys" aria-hidden="true"><div class="bk">Alt</div><i>+</i><div class="bk space">Space</div></div>
   <div class="qticket" aria-label="Search example"><div class="qbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="qtype"></span><i class="caret"></i></div>
   <ul class="qres"><li><b>Ph</b>Photos<em>What you want to do</em></li><li><b>Dr</b>Draw<em>What you want to do</em></li></ul></div></div>
@@ -52,20 +52,20 @@
 
 <!-- 02 LAYOUTS -->
 <section class="scene s-lay" id="layouts" data-scene="Layouts"><div class="pin">
-  <div><span class="mono kicker">02 · Four layouts</span><h2 id="layname">Library</h2><p class="copy" id="laydesc">Glass groups, like an App Library.</p><div class="roman"><b id="layn">I</b><span class="mono">/ IV · one set of apps, four arrangements</span></div></div>
-  <div class="plate" id="plate" role="img" aria-label="Twelve apps rearranging between four layouts"><div class="pn"></div><div class="pn"></div><div class="pn"></div><div class="pn"></div><div class="sbar"></div><span class="lab mono">Plate · illustration</span></div>
+  <div><span class="mono kicker">02 · Four layouts</span><h2 id="layname">Library</h2><p class="copy" id="laydesc">Frosted groups of apps, like a phone's app library.</p><div class="roman"><b id="layn">I</b><span class="mono">/ IV · the same apps, four layouts</span></div></div>
+  <div class="plate" id="plate" role="img" aria-label="Twelve apps rearranging between four layouts"><div class="pn"></div><div class="pn"></div><div class="pn"></div><div class="pn"></div><div class="sbar"></div><span class="lab mono">Illustration</span></div>
 </div></section>
 
 <!-- 03 ICONS -->
 <section class="scene s-icons" id="icons" data-scene="Icons"><div class="pin">
-  <div class="head"><div><span class="mono kicker">03 · Three icon styles</span><h2>Your apps,<br><em>three ways.</em></h2></div><p class="copy" style="margin:0">Real icons from your Start menu, drawn as glossy plates, as clear glass lit by the app's colour, or as plain white symbols.</p></div>
-  <div class="spec" id="spec"></div><p class="note">Specimen redrawn in this page's one colour. In Tara each icon keeps its own app's colour.</p>
+  <div class="head"><div><span class="mono kicker">03 · Three icon styles</span><h2>Your apps,<br><em>three ways.</em></h2></div><p class="copy" style="margin:0">Real icons from your Start menu, shown as glossy tiles, as clear glass tinted by the app's colour, or as plain white symbols.</p></div>
+  <div class="spec" id="spec"></div><p class="note">Drawn here in one colour. In Tara each icon keeps its own app's colour.</p>
 </div></section>
 
 <!-- 04 WIDGETS -->
 <section class="scene s-wid ink" id="widgets" data-scene="Widgets"><div class="pin">
   <div class="whead"><div><span class="mono kicker">04 · Widgets</span><h2>One question<br><em>per widget.</em></h2></div>
-  <p class="copy">What is playing. Where is the day. What do I open. What is due. Each widget answers one, glanceable, and sits in the drawer next to your apps. Widgets are off until you turn them on in Look (in Tara's settings). Below is a demo you can press, drag and scrub.</p></div>
+  <p class="copy">What is playing. Where is the day. What do I open. What is due. Each widget answers one, at a glance, and sits next to your apps. Widgets are off until you turn them on in Tara's settings, under Look. Below is a demo you can press and drag.</p></div>
   <figure class="stagewrap w2" id="widFig">
     <div class="dock mono"><span class="rd"><output id="wClk">05:30</output><small id="wPh">Dawn</small></span>
       <label class="sl"><span>Hour</span><input type="range" id="wSl" min="0" max="23.5" step=".5" value="5.5" aria-label="Time of day, hour" aria-valuetext="05:30, dawn"></label>
@@ -73,21 +73,21 @@
       <span class="seg" role="group" aria-label="Pane material, page demo"><button type="button" data-m="dark" aria-pressed="true">Dark</button><button type="button" data-m="light" aria-pressed="false">Light</button></span><span class="dnote">Light: page demo, the app has none yet</span></div>
     <div class="stage" id="widDesk" role="group" aria-label="Illustration: Tara's widgets in the Library and Shelves layouts. Sample data."></div>
     <p class="swipe mono">Swipe sideways to see the whole drawer.</p>
-    <figcaption class="mono">Illustration, not a capture of the app · eight widgets across the two layouts · sample data · baked glass panes</figcaption>
+    <figcaption class="mono">Illustration, not a capture of the app · eight widgets across the two layouts · example information</figcaption>
   </figure>
 </div></section>
 
 <!-- REAL BUILD STRIP: hidden and not loaded while <html data-real-strip="off">. Switch to "on" only after the three known widget bugs are fixed and the images are re-shot. -->
 <section class="real ink" id="real" aria-labelledby="realh"><div class="realin">
-  <span class="mono kicker">Real capture</span><h2 id="realh">The app, <em>itself.</em></h2>
-  <p class="copy">Screenshots of an early build of Tara at four times of day, with five widgets. This is the first version and some details are still being fixed, so it differs from the page demos above in small ways.</p>
+  <span class="mono kicker">Screenshots</span><h2 id="realh">The app, <em>itself.</em></h2>
+  <p class="copy">Screenshots of the early version of Tara at four times of day, with five widgets. This is the first version and some details are still being fixed, so it differs from the page demos above in small ways.</p>
   <div class="realseg" role="group" aria-label="Time of day"><button type="button" data-p="dawn" aria-pressed="true">Dawn</button><button type="button" data-p="day" aria-pressed="false">Day</button><button type="button" data-p="dusk" aria-pressed="false">Dusk</button><button type="button" data-p="night" aria-pressed="false">Night</button></div>
-  <figure class="realfig"><img id="realimg" data-src="real/lib-dawn.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Screenshot of the Tara app at dawn: eight folders of apps on the left, five widgets in a column on the right. Sample data."><figcaption class="mono">Real capture of a pre-release build · Library layout · sample data · not a mockup</figcaption></figure>
+  <figure class="realfig"><img id="realimg" data-src="real/lib-dawn.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Screenshot of the Tara app at dawn: eight folders of apps on the left, five widgets in a column on the right. Sample data."><figcaption class="mono">Screenshot of the early version · Library layout · example information</figcaption></figure>
 </div></section>
 <!-- 04 SKY -->
 <section class="scene s-sky ink" id="sky" data-scene="Sky"><div class="pin">
   <div><span class="mono kicker">05 · Sky</span><h2>The wallpaper<br><em>keeps time.</em></h2><div class="readout" aria-live="off"><span id="clk">05:00</span><small id="phase">Dawn · drag the dial</small></div>
-  <p class="copy">Tara's Sky background follows your clock through dawn, day, sunset and night. The dial below is a page demo, and it is drawn from your clock, not your city's real sunrise.</p></div>
+  <p class="copy">Tara's Sky wallpaper follows your clock through dawn, day, sunset and night. The dial below is a page demo, and it is drawn from your clock, not your city's real sunrise.</p></div>
   <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="24" aria-valuenow="5" aria-valuetext="05:00"><svg viewBox="0 0 600 600" aria-hidden="true"><g class="ring" id="ring"></g><path class="mark" d="M300 8 l9 22 h-18z" fill="#ff3d12"/></svg><div class="sky"><div class="st"></div><div class="orb" id="orb"></div></div></div>
 </div></section>
 
@@ -101,7 +101,7 @@
      Then delete this comment. Keep out: hotkey setting, looks picker, extra widgets, "no network calls", "free", "safe", "never", Windows 10, speed or memory figures, "always on display". Do not name Aki or any browser.
      Download button only when a pre-release page exists, labelled "Download pre-release (unsigned)". -->
 <div class="row2"><p class="copy" style="margin:0">Tara shows the apps from your Start menu. To put the ones you use most first, it reads how often you have opened each app from Windows' own records, and keeps those counts in a small settings file on your computer. Limits for now: press Alt + Space to open it. There is no setting to change those keys yet. Tara does not keep what you type. The frosted look is made once, when Tara starts, from your wallpaper:</p>
-  <div class="frost3"><figure><div class="pl a"></div><figcaption>1 · Reads your wallpaper once</figcaption></figure><figure><div class="pl b"></div><figcaption>2 · Keeps a tiny blurred copy</figcaption></figure><figure><div class="pl c"><i style="left:8%;top:18%;width:32%;height:60%"></i><i style="left:46%;top:18%;width:46%;height:24%"></i><i style="left:46%;top:52%;width:46%;height:28%"></i></div><figcaption>3 · Each pane draws its patch</figcaption></figure></div></div>
+  <div class="frost3"><figure><div class="pl a"></div><figcaption>1 · Looks at your wallpaper once</figcaption></figure><figure><div class="pl b"></div><figcaption>2 · Keeps a small blurred copy</figcaption></figure><figure><div class="pl c"><i style="left:8%;top:18%;width:32%;height:60%"></i><i style="left:46%;top:18%;width:46%;height:24%"></i><i style="left:46%;top:52%;width:46%;height:28%"></i></div><figcaption>3 · Each panel shows its part</figcaption></figure></div></div>
 </div></section>
 
 <!-- 06 FINAL: the paper peels away; Tara is living on the desktop; then the ticket -->
@@ -115,8 +115,9 @@
   <div class="getticket" id="gt"><div class="top mono"><span>Coming soon</span><span>For Windows</span></div>
     <h3>Early version.<br><em>Soon.</em></h3>
     <p>Early version for Windows. Not ready to download yet. When it is, you will find it here.</p>
-    <details class="more"><summary>How it works</summary>
-      <ul><li>Tara reads the list of apps in your Start menu and draws them on your desktop, behind your windows.</li><li>The frosted-glass look is made once, when Tara starts, from your wallpaper.</li><li>The moving sky follows your computer's clock, not the weather.</li><li>Tara is written in the Rust language.</li></ul></details>
+    <details class="more"><summary>Tara in 60 seconds</summary>
+      <ol><li>Tara lists the apps in your Start menu and puts them on your desktop, behind your windows.</li><li>Press the Alt key and the Space bar together to bring it forward.</li><li>Type a few letters of an app, or what you want to do.</li><li>Press Enter to open it. Press Esc to put Tara away.</li></ol>
+      <ul><li>Tara reads the list of apps in your Start menu and draws them on your desktop, behind your windows.</li><li>The frosted-glass look is made once, when Tara starts, from your wallpaper.</li><li>The moving sky follows your computer's clock, not the weather.</li></ul></details>
     <details class="more"><summary>Check your download</summary>
       <p class="chk" style="margin:8px 0">Each download will have a fingerprint (SHA-256). Compare it with the one shown here. It will appear when the first build is published. Windows may warn about a new app it does not know yet.</p>
       <p style="margin:8px 0">Developers can build Tara themselves:</p>

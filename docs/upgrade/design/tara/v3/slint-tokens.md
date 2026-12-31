@@ -256,3 +256,16 @@ Empty state (M): "No data yet" / "Screen time appears here once Windows has some
 Icons are always each app's own icon (a black tile is a build bug). Names truncate with an ellipsis; nothing wraps past the panel. Empty state (M): "No favourites yet" / "Pin apps to see them here."
 
 All three: nothing may cross the panel's 4 px inner edge (checked by bounding boxes on looks.html: 0 violations across 10 looks at S, M, L and the three empty states). Nothing here has been built in Slint.
+
+## RC2 first-run welcome (one screen, Dev 2 can build in 0.1.x)
+
+Scope: RC2-true. Just "Press Alt + Space". No key change, no looks, no widgets.
+
+- Window: centred, 400 wide, height by content (about 260), Dawn Frost pane (same baked patch and rim as the app), radius 20, padding 28.
+- Title: "Welcome to Tara", Bricolage Grotesque 24, `t` colour.
+- Body (one line, 15, `t2`): "Tara shows your apps on your desktop. To open it any time, press:"
+- Keycaps row, centred, gap 10: two keycaps "Alt" and "Space" (Geist Mono 15, chip fill, 1 px rim, radius 8, padding 8x14), a "+" in `dim` between them.
+- Button: "Got it", accent fill `acc`, text `on`, height 40, radius 12, full width, focused by default; Enter or Esc also closes.
+- Show once: config.json key `first_run_done` (bool, default false). Set true on close. Not shown again.
+- Motion: fade + 8 px rise, 160 ms, opacity/transform only; none under reduced motion.
+- Contrast: same tokens as the Dawn look, already checked AA.
