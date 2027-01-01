@@ -22,6 +22,28 @@ Severity: **Blocker** (ship-stopper) · **High** (must fix before done) ·
 
 ---
 
+## NEEDS-BUILD — real-build hand-check list (for v0.1.1, compiled 2027-01-01)
+
+Everything I gated is **source-only** unless a shot confirmed it. These must be checked on a real Windows build before v0.1.1 ships:
+
+1. **Compile** the merged v011-fit tree (Rust + Slint): 9-kind reorder, merges, LookSeg, all the scroll clips. Not run here.
+2. **Wheel-scroll propagation** (Library `2b14028`, Shelves `c057653`, Monolith `cca40b2`): confirm the mouse wheel reaches the background scroll TouchArea **while the pointer is over a tile's own click area** — unprovable from source.
+3. **Library scroll** (`2b14028`/`8820fcc`): the 12 Library FAILs Dev 3 found are gone — rows scroll, none drop, at the failing heights/scales.
+4. **Shelves fallback** (`4b6b5c02`, `sh` fix `cd91565`): below 936px Shelves renders with the Library rule cleanly (no column overlap), and the fallback search bar is 52px.
+5. **Shelves scroll** (`c057653`): two columns scroll together, stride 122, open-folder origin correct.
+6. **Monolith scroll** (`cca40b2`): **blocked on the label-cut HOLD fix + re-shoot** (see the HOLD row); then confirm both scrolls + category-switch reset.
+7. **Geist Mono 700 matching** (`b2024c5`, `cb6a74d`): digits + hub numeral actually render at weight 700 (not a fallback) — spec §8/line 66.
+8. **Look palettes** (`2163931`/`9e0206b`/`f79e939`/look-system drops): Ember/Terminal/Midnight/Forest glass, flap board, Month paper/ink, per-look digits render; **Dawn pixel-identical** to v0.1.0 in a real build.
+9. **csage widget** (`c48d0394`): renders (kind 8 → CsageWidget), calm empty state (`cs-found=false`), and reorders; OFF widget dims both arrows.
+10. **a11y tree** (`cd91565`): ArrowBtn `accessible-label`/`role`/`enabled` ("Move up"/"Move down") actually reach the screen reader.
+11. **Version 0.1.1** (`df0d011`): About shows 0.1.1 (`CARGO_PKG_VERSION`).
+12. **Hand network test** (optional, makes "sends nothing over the network" bulletproof; the runtime net capture was waived for 0.1.0): capture on a run — zero outbound connections.
+13. **Installer** (release path): builds, unsigned SmartScreen warning as documented, published `SHA256SUMS.txt` matches the gated artifacts.
+
+**Already confirmed on a shot (not pending):** Seg-overflow fix / Theme picker two-row + "Dawn Fixed" fit (`seg-fixed-1366x768.png`); Monolith category-list scroll (`mono-scroll-800x520.png`, minus the label-cut).
+
+---
+
 ## CURRENT RC2 STATUS (2027-01-01) — app pre-release
 
 **GO (v0.1.0 pre-release) — gated sha `ce391b48` (`dev2/tara-rc3-layout`).** Supersedes 544845a9 (V-2 clipped Quit). ce391b48 passes my **source + binary + health** re-gate: layout-only diff (README H-1 + app.slint ScrollView), hashes = SHA256SUMS, P-3/R-1 About text compiled in, 60s E2E clean (no panic/socket/idle-write).
