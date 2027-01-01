@@ -2,7 +2,7 @@
 
 Reviewer 1 owns this. Ranked, live. App = Slint build `dev1/tara-foundation`
 (read-only, fetched). Site = assembled Almanac in `work\tara-site` (my own copy).
-Status: OPEN / FIXED / WONTFIX / NEEDS-BUILD. Last updated 2027-01-01 (RC2 gate + V-1/V-2/H-1).
+Status: OPEN / FIXED / WONTFIX / NEEDS-BUILD. Last updated 2027-01-01 (RC2 gate + V-1/V-2/H-1; v011-fit `0a29341`/`8c4563a`/`03a4ac1` + dev1 `c9636b0`).
 
 Severity: **Blocker** (ship-stopper) · **High** (must fix before done) ·
 **Medium** (should fix) · **Low/nit**.
@@ -658,6 +658,10 @@ panic. Not reachable in practice. **Low, WONTFIX unless the step is unbounded.**
 
 | Drop | What | Verdict | Notes |
 |------|------|---------|-------|
+| `0a29341` (v011-fit) | Font dedup — remove lowercase-colliding `OFL-bricolagegrotesque.txt` | **PASS** (source) | Deletes only the lowercase dup (93 lines); keeps the correct-case `OFL-BricolageGrotesque.txt` (I confirmed both files' first line was identical `Copyright 2022 The Bricolage Grotesque Project Authors...` → no licence text lost). THIRD-PARTY-LICENSES + installer reference the `OFL-*.txt` glob, which still matches the kept file → no packaging break. **Removes a case-collision hazard** on case-insensitive Windows/macOS filesystems (two files differing only in case). 0 QA hooks. |
+| `8c4563a` (v011-fit) | Monolith clamp scroll offset on **read** | **PASS** (source) | Cat-list/app-grid row offsets change from `- fs.mono-*-scroll` to `- min(fs.mono-*-scroll, fs.mono-*-scroll-max)`. Defensive: if content shrinks (category switch / resize) so a stored offset exceeds the new max, the render clamps instead of over-scrolling into blank space — input handlers already clamped on write, this closes the stale-offset-on-read gap. Strides/geometry unchanged; pixel-identical when nothing is over-scrolled. 0 QA hooks. NEEDS-BUILD: compile. |
+| `03a4ac1` (v011-fit) | Ignore PageUp/PageDown during an active search | **PASS** (source) | Adds `if (root.query != "" && (PageDown\|\|PageUp)) return reject;` **before** the per-layout scroll-key handlers. Grids are hidden during search (shown gated on `query==""`), so this stops a Page key from scrolling an off-screen grid; `reject` lets the key take its default. Correct for all layouts (short-circuits ahead of the `eff-layout==0/1/2` arms). 0 QA hooks. |
+| `c9636b0` (dev1) | v0.1.1 release-notes — Monolith scroll + Alt+Space hint entries | **PASS** (source) — claims/honesty gate | Banned-claim scan clean (no never/free/safe/light/small/fast, no figures). Entries accurate: "scrolls category list and app grid independently… long names elide on the right"; hint "on the first three launches… stops showing after that" (matches `note_altspace_hint()` <3). **Honesty ✓** — explicitly states Library/Shelves/Monolith scrolling is "checked from the source and from screenshots, **not yet in a running build**, so the wheel and Page Up/Down behaviour is unverified here"; installer entry accurately describes the per-user `Run` key + close-on-install. |
 | Designer 1 | material spec (`v3/material.html`) | **PASS** (mock) | recipe one-material; fg2 .80 worst **4.89:1** (white/dawn), light **7.13:1**, old folder **3.79:1** sub-AA (the thing fixed) — all reproduced in python. Slint render NEEDS-BUILD. |
 | Designer 2 | Ember look (`v3/themes.html`) | **PASS** (mock) | text 16.7 / text-2 9.05 / accent 5.32 / on-accent 5.45, edge 2.56 decorative — all exact; no scan/blink confirmed. |
 | Designer 3 | Terminal look (same page) | **PASS** (mock) | text 16.0 / text-2 10.7 / accent 15.3, edge 3.03 (AA-large); mono-everywhere, bracketed headers, static scanlines, reduced-motion no-blink, reduce-texture toggle — all confirmed. |
