@@ -15,12 +15,12 @@ Severity: **Blocker** (ship-stopper) · **High** (must fix before done) ·
 
 ## CURRENT RC2 STATUS (2027-01-01) — app pre-release
 
-**Gated sha: `544845a9` (`mgr/tara-rc2-final`).** Code/source/privacy/hashes/no-networking/startup **PASS**; P-3 + R-1 (privacy-disclosure) **CLOSED**; corrected About text confirmed compiled into the exe. **NOT a clean GO** — held on:
+**Gated sha: `544845a9` (`mgr/tara-rc2-final`) — NOT SHIPPABLE (V-2 confirmed blocker).** Code/source/privacy/hashes/no-networking/startup **PASS**; P-3 + R-1 (privacy-disclosure) **CLOSED**; corrected About text confirmed compiled into the exe. But Dev 3 confirmed **V-2** clips the **Quit** control at common resolutions → **must rebuild**. Held on:
 
 | ID | Sev | What | Surface | State |
 |----|-----|------|---------|-------|
-| **V-2** | Med–High | Look/TARA panel overflows its fixed 712px card; rows incl. **Quit** can sit outside the frosted card (no ScrollView). Quit reachability UNCONFIRMED. | app.slint (exe) | **BLOCKER** until Dev 3 confirms Quit reachable; fix = ScrollView → rebuild |
-| **V-1** | Med | About dialog overflows its fixed 640px card; Licences/Done past the bottom. Dismissible via backdrop tap (not a trap). | app.slint (exe) | Fix with V-2 (same ScrollView rebuild); not a hard blocker alone |
+| **V-2** | **BLOCKER** | Look/TARA panel overflows its fixed 712px card; **Quit/Back render OUTSIDE the card and are CLIPPED** (no ScrollView). **CONFIRMED by Dev 3** (real RC2): Quit/Back clipped at **1366×768** and at **≥125% scale on 1440×900**; evidence `shots/real-rc2/panel-reachability.png`. In desktop mode the Quit pill is the primary quit affordance → functional blocker. | app.slint (exe) | **CONFIRMED BLOCKER — 544845a9 NOT shippable**; fix = ScrollView → rebuild; re-gate at logical heights 768/720/614 |
+| **V-1** | Med (confirmed) | About dialog overflows its fixed 640px card; **Done clips under ~700 logical px** (Dev 3). Dismissible via backdrop tap (not a hard trap), but the primary Done control is off-screen at common heights. | app.slint (exe) | Fix with V-2 (same ScrollView rebuild); re-gate at 768/720/614 |
 | **H-1** | Med | README still claims "Firefox-family browser runs search through its own engine" — unreachable in RC2 (no browser picker; always DuckDuckGo). | README (doc only) | **README-only fix**, no exe impact; fold into rc3-layout README |
 
 **In flight:** Dev 2 building `dev2/tara-rc3-layout` (ScrollView fix for V-1/V-2 + H-1 README) off cc31512c; Dev 3 confirming Quit reachability. **On rebuild I re-gate:** layout-only diff, hashes, About-text grep, 60s E2E.
