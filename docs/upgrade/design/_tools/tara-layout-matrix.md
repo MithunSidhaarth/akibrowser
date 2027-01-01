@@ -77,7 +77,8 @@ drift check greps the signature lines below and warns if one moved.
 
 ### Monolith (`ui/app.slint`≈1055)
 - Fixed **600 px** panel at x=40 → needs `W ≥ 640` (does not scale with W).
-- Panel height = `H − 80`. Inside: category list from y=134 step 44 (no scroll in the current build) and a 3-col app grid from y=176 step 116. FAIL when the taller of the two exceeds the panel — the **category list** is the usual limiter (12 groups = 658 px, clips below H≈738).
+- Panel height = `H − 80`; horizontal panel still FAILs when `W < 640`. Inside: category list from y=134 step 44, and a 3-col app grid from y=176 step 116.
+- **Scroll (cca40b2a §4.3):** the category list and the app grid each scroll in their **own** `clip:true` viewport (both with wheel; PageUp/PageDown gated `eff-layout==2` → app grid). `mono-cat-span = (groups−1)·44 + 40` vs `mono-cat-view = H−238`; `mono-app-rows = ceil(apps/3)`, `mono-app-span = (rows−1)·116 + 104` vs `mono-app-view = H−280`. Either list past its view **scrolls, no longer clips** — so **no vertical FAIL**. Strides unchanged (44 / 116). App scroll resets to 0 on category switch. (726ba12e: app tiles inset +6px inside the clip and the shared Caption right-elides so labels never graze the clip edge — tile width stays 100px, grid fit unchanged.) Both scroll-max reach the last item (bottom flush: cat at H−238, app at H−280). Matrix flag `K.monolithScrolls`. Wheel/Page scroll is runtime-only — **needs a manual check on a real build**.
 - Hosts no widgets.
 
 ### Ribbon (`ui/app.slint`≈1092)

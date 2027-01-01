@@ -93,6 +93,10 @@ const K = {
   monoPanelX: 40, monoPanelW: 600, monoPanelVInset: 80,
   monoAppX0: 236, monoAppStepX: 112, monoAppCols: 3, monoAppY0: 176, monoAppStepY: 116, monoAppH: 104,
   monoCatY0: 134, monoCatStep: 44, monoCatH: 40,
+  monolithScrolls: true,        // LIVE @ cca40b2a: category list + app grid scroll independently
+                                // (clip viewports + wheel + PageUp/Down on the app grid). Rows past
+                                // the view scroll -> no vertical FAIL. Horizontal panel check stays.
+  monoCatViewInset: 238, monoAppViewInset: 280,  // mono-cat-view=H-238, mono-app-view=H-280
   // Ribbon (app.slint ~1092)
   ribBarX: 80, ribBarY: 250, ribBarH: 214, ribSideInset: 160, ribChipsX: 380,
   ribAppX0: 28, ribAppStepX: 100, ribAppW: 92,
@@ -149,7 +153,16 @@ function fitMonolith(W, H, widgets) {
   const catBottom = K.monoCatY0 + (C.groups - 1) * K.monoCatStep + K.monoCatH;
   const panelH = H - K.monoPanelVInset;
   const need = Math.max(appBottom, catBottom);
-  if (need > panelH) { ok = "FAIL"; why.push(`content ${need.toFixed(0)}px > panel ${panelH.toFixed(0)}px (${catBottom > appBottom ? "category list" : "app grid"} clips)`); }
+  if (K.monolithScrolls) {
+    // cca40b2a: category list + app grid each scroll in their own clip viewport.
+    // cat-span = (groups-1)*44+40 vs cat-view = H-238; app-span = (appRows-1)*116+104 vs app-view = H-280.
+    const catSpan = Math.max(0, C.groups - 1) * K.monoCatStep + K.monoCatH;
+    const appSpan = Math.max(0, appRows - 1) * K.monoAppStepY + K.monoAppH;
+    const catScrolls = catSpan > H - K.monoCatViewInset;
+    const appScrolls = appSpan > H - K.monoAppViewInset;
+    const s = [catScrolls ? "cat list scrolls" : null, appScrolls ? "app grid scrolls" : null].filter(Boolean);
+    if (ok === "PASS" && s.length) why.push(s.join(" + "));
+  } else if (need > panelH) { ok = "FAIL"; why.push(`content ${need.toFixed(0)}px > panel ${panelH.toFixed(0)}px (${catBottom > appBottom ? "category list" : "app grid"} clips)`); }
   else if (need > panelH - K.monoAppStepY) { if (ok === "PASS") ok = "TIGHT"; why.push(`content near panel bottom`); }
   if (widgets) why.push("(Monolith hosts no widgets — toggle is a no-op here)");
   return { ok, why: why.join("; ") || "fits", cap: `panelH ${panelH.toFixed(0)}px, needs ${need.toFixed(0)}px` };
@@ -194,8 +207,17 @@ function driftCheck(tree) {
     ["ui/app.slint", /y: 16px - fs\.sh-scroll \+ i \* 122px/, "Shelves row y w/ scroll, stride 122 (f16a6059)"],
     ["ui/app.slint", /root\.width >= 1264px/, "Shelves widget gate 1264"],
     ["ui/app.slint", /width: 600px; height: root\.height - 80px/, "Monolith 600px panel"],
+    ["ui/app.slint", /mono-cat-span: max\(0, root\.groups\.length - 1\) \* 44px \+ 40px/, "Monolith cat-span (cca40b2a)"],
+    ["ui/app.slint", /mono-cat-view: root\.height - 238px/, "Monolith cat-view (cca40b2a)"],
+    ["ui/app.slint", /mono-app-span: max\(0, fs\.mono-app-rows - 1\) \* 116px \+ 104px/, "Monolith app-span (cca40b2a)"],
+    ["ui/app.slint", /mono-app-view: root\.height - 280px/, "Monolith app-view (cca40b2a)"],
+    ["ui/app.slint", /x: 26px; y: 134px; width: 180px; height: fs\.mono-cat-view; clip: true/, "Monolith cat clip viewport (cca40b2a)"],
+    ["ui/app.slint", /y: 0px - fs\.mono-cat-scroll \+ i \* 44px/, "Monolith cat row y, stride 44 (cca40b2a)"],
+    ["ui/app.slint", /y: 0px - fs\.mono-app-scroll \+ floor\(j \/ 3\) \* 116px/, "Monolith app grid y, stride 116 (cca40b2a)"],
+    ["ui/app.slint", /fs\.mono-app-scroll = 0px/, "Monolith app-scroll reset on cat switch (cca40b2a)"],
     ["ui/app.slint", /x: 80px; y: root\.height - 36px - 214px; width: root\.width - 160px/, "Ribbon bar"],
     ["ui/app.slint", /x: 28px \+ j \* 100px/, "Ribbon app step 100"],
+    ["ui/app.slint", /x: 28px \+ j \* 100px; y: 84px; width: 92px/, "Ribbon app tile width 92 (shared-Caption guard, 726ba12e)"],
     ["src/main.rs", /\(win_h - 190\.0\)\.max\(132\.0\)/, "widget region_h = H-190 min132"],
     ["src/main.rs", /stack_w \+ 48\.0/, "widget region_w = stack+48"],
   ];
