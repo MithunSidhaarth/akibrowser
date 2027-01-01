@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aki Settings look v1 (mock)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Static mock. ?view=general|appearance|states  &theme=light|dark  &full=1 (no inner scroll, for the long-pane shot)
+     Markup mirrors src/zen/settings (same ids/classes). Strings are the en-US ones from locales/en-US/browser/browser/zen-settings.ftl
+     with { -brand-short-name } = Aki. Control skins (.sv-*) stand in for moz-toggle / menulist / the Customize widgets. -->
+<link rel="stylesheet" href="aki-settings-look.css">
+<style>
+/* ---- mock-only scaffolding (NOT part of the patch) ---- */
+*{box-sizing:border-box}
+html{font:13px/1.4 system-ui,"Segoe UI Variable Text","Segoe UI",sans-serif;background:#1b1a20;min-height:100%}
+body{margin:0;padding:28px;display:flex;justify-content:center}
+html[data-theme=light]{color-scheme:light} html[data-theme=dark]{color-scheme:dark}
+button{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+.win{width:920px;height:760px;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 30px 80px rgba(0,0,0,.5);font-size:14px}
+.win.full{height:auto}
+#zen-settings-root{width:100%;height:100%;display:flex}
+.win.full #zen-settings-root{height:auto}
+.win.full #zen-settings-main{height:auto}
+#zen-settings-sidebar{overflow:hidden;display:flex}
+#zen-settings-main{display:flex;flex-direction:column;min-width:0;flex:1}
+#zen-settings-header{padding-bottom:20px !important;display:flex;align-items:flex-end;justify-content:space-between;position:relative}
+#zen-settings-panes{flex:1;overflow-y:auto;min-height:0}
+.win.full #zen-settings-panes{overflow:visible}
+.titlebar-close{position:absolute;top:0;right:0;width:46px;height:32px;display:grid;place-items:center;border:0;background:none;color:var(--sv-muted)}
+.titlebar-close:hover{background:#c8402b;color:#fff}
+.zen-settings-pane{display:flex;flex-direction:column}
+.zen-settings-group{display:flex;flex-direction:column}
+.zen-settings-card{display:flex;flex-direction:column}
+.zen-settings-row{position:relative;display:flex;align-items:center}
+.zen-settings-row-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.zen-settings-category{display:flex;align-items:center;border:0;background:none;font:inherit;text-align:start;width:100%;cursor:default}
+.zen-settings-category>span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zen-settings-categories,#zen-settings-firefox-links,#zen-settings-links{display:flex;flex-direction:column}
+#zen-settings-sidebar{flex-direction:column}
+#zen-settings-links{margin-top:auto}
+#zen-settings-filter-box{display:flex;align-items:center;gap:8px}
+#zen-settings-filter{flex:1;border:0;background:none;outline:0;font:inherit;color:var(--sv-text);min-width:0}
+.zen-settings-button{border:0;cursor:default;flex:none}
+.zen-settings-status{display:inline-flex;align-items:center;gap:8px;color:var(--sv-muted)}
+.zen-settings-status-dot{border-radius:50%;background:var(--sv-muted)}
+[data-state=success]>.zen-settings-status-dot{background:var(--sv-ok)}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.zen-settings-row>menulist{display:none}
+/* switch stand-in */
+.sv-toggle{flex:none;position:relative;width:40px;height:24px;border-radius:999px;border:1px solid var(--sv-edge);background:light-dark(rgba(23,19,31,.10),rgba(255,255,255,.10));padding:0;cursor:default}
+.sv-toggle::before{content:"";position:absolute;inset:-4px -2px}      /* 32 px-tall hit area */
+.sv-toggle::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:light-dark(#fff,#f2eff6);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform 160ms var(--sv-ease)}
+.sv-toggle[aria-checked=true]{background:var(--sv-accent);border-color:var(--sv-accent)}
+.sv-toggle[aria-checked=true]::after{transform:translateX(16px);background:var(--sv-on-accent);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sv-toggle.hover:not([aria-checked=true]){background:light-dark(rgba(23,19,31,.16),rgba(255,255,255,.16))}
+.sv-toggle.hover[aria-checked=true]{filter:brightness(1.08)}
+.sv-toggle.focus,.sv-ring{outline:2px solid var(--sv-focus);outline-offset:2px}
+.sv-toggle.off-dis{opacity:.5}
+/* menulist stand-in (real element: menulist) */
+.sv-select{flex:none;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:10px;min-height:32px;padding:0 10px 0 12px;border:0;border-radius:var(--sv-r-ctl);background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px var(--sv-edge);color:var(--sv-text);font-size:14px;cursor:default}
+.sv-select::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sv-hover);opacity:0;transition:opacity 140ms var(--sv-ease)}
+.sv-select:hover::before,.sv-select.hover::before{opacity:1}
+.sv-select .ic{width:12px;height:12px;opacity:.7}
+/* segmented (Customize .aki-customize-seg) */
+.sv-seg{display:inline-flex;padding:2px;gap:2px;border-radius:12px;background:light-dark(rgba(23,19,31,.06),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--sv-hairline)}
+.sv-seg button{position:relative;isolation:isolate;min-height:32px;min-width:64px;padding:0 14px;border:0;border-radius:var(--sv-r-ctl);background:none;color:var(--sv-muted);font-size:13px;font-weight:500;cursor:default}
+.sv-seg button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sv-hover);opacity:0;transition:opacity 140ms var(--sv-ease)}
+.sv-seg button:hover::before,.sv-seg button.hover::before{opacity:1}
+.sv-seg button.on{background:var(--sv-chip);color:var(--sv-text);font-weight:600;box-shadow:inset 0 0 0 1px var(--sv-hairline),inset 0 1px 0 var(--sv-highlight),0 1px 2px rgba(0,0,0,.12)}
+.sv-seg button.on::before{display:none}
+/* presets */
+.sv-head{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0}
+.sv-head h3{font-size:16px;font-weight:600}
+.sv-head .edited{font-weight:400;color:var(--sv-muted);font-size:13px}
+.sv-link{border:0;background:none;color:var(--sv-link);font-size:13px;font-weight:500;min-height:32px;padding:0 6px;border-radius:8px;cursor:default}
+.sv-link:hover{background:var(--sv-hover)}
+.sv-lede{margin:0;padding:4px 16px 12px;color:var(--sv-muted);font-size:13px;line-height:1.45}
+.sv-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 16px}
+.sv-preset{position:relative;display:flex;flex-direction:column;gap:2px;padding:8px 8px 12px;border:0;border-radius:12px;text-align:start;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px var(--sv-hairline);cursor:default}
+.sv-preset:hover{background:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.09))}
+.sv-preset.on{box-shadow:inset 0 0 0 2px var(--sv-accent)}
+.sv-preset b{font-size:14px;font-weight:600;padding:8px 4px 0}
+.sv-preset span{font-size:12px;color:var(--sv-muted);padding:0 4px;line-height:1.35}
+.sv-thumb{height:56px;border-radius:8px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--sv-hairline)}
+.sv-thumb i{position:absolute;top:6px;bottom:6px;left:6px;width:14px;border-radius:5px;background:rgba(23,19,31,.16)}
+.sv-thumb u{position:absolute;top:6px;bottom:6px;left:24px;right:6px;border-radius:5px;background:rgba(255,255,255,.7)}
+.t-quiet{background:linear-gradient(135deg,#f4ece6,#e8e2f5)} .t-focus{background:linear-gradient(135deg,#ece9f0,#dcd6ea)} .t-roomy{background:linear-gradient(135deg,#f6e9e1,#f0dde8)} .t-hc{background:linear-gradient(135deg,#fff,#e6e3ea)}
+html[data-theme=dark] .t-quiet{background:linear-gradient(135deg,#2a2330,#252238)} html[data-theme=dark] .t-focus{background:linear-gradient(135deg,#231f2b,#1d1a26)} html[data-theme=dark] .t-roomy{background:linear-gradient(135deg,#2e2429,#2a2233)} html[data-theme=dark] .t-hc{background:linear-gradient(135deg,#0b0a0d,#1a1820)}
+html[data-theme=dark] .sv-thumb u{background:rgba(255,255,255,.12)} html[data-theme=dark] .sv-thumb i{background:rgba(255,255,255,.14)}
+.t-focus i{width:8px} .t-roomy i{width:22px} .t-hc i{border-radius:2px} .t-hc u{border-radius:2px}
+.sv-group-h{padding:8px 16px 0;font-size:12px;font-weight:600;color:var(--sv-muted);letter-spacing:.02em}
+.sv-dial{position:relative;display:flex;align-items:center;gap:16px;min-height:56px;padding:10px 16px}
+.sv-dial+.sv-dial::before{content:"";position:absolute;inset:0 16px auto;height:1px;background:var(--sv-hairline)}
+.sv-dial-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sv-dial-text b{font-size:14px;font-weight:500}
+.sv-dial-text span{font-size:13px;color:var(--sv-muted);line-height:1.4}
+.sv-swatches{display:flex;gap:4px}
+.sv-sw{display:flex;flex-direction:column;align-items:center;gap:2px;width:40px;padding:4px 0;border:0;background:none;border-radius:10px;cursor:default;color:var(--sv-muted);font-size:11px}
+.sv-sw i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 0 0 2px transparent}
+.sv-sw.on{color:var(--sv-text);font-weight:600}
+.sv-sw.on i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 0 0 2px var(--sv-bg),0 0 0 4px var(--sv-accent)}
+/* toolbar layout tiles */
+.sv-layouts{display:flex;gap:8px}
+.sv-lay{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;padding:6px 6px 8px;border:0;border-radius:12px;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px var(--sv-hairline);font-size:12px;color:var(--sv-muted);cursor:default;text-align:center}
+.sv-lay .pv{width:100%;height:44px;border-radius:7px;background:light-dark(#e7e2ee,#2a2633);position:relative;box-shadow:inset 0 0 0 1px var(--sv-hairline)}
+.sv-lay .pv::before{content:"";position:absolute;left:5px;top:5px;bottom:5px;width:14px;border-radius:4px;background:light-dark(rgba(23,19,31,.18),rgba(255,255,255,.16))}
+.sv-lay .pv.m::after{content:"";position:absolute;left:24px;right:5px;top:5px;height:8px;border-radius:3px;background:light-dark(rgba(23,19,31,.14),rgba(255,255,255,.12))}
+.sv-lay .pv.c::before{width:5px}
+.sv-lay.on{color:var(--sv-text);font-weight:600;box-shadow:inset 0 0 0 2px var(--sv-accent)}
+/* states board */
+.board{width:1140px;height:auto !important;display:block !important;padding:28px;border-radius:20px;color:var(--sv-text);font-size:14px}
+.board .zen-settings-card{padding:20px 24px}
+.st-grid{display:grid;grid-template-columns:132px repeat(5,1fr);gap:14px 12px;align-items:center}
+.st-grid .h{font-size:12px;font-weight:600;color:var(--sv-muted)}
+.st-grid .n{font-size:13px;font-weight:500}
+.nav-demo{width:150px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></symbol>
+<symbol id="i-palette" viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 100 13c1 0 1.5-.8 1.2-1.6-.3-.9.2-1.7 1.2-1.7H12a2.5 2.5 0 002.5-2.5A6.5 6.5 0 008 1.5z"/><path d="M4.8 7.5h.01M7 4.8h.01M10.2 5.2h.01"/></symbol>
+<symbol id="i-tab" viewBox="0 0 16 16"><path d="M2 4.5A1.5 1.5 0 013.5 3h9A1.5 1.5 0 0114 4.5v7a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 012 11.5zM2 6.5h12"/></symbol>
+<symbol id="i-box" viewBox="0 0 16 16"><path d="M8 1.8l5.5 3.1v6.2L8 14.2l-5.5-3.1V4.9zM2.5 4.9L8 8l5.5-3.1M8 8v6.2"/></symbol>
+<symbol id="i-link" viewBox="0 0 16 16"><path d="M6.5 9.5a2.5 2.5 0 003.5 0l2.5-2.5a2.5 2.5 0 00-3.5-3.5l-.7.7M9.5 6.5a2.5 2.5 0 00-3.5 0L3.5 9a2.5 2.5 0 003.5 3.5l.7-.7"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></symbol>
+<symbol id="i-lang" viewBox="0 0 16 16"><path d="M2 3.5h7M5.5 2v1.5M3.5 3.5c.3 2.3 2 4.2 4.5 5M8 3.5c-.4 2.6-2.4 4.7-5 5.5M9 14l2.5-6L14 14M9.8 12h3.4"/></symbol>
+<symbol id="i-kbd" viewBox="0 0 16 16"><path d="M1.5 4.5h13v7h-13zM4 7h.01M6.5 7h.01M9 7h.01M11.5 7h.01M5 9.5h6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.8l5 1.8v4c0 3-2.1 5.3-5 6.6-2.9-1.3-5-3.6-5-6.6v-4z"/></symbol>
+<symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="10.5" r="2.5"/><path d="M6.8 8.7L13 2.5M11 4.5l1.5 1.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 16 16"><path d="M4 7h8v6.5H4zM5.5 7V5a2.5 2.5 0 015 0v2"/></symbol>
+<symbol id="i-access" viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.3"/><path d="M2.5 5.5l5.5 1 5.5-1M8 6.5v3l-2 4.5M8 9.5l2 4.5"/></symbol>
+<symbol id="i-brush" viewBox="0 0 16 16"><path d="M3 13c1.5 0 2.5-.8 2.5-2 0-.8-.5-1.3-1.2-1.3C3 9.7 2.5 11 3 13zM5.8 9.4L12.8 2.4a1.2 1.2 0 011.7 1.7l-7 7"/></symbol>
+<symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></symbol>
+<symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 4.9h.01"/></symbol>
+<symbol id="i-out" viewBox="0 0 16 16"><path d="M5 11L11 5M6 5h5v5"/></symbol>
+<symbol id="i-chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+<symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+</defs></svg>
+
+<div id="app"></div>
+
+<script>
+/* Mock-only helpers. Not shipped. */
+const q = new URLSearchParams(location.search);
+const view = q.get('view') || 'general', theme = q.get('theme') || 'light', full = q.get('full') === '1';
+document.documentElement.dataset.theme = theme;
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const tg = (on, extra='') => `<button class="sv-toggle ${extra}" role="switch" aria-checked="${on}" aria-label="setting"></button>`;
+const row = (label, ctl, desc) => `<div class="zen-settings-row zen-settings-toggle-row"><span class="zen-settings-row-text"><span>${label}</span>${desc?`<span class="zen-settings-row-description">${desc}</span>`:''}</span>${ctl}</div>`;
+const sel = t => `<button class="sv-select"><span>${t}</span>${ic('chev')}</button>`;
+const seg = (opts, on) => `<div class="sv-seg" role="radiogroup">${opts.map(o=>`<button role="radio" aria-checked="${o===on}" class="${o===on?'on':''}">${o}</button>`).join('')}</div>`;
+const nav = (id, icon, label, sel, out) => `<button class="zen-settings-category" role="tab" ${sel?'aria-selected="true"':''} ${out?'data-opens-preferences':''}>${ic(icon)}<span>${label}</span></button>`;
+const panes = [['general','gear','General'],['appearance','palette','Appearance'],['tabs','tab','Tabs'],['containers','box','Containers'],['links','link','Links'],['search','search','Search'],['language','lang','Language'],['shortcuts','kbd','Shortcuts'],['advanced','sliders','Advanced']];
+const sidebar = cur => `<nav id="zen-settings-sidebar">
+  <label id="zen-settings-filter-box">${ic('search')}<input id="zen-settings-filter" type="search" placeholder="Search" aria-label="Search"></label>
+  <div id="zen-settings-categories" role="tablist" aria-orientation="vertical">${panes.map(p=>nav(p[0],p[1],p[2],p[0]===cur)).join('')}</div>
+  <div id="zen-settings-firefox-links">${nav('','shield','Privacy &amp; Security',0,1)}${nav('','key','Passwords &amp; Autofill',0,1)}${nav('','lock','Permissions',0,1)}${nav('','access','Accessibility',0,1)}</div>
+  <div id="zen-settings-links">${nav('','brush','Mods')}${nav('','menu','More Settings')}${nav('','info','About Aki')}</div>
+</nav>`;
+const shell = (cur, title, body) => `<div class="win ${full?'full':''}"><div id="zen-settings-root">${sidebar(cur)}<div id="zen-settings-main">
+  <header id="zen-settings-header"><h1 id="zen-settings-title">${title}</h1><button class="titlebar-close" aria-label="Close">${ic('x')}</button></header>
+  <div id="zen-settings-panes"><section class="zen-settings-pane">${body}</section></div></div></div></div>`;
+const grp = (h, rows) => `<div class="zen-settings-group">${h?`<h2>${h}</h2>`:''}<div class="zen-settings-card">${rows}</div></div>`;
+
+const general = grp('', `<div class="zen-settings-row"><span class="zen-settings-row-text"><span>Aki works best as your default browser</span></span><button class="zen-settings-button">Set Aki as Default</button></div>`)
+ + grp('', `<div class="zen-settings-row"><span class="zen-settings-row-text"><span>Take Aki with you</span><span class="zen-settings-row-description">Sign in to sync your spaces, bookmarks, passwords and more across devices.</span></span><button class="zen-settings-button zen-settings-button-primary">Sign In…</button></div>`)
+ + grp('Startup', row('Open previous windows and tabs', tg(true)) + row('Continue where you left off', tg(true)) + row('Always check if Aki is your default browser', tg(false)) + row('Warn before quitting with Ctrl+Shift+Q', tg(true)))
+ + grp('Downloads', `<div class="zen-settings-row"><span class="zen-settings-row-text"><span>Download location</span></span>${sel('Downloads')}</div>`)
+ + grp('Updates', row('Check for new versions', tg(true), 'Once a day, Aki asks GitHub whether a newer release exists. It never downloads or installs on its own — you get a quiet badge and a link. Turn this off to stop the check.'));
+
+const presets = [['quiet','Quiet','Default. Follows your system.',1],['focus','Focus','Rail, compact, no blur.'],['roomy','Roomy','Expanded, larger rows and text.'],['hc','High contrast','Sharp corners, ink accent.']];
+const D = theme==='dark';
+const accents = [['Coral','#ff9e7a',1],['Pink','#ff7eb0'],['Violet','#8d7bff'],['Cyan','#59d0ff'],['Moss','#6aa07a'],['Graphite',D?'#84818a':'#4a4553'],['Ink',D?'#f0edf5':'#2a2730']];
+const dial = (t, d, ctl) => `<div class="sv-dial"><div class="sv-dial-text"><b>${t}</b><span>${d}</span></div>${ctl}</div>`;
+const custom = `<div class="zen-settings-group"><div class="zen-settings-card" id="aki-customize">
+  <div class="sv-head"><h3>Quiet</h3><button class="sv-link">Reset all</button></div>
+  <p class="sv-lede">Presets set every dial below. Change one and the preset reads “edited”; nothing is lost.</p>
+  <div class="sv-presets" role="radiogroup" aria-label="Presets">${presets.map(p=>`<button class="sv-preset ${p[3]?'on':''}" role="radio" aria-checked="${!!p[3]}"><div class="sv-thumb t-${p[0]}"><i></i><u></u></div><b>${p[1]}</b><span>${p[2]}</span></button>`).join('')}</div>
+  <div class="sv-group-h">Look</div>
+  ${dial('Theme','Light, dark, or follow the system.',seg(['System','Light','Dark'],'System'))}
+  ${dial('Accent','Used for the focus ring and links.',`<div class="sv-swatches">${accents.map(a=>`<button class="sv-sw ${a[2]?'on':''}"><i style="background:${a[1]}"></i>${a[0]}</button>`).join('')}</div>`)}
+  <div class="sv-group-h" style="padding-top:12px">Layout</div>
+  ${dial('Sidebar','Rail or expanded.',seg(['Rail','Expanded'],'Rail'))}
+  ${dial('Compact mode','Hide the sidebar until you reach the edge.',tg(false))}
+  <div class="sv-group-h" style="padding-top:12px">Window</div>
+  ${dial('Window dots','Right, left, or hidden.',seg(['Right','Left','Hidden'],'Right'))}
+  ${dial('Corners','6, 10 or 14 px.',seg(['Sharp','Soft','Round'],'Round'))}
+  ${dial('Blur','Frosted sidebar. Off saves battery.',tg(true))}
+  <div style="height:8px"></div></div></div>`;
+const lay = (c,l,on,m) => `<button class="sv-lay ${on?'on':''}" role="radio"><div class="pv ${m||''}"></div><span>${l}</span></button>`;
+const appearance = custom
+ + grp('Layout', `<div class="zen-settings-row zen-settings-layout-row"><span class="zen-settings-row-text"><span>Toolbar layout</span></span><div class="sv-layouts" role="radiogroup">${lay(0,'Single toolbar',1,'m')}${lay(0,'Multiple toolbars',0,'m')}${lay(0,'Collapsed sidebar',0,'c')}</div></div>`
+   + row('Show tabs on the right', tg(false)) + row('Show the new tab button in the tab list', tg(true)) + row('Keep the new tab button above the tabs', tg(false)) + row('Mac-style window buttons', tg(false)))
+ + grp('Look', row('Use thin line icons in the toolbars', tg(true)) + row('Tint the sidebar with the current site\'s colour', tg(true)))
+ + grp('Aki tools and safety', `<div class="zen-settings-row"><span class="zen-settings-row-text"><span>Dark everywhere</span><span class="zen-settings-row-description">Darken light pages that have no dark theme. Alt+Shift+D changes one site.</span></span>${sel('Follow my system theme')}</div>`
+   + `<div class="zen-settings-row"><span class="zen-settings-row-text"><span>Camera, mic and location access lasts</span><span class="zen-settings-row-description">When you let a site remember access, Aki takes it back after this long.</span></span>${sel('Until I close Aki')}</div>`
+   + row('Keep what I type in long text boxes for an hour, encrypted, so I can get it back', tg(false))
+   + row('Take a snapshot of every space each evening', tg(true))
+   + row('Offer an archived copy when a page is gone', tg(true))
+   + row('Skip tracking redirects on links', tg(true))
+   + row('Warn me about downloads that can run programs', tg(true)));
+
+let html;
+if (view === 'general') html = shell('general','General', general);
+else if (view === 'appearance') html = shell('appearance','Appearance', appearance);
+else {
+  const cell = (inner) => `<div>${inner}</div>`;
+  const onRow = (inner)=>inner;
+  html = `<div id="zen-settings-root" class="board"><div class="zen-settings-group"><h2 style="padding:0 4px 12px">States</h2><div class="zen-settings-card"><div class="st-grid">
+    <span class="h"></span><span class="h">Default</span><span class="h">Hover</span><span class="h">Focus-visible</span><span class="h">Pressed / selected</span><span class="h">Disabled</span>
+    <span class="n">Primary button</span>
+    <button class="zen-settings-button zen-settings-button-primary">Sign In…</button>
+    <button class="zen-settings-button zen-settings-button-primary" id="h1">Sign In…</button>
+    <button class="zen-settings-button zen-settings-button-primary sv-ring">Sign In…</button>
+    <button class="zen-settings-button zen-settings-button-primary" id="p1">Sign In…</button>
+    <button class="zen-settings-button zen-settings-button-primary" disabled>Sign In…</button>
+    <span class="n">Button</span>
+    <button class="zen-settings-button">Show…</button>
+    <button class="zen-settings-button" id="h2">Show…</button>
+    <button class="zen-settings-button sv-ring">Show…</button>
+    <button class="zen-settings-button" id="p2">Show…</button>
+    <button class="zen-settings-button" disabled>Show…</button>
+    <span class="n">Switch</span>
+    <span>${tg(false)} ${tg(true)}</span><span>${tg(false,'hover')} ${tg(true,'hover')}</span><span>${tg(false,'focus')}</span><span>${tg(true,'focus')}</span><span>${tg(false,'off-dis')} ${tg(true,'off-dis')}</span>
+    <span class="n">Menu</span>${sel('Downloads')}<button class="sv-select hover"><span>Downloads</span>${ic('chev')}</button><button class="sv-select sv-ring"><span>Downloads</span>${ic('chev')}</button><button class="sv-select" style="box-shadow:inset 0 0 0 2px var(--sv-accent)"><span>Downloads</span>${ic('chev')}</button><button class="sv-select" style="opacity:.5"><span>Downloads</span>${ic('chev')}</button>
+    <span class="n">Segment</span>${seg(['Rail','Expanded'],'Rail')}<span>${seg(['Rail','Expanded'],'Rail').replace('<button role="radio" aria-checked="false" class="">','<button role="radio" aria-checked="false" class="hover">')}</span><span><div class="sv-seg"><button class="on">Rail</button><button class="sv-ring">Expanded</button></div></span><span>${seg(['Rail','Expanded'],'Expanded')}</span><span style="opacity:.5">${seg(['Rail','Expanded'],'Rail')}</span>
+  </div></div></div>
+  <div class="zen-settings-group" style="margin-top:24px"><h2 style="padding:0 4px 12px">Nav rail item</h2><div class="zen-settings-card"><div class="st-grid" style="grid-template-columns:132px repeat(4,150px)">
+    <span class="h"></span><span class="h">Default</span><span class="h">Hover</span><span class="h">Focus-visible</span><span class="h">Selected</span>
+    <span class="n">Item</span>
+    <button class="zen-settings-category">${ic('palette')}<span>Appearance</span></button>
+    <button class="zen-settings-category" id="h3">${ic('palette')}<span>Appearance</span></button>
+    <button class="zen-settings-category sv-ring">${ic('palette')}<span>Appearance</span></button>
+    <button class="zen-settings-category" aria-selected="true">${ic('palette')}<span>Appearance</span></button>
+  </div></div></div></div>`;
+}
+document.getElementById('app').innerHTML = html;
+/* force hover look on demo nodes without relying on the pointer */
+['h1','h2','h3'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.add('forced'); });
+['p1','p2'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.add('forced-p'); });
+const st = document.createElement('style');
+st.textContent = '.forced::before{opacity:1 !important}.forced-p::before{opacity:1 !important;background:var(--sv-press) !important}.zen-settings-button-primary.forced::before{opacity:.10 !important}.zen-settings-button-primary.forced-p::before{opacity:.18 !important;background:var(--sv-on-accent) !important}';
+document.head.appendChild(st);
+</script>
+</body>
+</html>
