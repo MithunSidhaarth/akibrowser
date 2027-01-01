@@ -70,7 +70,9 @@ drift check greps the signature lines below and warns if one moved.
 ### Shelves (`ui/app.slint`≈938)
 - Two fixed **400 px** columns: left x=36, right x=W−436. Overlap when `W < 872`.
 - **Fallback (4b6b5c02 §4.4):** `eff-layout = (layout==1 && W<936) ? 0 : layout`. Below **936 px logical** a Shelves cell renders by the **Library rule** (adaptive cols + scroll); the saved layout is unchanged. The matrix routes these cells through `fitLibrary` and tags them `→Library (W<936)`. This clears the narrow-width overlap/clip FAILs. Deferred by Dev 2: the 936–1263 widgets-under-left-column case (widgets stay hidden there), and Monolith/Ribbon scroll.
-- At **W≥936** the real Shelves rule applies: rows fixed **122 px** step from y=104 (height 110), **no compression** → `N/col` clips when `104 + (N−1)·122 + 110 > H`.
+- At **W≥936** the real Shelves rule applies: two fixed 400 px columns, rows at **122 px** stride from y=104 (height 110).
+- **Scroll (f16a6059 §4.5):** the two columns live in a `clip:true` `shelf-clip` viewport (x:0 y:88 w:root.width h:H−124) with wheel + PageUp/PageDown (gated `eff-layout==1`). `sh-rows = max(left,right)`; `sh-span = (sh-rows−1)·122 + 110`; `sh-view = H−140`; `sh-scroll-max = max(0, sh-span − sh-view)`. Rows past the view **scroll, no longer clip** — so **no vertical FAIL**. Stride stays 122 (icons never shrunk). Scroll-max reaches the last row (bottom flush at the clip's H−124 edge). Matrix flag `K.shelvesScrolls`.
+- Widgets still hidden when `widgets && W<1264` → that cell is **TIGHT** (rows scroll, but the widget rail stays hidden in the 936–1263 band). Wheel/Page scroll is runtime-only — **needs a manual check on a real build**.
 - Centred widget stack is **hidden below W=1264** (`app.slint`:991, width only — there is no height gate). Widgets otherwise always show ≥1 tile: `region_h = max(132, H−190)` floors at 132, so H changes only how many tiles fit, never whether any do.
 
 ### Monolith (`ui/app.slint`≈1055)

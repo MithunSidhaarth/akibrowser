@@ -85,6 +85,10 @@ const K = {
   // Shelves (app.slint ~938)
   shColW: 400, shLeftX: 36, shRightMargin: 436, shRowY: 104, shRowStep: 122, shRowH: 110,
   shelvesFallbackW: 936,        // app.slint:747 eff-layout: Shelves→Library below this (4b6b5c02 §4.4)
+  shelvesScrolls: true,         // LIVE @ f16a6059: W>=936 Shelves scroll viewport landed. Scroll
+                                // viewport (lib-clip style + wheel + PageUp/PageDown, stride 122
+                                // unchanged). true => rows past the view scroll, no vertical FAIL
+                                // (mirrors Library 2b14028). Default false keeps current clip verdicts.
   // Monolith (app.slint ~1055)
   monoPanelX: 40, monoPanelW: 600, monoPanelVInset: 80,
   monoAppX0: 236, monoAppStepX: 112, monoAppCols: 3, monoAppY0: 176, monoAppStepY: 116, monoAppH: 104,
@@ -127,7 +131,10 @@ function fitShelves(W, H, widgets) {
   // vertical: rows fixed step 122 from y104, height 110. N per column.
   const rowsPer = Math.ceil(C.groups / 2);
   const vFit = 1 + Math.floor((H - K.shRowY - K.shRowH) / K.shRowStep);
-  if (rowsPer > vFit) { ok = "FAIL"; why.push(`${rowsPer} rows/col > ${vFit} fit (clips)`); }
+  if (K.shelvesScrolls) {
+    // scroll viewport (pre-staged): overflow scrolls instead of clipping -> no vertical FAIL/TIGHT.
+    if (rowsPer > vFit && ok === "PASS") why.push(`${rowsPer} rows/col scroll (> ${vFit} in view)`);
+  } else if (rowsPer > vFit) { ok = "FAIL"; why.push(`${rowsPer} rows/col > ${vFit} fit (clips)`); }
   else if (rowsPer === vFit && rowsPer > 1 && ok !== "FAIL") { ok = ok === "PASS" ? "TIGHT" : ok; why.push(`rows == capacity`); }
   if (widgets && W < K.shelvesWidgetMinW) { if (ok === "PASS") ok = "TIGHT"; why.push(`widgets hidden (W<${K.shelvesWidgetMinW})`); }
   return { ok, why: why.join("; ") || "fits", cap: `rows/col fit ${vFit}` };
@@ -179,6 +186,12 @@ function driftCheck(tree) {
     ["ui/app.slint", /y: 10px - fs\.lib-scroll \+ floor\(i \/ fs\.lib-cols\) \* fs\.row-step/, "Library tile y w/ scroll (2b14028)"],
     ["ui/app.slint", /eff-layout: \(layout == 1 && root\.width < 936px\) \? 0 : layout/, "Shelves→Library fallback <936 (4b6b5c02)"],
     ["ui/app.slint", /width: 400px;/, "Shelves 400px column"],
+    ["ui/app.slint", /sh-span: max\(0, fs\.sh-rows - 1\) \* 122px \+ 110px/, "Shelves sh-span (f16a6059)"],
+    ["ui/app.slint", /sh-view: root\.height - 140px/, "Shelves sh-view (f16a6059)"],
+    ["ui/app.slint", /sh-scroll-max: max\(0px, fs\.sh-span - fs\.sh-view\)/, "Shelves sh-scroll-max (f16a6059)"],
+    ["ui/app.slint", /x: 0; y: 88px; width: root\.width; height: root\.height - 124px/, "Shelves shelf-clip viewport (f16a6059)"],
+    ["ui/app.slint", /fs\.sh-scroll = clamp\(fs\.sh-scroll - e\.delta-y/, "Shelves wheel scroll (f16a6059)"],
+    ["ui/app.slint", /y: 16px - fs\.sh-scroll \+ i \* 122px/, "Shelves row y w/ scroll, stride 122 (f16a6059)"],
     ["ui/app.slint", /root\.width >= 1264px/, "Shelves widget gate 1264"],
     ["ui/app.slint", /width: 600px; height: root\.height - 80px/, "Monolith 600px panel"],
     ["ui/app.slint", /x: 80px; y: root\.height - 36px - 214px; width: root\.width - 160px/, "Ribbon bar"],
@@ -246,10 +259,11 @@ function selfCheck() {
   // Library rule (4b6b5c02 §4.4), so this cell should PASS, not overlap-FAIL.
   const shFb = at("1366x768", "175%", "Shelves", false);
   a.push([shFb && shFb.ok === "PASS" && /→Library/.test(shFb.why), "Shelves @1366/175% (W~781<936) should PASS via Library fallback"]);
-  // But a Shelves cell at W>=936 still runs the real Shelves rule: 1366x768 @100%
-  // (W=1366) has 6 rows/col and must FAIL (no vertical compression there yet).
+  // A Shelves cell at W>=936 runs the real Shelves rule. Since f16a6059 its rows
+  // scroll (clip viewport), so 1366x768 @100% (W=1366, 6 rows/col) now PASSES with a
+  // scroll note — not the fallback (no →Library tag), proving the real-Shelves scroll path.
   const shReal = at("1366x768", "100%", "Shelves", false);
-  a.push([shReal && shReal.ok === "FAIL" && !/→Library/.test(shReal.why), "Shelves @1366/100% (W=1366) should FAIL on real Shelves rule"]);
+  a.push([shReal && shReal.ok === "PASS" && /scroll/.test(shReal.why) && !/→Library/.test(shReal.why), "Shelves @1366/100% (W=1366) should PASS via real-Shelves scroll viewport"]);
   // 3840x2160 @100% => 3840x2160: everything roomy => Library PASS
   const lib = at("3840x2160", "100%", "Library", true);
   a.push([lib && lib.ok !== "FAIL", "Library @3840/100% should not FAIL"]);
