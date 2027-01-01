@@ -178,3 +178,7 @@ html.menu-open { overflow: hidden; }
 @media (max-width: 860px) { .hero h1 em { font-size: 1.12em; } }
 
 .hero { overflow: clip; } /* clip, not hidden: scrollWidth then equals the visible width */
+
+/* nav state reads "Early version 0.1.1 · Download" and links to #getsec; keep it looking like the pill text */
+.nav .state a { color: inherit; text-decoration: none; }
+.nav .state a:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }

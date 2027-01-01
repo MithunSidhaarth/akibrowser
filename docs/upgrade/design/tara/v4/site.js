@@ -97,4 +97,4 @@
  document.querySelectorAll('.realseg button').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;img.src='real/lib-'+p+'.webp';img.alt='Screenshot of the Tara app at '+NAMES[p]+': eight folders of apps on the left, five widgets in a column on the right. Example information.';document.querySelectorAll('.realseg button').forEach(x=>x.setAttribute('aria-pressed',x===b))}))})();
 
 /* download URL, single source of truth — hero link + ticket button share it (cannot drift) */
-(function(){const DL='https://github.com/MithunSidhaarth/tara/releases/download/v0.1.0/TaraSetup.exe';document.querySelectorAll('[data-dl]').forEach((a)=>{a.href=DL;});})();
+(function(){const DL='https://github.com/MithunSidhaarth/tara/releases/download/v0.1.1/TaraSetup.exe';document.querySelectorAll('[data-dl]').forEach((a)=>{a.href=DL;});})();
