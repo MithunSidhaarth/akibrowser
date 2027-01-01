@@ -11,13 +11,13 @@ Style kept from December: near-black glass (`T.body`), lit rim, top-left glint, 
 | clock | 220x124 | 372x210 | 460x250 | S time + "% gone"; M date, bar with ticks; L year, seconds, "week 1 · day 2 of 365" |
 | calendar | 220x124 | 300x300 | 372x372 | S one week strip; M month grid + prev/next; L week numbers + "today" line |
 | screen time | 220x140 | 300x354 | 372x424 | S total; M 7 day bars + top 2 apps + Clear; L yesterday + top 3 apps |
-| claude usage | 220x124 | 300x196 | 372x250 | S two rings (5h, week); M two bars + reset times + plan; L used/left text, "updated", "read only" |
+| claude usage | 220x124 | 300x196 | 372x250 | S two rings (5h, week); M two bars + reset times; L used/left text, "updated", "read only" |
 | favorites | 196x126 (2 cols) | 372x222 (4x2) | 460x318 (5x3) | 88 px per column, 96 per row, h = 126 + (rows-1) x 96 (December used 104 + 8; this removes the dead space under the last row) |
 | most used | 220x192 (3 rows) | 372x284 (5) | 460x422 (8) | 46 px rows; L adds a count bar |
 | now playing | 220x100 | 300x140 | 372x220 | S title+artist; M art, progress; L big art, album, source, prev/play/next |
 | day arc | 220x130 | 300x180 | 372x258 | S arc + times; M labels; L city, sunrise/sunset, daylight left bar |
 
-Claude usage is read-only: no account switcher, no email, no buttons. Plan is a word ("plan: max"), shown from M.
+Claude usage is read-only: no account switcher, no email, no buttons. No plan name (the reader does not have one); L ends with "read only".
 
 ## Empty and off states (same footprints, text centred under the head)
 
