@@ -119,3 +119,9 @@ input[type=range]{min-height:44px}
 /* Phones: blocks fade in once as they enter (scenes.js adds .phone-rv / .rv / .in). translate, not transform, so it never fights a block's own transform. */
 .phone-rv .rv{opacity:0;translate:0 16px}.phone-rv .rv.in{opacity:1;translate:none;transition:opacity .5s ease,translate .5s ease}
 @media (prefers-reduced-motion:reduce){.phone-rv .rv{opacity:1;translate:none}}
+
+/* Narrow screens: these lines wrap, and one bar at 52% of the box lands between lines. Strike each wrapped line instead. */
+@media (max-width: 860px) {
+  .nos .no { text-decoration: line-through; text-decoration-color: var(--signal); text-decoration-thickness: clamp(4px, 1.1vw, 8px); text-decoration-skip-ink: none; }
+  .nos .no::after { display: none; }
+}
