@@ -218,6 +218,10 @@ function driftCheck(tree) {
     ["ui/app.slint", /x: 80px; y: root\.height - 36px - 214px; width: root\.width - 160px/, "Ribbon bar"],
     ["ui/app.slint", /x: 28px \+ j \* 100px/, "Ribbon app step 100"],
     ["ui/app.slint", /x: 28px \+ j \* 100px; y: 84px; width: 92px/, "Ribbon app tile width 92 (shared-Caption guard, 726ba12e)"],
+    // Alt+Space hint pill per-layout anchors (f347aa86). Not matrix-scored (launch-only
+    // overlay); sigs here flag if the anchors move, which would re-open the collision check.
+    ["ui/app.slint", /x: root\.eff-layout == 2 \? 640px : 0px/, "Hint pill x anchor (Monolith right-of-panel, f347aa86)"],
+    ["ui/app.slint", /y: root\.eff-layout == 0 \? \(root\.sy \+ root\.sh \+ 4px\)/, "Hint pill y anchor (Library below search, f347aa86)"],
     ["src/main.rs", /\(win_h - 190\.0\)\.max\(132\.0\)/, "widget region_h = H-190 min132"],
     ["src/main.rs", /stack_w \+ 48\.0/, "widget region_w = stack+48"],
   ];
