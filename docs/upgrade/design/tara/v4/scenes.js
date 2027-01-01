@@ -77,7 +77,9 @@
   /* ===== scroll choreography ===== */
   AKI.scenes.push((gsap, ST) => {
     const dur = (n) => '+=' + n + '%';
-    const pin = (id, len, tl, extra) => ST.create({ trigger: id, start: 'top top', end: dur(len), pin: $(id + ' .pin'), pinSpacing: true, scrub: .6, animation: tl, anticipatePin: 1, ...(extra || {}) });
+    const phone = window.AKI.phone; /* set in site.js */
+    /* Phones: no pin. The timeline jumps to its end state (unless extra.keep: the scene is better left at its start), then the blocks fade in below. */
+    const pin = (id, len, tl, extra) => phone ? ((extra && extra.keep) || tl.progress(1).pause()) : ST.create({ trigger: id, start: 'top top', end: dur(len), pin: $(id + ' .pin'), pinSpacing: true, scrub: .6, animation: tl, anticipatePin: 1, ...(extra || {}) });
 
     /* 01 press: keys go down, the ticket prints in, the query types itself, results land */
     { const tl = gsap.timeline({ defaults: { ease: 'none' } }), q = { n: 0 }, T = 'edit a photo';
@@ -95,14 +97,14 @@
         pns.forEach((e, i) => { const [l, t, pw, ph] = A.pn[i]; tl.to(e, { left: l * 100 + '%', top: t * 100 + '%', width: pw * 100 + '%', height: ph * 100 + '%', opacity: pw ? 1 : 0, duration: 1 }, at); }); };
       step(0, 1, 1); step(1, 2, 3); step(2, 3, 5); tl.to({}, { duration: 1 });
       let cur = -1; const setName = (i) => { if (i === cur) return; cur = i; const L = LAY[ORDER[i]]; $('#layname').textContent = L.n; $('#laydesc').textContent = L.d; $('#layn').textContent = L.r; };
-      pin('#layouts', 300, tl, { onUpdate: (s) => { const t = s.progress * 7; setName(t < 1.5 ? 0 : t < 3.5 ? 1 : t < 5.5 ? 2 : 3); }, invalidateOnRefresh: true }); }
+      pin('#layouts', 300, tl, { keep: 1, onUpdate: (s) => { const t = s.progress * 7; setName(t < 1.5 ? 0 : t < 3.5 ? 1 : t < 5.5 ? 2 : 3); }, invalidateOnRefresh: true }); }
 
     /* 03 icons: the specimen cards drop in */
     gsap.from('#spec figure', { y: 140, rotate: (i) => (innerWidth < 900 ? 0 : [-1, .6, -.6][i]), opacity: 0, stagger: .14, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '#spec', start: 'top 85%' } });
 
     /* 04 sky: one full day on scroll, the dial turns, the wallpaper plate follows (drag adds an offset) */
     { const o = { t: 5 }; const tl = gsap.timeline(); tl.to(o, { t: 29, ease: 'none', duration: 1, onUpdate: () => { baseT = o.t; setSky(baseT + dragOff); } });
-      pin('#sky', 260, tl); }
+      pin('#sky', 260, tl, { keep: 1 }); }
 
     /* 05 light: three lines get struck through, in vermilion */
     { const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
@@ -123,6 +125,13 @@
         .to('.s-final .win.a', { x: -1100, y: -260, rotate: -22, duration: 1.6, ease: 'power3.in' }, 3.1).to('.s-final .win.b', { x: 1100, y: 140, rotate: 16, duration: 1.6, ease: 'power3.in' }, 3.25)
         .to('#gt', { '--g': 0, duration: 1.4, ease: 'power3.out' }, 4.3).to({}, { duration: 1 });
       pin('#get', 420, tl); }
+
+    if (phone) {
+      document.documentElement.classList.add('phone-rv');
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      $$('.s-press .pin > *, .s-lay .pin > *, .s-sky .pin > *, .s-light .pin > *').forEach((e) => { e.classList.add('rv'); io.observe(e); });
+      return;
+    }
 
     /* progress ticker: which scene you are in */
     const names = $$('[data-scene]'), prog = $('#progress');

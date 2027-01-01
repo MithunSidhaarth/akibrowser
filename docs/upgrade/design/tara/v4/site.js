@@ -40,9 +40,13 @@
   /* ---- smooth scroll + scroll-driven bits (later scenes register here) ---- */
   function scroll() {
     if (calm) return; gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ lerp: .09, wheelMultiplier: .95 }); window.lenis = lenis;
-    lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
-    $$('.nav .links a[href^="#"], .menu a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const t = $(a.getAttribute('href')); if (t) { e.preventDefault(); lenis.scrollTo(t, { offset: 0, duration: 1.4 }); } }));
+    /* Phones (860 px and under): native scroll, no Lenis, no pinned scenes (scenes.js shows each scene's end state and fades it in). */
+    window.AKI.phone = matchMedia('(max-width:860px)').matches;
+    if (!window.AKI.phone) {
+      const lenis = new Lenis({ lerp: .09, wheelMultiplier: .95 }); window.lenis = lenis;
+      lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+      $$('.nav .links a[href^="#"], .menu a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const t = $(a.getAttribute('href')); if (t) { e.preventDefault(); lenis.scrollTo(t, { offset: 0, duration: 1.4 }); } }));
+    }
     /* Build the pinned scenes when the browser is idle, not during first paint: the hero image paints first (LCP). ponytail: pins appear up to 1.5 s late, only matters if someone scrolls in that window. */
     (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => (window.AKI.scenes || []).forEach((f) => f(gsap, ScrollTrigger)), { timeout: 1500 });
   }
