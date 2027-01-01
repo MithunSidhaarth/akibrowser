@@ -251,24 +251,26 @@
   font-size: var(--sv-t-body);
 }
 
-/* switch: moz-toggle exposes ::part(button); needs a build to confirm the hook */
-moz-toggle::part(button) {
-  width: 40px;
-  height: 24px;
-  border-radius: 999px;
-  border: 1px solid var(--sv-edge);
-  background: light-dark(rgba(23, 19, 31, .10), rgba(255, 255, 255, .10));
-}
-moz-toggle[pressed]::part(button) { background: var(--sv-accent); border-color: var(--sv-accent); }
-/* moz-toggle derives the knob size and travel from these: 16px knob, 16px travel. */
+/* switch: set through moz-toggle's own variables, not ::part(button), which would
+   override its hover and pressed states. Knob size and travel derive from the
+   sizes here: 16px knob, 16px travel. */
 moz-toggle { --toggle-width: 40px; --toggle-height: 24px; --toggle-dot-margin: 3px; }
-/* off-state knob, 3:1 on the off track. It lives in the shadow tree, so it is set
-   through moz-toggle's own variables; forced-colors keeps the system colours. */
+/* colours only outside forced-colors, so High Contrast keeps the system ones */
 @media not (forced-colors) {
   moz-toggle {
+    --toggle-background-color: light-dark(rgba(23, 19, 31, .10), rgba(255, 255, 255, .10));
+    --toggle-background-color-hover: light-dark(rgba(23, 19, 31, .16), rgba(255, 255, 255, .16));
+    --toggle-background-color-active: light-dark(rgba(23, 19, 31, .22), rgba(255, 255, 255, .22));
+    --toggle-background-color-pressed: var(--sv-accent);
+    --toggle-background-color-pressed-hover: color-mix(in srgb, var(--sv-accent) 90%, var(--sv-on-accent));
+    --toggle-background-color-pressed-active: color-mix(in srgb, var(--sv-accent) 82%, var(--sv-on-accent));
+    --toggle-border-color: var(--sv-edge);
+    --toggle-border-color-hover: var(--sv-edge);
+    --toggle-border-color-active: var(--sv-edge);
     --toggle-dot-background-color: light-dark(#6b6670, #f2eff6);
     --toggle-dot-background-color-hover: var(--toggle-dot-background-color);
     --toggle-dot-background-color-active: var(--toggle-dot-background-color);
+    --toggle-dot-background-color-on-pressed: var(--sv-on-accent);
   }
 }
 
