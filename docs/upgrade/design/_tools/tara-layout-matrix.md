@@ -58,11 +58,14 @@ durable number — it doesn't depend on the chosen load.
 All constants live in the `K` block of the .mjs with the same line refs. The `--tree`
 drift check greps the signature lines below and warns if one moved.
 
-### Library (`ui/app.slint`≈896)
-- `lib_w = min(1080, W − 200 − region_w)`; `tile_w = (lib_w − 72) / 4` (4 cols, 3×24 gaps).
-- `region_w` = 0 off; 180 when widgets on with a narrow stack (132 + 48 gutter); **440** when any wide (M/L) widget is present (stack 392 + 48). Pass `--wide` to test the 440 case — it cuts `lib_w` by a further 260 px and can push `tile_w` below the floor on narrow viewports.
-- Rows = ceil(groups/4) from y=150; `row_step` floors at **214** (`max(214, min(240, (H−386)/(rows−1)))`), so it does **not** compress below 214 → clips when `(rows−1)·214 > H − 362`.
-- FAIL if `tile_w < 120` (2-col 56 px icons need ~120 to stay usable) or rows exceed the vertical capacity.
+### Library (`ui/app.slint`≈889 — auto-fit columns, dev2/tara-v011-fit 8820fcc)
+- `m = clamp(0.04·W, 24, 100)`; `avail = min(1080, W − 2·m − region_w)`.
+- `cols = clamp(floor((avail + 24)/(160 + 24)), 2, 4)`; `tile_w = (avail − 24·(cols−1)) / cols`. 160 = lib-tile-min, 24 = lib-gap.
+- `region_w` = 0 off; 180 narrow stack (132 + 48); **440** if any wide (M/L) widget (stack 392 + 48). `--wide` tests the 440 case.
+- Rows = ceil(groups/**cols**) from y=150; `row_step = max(214, min(240, (H−386)/max(1,rows−1)))`.
+- **Scroll (2b14028 §4.3):** the grid lives in a `clip:true` viewport (`lib-view = H−186`) with wheel + PageUp/PageDown on a TouchArea. `lib-span = (rows−1)·row_step + 212`; rows past the view **scroll, they no longer clip**, so there is **no vertical FAIL**. `span > view` just reports "scrolls" (PASS).
+- FAIL only if `tile_w < 120` (unusable horizontally). TIGHT if `tile_w < 160` (below design min).
+- NOTE: wheel/Page scroll is runtime behaviour the matrix cannot exercise — **needs a manual check on a real build**.
 
 ### Shelves (`ui/app.slint`≈938)
 - Two fixed **400 px** columns: left x=36, right x=W−436. Overlap when `W < 872`.

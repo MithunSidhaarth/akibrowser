@@ -76,10 +76,12 @@ const K = {
   widgetRegionWNarrow: 180,     // narrow stack 132 + 48 gutter (main.rs:806-812,823)
   widgetRegionWWide: 440,       // any wide (M/L) widget → stack 392 + 48
   shelvesWidgetMinW: 1264,      // app.slint:991 (width only; no height gate)
-  // Library (app.slint ~896)
-  libMaxW: 1080, libSideInset: 200, libColGap: 72, libCols: 4,
-  libFirstRowY: 150, libTileBlockH: 212, libRowStepMin: 214, libVInset: 386, // H-386 = H-150-212-24
-  libTileMinW: 120,             // 2-col 56px icons + gaps need ~120px to stay usable
+  // Library (app.slint ~889; auto-fit columns as of dev2/tara-v011-fit 8820fcc)
+  libMaxW: 1080, libMarginPct: 0.04, libMarginMin: 24, libMarginMax: 100,
+  libGap: 24, libTileMin: 160, libColsMin: 2, libColsMax: 4,
+  libFirstRowY: 150, libTileBlockH: 212, libRowStepMin: 214, libRowStepMax: 240,
+  libViewInset: 186,            // lib-view = H - 186 (2b14028 §4.3 scroll viewport)
+  libTileMinW: 120,             // <120 a tile is unusable (FAIL); 120..160 is below the design min (TIGHT)
   // Shelves (app.slint ~938)
   shColW: 400, shLeftX: 36, shRightMargin: 436, shRowY: 104, shRowStep: 122, shRowH: 110,
   // Monolith (app.slint ~1055)
@@ -95,19 +97,25 @@ const K = {
 // W,H = logical viewport; widgets = bool.
 function fitLibrary(W, H, widgets) {
   const region = widgets ? (WIDE ? K.widgetRegionWWide : K.widgetRegionWNarrow) : 0;
-  const libW = Math.min(K.libMaxW, W - K.libSideInset - region);
-  const tileW = (libW - K.libColGap) / K.libCols;
-  const rows = Math.ceil(C.groups / K.libCols);
-  // vertical: row_step floors at 214, so content clips when (rows-1)*214 > H-386+...
-  const vAvail = H - K.libFirstRowY - K.libTileBlockH;            // space for row starts below the first
-  const rowsThatFit = 1 + Math.floor(Math.max(0, vAvail) / K.libRowStepMin);
+  // auto-fit: adaptive margin, available width, and 2..4 columns (8820fcc).
+  const m = Math.min(K.libMarginMax, Math.max(K.libMarginMin, K.libMarginPct * W));
+  const avail = Math.min(K.libMaxW, W - 2 * m - region);
+  const cols = Math.max(K.libColsMin, Math.min(K.libColsMax, Math.floor((avail + K.libGap) / (K.libTileMin + K.libGap))));
+  const tileW = (avail - K.libGap * (cols - 1)) / cols;
+  const rows = Math.ceil(C.groups / cols);                       // fewer cols => more rows
+  // vertical (2b14028 §4.3): the grid now lives in a clip:true viewport with a
+  // wheel/PageUp/PageDown TouchArea, so rows past the view SCROLL instead of
+  // clipping. No vertical FAIL any more; we only report whether scroll engages.
+  const rowStep = Math.max(K.libRowStepMin, Math.min(K.libRowStepMax, (H - K.libFirstRowY - K.libTileBlockH - K.libGap) / Math.max(1, rows - 1)));
+  const span = Math.max(0, rows - 1) * rowStep + K.libTileBlockH;  // lib-span
+  const view = H - K.libViewInset;                                 // lib-view
+  const scrolls = span > view;                                     // content exceeds viewport
   const why = [];
   let ok = "PASS";
-  if (tileW < K.libTileMinW) { ok = "FAIL"; why.push(`tile ${tileW.toFixed(0)}px < ${K.libTileMinW} (W too small${widgets ? " with widget rail" : ""})`); }
-  else if (tileW < K.libTileMinW + 16) { if (ok === "PASS") ok = "TIGHT"; why.push(`tile ${tileW.toFixed(0)}px near floor`); }
-  if (rows > rowsThatFit) { ok = "FAIL"; why.push(`${rows} rows > ${rowsThatFit} fit (clips bottom)`); }
-  else if (rows === rowsThatFit && rows > 1) { if (ok === "PASS") ok = "TIGHT"; why.push(`${rows} rows == capacity`); }
-  return { ok, why: why.join("; ") || "fits", cap: `rows fit ${rowsThatFit}, tileW ${tileW.toFixed(0)}px` };
+  if (tileW < K.libTileMinW) { ok = "FAIL"; why.push(`tile ${tileW.toFixed(0)}px < ${K.libTileMinW} at ${cols} cols${widgets ? " (widget rail)" : ""}`); }
+  else if (tileW < K.libTileMin) { ok = "TIGHT"; why.push(`tile ${tileW.toFixed(0)}px < design min ${K.libTileMin} at ${cols} cols`); }
+  if (scrolls && ok === "PASS") why.push(`${rows} rows scroll (span ${span.toFixed(0)} > view ${view.toFixed(0)})`);
+  return { ok, why: why.join("; ") || "fits", cap: `${cols} cols, ${rows} rows, tileW ${tileW.toFixed(0)}px${scrolls ? ", scrolls" : ""}` };
 }
 function fitShelves(W, H, widgets) {
   const why = [];
@@ -157,9 +165,17 @@ const FIT = { Library: fitLibrary, Shelves: fitShelves, Monolith: fitMonolith, R
 // ---- source drift check ----
 function driftCheck(tree) {
   const sigs = [
-    ["ui/app.slint", /min\(1080px, root\.width - 200px - root\.widget-region-w\)/, "Library lib-w"],
-    ["ui/app.slint", /tile-w: \(lib-w - 72px\) \/ 4/, "Library tile-w (4 cols, 72 gap)"],
+    ["ui/app.slint", /lib-avail: min\(1080px, root\.width - 2 \* lib-m - root\.widget-region-w\)/, "Library lib-avail (auto-fit)"],
+    ["ui/app.slint", /clamp\(floor\(\(lib-avail \+ lib-gap\) \/ \(lib-tile-min \+ lib-gap\)\), 2, 4\)/, "Library lib-cols 2..4"],
+    ["ui/app.slint", /lib-gap: 24px/, "Library lib-gap 24"],
+    ["ui/app.slint", /lib-tile-min: 160px/, "Library lib-tile-min 160"],
+    ["ui/app.slint", /tile-w: \(lib-avail - lib-gap \* \(lib-cols - 1\)\) \/ lib-cols/, "Library tile-w (adaptive cols)"],
     ["ui/app.slint", /max\(214px, min\(240px/, "Library row-step floor 214"],
+    ["ui/app.slint", /lib-view: root\.height - 186px/, "Library scroll viewport lib-view (2b14028)"],
+    ["ui/app.slint", /lib-span: max\(0, fs\.lib-rows - 1\) \* fs\.row-step \+ 212px/, "Library lib-span (2b14028)"],
+    ["ui/app.slint", /lib-scroll-max: max\(0px, fs\.lib-span - fs\.lib-view\)/, "Library lib-scroll-max (2b14028)"],
+    ["ui/app.slint", /fs\.lib-scroll = clamp\(fs\.lib-scroll - e\.delta-y/, "Library wheel scroll (2b14028)"],
+    ["ui/app.slint", /y: 10px - fs\.lib-scroll \+ floor\(i \/ fs\.lib-cols\) \* fs\.row-step/, "Library tile y w/ scroll (2b14028)"],
     ["ui/app.slint", /width: 400px;/, "Shelves 400px column"],
     ["ui/app.slint", /root\.width >= 1264px/, "Shelves widget gate 1264"],
     ["ui/app.slint", /width: 600px; height: root\.height - 80px/, "Monolith 600px panel"],
