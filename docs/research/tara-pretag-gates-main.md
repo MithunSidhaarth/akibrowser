@@ -34,3 +34,9 @@ Note: it publishes automatically on the tag push with CI's short notes, so the r
 - TaraSetup.exe sha256 `261dfb12e0ff61011099d2943f1b6e7f1e3809b5141ec01e9e5afee4013ad78f`, 10,740,841 B
 - tara.exe sha256 `6ac08bdbfbbeadb8cf93c3e14c2c3df12ad0f441466b307a2cdd580e595f2413`, 25,547,264 B
 CI rebuilds on the tag, so the published `SHA256SUMS.txt` will differ. If you want identical bytes, upload the staged files instead of rebuilding; otherwise compare nothing against these except as a sanity check.
+
+## Staged RC3 build (INTERNAL, not for public text): `tara-artifacts/ce391b48` (source ce391b48, CEO ship build)
+- TaraSetup.exe sha256 `fdf05743afa7e789aab8ebda1239990f2501ad9642c3926e73c3c08661ef897f`, 10,763,782 B (10.3 MB)
+- tara.exe sha256 `50a2b95ccdf297e289dfc8422a7321ea4b1dfba1a4526405bb2ddb28ecb926e3`, 25,661,952 B (24.5 MB)
+RC3 replaces RC2 as the ship build (CEO, 2026-12-31). Public text still carries no hex; CI rebuilds on the tag, so re-check sizes and compare against the published SHA256SUMS.txt.
+Release text must say plainly (done in the notes and announce): installer not tested on a clean Windows 11 machine; the network claim is "no networking code", not a tested run.

@@ -7,7 +7,7 @@ File to fill: `tara-release-notes-ready.md` (copy to `release-notes.md`). It now
 |---|---|---|---|
 | `{DATE}` | line 5, "This is an early pre-release ({DATE})." | the release day, written plainly, e.g. "31 December 2026" (use the real day) | the day the tag is pushed |
 | Hashes | none (text points to the release's `SHA256SUMS.txt`) | nothing | n/a |
-| File sizes "(10.2 MB)", "(24.4 MB)" | Files list | the real sizes from the tag build, or delete the two size parentheses | command below |
+| File sizes "(10.3 MB)", "(24.5 MB)" (RC3 staged values; re-check on the tag build) | Files list | the real sizes from the tag build, or delete the two size parentheses | command below |
 | Tag | not in the text; only in the `gh` command | `v0.1.0` | decided by the Manager |
 
 ## One pass (PowerShell; nothing here has been run)

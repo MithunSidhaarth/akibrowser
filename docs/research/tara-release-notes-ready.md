@@ -6,6 +6,7 @@ This is an early pre-release ({DATE}). It has not been widely tested.
 
 ## What you should know
 - Windows only. Built and run on Windows 11. Windows 10 has not been tested.
+- The installer has not been tested on a clean Windows 11 machine yet. If it misbehaves, tell us (and `tara.exe` on its own still works).
 - Not code-signed. Windows may warn you ("Windows protected your PC"). Check the SHA-256 below first. If it matches, choose "More info", then "Run anyway". If Smart App Control blocks it completely, please wait for a signed version.
 - Tara has no networking code. If you press Enter on text that matches no app, it asks Windows to open your browser with that text, as a web address or a search (a DuckDuckGo search). Only http and https addresses are opened. Your browser does the networking, not Tara.
 - Start with Windows is a setting (the TARA button at the top right). It is off until you turn it on.
@@ -14,8 +15,8 @@ This is an early pre-release ({DATE}). It has not been widely tested.
 - On a second monitor, Tara uses the main screen only. Restart Tara after changing your wallpaper.
 
 ## Files
-- TaraSetup.exe (10.2 MB): installs for your user only, no admin rights. Uninstall from Settings, Apps. Your settings in %APPDATA%\Tara stay until you delete that folder.
-- tara.exe (24.4 MB): the program on its own.
+- TaraSetup.exe (10.3 MB): installs for your user only, no admin rights. Uninstall from Settings, Apps. Your settings in %APPDATA%\Tara stay until you delete that folder.
+- tara.exe (24.5 MB): the program on its own.
 - SHA256SUMS.txt: the expected hashes.
 
 ## Check your download

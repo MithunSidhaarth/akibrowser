@@ -11,6 +11,7 @@ Tara sits on your desktop, behind your windows. Press Alt + Space, type a few le
 
 What I want you to know before you try it:
 - It's an early version. I built and ran it on Windows 11; I haven't tested Windows 10.
+- I haven't tested the installer on a clean Windows 11 machine yet.
 - It isn't code-signed yet, so Windows may warn you. The release page lists a SHA-256 so you can check your download is the file I built.
 - Tara has no networking code. If you press Enter on text that isn't an app, it hands that text to your browser, and the browser does the networking.
 - It's built in Rust with Slint. The code is MIT licensed and the source is public.
