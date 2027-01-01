@@ -1,0 +1,259 @@
+/*
+ * Aki Settings look v1 (Designer). Proposal: NOT built, NOT run in a Gecko build.
+ * Drop-in sheet: link it AFTER zen-settings-window.css in zen-settings-window.inc.xhtml.
+ * It targets the real ids/classes in src/zen/settings, so mock.html and the browser
+ * share this one file. Values are Aki tokens (tokens.css); light + dark come from
+ * light-dark(), so no theme attribute is needed. No backdrop-filter, no blur, no
+ * animated paint: the glass is baked (layered gradients, inner highlight, hairline, soft shadow).
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* ---------- 1. tokens: remap the existing --zen-settings-* variables ---------- */
+:root {
+  color-scheme: light dark;
+
+  /* Aki roles (tokens.css values) */
+  --sv-bg: light-dark(#f4f2ee, #100f14);
+  --sv-text: light-dark(#17131f, #f2eff6);
+  --sv-muted: light-dark(#57525c, #b4aec0);
+  --sv-faint: light-dark(#6b6670, #958fa2);
+  --sv-edge: light-dark(#85807a, #8a849c);           /* control boundary, 3:1 on the glass (tokens.css #77718a is 2.55 there) */
+  --sv-accent: light-dark(#17131f, #ff9e7a);          /* primary fill: ink / coral */
+  --sv-on-accent: light-dark(#ffffff, #17131f);
+  --sv-focus: light-dark(#5b46e0, #a99cff);
+  --sv-link: light-dark(#5b46e0, #a99cff);
+  --sv-ok: light-dark(#1d7448, #5fd38d);
+  --sv-warn: light-dark(#8f5400, #ffcf5a);
+  --sv-hover: light-dark(rgba(23, 19, 31, .06), rgba(255, 255, 255, .07));
+  --sv-press: light-dark(rgba(23, 19, 31, .10), rgba(255, 255, 255, .11));
+  --sv-ease: cubic-bezier(.16, 1, .3, 1);
+  --sv-dawn-v: linear-gradient(180deg, #ff9e7a, #ff7eb0 52%, #8d7bff);
+
+  /* glass recipes (baked; see spec 5) */
+  --sv-plate: linear-gradient(180deg,
+    light-dark(rgba(255, 255, 255, .58), rgba(255, 255, 255, .055)),
+    light-dark(rgba(255, 255, 255, .36), rgba(255, 255, 255, .02)));
+  --sv-card: linear-gradient(180deg,
+    light-dark(rgba(255, 255, 255, .86), rgba(255, 255, 255, .085)),
+    light-dark(rgba(255, 255, 255, .66), rgba(255, 255, 255, .045)));
+  --sv-chip: linear-gradient(180deg,
+    light-dark(rgba(255, 255, 255, .95), rgba(255, 255, 255, .14)),
+    light-dark(rgba(255, 255, 255, .72), rgba(255, 255, 255, .08)));
+  --sv-hairline: light-dark(rgba(23, 19, 31, .09), rgba(255, 255, 255, .10));
+  --sv-highlight: light-dark(rgba(255, 255, 255, .95), rgba(255, 255, 255, .13));
+  --sv-shadow:
+    0 1px 2px light-dark(rgba(23, 19, 31, .06), rgba(0, 0, 0, .30)),
+    0 12px 28px -14px light-dark(rgba(23, 19, 31, .22), rgba(0, 0, 0, .60));
+
+  /* type, space, radius: Aki scale */
+  --sv-t-title: 28px;  --sv-t-h2: 16px;  --sv-t-body: 14px;  --sv-t-small: 13px;  --sv-t-meta: 12px;
+  --sv-r-card: 14px;  --sv-r-ctl: 10px;
+
+  /* existing variables, re-pointed so untouched rules inherit the new look */
+  --zen-settings-background: var(--sv-bg);
+  --zen-settings-text-color: var(--sv-text);
+  --zen-settings-muted-color: var(--sv-muted);
+  --zen-settings-subtitle-color: var(--sv-text);
+  --zen-settings-hover-background: var(--sv-hover);
+  --zen-settings-button-background: light-dark(rgba(23, 19, 31, .06), rgba(255, 255, 255, .08));
+  --zen-settings-button-background-hover: var(--sv-press);
+  --zen-settings-separator-color: var(--sv-hairline);
+  --zen-settings-sidebar-border-color: var(--sv-hairline);
+  --zen-settings-success-color: var(--sv-ok);
+  --zen-settings-warning-color: var(--sv-warn);
+  --zen-settings-sidebar-width: 232px;
+  --focus-outline: 2px solid var(--sv-focus);
+  --focus-outline-offset: 2px;
+}
+
+/* ---------- 2. the field behind the glass (static, never scrolls) ---------- */
+#zen-settings-root {
+  background:
+    radial-gradient(760px 520px at 0% 0%, light-dark(rgba(255, 158, 122, .22), rgba(255, 158, 122, .13)), transparent 62%),
+    radial-gradient(720px 620px at 100% 100%, light-dark(rgba(141, 123, 255, .17), rgba(141, 123, 255, .17)), transparent 62%),
+    radial-gradient(520px 380px at 100% 0%, light-dark(rgba(89, 208, 255, .12), rgba(89, 208, 255, .07)), transparent 62%),
+    var(--sv-bg);
+}
+/* main pane stays clear so the field shows through the cards */
+#zen-settings-main { background: none; border-inline-start: 0; }
+
+/* Windows 11 Mica builds: let the OS material show; keep only the three washes. Needs a build to judge. */
+@media (-moz-windows-mica) {
+  #zen-settings-root {
+    background:
+      radial-gradient(760px 520px at 0% 0%, rgba(255, 158, 122, .12), transparent 62%),
+      radial-gradient(720px 620px at 100% 100%, rgba(141, 123, 255, .10), transparent 62%);
+  }
+}
+
+/* ---------- 3. nav rail ---------- */
+#zen-settings-sidebar {
+  background: var(--sv-plate);
+  box-shadow: inset -1px 0 0 var(--sv-hairline);
+  gap: 16px;
+  padding: 16px 12px;
+}
+#zen-settings-filter-box {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--sv-r-ctl);
+  background: light-dark(rgba(255, 255, 255, .7), rgba(255, 255, 255, .06));
+  box-shadow: inset 0 0 0 1px var(--sv-hairline);
+  color: var(--sv-muted);
+  font-size: var(--sv-t-body);
+}
+#zen-settings-filter-box:focus-within { color: var(--sv-text); box-shadow: inset 0 0 0 1px var(--sv-edge); }
+#zen-settings-filter::placeholder { color: var(--sv-muted); opacity: 1; }
+#zen-settings-firefox-links { border-top: 1px solid var(--sv-hairline); padding-top: 12px; }
+
+.zen-settings-category {
+  position: relative;
+  isolation: isolate;
+  min-height: 36px;
+  padding: 0 12px;
+  gap: 12px;
+  border-radius: var(--sv-r-ctl);
+  font-size: var(--sv-t-body);
+  color: var(--sv-text);
+}
+.zen-settings-category > img { width: 16px; height: 16px; opacity: .72; }
+/* hover = an overlay whose OPACITY animates (compositor only) */
+.zen-settings-category::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--sv-hover);
+  opacity: 0;
+  transition: opacity 140ms var(--sv-ease);
+}
+.zen-settings-category:hover { background: none; }
+.zen-settings-category:hover::before { opacity: 1; }
+.zen-settings-category:active::before { background: var(--sv-press); opacity: 1; }
+.zen-settings-category[aria-selected="true"] {
+  background:
+    var(--sv-dawn-v) no-repeat left 6px center / 2px 16px,
+    var(--sv-chip);
+  box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 0 var(--sv-highlight), var(--sv-shadow);
+  color: var(--sv-text);
+  font-weight: 600;
+}
+.zen-settings-category[aria-selected="true"]:-moz-locale-dir(rtl) { background-position: right 6px center, 0 0; }
+.zen-settings-category[aria-selected="true"] > img { opacity: 1; }
+.zen-settings-category[data-opens-preferences]::after { opacity: .55; }
+#zen-settings-links { gap: 2px; }
+
+/* ---------- 4. header + pane ---------- */
+#zen-settings-header { padding: 40px 32px 16px; }
+#zen-settings-title {
+  font-size: var(--sv-t-title);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  color: var(--sv-text);
+}
+#zen-settings-panes { padding: 0 32px 40px; scrollbar-width: thin; }
+.zen-settings-pane { gap: 32px; }
+.zen-settings-group { gap: 12px; }
+.zen-settings-pane h2 {
+  padding: 0 4px;
+  font-size: var(--sv-t-h2);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--sv-text);
+}
+
+/* ---------- 5. the glass card ---------- */
+.zen-settings-card {
+  border: 0;
+  border-radius: var(--sv-r-card);
+  background: var(--sv-card);
+  box-shadow:
+    inset 0 1px 0 var(--sv-highlight),
+    0 0 0 1px var(--sv-hairline),
+    var(--sv-shadow);
+}
+.zen-settings-row { min-height: 52px; padding: 10px 16px; gap: 16px; }
+.zen-settings-row::before,
+:not([hidden]) ~ .zen-settings-row::before { inset-inline: 16px; background: var(--sv-hairline); }
+.zen-settings-row-text { gap: 2px; font-size: var(--sv-t-body); font-weight: 500; line-height: 1.4; color: var(--sv-text); }
+.zen-settings-row-description,
+.zen-settings-note {
+  font-size: var(--sv-t-small);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--sv-muted);
+}
+
+/* ---------- 6. controls ---------- */
+.zen-settings-button {
+  position: relative;
+  isolation: isolate;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: var(--sv-r-ctl);
+  background: light-dark(rgba(255, 255, 255, .7), rgba(255, 255, 255, .08));
+  box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 0 var(--sv-highlight);
+  font-size: var(--sv-t-body);
+  font-weight: 500;
+  color: var(--sv-text);
+}
+.zen-settings-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--sv-hover);
+  opacity: 0;
+  transition: opacity 140ms var(--sv-ease);
+}
+.zen-settings-button:hover { background: light-dark(rgba(255, 255, 255, .7), rgba(255, 255, 255, .08)); }
+.zen-settings-button:hover::before { opacity: 1; }
+.zen-settings-button:active::before { background: var(--sv-press); opacity: 1; }
+.zen-settings-button-primary,
+.zen-settings-button-primary:hover {
+  background: var(--sv-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
+  color: var(--sv-on-accent);
+}
+.zen-settings-button-primary::before { background: var(--sv-on-accent); }
+.zen-settings-button-primary:hover::before { opacity: .10; }
+.zen-settings-button-primary:active::before { opacity: .18; }
+.zen-settings-button:disabled { opacity: .5; }
+
+/* menulist: Firefox widget; the host box is styleable, the popup is native */
+.zen-settings-row > menulist {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--sv-r-ctl);
+  background: light-dark(rgba(255, 255, 255, .7), rgba(255, 255, 255, .08));
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--sv-edge);
+  color: var(--sv-text);
+  font-size: var(--sv-t-body);
+}
+
+/* switch: moz-toggle exposes ::part(button); needs a build to confirm the hook */
+moz-toggle::part(button) {
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--sv-edge);
+  background: light-dark(rgba(23, 19, 31, .10), rgba(255, 255, 255, .10));
+}
+moz-toggle[pressed]::part(button) { background: var(--sv-accent); border-color: var(--sv-accent); }
+
+/* status dots */
+.zen-settings-status-dot { width: 8px; height: 8px; }
+
+/* ---------- 7. motion: pane in, 220 ms, transform + opacity only ---------- */
+@keyframes sv-pane-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.zen-settings-pane:not([hidden]) { animation: sv-pane-in 220ms var(--sv-ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  .zen-settings-pane:not([hidden]) { animation: none; }
+  .zen-settings-category::before, .zen-settings-button::before { transition: none; }
+}
