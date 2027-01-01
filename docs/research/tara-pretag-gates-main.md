@@ -40,3 +40,5 @@ CI rebuilds on the tag, so the published `SHA256SUMS.txt` will differ. If you wa
 - tara.exe sha256 `50a2b95ccdf297e289dfc8422a7321ea4b1dfba1a4526405bb2ddb28ecb926e3`, 25,661,952 B (24.5 MB)
 RC3 replaces RC2 as the ship build (CEO, 2026-12-31). Public text still carries no hex; CI rebuilds on the tag, so re-check sizes and compare against the published SHA256SUMS.txt.
 Release text must say plainly (done in the notes and announce): installer not tested on a clean Windows 11 machine; the network claim is "no networking code", not a tested run.
+
+CI-built v0.1.0 files (Manager, 2026-12-31/2027-01-01): TaraSetup.exe 10,703,520 B (10.2 MB), tara.exe 25,410,560 B (24.2 MB). CI's SHA256SUMS.txt came out empty (workflow bug), so the Manager publishes manually with --notes-file. Published SHA256SUMS.txt must be: lowercase hash, two spaces, file name, LF, ASCII, one line per file.

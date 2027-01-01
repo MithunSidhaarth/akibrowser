@@ -15,8 +15,8 @@ This is an early pre-release ({DATE}). It has not been widely tested.
 - On a second monitor, Tara uses the main screen only. Restart Tara after changing your wallpaper.
 
 ## Files
-- TaraSetup.exe (10.3 MB): installs for your user only, no admin rights. Uninstall from Settings, Apps. Your settings in %APPDATA%\Tara stay until you delete that folder.
-- tara.exe (24.5 MB): the program on its own.
+- TaraSetup.exe (10.2 MB): installs for your user only, no admin rights. Uninstall from Settings, Apps. Your settings in %APPDATA%\Tara stay until you delete that folder.
+- tara.exe (24.2 MB): the program on its own.
 - SHA256SUMS.txt: the expected hashes.
 
 ## Check your download
