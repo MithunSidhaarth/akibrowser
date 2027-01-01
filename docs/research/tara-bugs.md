@@ -215,6 +215,7 @@ v0.1.0 default.
 | `0b294b3` | wire the Look picker | **PASS** — Dawn `!fixed`: `Theme.text→Look.text`=pure white, `Theme.muted→Look.text-2`=#ffffffcc (= RC2), FrostPane `!fixed` branch = RC2 material. New config field `look` (default "dawn"). |
 | `ba0382f` | accents + panel radius follow the look | **PASS** — Dawn `!fixed`: Rust sets accent `#ff3d12`, focus `#59d0ff` (= RC2); panel-radius unused while dynamic. |
 | `05d066b` | per-look cell radius | **PASS** — every cell radius gated `Look.fixed ? cell-radius : <RC2 value>`; Dawn keeps 19/12/8. |
+| `0bf6773` | Geist Mono for all time/countdown digits (Designer ruling) | **PASS (source)** — `widgets.slint` only (+8/-5): `Digit` font-family `"Geist"→"Geist Mono"` (font **size unchanged** `ch*0.82`), day-arc cells `0.48→0.52·dch` (widen, don't shrink). No src/config/string change. Geist Mono is bundled + already used by TimeRoll → no tofu risk. NEEDS-BUILD: visual confirm 0.52·dch clears the Mono advance at 36/40px without clipping. Off the RC2 ship path. |
 
 **D-1 (merge-time requirement, not a bug in these commits):** dev1 adds two new
 persisted config.json fields — `csage_labels` (your **typed** per-account labels)
