@@ -106,7 +106,9 @@
      pill (spec §6; the 56 px rail has its own vertical stack in aki-rail.css). */
   :root[zen-sidebar-expanded="true"]:not([aki-rail-folded="true"]) #zen-workspaces-button {
     display: flex !important;
-    gap: var(--aki-s-3, 8px);
+    /* !important: Zen sets gap:0 !important when it marks the row
+       [icons-overflow]; the pill's maths below needs this exact gap. */
+    gap: var(--aki-s-2, 4px) !important;
     flex: 1 1 auto; /* fill the footer; the "+" stays fixed beside it */
     min-width: 0;
     /* Override Zen's overflow:auto — a horizontal scroll strip that pinned the
@@ -126,7 +128,7 @@
       position: absolute;
       inset-block: 0;
       inset-inline-start: 0;
-      width: calc((100% - (var(--aki-space-count, 1) - 1) * var(--aki-s-3, 8px)) / var(--aki-space-count, 1));
+      width: calc((100% - (var(--aki-space-count, 1) - 1) * var(--aki-s-2, 4px)) / var(--aki-space-count, 1));
       /* Fixed modest radius, NOT --zen-border-radius-round: that token is 50%
          (for round avatars), which on a narrow cell renders the pill as a
          vertical ellipse/crescent. A px radius stays a tidy rounded rect at any
@@ -139,12 +141,12 @@
          Its fallback is ink, never the pale raw accent, so the active edge keeps
          ≥3:1 until that token lands (the Reviewer's High). */
       box-shadow: inset 0 -2px 0 0 var(--aki-active-space-edge, var(--aki-text, currentColor));
-      transform: translateX(calc(var(--aki-space-index, 0) * (100% + var(--aki-s-3, 8px))));
+      transform: translateX(calc(var(--aki-space-index, 0) * (100% + var(--aki-s-2, 4px))));
       transition: transform 380ms cubic-bezier(.34, 1.56, .64, 1); /* spring: a tab/pill move */
       pointer-events: none;
     }
     &:-moz-locale-dir(rtl)::before {
-      transform: translateX(calc(var(--aki-space-index, 0) * (100% + var(--aki-s-3, 8px)) * -1));
+      transform: translateX(calc(var(--aki-space-index, 0) * (100% + var(--aki-s-2, 4px)) * -1));
     }
 
     & toolbarbutton {
@@ -159,6 +161,9 @@
          make the cells overflow the row again at 176px (accepted deviation from
          the 32px bar at the minimum width — Manager, 2026-12-22). */
       min-width: 0;
+      /* Lift Zen's 30px cap: the pill is one equal cell wide, so capped cells
+         would leave it wider than, and off-centre from, its icon. */
+      max-width: none;
       min-height: var(--aki-hit, 32px);
       margin: 0 !important;
       padding: 0 !important;
@@ -174,6 +179,10 @@
       flex-shrink: 0;
       width: 16px;
       height: 16px;
+      /* Zen's [icons-overflow] swaps icons for dots, and we hide the dots, so
+         the icon must always stay visible or the pill looks empty. */
+      opacity: 1 !important;
+      transform: none !important;
     }
   }
 
