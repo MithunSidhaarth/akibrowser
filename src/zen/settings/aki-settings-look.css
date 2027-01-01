@@ -47,6 +47,18 @@
     0 1px 2px light-dark(rgba(23, 19, 31, .06), rgba(0, 0, 0, .30)),
     0 12px 28px -14px light-dark(rgba(23, 19, 31, .22), rgba(0, 0, 0, .60));
 
+  /* Customize block (Dev 1): Aki look values for the preset/thumb/segment
+     glass. The base Customize CSS reads these with the Zen originals as the
+     var() fallback, so reverting this sheet fully restores the Zen look. */
+  --sv-preset-bg: light-dark(rgba(255, 255, 255, .55), rgba(255, 255, 255, .05));
+  --sv-preset-bg-hover: light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .09));
+  --sv-glass-border: 0;
+  --sv-glass-ring: inset 0 0 0 1px var(--sv-hairline);
+  --sv-seg-on-shadow:
+    inset 0 0 0 1px var(--sv-hairline),
+    inset 0 1px 0 var(--sv-highlight),
+    0 1px 2px rgba(0, 0, 0, .12);
+
   /* type, space, radius: Aki scale */
   --sv-t-title: 28px;  --sv-t-h2: 16px;  --sv-t-body: 14px;  --sv-t-small: 13px;  --sv-t-meta: 12px;
   --sv-r-card: 14px;  --sv-r-ctl: 10px;
