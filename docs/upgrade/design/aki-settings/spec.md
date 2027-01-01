@@ -90,7 +90,7 @@ The "frost" is the card revealing the fixed coloured field through its transluce
 
 **Menu** (`menulist` in a row): 32 tall, radius 10, frosted fill, 1 px edge in `control edge` (3:1), chevron. The open popup is native and is not restyled here.
 
-**Switch** (`moz-toggle`): 40 x 24 pill. Off: faint fill plus 1 px edge. On: accent-fill, knob in on-accent. The knob moves with `transform` only (160 ms).
+**Switch** (`moz-toggle`): 40 x 24 pill. Off: faint fill plus 1 px edge. On: accent-fill, knob in on-accent. The knob moves with `transform` only (160 ms). **Switch states (confirmed, computed):** off track fill 10% rest, 16% hover, 22% pressed (ink in light, white in dark); knob vs that track worst case 4.16 / 3.65 / 3.18 light and 7.64 / 6.34 / 5.27 dark, all at or above 3:1. On track: accent fill, hover mixes 10% on-accent, pressed 18% (same as the primary button; label/knob 13.92 / 10.54 light, 7.53 / 6.44 dark). The mock's on-hover uses a brightness filter as a stand-in; build the mix, not the filter.
 
 **Segment** (Customize `.aki-customize-seg`): 2 px-padded track, selected segment is the same bright chip as the nav. **Accent swatches**: 20 px dot, name below, selected = 2 px base gap + 2 px accent ring. Ink/Graphite swatches use their dark-theme fills in dark (mock shows it). **Presets**: four cards with a small look thumbnail; selected = 2 px accent ring, not just a colour.
 
