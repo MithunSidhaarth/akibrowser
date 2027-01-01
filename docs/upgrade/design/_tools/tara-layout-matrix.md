@@ -1,0 +1,101 @@
+# Tara auto-fit layout test matrix
+
+A screenshot-free, arithmetic gate for Dev 2's auto-fit work. Runner:
+`docs/upgrade/design/_tools/tara-layout-matrix.mjs`. Node stdlib only; no build, no
+capture (the built app is a D3D flip-swapchain — PrintWindow returns black and
+`CopyFromScreen` is banned because it leaks other windows). Reviewer and Dev 3 gate
+each Dev 2 sha with this.
+
+## Run
+
+```
+node tara-layout-matrix.mjs                         # baseline, load M, full-screen H
+node tara-layout-matrix.mjs --tree <tara-src-root>  # + drift-check the source constants
+node tara-layout-matrix.mjs --load L --taskbar 48   # heavier load, subtract taskbar
+node tara-layout-matrix.mjs --json matrix.json
+```
+
+Exit non-zero if the built-in self-check invariants break (guards formula edits).
+
+## The matrix — 128 cells
+
+4 resolutions × 4 display scales × 4 layouts × widgets {off,on}.
+
+- Resolutions: 1366×768, 1920×1080, 2560×1440, 3840×2160 (physical).
+- Scales: 100 / 125 / 150 / 175 %.
+- Layouts: 0 Library, 1 Shelves, 2 Monolith, 3 Ribbon.
+- Widgets: off (clean-install default) and on. Monolith + Ribbon host no widgets, so
+  their two widget cells share one result (annotated "no-op here").
+
+**Logical viewport = physical ÷ scale** (Slint; verified `src/main.rs`≈1130
+`logical = window.size().width / scale_factor()`). This is the whole point: a
+1366×768 laptop at 175 % is only ~781×439 logical, and the fixed-pixel layouts clip
+there. With `--taskbar N`, logical H loses `ceil(N/scale)`.
+
+## Verdicts
+
+- **PASS** — the reference load fits with no clip/overlap and tiles stay usable.
+- **TIGHT** — fits but within one tile/row of clipping; auto-fit should add headroom.
+- **FAIL** — clips or overlaps at the reference load. **Auto-fit must make these pass.**
+
+The run prints an AUTO-FIT TARGETS list (all FAIL cells) — that is Dev 2's to-do.
+
+## Reference content load (`--load`)
+
+Fit depends on how much the user has. Loads bracket it:
+
+| load | groups | fullest group (apps) | ribbon "For you" |
+|------|--------|----------------------|------------------|
+| S | 6 | 6 | 10 |
+| M (default) | 12 | 8 | 16 |
+| L | 20 | 10 | 24 |
+
+The run also prints each cell's **capacity** (rows/apps that fit), which is the
+durable number — it doesn't depend on the chosen load.
+
+## Fit formulas (derived from source; update when Dev 2 makes a dimension adaptive)
+
+All constants live in the `K` block of the .mjs with the same line refs. The `--tree`
+drift check greps the signature lines below and warns if one moved.
+
+### Library (`ui/app.slint`≈896)
+- `lib_w = min(1080, W − 200 − region_w)`; `tile_w = (lib_w − 72) / 4` (4 cols, 3×24 gaps).
+- `region_w` = 0 off; 180 when widgets on with a narrow stack (132 + 48 gutter); **440** when any wide (M/L) widget is present (stack 392 + 48). Pass `--wide` to test the 440 case — it cuts `lib_w` by a further 260 px and can push `tile_w` below the floor on narrow viewports.
+- Rows = ceil(groups/4) from y=150; `row_step` floors at **214** (`max(214, min(240, (H−386)/(rows−1)))`), so it does **not** compress below 214 → clips when `(rows−1)·214 > H − 362`.
+- FAIL if `tile_w < 120` (2-col 56 px icons need ~120 to stay usable) or rows exceed the vertical capacity.
+
+### Shelves (`ui/app.slint`≈938)
+- Two fixed **400 px** columns: left x=36, right x=W−436. Overlap when `W < 872`.
+- Rows fixed **122 px** step from y=104 (height 110), **no compression** → `N/col` clips when `104 + (N−1)·122 + 110 > H`.
+- Centred widget stack is **hidden below W=1264** (`app.slint`:991, width only — there is no height gate). Widgets otherwise always show ≥1 tile: `region_h = max(132, H−190)` floors at 132, so H changes only how many tiles fit, never whether any do.
+
+### Monolith (`ui/app.slint`≈1055)
+- Fixed **600 px** panel at x=40 → needs `W ≥ 640` (does not scale with W).
+- Panel height = `H − 80`. Inside: category list from y=134 step 44 (no scroll in the current build) and a 3-col app grid from y=176 step 116. FAIL when the taller of the two exceeds the panel — the **category list** is the usual limiter (12 groups = 658 px, clips below H≈738).
+- Hosts no widgets.
+
+### Ribbon (`ui/app.slint`≈1092)
+- Single **214 px** bar at y=H−250 → its top reaches 0 at `H = 250`, so needs `H ≥ 250`.
+- Chips start at x=380 inside a (W−160) bar → origin on-screen needs `W − 160 > 380`, i.e. `W > 540`.
+- Apps in **one row** (no wrap, no scroll container → clip), 92 px wide, step 100 px from x=28. Count whose full width fits the (W−160) bar = `floor((W−160−28−92)/100)+1` = `floor((W−180)/100)`. The rest clip. This is intended Ribbon behaviour, so over-count is TIGHT, not FAIL, unless the bar/chips themselves don't fit.
+
+## Re-running against a Dev 2 sha
+
+1. Check out / archive the sha's `ui/app.slint` + `src/main.rs` into a tree.
+2. `node tara-layout-matrix.mjs --tree <that-tree>`.
+3. Read the **SOURCE DRIFT CHECK**: every line should say `ok`. A `DRIFT` line means
+   that constant/expression changed — the matching formula in the `.mjs` must be
+   re-derived to match the new source *before* its verdicts are trustworthy. (This is
+   inherent to "arithmetic from source": when a fixed size becomes a function of W/H,
+   the formula has to learn it.)
+4. Compare FAIL counts to the baseline. Auto-fit is working when FAIL cells flip to
+   PASS/TIGHT and no new FAIL appears.
+
+## Known limits of this gate (honest)
+
+- It reasons about **footprint fit**, not pixel-perfect rendering; it cannot catch a
+  colour/contrast or overlap bug that isn't a size overflow.
+- It assumes the documented logical-size model; if Dev 2 changes how the window is
+  sized (e.g. not full work-area), update the viewport calc.
+- The reference loads are assumptions — gate against the load the CEO expects, or run
+  all three.
