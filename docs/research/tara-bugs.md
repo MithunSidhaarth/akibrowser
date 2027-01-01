@@ -34,6 +34,35 @@ Now cleared:
 
 ---
 
+## CI BUILD GATE — v0.1.0 tag (ce391b48) — **GO (pre-release)** 2027-01-01
+
+CI build job SUCCESS; release job FAILED before publishing (empty `SHA256SUMS.txt`
+from `Get-ChildItem -File -Exclude` with no path → verify step failed; **nothing
+published**). Tag `v0.1.0` intact. Dev 2 staged the CI-built files +
+self-generated SHA256SUMS at `work\tara-artifacts\ci-v0.1.0\`. My post-CI gate on
+the **CI-built** `tara.exe` (the user-facing binary — NOT my locally-staged
+ce391b48, which is non-reproducibly different and expected to differ):
+
+1. **Tag `v0.1.0` == `ce391b48`** — independent `git rev-parse v0.1.0^{commit}` =
+   `ce391b4889c9…0bc5be`. ✓ (the integrity link)
+2. **`sha256sum -c`** → tara.exe OK, TaraSetup.exe OK. ✓ (tara.exe
+   `4ed4cf1d…39661c` 25,410,560 B; TaraSetup.exe `4e0628e0…b440f9` 10,703,520 B)
+3. Sizes plausible (~25.4 MB exe / ~10.7 MB setup). ✓
+4. **4 P-3/R-1 About phrases all present** in the CI exe (grep -a, 1 each). ✓
+5. **No dev1 leak** — Ember/csage/"Claude usage" = 0; the one "Terminal" hit is
+   benign ("Windows Terminal" icon-colour seed + a categorize keyword). ✓
+6. **60 s E2E on the CI exe** (isolated config): alive = no panic, no sockets,
+   nothing written on idle; CEO config untouched. ✓
+
+**VERDICT: GO to publish `ci-v0.1.0\` on the existing tag as a pre-release.**
+Conditions: release carries exactly this SHA256SUMS.txt on tag ce391b48; Dev 2
+re-downloads the published assets and re-compares; release notes state the 3
+disclosed-unverified items (no hand-run network test, no clean-machine installer
+test, no resized-window pixel capture — STABLE-gate). The STABLE reachability
+capture is assessed separately and does NOT block this pre-release.
+
+---
+
 ## V0.1.0 SHIP-SCOPE RECONCILIATION (gated sha `ce391b48`) — 2027-01-01
 
 Sorted every open entry by whether it touches the shipped binary. Verified against
