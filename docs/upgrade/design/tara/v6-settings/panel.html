@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tara settings panel, v6 (mock)</title>
-<!-- Static mock. Params: ?look=dawn|ember|terminal|midnight|paper|forest|harbor|sunset|graphite|contrast
-     &tab=appearance|behaviour|widgets|about  &more=1 (More appearance open)  &widgets=1 (Widgets on)  &full=1 (no inner scroll)  &view=states
-     Token values come from ../v3/looks-data.js (the looks source of truth). Previews are drawings; nothing here is built in Slint. -->
+<title>Tara settings panel, v6.1 (mock)</title>
+<!-- Static mock, v6.1. Params: ?look=<id>  &tab=appearance|behaviour|widgets|about  &more=1  &layout=library|shelves|monolith|ribbon|classic
+     &full=1 (no inner scroll)  &wfull=1 (no room for more widgets)  &opt=clock|np|claude (open widget options)  &view=states
+     Token values come from ../v3/looks-data.js. Previews are drawings. Nothing here is built in Slint; Slint has no line-height, so 1.3 stands in for its default. -->
 <style>
 @font-face{font-family:"Geist";src:url(../v3/fonts/Geist-400.ttf);font-weight:400}
 @font-face{font-family:"Geist";src:url(../v3/fonts/Geist-500.ttf);font-weight:500}
@@ -11,9 +11,9 @@
 @font-face{font-family:"GM";src:url(../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:linear-gradient(180deg,#2262d6 0%,#4c91e8 45%,#99c9f8 100%);color:#fff;font:400 14px/1.4 Geist,system-ui,sans-serif;overflow:hidden}
+body{background:linear-gradient(180deg,#2262d6 0%,#4c91e8 45%,#99c9f8 100%);color:#fff;font:400 14px/1.3 Geist,system-ui,sans-serif;overflow:hidden}
 body.full{overflow:visible;height:auto;min-height:100%}
-button{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 .stage{position:relative;height:100%;padding:16px 16px 0}
 .full .stage{height:auto;padding-bottom:24px}
 .top{display:flex;justify-content:flex-end;width:360px;margin-left:auto;margin-bottom:8px}
@@ -21,85 +21,124 @@ button{font:inherit;color:inherit}
 
 /* ---------- the panel: one look = one token set ---------- */
 .pan{position:relative;width:360px;margin-left:auto;display:flex;flex-direction:column;max-height:calc(100vh - 64px);border-radius:var(--rp);color:var(--t);overflow:hidden;
-  font-family:var(--ui);
-  background:linear-gradient(160deg,var(--g1),var(--g2) 55%,var(--g3));
-  box-shadow:inset 0 0 0 1.5px var(--rim),inset 0 1px 0 var(--hi),0 20px 50px rgba(8,20,50,.45)}
+  font-family:var(--ft);
+  background:
+    radial-gradient(260px 160px at 12% 0%,var(--bloomc),transparent 70%),
+    linear-gradient(160deg,var(--g1),var(--g2) 55%,var(--g3));
+  box-shadow:inset 0 0 0 1.5px var(--rim),inset 0 1px 0 var(--hi),inset 0 -18px 28px -22px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.28),0 26px 56px rgba(8,20,50,.5)}
 .full .pan{max-height:none}
-.pan.term::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
-.hd{flex:none;padding:18px 22px 0}
-.hd h1{margin:0;font-size:18px;font-weight:600;line-height:1.2;letter-spacing:-.005em}
-.tabs{flex:none;display:flex;gap:2px;margin:12px 14px 0;padding:0 8px;border-bottom:1px solid var(--line)}
-.tab{all:unset;box-sizing:border-box;position:relative;cursor:pointer;flex:1 1 auto;text-align:center;min-height:40px;padding:10px 8px;font-size:13px;font-weight:500;color:var(--dim);border-radius:var(--cr) var(--cr) 0 0}
-.tab:hover{color:var(--t)}
+.pan.scan::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
+.lab{font-family:var(--fl)}
+.hd{flex:none;padding:20px 24px 0}
+.hd h1{margin:0;font:600 20px/1.2 var(--ft);letter-spacing:-.005em}
+.hd .pr{display:flex;align-items:center;gap:0;font:600 15px/1.2 var(--fl);white-space:nowrap}
+.hd .pr .u{color:var(--acct)}.hd .pr .p{color:var(--t2);font-weight:400;margin:0 8px 0 7px}.hd .pr .c{display:inline-block;width:9px;height:18px;margin-left:5px;background:var(--acc);animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tabs{flex:none;display:flex;gap:0;margin:14px 16px 0;padding:0 8px;border-bottom:1px solid var(--line)}
+.tab{all:unset;box-sizing:border-box;position:relative;cursor:pointer;flex:1 1 auto;text-align:center;min-height:44px;padding:13px 8px;font:var(--tabw) var(--tabs)/1.2 var(--fl);color:var(--t2);border-radius:var(--cr) var(--cr) 0 0}
+.tab:hover{color:var(--t);background:var(--hov)}
 .tab[aria-selected=true]{color:var(--t);font-weight:600}
-.tab[aria-selected=true]::after{content:"";position:absolute;left:50%;bottom:-1px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--acct)}
-.body{flex:1;min-height:0;overflow-y:auto;padding:16px 22px 16px;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:50%;bottom:-1px;width:28px;height:3px;margin-left:-14px;border-radius:2px;background:var(--acct);box-shadow:0 0 10px var(--acc)}
+.body{flex:1;min-height:0;overflow-y:auto;padding:18px 24px 18px;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
 .full .body{overflow:visible}
-.ft{flex:none;display:flex;gap:10px;padding:12px 22px 20px;border-top:1px solid var(--line)}
-.btn{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:var(--cr);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:500;color:var(--t)}
-.btn:hover{background:var(--sel)}
-:where(.tab,.btn,.seg b,.sw,.cell,.act,.dis){outline:none}
-.pan :is(.tab,.btn,.seg b,.sw,.cell,.act,.dis):focus-visible,.pan .f{outline:2px solid var(--ring);outline-offset:2px}
+.ft{flex:none;display:flex;gap:10px;padding:14px 24px 22px;border-top:1px solid var(--line)}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:var(--cr);font:600 14px/1.2 var(--fl);color:var(--t);background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:hover{background:var(--hov)}
+.btn.pri{background:linear-gradient(180deg,var(--acct),var(--acc));color:var(--on);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 rgba(0,0,0,.25)}
+.btn.pri:hover{filter:brightness(1.07)}
+.pan :is(.tab,.btn,.seg b,.sw,.cell,.act,.dis,.ord,.wn,.fld):focus-visible,.pan .f{outline:2px solid var(--ring);outline-offset:2px}
+:where(.tab,.btn,.seg b,.sw,.cell,.act,.dis,.ord,.wn){outline:none}
 
 .pane{animation:pin 160ms cubic-bezier(.16,1,.3,1) both}
 @keyframes pin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.grp{margin:0 0 20px}
-.grp:last-child{margin-bottom:8px}
-.gh{display:block;margin:0 0 2px;font-size:14px;font-weight:600;color:var(--t)}
-.help{margin:0 0 8px;font-size:12px;line-height:1.4;color:var(--t2)}
+.grp{margin:0 0 24px}.grp:last-child{margin-bottom:6px}
+.gh{display:block;margin:0 0 3px;font:600 15px/1.25 var(--fl);color:var(--t)}
+.help{margin:0 0 10px;font:400 13px/1.3 var(--ft);color:var(--t2)}
 
 /* segmented */
-.seg{display:flex;gap:2px;padding:2px;border-radius:calc(var(--cr) + 2px);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
-.seg b{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1 1 0;min-width:0;text-align:center;min-height:36px;padding:9px 6px;border-radius:var(--cr);font-size:13px;font-weight:500;color:var(--t2);white-space:nowrap}
+.seg{display:flex;gap:2px;padding:3px;border-radius:calc(var(--cr) + 3px);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line),inset 0 1px 2px rgba(0,0,0,.25)}
+.seg b{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1 1 0;min-width:0;text-align:center;min-height:40px;padding:11px 6px;border-radius:var(--cr);font:var(--lw) 14px/1.2 var(--fl);color:var(--t2);white-space:nowrap}
 .seg b:hover{background:var(--hov);color:var(--t)}
-.seg b[aria-checked=true]{background:var(--sel);color:var(--t);font-weight:600}
-.seg b[aria-checked=true]::after{content:"";position:absolute;left:50%;bottom:3px;width:14px;height:2px;margin-left:-7px;border-radius:1px;background:var(--acct)}
+.seg b[aria-checked=true]{background:linear-gradient(180deg,var(--sel2),var(--sel));color:var(--t);font-weight:600;box-shadow:inset 0 1px 0 var(--hi),0 1px 2px rgba(0,0,0,.3)}
+.seg b[aria-checked=true]::after{content:"";position:absolute;left:50%;bottom:4px;width:16px;height:2px;margin-left:-8px;border-radius:1px;background:var(--acct)}
+.seg.sm b{min-height:36px;min-width:40px;flex:0 0 40px;padding:9px 0}
 
-/* look picker: two rows of five */
+/* tile pickers (look, layout) */
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.cell{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 3px 5px;border-radius:12px;min-height:64px}
-.cell:hover{background:var(--hov)}
-.cell[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--acct);background:var(--sel)}
-.th{position:relative;display:block;width:100%;height:34px;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.th i{position:absolute;inset:5px 14px 5px 5px;border-radius:6px}
-.nm{font-size:11px;font-weight:500;line-height:1.15;text-align:center;color:var(--t);min-height:25px;display:flex;align-items:flex-start;justify-content:center}
-.now{margin:10px 0 0;font-size:12px;line-height:1.4;color:var(--t2)}
+.cell{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:5px 2px 6px;border-radius:14px;min-height:76px;position:relative;transition:transform 140ms cubic-bezier(.16,1,.3,1)}
+.cell:hover{background:var(--hov);transform:translateY(-1px)}
+.cell[aria-checked=true]{background:var(--well);box-shadow:inset 0 0 0 2px var(--acct),0 0 0 3px var(--ringglow)}
+.cell[aria-checked=true]::before{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:var(--acct);z-index:2;
+  -webkit-mask:none}
+.cell[aria-checked=true]::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:4px;border-left:2px solid var(--on);border-bottom:2px solid var(--on);transform:rotate(-45deg) translate(1px,-1px);z-index:3}
+.th{position:relative;display:block;width:100%;height:44px;border-radius:9px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 1px 2px rgba(0,0,0,.35)}
+.th i{position:absolute;inset:6px 16px 6px 6px;border-radius:6px}
+.th u{position:absolute;right:7px;bottom:7px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(0,0,0,.35)}
+.nm{font:500 12px/1.15 Geist,system-ui,sans-serif;text-align:center;color:var(--t);min-height:28px;display:flex;align-items:flex-start;justify-content:center}
+.now{margin:12px 0 0;font:400 13px/1.3 var(--ft);color:var(--t2)}
 .now b{color:var(--t);font-weight:600}
+.lay{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px 6px;border-radius:14px;min-height:76px;position:relative;color:var(--t2)}
+.lay:hover{background:var(--hov);color:var(--t)}
+.lay svg{width:38px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lay[aria-checked=true]{background:var(--well);color:var(--t);box-shadow:inset 0 0 0 2px var(--acct)}
+.lay[aria-checked=true] svg{stroke:var(--acct)}
+.lay[aria-checked=true] .nm{font-weight:600}
 
 /* rows + switch */
-.row{display:flex;align-items:center;gap:12px;min-height:52px}
+.row{display:flex;align-items:center;gap:12px;min-height:56px}
 .row .tx{flex:1;min-width:0}
-.row .tx .gh{margin:0}.row .tx .help{margin:2px 0 0}
-.sw{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px}
-.sw .st{width:22px;text-align:right;font-size:12px;font-weight:600;color:var(--t2)}
+.row .tx .gh{margin:0;font-weight:500;font-size:14px}.row .tx .help{margin:3px 0 0}
+.sw{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.sw .st{width:24px;text-align:right;font:600 13px var(--ft);color:var(--t2)}
 .sw .tr{position:relative;width:44px;height:26px;border-radius:99px;box-shadow:inset 0 0 0 1.5px var(--dim);background:transparent}
 .sw .tr::after{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:transform 140ms cubic-bezier(.16,1,.3,1)}
-.sw[aria-checked=true] .tr{background:var(--acc);box-shadow:none}
-.sw[aria-checked=true] .tr::after{transform:translateX(18px);background:var(--on)}
+.sw[aria-checked=true] .tr{background:var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.sw[aria-checked=true] .tr::after{transform:translateX(18px);background:var(--on);box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .sw[aria-checked=true] .st{color:var(--t)}
-.sub{margin:0 0 0 0;padding:0 0 0 14px;border-left:2px solid var(--line)}
-.div{height:1px;background:var(--line);margin:4px 0 16px}
+.sw[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.sub{margin:2px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.div{height:1px;background:var(--line);margin:4px 0 18px}
 
-/* disclosure */
-.dis{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 4px;font-size:13px;font-weight:600;color:var(--t)}
-.dis svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform 140ms cubic-bezier(.16,1,.3,1)}
-.dis[aria-expanded=true] svg{transform:rotate(90deg)}
-.dis span.m{margin-left:auto;font-weight:400;color:var(--t2);font-size:12px}
-.more{padding:4px 0 0}
-
-/* action rows */
-.act{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;margin:0 0 8px;border-radius:var(--cr);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
+/* disclosure + action rows */
+.dis{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 4px;font:600 14px var(--fl);color:var(--t)}
+.dis svg,.wn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform 140ms cubic-bezier(.16,1,.3,1)}
+.dis[aria-expanded=true] svg,.wn[aria-expanded=true] svg{transform:rotate(90deg)}
+.dis span.m{margin-left:auto;font:400 13px var(--ft);color:var(--t2)}
+.more{padding:6px 0 0}
+.act{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;margin:0 0 8px;border-radius:var(--cr);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line),inset 0 1px 0 var(--hi)}
 .act:hover{background:var(--sel)}
-.act .tx{flex:1;min-width:0}.act .tx b{display:block;font-size:14px;font-weight:500}.act .tx span{display:block;font-size:12px;color:var(--t2);line-height:1.4}
+.act .tx{flex:1;min-width:0}.act .tx b{display:block;font:500 15px/1.25 var(--fl)}.act .tx span{display:block;font:400 13px/1.3 var(--ft);color:var(--t2);margin-top:2px}
 .act svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--t2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.note{margin:12px 2px 0;font-size:12px;line-height:1.45;color:var(--t2)}
+.note{margin:12px 2px 0;font:400 13px/1.35 var(--ft);color:var(--t2)}
 
-@media (prefers-reduced-motion:reduce){.pane{animation:none}.sw .tr::after,.dis svg{transition:none}}
-body[data-motion=off] .pane{animation:none}
+/* widgets list */
+.banner{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;border-radius:var(--cr);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);font:400 13px/1.3 var(--ft);color:var(--t)}
+.banner i{flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--acct);display:grid;place-items:center;font:600 11px/1 Geist;font-style:normal;color:var(--acct)}
+.wl{display:flex;flex-direction:column;gap:6px}
+.wi{border-radius:var(--cr);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);padding:0 12px}
+.wi.off{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.wi .l1{display:flex;align-items:center;gap:8px;min-height:52px}
+.wn{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:40px;font:500 14px/1.2 var(--fl);color:var(--t)}
+.wn.plain{cursor:default}
+.wi.off .wn{color:var(--t2)}
+.wi .l2{display:flex;align-items:center;gap:8px;padding:0 0 10px}
+.wi .l2 .sz{flex:none;display:flex;align-items:center;gap:8px;font:400 13px var(--ft);color:var(--t2)}
+.wi .l2 .pos{margin-left:auto;font:400 13px var(--ft);color:var(--t2);white-space:nowrap}
+.ord{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--cr);background:var(--hov);box-shadow:inset 0 0 0 1px var(--line)}
+.ord:hover{background:var(--sel)}
+.ord svg{width:16px;height:16px;fill:none;stroke:var(--t);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ord[aria-disabled=true]{opacity:.4;cursor:not-allowed}
+.opts{padding:2px 0 12px 0;border-top:1px solid var(--line);margin-top:0}
+.opts .grp{margin:12px 0 0}
+.fld{all:unset;box-sizing:border-box;display:block;width:100%;min-height:40px;padding:0 12px;border-radius:var(--cr);background:var(--well);box-shadow:inset 0 0 0 1px var(--line);font:400 14px var(--ft);color:var(--t)}
+.fld::placeholder{color:var(--t2);opacity:1}
+.flab{display:block;margin:0 0 4px;font:500 13px var(--ft);color:var(--t)}
 
-/* states board */
+@media (prefers-reduced-motion:reduce){.pane{animation:none}.sw .tr::after,.dis svg,.wn svg,.cell{transition:none}.hd .pr .c{animation:none}}
+body[data-motion=off] .pane{animation:none}body[data-motion=off] .hd .pr .c{animation:none}
+
 .board{display:grid;grid-template-columns:repeat(3,360px);gap:28px;padding:28px;align-items:start}
-.board h2{margin:0 0 10px;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.board h2{margin:0 0 10px;font:600 13px Geist;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .board .pan{margin:0;max-height:none}
 </style></head>
 <body>
@@ -107,62 +146,93 @@ body[data-motion=off] .pane{animation:none}
 <script src="../v3/looks-data.js"></script>
 <script>
 const q=new URLSearchParams(location.search);
-const lookId=q.get('look')||'dawn', tab0=q.get('tab')||'appearance', more0=q.get('more')==='1', wid0=q.get('widgets')==='1', view=q.get('view')||'panel';
+const lookId=q.get('look')||'ember', tab0=q.get('tab')||'appearance', more0=q.get('more')==='1', layout0=q.get('layout')||'library', wfull=q.get('wfull')==='1', opt0=q.get('opt')||'', view=q.get('view')||'panel';
 if(q.get('full')==='1'||view==='states')document.body.classList.add('full');
-/* display copy: Paper's blurb in looks-data says "Light", a word on the wording list; the mock uses this line instead */
-const BLURB={paper:'Clean and bright, like a notebook.',contrast:'Black and white with bright yellow. Easy to read.'};
+if(q.get('motion')==='off')document.body.dataset.motion='off';
 const Lk=id=>LOOKS.find(l=>l.id===id);
-function vars(L){const light=!!L.light;
-  return `--g1:${L.g[0]};--g2:${L.g[1]};--g3:${L.g[2]};--rim:${L.rim};--hi:${L.hi};--t:${L.t};--t2:${L.t2};--dim:${L.dim};--acc:${L.acc};--acct:${L.acct};--on:${L.on};--chip:${L.chip};--r:${L.r}px;--cr:${Math.min(L.cr,12)}px;--rp:${L.r}px;`
-   +`--line:${light?'rgba(60,40,10,.22)':'rgba(255,255,255,.16)'};--sel:${light?'rgba(255,255,255,.75)':'rgba(255,255,255,.16)'};--hov:${light?'rgba(60,40,10,.08)':'rgba(255,255,255,.08)'};--ring:${L.t};`
-   +`--ui:${L.lf==='GM'?'GM,ui-monospace,monospace':'Geist,system-ui,sans-serif'};`}
-const chev='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
-const seg=(label,help,opts,on)=>`<div class="grp"><span class="gh">${label}</span><p class="help">${help}</p><div class="seg" role="radiogroup" aria-label="${label}">${opts.map(o=>`<b role="radio" tabindex="0" aria-checked="${o===on}">${o}</b>`).join('')}</div></div>`;
-const sw=(on)=>`<button class="sw" role="switch" aria-checked="${on}"><span class="st">${on?'On':'Off'}</span><span class="tr"></span></button>`;
-const swrow=(label,help,on)=>`<div class="row"><div class="tx"><span class="gh">${label}</span><p class="help">${help}</p></div>${sw(on)}</div>`;
-function looksBlock(L){return `<div class="grp"><span class="gh">Look</span><p class="help">Colours and glass for the whole of Tara.</p>
- <div class="grid" role="radiogroup" aria-label="Look">${LOOKS.map(l=>`<button class="cell" role="radio" aria-checked="${l.id===L.id}" aria-label="${l.name}" data-id="${l.id}"><span class="th" style="background:${l.wp}"><i style="background:linear-gradient(160deg,${l.g[0]},${l.g[1]} 55%,${l.g[2]});box-shadow:inset 0 0 0 1px ${l.rim}"></i></span><span class="nm">${l.name.replace('High contrast','High contrast')}</span></button>`).join('')}</div>
- <p class="now" aria-live="polite">Now using: <b>${L.name}</b>. ${BLURB[L.id]||L.blurb}</p></div>`}
+function vars(L){const light=!!L.light, mono=L.lf==='GM', lab=mono||L.lab==='GM';
+  return `--g1:${L.g[0]};--g2:${L.g[1]};--g3:${L.g[2]};--rim:${L.rim};--hi:${L.hi};--bloomc:${L.bloom};--t:${L.t};--t2:${L.t2};--dim:${L.dim};--acc:${L.acc};--acct:${L.acct};--on:${L.on};--chip:${L.chip};--rp:${L.r}px;--cr:${Math.min(L.cr,12)}px;`
+   +`--line:${light?'rgba(60,40,10,.22)':'rgba(255,255,255,.16)'};--sel:${light?'rgba(255,255,255,.75)':'rgba(255,255,255,.16)'};--sel2:${light?'rgba(255,255,255,.95)':'rgba(255,255,255,.24)'};--hov:${light?'rgba(60,40,10,.08)':'rgba(255,255,255,.08)'};`
+   +`--well:${light?'rgba(255,255,255,.85)':'rgba(0,0,0,.22)'};--ring:${L.t};--ringglow:rgba(${L.ar},.22);`
+   +`--ft:${mono?'GM,ui-monospace,monospace':'Geist,system-ui,sans-serif'};--fl:${lab?'GM,ui-monospace,monospace':'Geist,system-ui,sans-serif'};--lw:${lab?400:500};--tabs:${lab?'13px':'14px'};--tabw:${lab?400:500};`}
+const I={chev:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>',up:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10l4.5-4.5 4.5 4.5"/></svg>',dn:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>'};
+const seg=(label,help,opts,on,cls='')=>`<div class="grp"><span class="gh lab">${label}</span>${help?`<p class="help">${help}</p>`:''}<div class="seg ${cls}" role="radiogroup" aria-label="${label}">${opts.map(o=>`<b role="radio" tabindex="0" aria-checked="${o===on}">${o}</b>`).join('')}</div></div>`;
+const sw=(on,dis)=>`<button class="sw" role="switch" aria-checked="${on}" ${dis?'aria-disabled="true"':''}><span class="st">${on?'On':'Off'}</span><span class="tr"></span></button>`;
+const swrow=(label,help,on,dis)=>`<div class="row"><div class="tx"><span class="gh lab">${label}</span><p class="help">${help}</p></div>${sw(on,dis)}</div>`;
+const G={ // layout glyphs (drawings)
+ library:'<svg viewBox="0 0 38 26"><rect x="3" y="3" width="14" height="9" rx="2.5"/><rect x="21" y="3" width="14" height="9" rx="2.5"/><rect x="3" y="15" width="14" height="9" rx="2.5"/><rect x="21" y="15" width="14" height="9" rx="2.5"/></svg>',
+ shelves:'<svg viewBox="0 0 38 26"><rect x="3" y="3" width="13" height="20" rx="2.5"/><rect x="22" y="3" width="13" height="20" rx="2.5"/><path d="M6.5 8.5h6M6.5 13h6M25.5 8.5h6M25.5 13h6"/></svg>',
+ monolith:'<svg viewBox="0 0 38 26"><rect x="8" y="2.5" width="22" height="21" rx="3"/><path d="M12.5 8.5h13M12.5 13h13M12.5 17.5h8"/></svg>',
+ ribbon:'<svg viewBox="0 0 38 26"><rect x="3" y="8.5" width="32" height="9" rx="4.5"/><path d="M10 13h.01M16 13h.01M22 13h.01M28 13h.01"/></svg>',
+ classic:'<svg viewBox="0 0 38 26"><rect x="3" y="3" width="32" height="20" rx="3"/><path d="M13 3v20M17 9h14M17 14h14M17 19h9"/></svg>'};
+const LAY=[['library','Library'],['shelves','Shelves'],['monolith','Monolith'],['ribbon','Ribbon'],['classic','Classic']];
+function layoutBlock(cur){return `<div class="grp"><span class="gh lab">Layout</span><p class="help">How your apps are arranged.</p><div class="grid" role="radiogroup" aria-label="Layout">${LAY.map(([id,n])=>`<button class="lay" role="radio" tabindex="0" aria-checked="${id===cur}" aria-label="${n}" data-lay="${id}">${G[id]}<span class="nm">${n}</span></button>`).join('')}</div></div>`}
+function looksBlock(L){return `<div class="grp"><span class="gh lab">Look</span><p class="help">Colours and glass for the whole of Tara.</p>
+ <div class="grid" role="radiogroup" aria-label="Look">${LOOKS.map(l=>`<button class="cell" role="radio" tabindex="0" aria-checked="${l.id===L.id}" aria-label="${l.name}" data-id="${l.id}"><span class="th" style="background:${l.wp}"><i style="background:linear-gradient(160deg,${l.g[0]},${l.g[1]} 55%,${l.g[2]});box-shadow:inset 0 0 0 1px ${l.rim}"></i><u style="background:${l.acc}"></u></span><span class="nm">${l.name}</span></button>`).join('')}</div>
+ <p class="now" aria-live="polite">Now using: <b>${L.name}</b>. ${L.blurb}</p>
+ ${L.id==='dawn'?`<div class="sub" style="margin-top:10px">${swrow('Same colours all day','Off: Dawn follows the clock.',false)}</div>`:''}</div>`}
+/* widgets */
+const WNAMES=['Most used','Clock','Countdown','Focus','Month','Day arc','System','Now playing','Claude usage'];
+const WOPTS={'Clock':'clock','Now playing':'np','Claude usage':'claude'};
+const WST={'Most used':{on:1,s:'M'},'Clock':{on:1,s:'S'},'Countdown':{on:0,s:'S'},'Focus':{on:0,s:'S'},'Month':{on:1,s:'M'},'Day arc':{on:0,s:'M'},'System':{on:0,s:'S'},'Now playing':{on:1,s:'S'},'Claude usage':{on:0,s:'S'}};
+function optsBody(n){
+ if(n==='Clock')return `<div class="grp"><span class="gh lab" style="font-size:14px">Clock face</span><p class="help">How the clock looks.</p><div class="seg" role="radiogroup" aria-label="Clock face"><b role="radio" tabindex="0" aria-checked="true">Digital</b><b role="radio" tabindex="0" aria-checked="false">Analog</b></div></div>`;
+ if(n==='Now playing')return `<div class="grp"><div class="row" style="min-height:0"><div class="tx"><span class="gh lab" style="font-size:14px">Hide titles</span><p class="help" style="margin-bottom:0">Hides song titles on screen. Tara still reads them.</p></div>${sw(false)}</div></div>`;
+ if(n==='Claude usage')return `<div class="grp"><label class="flab" for="f1">Label</label><input class="fld" id="f1" placeholder="Label" value=""><p class="help" style="margin:4px 0 0">Shown on the widget.</p></div><div class="grp"><label class="flab" for="f2">Second label</label><input class="fld" id="f2" placeholder="Second label" value=""></div>`;
+ return '';}
+function widgetsBlock(layout,open){
+ const has=layout==='library'||layout==='shelves';
+ if(!has)return swrow('Widgets',"This layout doesn't show widgets.",false,true)+`<p class="note">Pick Library or Shelves in Appearance to use widgets.</p>`;
+ const on=WNAMES.filter(n=>WST[n].on);
+ const full=wfull;
+ let h=swrow('Widgets','Show widgets beside your apps.',true);
+ if(full)h+=`<div class="banner" role="status"><i>!</i><span>No room for more widgets. Make one smaller or turn one off.</span></div>`;
+ h+='<div class="wl">';
+ WNAMES.forEach(n=>{const s=WST[n];const idx=on.indexOf(n);const hasOpt=WOPTS[n];const isOpen=open===WOPTS[n]&&hasOpt;
+  const nameEl=hasOpt?`<button class="wn lab" aria-expanded="${isOpen}">${n}${I.chev}</button>`:`<span class="wn plain lab">${n}</span>`;
+  h+=`<div class="wi ${s.on?'':'off'}"><div class="l1">${nameEl}${sw(!!s.on,full&&!s.on)}</div>`;
+  if(s.on)h+=`<div class="l2"><div class="sz">Size<div class="seg sm" role="radiogroup" aria-label="${n} size">${['S','M','L'].map(z=>`<b role="radio" tabindex="0" aria-checked="${z===s.s}" aria-label="${{S:'Small',M:'Medium',L:'Large'}[z]}">${z}</b>`).join('')}</div></div><span class="pos">${idx+1} of ${on.length}</span><button class="ord" aria-label="Move ${n} up" ${idx===0?'aria-disabled="true"':''}>${I.up}</button><button class="ord" aria-label="Move ${n} down" ${idx===on.length-1?'aria-disabled="true"':''}>${I.dn}</button></div>`;
+  if(isOpen&&s.on)h+=`<div class="opts">${optsBody(n)}</div>`;
+  h+='</div>'});
+ return h+'</div>';}
 const panes={
- appearance:(L,more)=>looksBlock(L)
-  +seg('Layout','How your apps are arranged.',['Library','Shelves','Monolith','Ribbon'],'Library')
+ appearance:(L,more,lay)=>looksBlock(L)+layoutBlock(lay)
   +seg('Background','What shows behind your apps.',['Sky','Wallpaper','Live desktop'],'Sky')
-  +`<div class="div"></div><button class="dis" aria-expanded="${more}">${chev}<span>More appearance</span><span class="m">Icons, Motion</span></button>`
+  +`<div class="div"></div><button class="dis" aria-expanded="${more}">${I.chev}<span class="lab">More appearance</span><span class="m">Icons, Motion</span></button>`
   +(more?`<div class="more">${seg('Icons','How app icons are drawn.',['Glass','Frost tint','Mono'],'Glass')}${seg('Motion','How much Tara moves.',['Fluid','Calm','Off'],'Calm')}</div>`:''),
  behaviour:()=>seg('Show','Which apps Tara lists.',['Apps I use','Everything'],'Apps I use')
   +swrow('Start with Windows','Open Tara when you sign in.',false)
   +`<div class="div" style="margin-top:8px"></div>`+seg('When Tara opens','Start hidden keeps it out of view until you open it.',['Show Tara','Start hidden'],'Show Tara')
-  +`<button class="act"><span class="tx"><b>Customize apps and groups</b><span>Rename groups, hide apps, pick favourites.</span></span>${chev}</button>`,
- widgets:(L,m,w)=>swrow('Widgets','Show a clock, your music and more beside your apps.',w)
-  +(w?`<div class="sub">${swrow('Hide titles','Hides song titles on screen. Tara still reads them.',false)}</div>`:`<p class="note">Turn widgets on to choose what shows and how.</p>`),
- about:()=>`<button class="act"><span class="tx"><b>About and privacy</b><span>What Tara reads and saves.</span></span>${chev}</button>`
-  +`<button class="act"><span class="tx"><b>Replay welcome</b><span>Show the first-run tour again.</span></span>${chev}</button>`
+  +`<button class="act"><span class="tx"><b>Customize apps and groups</b><span>Rename groups, hide apps, pick favourites.</span></span>${I.chev}</button>`,
+ widgets:(L,m,lay,open)=>widgetsBlock(lay,open),
+ about:()=>`<button class="act"><span class="tx"><b>About and privacy</b><span>What Tara reads and saves.</span></span>${I.chev}</button>`
+  +`<button class="act"><span class="tx"><b>Replay welcome</b><span>Show the first-run tour again.</span></span>${I.chev}</button>`
   +`<p class="note">Tara has no networking code of its own. If you press Enter on text that is not an app, it hands the text to your browser.</p>`
 };
 const TABS=[['appearance','Appearance'],['behaviour','Behaviour'],['widgets','Widgets'],['about','About']];
-function panel(L,tab,more,w,ids=true){return `<div class="pan ${L.lf==='GM'?'term':''}" style="${vars(L)}" ${ids?'id="pan"':''}>
- <div class="hd"><h1>Settings</h1></div>
- <div class="tabs" role="tablist" aria-label="Settings sections">${TABS.map(t=>`<button class="tab" role="tab" aria-selected="${t[0]===tab}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
- <div class="body" role="tabpanel"><div class="pane">${panes[tab](L,more,w)}</div></div>
- <div class="ft"><button class="btn">Back to desktop</button><button class="btn">Quit Tara</button></div></div>`}
-function page(L,tab,more,w){return `<div class="stage"><div class="top"><span class="pill">✦ TARA</span></div>${panel(L,tab,more,w)}</div>`}
+function header(L){if(L.prompt){const [u,...r]=L.prompt.split(' ');return `<div class="pr" role="img" aria-label="Settings"><span class="u">${u}</span><span class="p">${r.join(' ')}</span><span>settings</span><span class="c"></span></div>`}return `<h1>Settings</h1>`}
+function panel(L,tab,more,lay,open,ids=true){const mono=L.lf==='GM';return `<div class="pan ${mono?'scan':''}" style="${vars(L)}" ${ids?'id="pan"':''}>
+ <div class="hd">${header(L)}</div>
+ <div class="tabs" role="tablist" aria-label="Settings sections">${TABS.map(t=>`<button class="tab" role="tab" tabindex="${t[0]===tab?0:-1}" aria-selected="${t[0]===tab}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
+ <div class="body" role="tabpanel"><div class="pane">${panes[tab](L,more,lay,open)}</div></div>
+ <div class="ft"><button class="btn pri">Back to desktop</button><button class="btn">Quit Tara</button></div></div>`}
 const app=document.getElementById('app');
-let S={look:lookId,tab:tab0,more:more0,w:wid0};
-function draw(){app.innerHTML=page(Lk(S.look),S.tab,S.more,S.w)}
+let S={look:lookId,tab:tab0,more:more0,lay:layout0,open:opt0};
+function draw(){app.innerHTML=`<div class="stage"><div class="top"><span class="pill">✦ TARA</span></div>${panel(Lk(S.look),S.tab,S.more,S.lay,S.open)}</div>`}
 if(view==='states'){
   const L=Lk(lookId);
-  app.innerHTML=`<div class="board"><div><h2>Focus-visible on a look cell, a segment, a switch</h2>${panel(L,'appearance',false,false,false)}</div><div><h2>Widgets on: Hide titles appears</h2>${panel(L,'widgets',false,true,false)}</div><div><h2>About</h2>${panel(L,'about',false,false,false)}</div></div>`;
+  app.innerHTML=`<div class="board"><div><h2>Focus-visible: a look tile, a segment</h2>${panel(L,'appearance',false,'library','',false)}</div><div><h2>Widgets: options open, no room for more</h2>${panel(L,'widgets',false,'library','clock',false)}</div><div><h2>About</h2>${panel(L,'about',false,'library','',false)}</div></div>`;
   const P=[...document.querySelectorAll('.pan')];
   P[0].querySelector('.cell[aria-checked=false]').classList.add('f');
-  P[0].querySelectorAll('.seg')[0].querySelectorAll('b')[1].classList.add('f');
-  P[1].querySelector('.sw').classList.add('f');
+  P[0].querySelectorAll('.seg')[0]?.querySelector('b[aria-checked=false]')?.classList.add('f');
 }else{
   draw();
   app.addEventListener('click',e=>{
     const t=e.target.closest('.tab');if(t){S.tab=t.dataset.t;draw();return}
     const c=e.target.closest('.cell');if(c){S.look=c.dataset.id;draw();return}
+    const la=e.target.closest('.lay');if(la){S.lay=la.dataset.lay;draw();return}
     if(e.target.closest('.dis')){S.more=!S.more;draw();return}
-    const s=e.target.closest('.sw');if(s&&S.tab==='widgets'&&!s.closest('.sub')){S.w=!S.w;draw();return}
+    const wn=e.target.closest('.wn:not(.plain)');if(wn){const k=WOPTS[wn.textContent.trim()];S.open=S.open===k?'':k;draw();return}
     const b=e.target.closest('.seg b');if(b){b.parentNode.querySelectorAll('b').forEach(x=>x.setAttribute('aria-checked',x===b));}
   });
 }
