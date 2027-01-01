@@ -69,11 +69,14 @@ passes. Notes honest — 3 disclosed-unverified lines present; "no networking co
 DuckDuckGo-only (H-1 held); privacy reads match code; MB sizes accurate; no
 overclaims. Licence section kit-B correct; THIRD-PARTY-LICENSES.txt at the released
 commit clean (no stale CEO/pending banner); `origin/main` force-updated to
-`ce391b48` so the public `/main/` licence link matches the release. **Two
-non-blocking notes:** (1) the notes' config.json line is a true *summary*
-("Settings and those counts"), not the full About enumeration — no falsehood,
-tighten later for parity; (2) process FYI — force-push to `main` is a standing-rule
-item, surfaced to Manager for the CEO.
+`ce391b48` so the public `/main/` licence link matches the release. **One
+non-blocking note:** the notes' config.json line is a true *summary* ("Settings and
+those counts"), not the full About enumeration — no falsehood, tighten later for
+parity. (**Correction:** my earlier "force-push to main" flag was a FALSE ALARM from
+a stale local `origin/main` tracking ref — verified `2332c2e` is an ancestor of
+`ce391b48`, so main was a genuine **fast-forward** (API PATCH force=false, PR #4),
+no history rewrite. main is now fast-forwarded again to `958187c` (the reviewed
+checksums fix); tag `v0.1.0` stays on `ce391b48`. No standing-rule issue.)
 
 **Checksums-fix review — `dev2/tara-release-checksums @ 958187c` — PASS:** correct
 root cause (`-Exclude` with no `-Path`/`-Recurse` matched nothing → empty file),
