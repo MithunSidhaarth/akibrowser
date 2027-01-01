@@ -130,6 +130,22 @@ method). 4 changes to attach:
 VERDICT: PASS as a proposal; build work must meet change 1 (a11y) and honour change 3
 (disclosure) before shipping. §8 honestly lists what needs a real capture. No PII.
 
+**REVISION `3b73baf` — all 4 changes RESOLVED, re-verified (PASS):**
+1. a11y: accent-small `#ff8a6a`(4.38)→**`#ff9e7a`** — I recomputed **5.02 on card-top**
+   (≥4.5 ✓, matches spec's 5.01) and 6.31 on bottom. Graphic `#ff4a2e` still 3.02
+   (razor-thin on an estimate) but the spec now states it + gives fallback **`#ff5236`
+   = 3.14** (I confirmed) with a real-pixel re-check required — acceptable.
+2. §4.6 math: 1366×175% now "3, 164" and 150% "2, 188" — formula and worked examples
+   agree (I checked: 175% avail 539→cols 3→card 164≥160; 150% avail 399→cols 2→card 188),
+   with an explicit "corrected after review" note. ✓
+3. Disclosure: new **§5.2b** gives exact replacement wording ("reads your wallpaper
+   when it starts and again each time you open it… does not watch while hidden… does
+   not send it anywhere") — accurate to 5.2/5.3. ✓
+4. Collision: new **§10 build order** sequences the shared files (Dev 2 app.slint →
+   Dev 1 widgets.slint colours per widget → Dev 2 widgets.slint type/spacing). ✓
+Standing caveat (spec's own): verify the graphic accent on real pixels, use `#ff5236`
+if 3.02 dips under 3. Still a proposal — §8 captures remain outstanding.
+
 ---
 
 ## CI BUILD GATE — v0.1.0 tag (ce391b48) — **GO (pre-release)** 2027-01-01
