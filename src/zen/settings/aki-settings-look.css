@@ -260,6 +260,15 @@ moz-toggle::part(button) {
   background: light-dark(rgba(23, 19, 31, .10), rgba(255, 255, 255, .10));
 }
 moz-toggle[pressed]::part(button) { background: var(--sv-accent); border-color: var(--sv-accent); }
+/* off-state knob, 3:1 on the off track. It lives in the shadow tree, so it is set
+   through moz-toggle's own variables; forced-colors keeps the system colours. */
+@media not (forced-colors) {
+  moz-toggle {
+    --toggle-dot-background-color: light-dark(#6b6670, #f2eff6);
+    --toggle-dot-background-color-hover: var(--toggle-dot-background-color);
+    --toggle-dot-background-color-active: var(--toggle-dot-background-color);
+  }
+}
 
 /* status dots */
 .zen-settings-status-dot { width: 8px; height: 8px; }
