@@ -34,6 +34,31 @@ Now cleared:
 
 ---
 
+## DEV1 LOOK-SYSTEM QUEUE (off the RC2/RC3 ship path) — all source PASS
+
+Checked `dev1/tara-foundation` (read-only, fetched). All renderer-unverified
+(no GUI here — Ember/Terminal glass + text need Dev 3's harness); **Dawn stays
+RC2 pixel-identical, verified at every link**, so none of this touches the shipped
+v0.1.0 default.
+
+| Commit | What | Verdict |
+|--------|------|---------|
+| `1f2a559` | csage per-slot label editor | **PASS** — email never read; slot-keyed; label trimmed + capped 40; empty clears; positive-slot guard (`main.rs` on_cs_set_label). |
+| `1628da2` | Dawn/Ember/Terminal token module + AA proof (not wired) | **PASS** — I recomputed WCAG 2.x independently (own impl): all three looks pass text/text-2/dim ≥4.5 over g1 and in-cell, accent-small ≥4.5, accent-graphic ≥3, on-accent ≥4.5. `inactive` AA-exempt by design. |
+| `0b294b3` | wire the Look picker | **PASS** — Dawn `!fixed`: `Theme.text→Look.text`=pure white, `Theme.muted→Look.text-2`=#ffffffcc (= RC2), FrostPane `!fixed` branch = RC2 material. New config field `look` (default "dawn"). |
+| `ba0382f` | accents + panel radius follow the look | **PASS** — Dawn `!fixed`: Rust sets accent `#ff3d12`, focus `#59d0ff` (= RC2); panel-radius unused while dynamic. |
+| `05d066b` | per-look cell radius | **PASS** — every cell radius gated `Look.fixed ? cell-radius : <RC2 value>`; Dawn keeps 19/12/8. |
+
+**D-1 (merge-time requirement, not a bug in these commits):** dev1 adds two new
+persisted config.json fields — `csage_labels` (your **typed** per-account labels)
+and `look` (your chosen theme) — plus the `csage_hide_names` bool. When dev1
+merges to a ship branch, the About "what Tara saves" list **must** name the typed
+labels and the theme choice, or it reintroduces the R-1/P-3 under-disclosure class.
+Flag to the merger (Dev 2/Manager). The dev1 branch's own About predates the R-1
+final wording, so I don't fault the commits — it's a merge-gate.
+
+---
+
 ## FINAL SITE VERDICT: **WITHDRAWN — FAIL pending wide-viewport fixes**
 
 **My earlier PASS was wrong.** I gated only at 1440 + 390 with axe/console, which
