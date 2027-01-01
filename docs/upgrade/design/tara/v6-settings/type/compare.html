@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Type comparison: Geist vs Segoe UI Variable</title>
+<style>
+@font-face{font-family:"Geist";src:url(../../v3/fonts/Geist-400.ttf);font-weight:400}
+@font-face{font-family:"Geist";src:url(../../v3/fonts/Geist-500.ttf);font-weight:500}
+@font-face{font-family:"Geist";src:url(../../v3/fonts/Geist-600.ttf);font-weight:600}
+@font-face{font-family:"GM";src:url(../../v2/fonts/geistmono.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;padding:14px;background:#1a0706;color:#ffece6}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:0 16px;width:1160px}
+.c{padding:10px 12px;background:linear-gradient(160deg,#47160f,#2a0c09 55%,#1a0706);border-radius:14px;margin:0 0 12px}
+.h{font:600 11px system-ui;color:#c48a80;margin:0 0 8px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);margin:0 6px 6px 0}
+p{margin:4px 0}.t2{color:#e4aea3}
+</style></head><body><div class="g" id="g"></div>
+<script>
+const q=new URLSearchParams(location.search);
+const fams={geist:'Geist',segoe:"'Segoe UI Variable Text','Segoe UI'",segoed:"'Segoe UI Variable Display','Segoe UI'",mono:'GM'};
+const cfg=[['geist','13px',500],['geist','14px',500],['geist','14px',600],['segoe','13px',500],['segoe','14px',500],['segoe','14px',600],['segoe','13px',400],['mono','13px',500]];
+document.getElementById('g').innerHTML=cfg.map(([f,s,w])=>`<div class="c" style="font-family:${fams[f]};font-size:${s};font-weight:${w}"><div class="h" style="font-family:system-ui">${f} ${s} ${w}</div><span class="b">Back to desktop</span><span class="b">Quit Tara</span><p>Widgets</p><p class="t2" style="font-weight:400">Hides song titles on screen. Tara still keeps it.</p><p>Library Shelves Monolith Ribbon Classic</p></div>`).join('');
+</script></body></html>
