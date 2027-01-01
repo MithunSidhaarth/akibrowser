@@ -1,4 +1,4 @@
-# GeistMono-400 and GeistMono-700: provenance
+# GeistMono-400, -600 and -700: provenance (one build, v1.10.0)
 
 Written for: Dev 1 (fonts to bundle) and the Manager. Files are saved at `C:\Users\Mithun Sidhaarth AM\work\tara-artifacts\fonts\`. Nothing from the download was run; the zip was opened as data only, in its own new folder, and the folder has been deleted.
 
@@ -12,6 +12,7 @@ Written for: Dev 1 (fonts to bundle) and the Manager. Files are saved at `C:\Use
 |---|---|---|---|
 | GeistMono-400.ttf | `geist-font/GeistMono/ttf/GeistMono-Regular.ttf` | 148,516 | `73abdbd4a4ec5fbe687fe01a6dd4e6113d8586cf70fa8b1649c954241db5a880` |
 | GeistMono-700.ttf | `geist-font/GeistMono/ttf/GeistMono-Bold.ttf` | 150,492 | `0381234671fc047617773f1f26e6543cf39bf87045dccd6a91c7782251305b1b` |
+| GeistMono-600.ttf | `geist-font/GeistMono/ttf/GeistMono-SemiBold.ttf` | 149,700 | `f061eca506048a12d272697e1f0d8e30a249d0b79a5f444ac542c8a69d4ca885` |
 | OFL.txt (upstream, reference) | `geist-font/OFL.txt` | — | see file |
 
 ## Checks (parsed the font headers with a small script; no font library, nothing executed)
@@ -30,3 +31,8 @@ Written for: Dev 1 (fonts to bundle) and the Manager. Files are saved at `C:\Use
 ## Notes for Dev 1
 - The repo's existing `GeistMono-600.ttf` is 150,472 B; upstream v1.10.0 SemiBold is 149,700 B, so the bundled 600 is from a different build (or a trimmed one). Weights from two builds may differ in metrics slightly. If the look needs consistent rendering, take 600 from v1.10.0 too (same zip) and record it here. I did not fetch it (not asked).
 - Each weight adds about 150 KB to the exe. Do not quote sizes or "light" in public text.
+
+## Added: GeistMono-600 from the same build (Manager request)
+- `GeistMono-600.ttf` = upstream `GeistMono-SemiBold.ttf`, 149,700 B, sha256 `f061eca506048a12d272697e1f0d8e30a249d0b79a5f444ac542c8a69d4ca885`, same v1.10.0 zip (zip sha256 re-checked, unchanged). TrueType signature OK, `usWeightClass` 600, version 1.900.
+- **Naming catch:** in this SemiBold file name ID 1 is "Geist Mono SemiBold" with style "Regular" (the old-style grouping), while the Regular and Bold files have ID 1 "Geist Mono". Modern font loaders group by the typographic family (ID 16) "Geist Mono", so `font-family: "Geist Mono"` with `font-weight: 600` should work, as it does today with the bundled 600. **Confirm on screen** that 400, 600 and 700 all render as distinct weights (not a synthetic bold). If 600 falls back, use family "Geist Mono SemiBold" for that one spot.
+- Replacing the repo's current 600 (150,472 B, different build) with this file is Dev 1's call; re-check the timer digits still look right.
