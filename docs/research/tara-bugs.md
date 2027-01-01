@@ -49,6 +49,12 @@ All presentational; Done pill + ScrollView nesting untouched (**V-1 preserved**)
 no new claims / banned words / PII. The gate below (content accuracy, P-3/R-1,
 H-1, kit-B, D-1 clarification) carries over unchanged — same strings.
 
+**Build note (Dev 2):** the branch built clean (release, exit 0) and a PrintWindow
+shot shows all four sections rendering, so the strings compiled in on that local
+build — partially discharges NEEDS-BUILD for this branch. **The authoritative grep
+still belongs on the staged 0.1.1 release exe** (whoever cuts it), since that is the
+binary users get. D-1 confirmed still N/A here (csage.rs/look.rs absent).
+
 ---
 
 ## About v0.1.1 restructure GATE — `69c059b` (superseded by 4c402a6) — PASS 2027-01-01
