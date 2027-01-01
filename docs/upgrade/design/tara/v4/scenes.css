@@ -115,7 +115,7 @@ footer.fin .cols { display: flex; flex-wrap: wrap; gap: 24px 64px; justify-conte
 input[type=range]{min-height:44px}
 .fin .cols a{padding:12px 4px}
 }
-@media (max-width:860px){.getticket pre .cp,.skiplink{min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}.skiplink{min-width:44px}}
+@media (max-width:860px){.getticket .cp,.skiplink{min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}.skiplink{min-width:44px}}
 /* Phones: blocks fade in once as they enter (scenes.js adds .phone-rv / .rv / .in). translate, not transform, so it never fights a block's own transform. */
 .phone-rv .rv{opacity:0;translate:0 16px}.phone-rv .rv.in{opacity:1;translate:none;transition:opacity .5s ease,translate .5s ease}
 @media (prefers-reduced-motion:reduce){.phone-rv .rv{opacity:1;translate:none}}
