@@ -49,7 +49,7 @@ h1,h2,h3{margin:0}
 /* switch stand-in */
 .sv-toggle{flex:none;position:relative;width:40px;height:24px;border-radius:999px;border:1px solid var(--sv-edge);background:light-dark(rgba(23,19,31,.10),rgba(255,255,255,.10));padding:0;cursor:default}
 .sv-toggle::before{content:"";position:absolute;inset:-4px -2px}      /* 32 px-tall hit area */
-.sv-toggle::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:light-dark(#fff,#f2eff6);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform 160ms var(--sv-ease)}
+.sv-toggle::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:light-dark(#6b6670,#f2eff6);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform 160ms var(--sv-ease)}
 .sv-toggle[aria-checked=true]{background:var(--sv-accent);border-color:var(--sv-accent)}
 .sv-toggle[aria-checked=true]::after{transform:translateX(16px);background:var(--sv-on-accent);box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .sv-toggle.hover:not([aria-checked=true]){background:light-dark(rgba(23,19,31,.16),rgba(255,255,255,.16))}
@@ -63,9 +63,10 @@ h1,h2,h3{margin:0}
 .sv-select .ic{width:12px;height:12px;opacity:.7}
 /* segmented (Customize .aki-customize-seg) */
 .sv-seg{display:inline-flex;padding:2px;gap:2px;border-radius:12px;background:light-dark(rgba(23,19,31,.06),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--sv-hairline)}
-.sv-seg button{position:relative;isolation:isolate;min-height:32px;min-width:64px;padding:0 14px;border:0;border-radius:var(--sv-r-ctl);background:none;color:var(--sv-muted);font-size:13px;font-weight:500;cursor:default}
+.sv-seg button{position:relative;isolation:isolate;min-height:32px;min-width:64px;padding:0 14px;border:0;border-radius:var(--sv-r-ctl);background:none;color:var(--sv-text);font-size:13px;font-weight:500;cursor:default}
 .sv-seg button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sv-hover);opacity:0;transition:opacity 140ms var(--sv-ease)}
 .sv-seg button:hover::before,.sv-seg button.hover::before{opacity:1}
+.sv-seg button:active::before{background:var(--sv-press);opacity:1}
 .sv-seg button.on{background:var(--sv-chip);color:var(--sv-text);font-weight:600;box-shadow:inset 0 0 0 1px var(--sv-hairline),inset 0 1px 0 var(--sv-highlight),0 1px 2px rgba(0,0,0,.12)}
 .sv-seg button.on::before{display:none}
 /* presets */
@@ -78,6 +79,7 @@ h1,h2,h3{margin:0}
 .sv-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 16px}
 .sv-preset{position:relative;display:flex;flex-direction:column;gap:2px;padding:8px 8px 12px;border:0;border-radius:12px;text-align:start;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px var(--sv-hairline);cursor:default}
 .sv-preset:hover{background:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.09))}
+.sv-preset:hover span{color:var(--sv-text)}
 .sv-preset.on{box-shadow:inset 0 0 0 2px var(--sv-accent)}
 .sv-preset b{font-size:14px;font-weight:600;padding:8px 4px 0}
 .sv-preset span{font-size:12px;color:var(--sv-muted);padding:0 4px;line-height:1.35}

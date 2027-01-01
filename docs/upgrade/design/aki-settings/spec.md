@@ -114,22 +114,38 @@ Pane change: opacity 0 to 1 and `translateY(6px)` to 0, 220 ms, ease-out `cubic-
 
 ## 9. Contrast (computed, WCAG 2.x, worst-case field point)
 
-`node ../_tools/aki-settings-contrast.mjs` composites the card, plate and chip over the base, and over each wash at full strength. Text needs 4.5:1, control edges and focus rings 3:1.
+`node ../_tools/aki-settings-contrast.mjs` (output saved as `contrast.md`, full table, both modes). It composites **every layer stack** over the base and over each wash at full strength, at both ends of the card gradient: card, segment track (+ hover, + pressed), selected chip, preset card (rest/selected, hover), layout tile, button and menu (rest, hover, pressed), primary (hover, pressed), nav plate (rest, hover, pressed), nav chip, search field, switch tracks. Text needs 4.5:1; edges, focus rings, icons, knobs 3:1.
+
+Headline ratios (worst case):
 
 | Pair | Light | Dark |
 |---|---|---|
 | text on card | 16.69 | 10.42 |
 | muted 13 px on card | 6.93 | 5.51 |
-| muted on the selected segment track | 6.14 | 4.58 |
 | link on card | 5.65 | 5.02 |
-| status ok on card | 5.26 | 6.32 |
-| control edge on card (3:1) | 3.57 | 3.31 |
-| focus ring on card (3:1) | 5.65 | 5.02 |
-| accent fill vs card (3:1) | 16.69 | 5.88 |
-| on-accent label on accent | 18.27 | 9.07 |
-| text on nav plate / chip | 15.37 / 16.96 | 11.47 / 8.66 |
+| control edge / focus ring / accent fill vs card (3:1) | 3.57 / 5.65 / 16.69 | 3.31 / 5.02 / 5.88 |
+| segment label, **text colour**: rest / hover / pressed | 14.79 / 13.13 / 12.09 | 8.67 / 7.05 / 6.27 |
+| preset name / note (note uses text colour on hover) | see contrast.md | 8.94 / 4.73 rest, 7.89 hover |
+| button, menu label: rest / hover / pressed | all pass | all pass |
+| primary label: rest / hover / pressed | 18.27 / all pass | 9.07 / 7.53 hover |
+| switch knob on the off track (3:1) | 4.16 (knob is `#6b6670`, was white at 1.25) | passes |
 
-Not measured (needs a real build): contrast over Windows Mica; the real `moz-toggle` and `menulist` rendering; the Windows high-contrast / forced-colors mode (the sheet does not set `forced-colors` rules; the fills vanish there and the hairlines and text remain, but unverified).
+**Failures the Reviewer found, reproduced, and the fix (now in the mock):**
+- Dark, muted label on segment **hover 3.73** and **pressed 3.31** (they measured 3.52 / 3.14 with the old `#aaa4b6`; `#b4aec0` helps but not enough). **Fix: segment labels use the main text colour at weight 500; selected is 600 on the bright chip.** Rest 8.67, hover 7.05, pressed 6.27.
+- Dark, preset note on **hover 4.17**. **Fix: the note switches to the main text colour on hover** (7.89). Rest stays muted (4.73).
+- Light, switch knob on the off track **1.25** (white knob on a light track). **Fix: off-state knob is `#6b6670` in light** (4.16); dark keeps the light knob.
+- Removed my own bad check: "menu edge vs menu fill" is not the WCAG measure. The edge is measured against the surface outside it (the card), which passes (3.57 / 3.31).
+
+The seg rule in the mock has a pressed state (`:active`, press overlay) that the first mock lacked; Dev 1 should implement it the same way as the nav.
+
+**Still NOT covered by the tool** (each needs either a computed row or a build):
+1. Customize "Reset" / "Reset all" link **hover** (link colour on the hover overlay) and the per-dial reset.
+2. `.zen-settings-keycap` (rest, hover, recording) and the Shortcuts search field, sticky category row and empty state: they use the variable-driven fills and were not given a layer stack.
+3. Start-page picker options (`.aki-startpage-option`) and the containers pane colour chips/icons.
+4. Sync dialog and its `::backdrop` scrim; native `menupopup` (OS-drawn).
+5. Status text beside the dots (`.zen-settings-status`, muted) on a row hovered state: uses the card stack; expected to pass as muted-on-card, not separately run.
+6. Over **Windows Mica**, and in **forced-colors / high-contrast**: need real pixels in a build.
+7. The real `moz-toggle` and `menulist` rendering (the mock uses stand-ins).
 
 ## 10. Limits, stated plainly
 
