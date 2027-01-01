@@ -44,6 +44,17 @@ no-networking/health all PASS. Remaining hard gate = condition (c) (tag on
 ce391b48 + published SHA256SUMS), verifiable once CI publishes. Dev 3 reachability
 re-confirmed.
 
+**POST-CI CHECK METHOD (corrected — the CI tag build is non-reproducible):** the
+CI-built binary will **not** be byte-identical to my locally-staged `ce391b48`
+artifacts (different machine/env), so a mismatch vs `50a2b95c…`/`fdf05743…` is
+**expected, not a failure** (hash pins only the artifact it was computed on). The
+real post-CI gate on the **CI-built** `tara.exe` (the one users get) is: (1) tag
+`v0.1.0` commit **== `ce391b48`** (the gated sha — the critical integrity link);
+(2) each published asset's hash **== the published `SHA256SUMS.txt`** (internal
+consistency); (3) asset sizes plausible (~25 MB exe, ~10-11 MB setup); (4) re-run
+the 60 s startup/socket/idle-write E2E on the CI exe; (5) `grep -a` the 4 P-3/R-1
+About phrases in the CI exe. Do NOT run TaraSetup on the CEO machine (ARP rule).
+
 **In the ship sha, NEEDS-BUILD (apply to the shipped Dawn default; non-blocking for
 a pre-release, verify on the built exe):**
 - A-1/A-2/A-3 — fixes **present in `ce391b48` source** (Most-used icons 36px+`clip:true`;
