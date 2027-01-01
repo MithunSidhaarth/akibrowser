@@ -260,6 +260,8 @@ moz-toggle::part(button) {
   background: light-dark(rgba(23, 19, 31, .10), rgba(255, 255, 255, .10));
 }
 moz-toggle[pressed]::part(button) { background: var(--sv-accent); border-color: var(--sv-accent); }
+/* moz-toggle derives the knob size and travel from these: 16px knob, 16px travel. */
+moz-toggle { --toggle-width: 40px; --toggle-height: 24px; --toggle-dot-margin: 3px; }
 /* off-state knob, 3:1 on the off track. It lives in the shadow tree, so it is set
    through moz-toggle's own variables; forced-colors keeps the system colours. */
 @media not (forced-colors) {
