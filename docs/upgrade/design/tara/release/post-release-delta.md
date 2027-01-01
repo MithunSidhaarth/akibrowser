@@ -1,6 +1,6 @@
 # Post-release site delta (when Tara 0.1.0 is live)
 
-For Dev 3, one pass over `v4/index.html` (+ `404.html` where noted), then rebuild, re-run layout and Lighthouse. Apply only when the release exists, the Reviewer has passed the exe, and the Manager says "RC2 is out". Do not apply earlier. Do all of it in one commit so the site never says two things.
+For Dev 3, one pass over `v4/index.html` (+ `404.html` where noted), then rebuild, re-run layout and Lighthouse. Apply only when the release exists, the Reviewer has passed the exe, and the Manager says the release is live. The public build is RC3 (ce391b48), tag v0.1.0. Do not apply earlier. Do all of it in one commit so the site never says two things. Line numbers below were taken earlier and may have moved: find each string by its text.
 
 ## 1. Words "not ready to download" (every place, index.html unless noted)
 | Where | Today | After release |
@@ -37,9 +37,11 @@ For Dev 3, one pass over `v4/index.html` (+ `404.html` where noted), then rebuil
 ## 6. Things that do NOT change
 - No Windows 10 or 11 claim, no speed or memory figures, no "free", "safe", "never", "always".
 - The held hand-off/DuckDuckGo and Start-with-Windows sentences go in only if the Reviewer confirmed them on the exe and the Manager releases them; they are separate from this pass.
-- Screenshots stay the RC2 set. If the final build looks different, re-shoot before changing captions.
+- Screenshots: the site strip and the Releases images are the RC2 library shots. RC3 changed the panel and About layout only, so they stay unless Dev 3 sees a visible difference in the library screen; if so, re-shoot before changing captions.
+- The panel and About shots on the Releases page wait for the RC3 shots and the captions in releases-captions.md (About is HOLD until it is checked against RC3).
 
 ## 7. After the pass
+- `robots.txt` present (SEO), and not blocking the page.
 - sync strips HTML comments; grep the output for `<!--`, "not ready to download", "Coming soon", "to be announced".
 - Layout: scrollWidth equals clientWidth at 390/768/1280/1440/1920/2560/3440 and 404.
 - Lighthouse mobile on a quiet host (performance 90 or more, accessibility 100). Tap targets 44 px on the new link and Copy.
