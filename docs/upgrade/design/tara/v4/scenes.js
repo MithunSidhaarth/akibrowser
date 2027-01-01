@@ -63,8 +63,7 @@
 
   /* ===== 06 final desktop (uses the v1 desktop engine: the product's real glass) ===== */
   const fw = $('#fdesk'); let fdesk = null;
-  const ptxt = $('#cp');
-  if (ptxt) ptxt.addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText('cargo run --release'); ptxt.textContent = 'Copied'; setTimeout(() => (ptxt.textContent = 'Copy'), 1400); });
+  document.querySelectorAll('.cp[data-copy]').forEach((b) => b.addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1400); }));
   if (fw && window.TaraDesk) {
     const d = TaraDesk.mount(fw, { layout: 'library', icons: 'glass', sky: 'dawn', hero: false, windows: true });
     fdesk = d; const el = d.el; el.style.setProperty('--c1', '#24344f'); el.style.setProperty('--c2', '#d9926a'); el.style.setProperty('--c3', '#f3d8a6'); el.style.setProperty('--glow', 'rgba(255,230,190,.6)'); el.style.setProperty('--sunx', '300px'); el.style.setProperty('--suny', '470px');
