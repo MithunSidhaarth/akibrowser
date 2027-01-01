@@ -69,8 +69,8 @@ export function isNewer(current, candidate) {
 
 /**
  * Is `url` one Aki may fetch or open for updates? HTTPS only, no userinfo, and
- * the host must EXACTLY equal one of `allowedHosts`. Rejects http://, rejects
- * "https://api.github.com@evil.com", rejects lookalike suffixes.
+ * the host must EXACTLY equal one of `allowedHosts`. Rejects cleartext
+ * (non-TLS) addresses, "https://api.github.com@evil.com" and lookalike suffixes.
  */
 export function isAllowedUrl(url, allowedHosts) {
   let u;
