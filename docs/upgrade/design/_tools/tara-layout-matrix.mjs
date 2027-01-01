@@ -84,6 +84,7 @@ const K = {
   libTileMinW: 120,             // <120 a tile is unusable (FAIL); 120..160 is below the design min (TIGHT)
   // Shelves (app.slint ~938)
   shColW: 400, shLeftX: 36, shRightMargin: 436, shRowY: 104, shRowStep: 122, shRowH: 110,
+  shelvesFallbackW: 936,        // app.slint:747 eff-layout: Shelves→Library below this (4b6b5c02 §4.4)
   // Monolith (app.slint ~1055)
   monoPanelX: 40, monoPanelW: 600, monoPanelVInset: 80,
   monoAppX0: 236, monoAppStepX: 112, monoAppCols: 3, monoAppY0: 176, monoAppStepY: 116, monoAppH: 104,
@@ -176,6 +177,7 @@ function driftCheck(tree) {
     ["ui/app.slint", /lib-scroll-max: max\(0px, fs\.lib-span - fs\.lib-view\)/, "Library lib-scroll-max (2b14028)"],
     ["ui/app.slint", /fs\.lib-scroll = clamp\(fs\.lib-scroll - e\.delta-y/, "Library wheel scroll (2b14028)"],
     ["ui/app.slint", /y: 10px - fs\.lib-scroll \+ floor\(i \/ fs\.lib-cols\) \* fs\.row-step/, "Library tile y w/ scroll (2b14028)"],
+    ["ui/app.slint", /eff-layout: \(layout == 1 && root\.width < 936px\) \? 0 : layout/, "Shelves→Library fallback <936 (4b6b5c02)"],
     ["ui/app.slint", /width: 400px;/, "Shelves 400px column"],
     ["ui/app.slint", /root\.width >= 1264px/, "Shelves widget gate 1264"],
     ["ui/app.slint", /width: 600px; height: root\.height - 80px/, "Monolith 600px panel"],
@@ -201,7 +203,12 @@ for (const [rw, rh] of RES) for (const s of SCALE) {
   const Hfull = rh / s;
   const H = Hfull - Math.ceil(TASKBAR / s);
   for (const L of LAYOUTS) for (const wdg of WIDGETS) {
-    const r = FIT[L](W, H, wdg);
+    // eff-layout (4b6b5c02 §4.4): Shelves falls back to the Library rule below
+    // 936px logical (saved layout unchanged). Below the threshold a Shelves cell
+    // is evaluated as Library (adaptive cols + scroll).
+    const fallback = L === "Shelves" && W < K.shelvesFallbackW;
+    const r = fallback ? fitLibrary(W, H, wdg) : FIT[L](W, H, wdg);
+    if (fallback) { r.why = `→Library (W<${K.shelvesFallbackW}): ${r.why}`; r.cap = `[Shelves→Lib] ${r.cap}`; }
     cells.push({ res: `${rw}x${rh}`, scale: `${Math.round(s * 100)}%`, W: +W.toFixed(0), H: +H.toFixed(0), layout: L, widgets: wdg, ...r });
   }
 }
@@ -235,9 +242,14 @@ if (JSON_OUT) { fs.writeFileSync(JSON_OUT, JSON.stringify({ load: C, taskbar: TA
 function selfCheck() {
   const at = (res, sc, L, w) => cells.find(c => c.res === res && c.scale === sc && c.layout === L && c.widgets === w);
   const a = [];
-  // 1366x768 @175% => logical ~781x439: Monolith needs W>=640 -> 781 ok but H 439 small; Shelves W 781 < 872 => FAIL overlap.
-  const sh = at("1366x768", "175%", "Shelves", false);
-  a.push([sh && sh.ok === "FAIL", "Shelves @1366/175% should FAIL (columns overlap at W~781)"]);
+  // 1366x768 @175% => logical ~781x439 (W<936): Shelves now FALLS BACK to the
+  // Library rule (4b6b5c02 §4.4), so this cell should PASS, not overlap-FAIL.
+  const shFb = at("1366x768", "175%", "Shelves", false);
+  a.push([shFb && shFb.ok === "PASS" && /→Library/.test(shFb.why), "Shelves @1366/175% (W~781<936) should PASS via Library fallback"]);
+  // But a Shelves cell at W>=936 still runs the real Shelves rule: 1366x768 @100%
+  // (W=1366) has 6 rows/col and must FAIL (no vertical compression there yet).
+  const shReal = at("1366x768", "100%", "Shelves", false);
+  a.push([shReal && shReal.ok === "FAIL" && !/→Library/.test(shReal.why), "Shelves @1366/100% (W=1366) should FAIL on real Shelves rule"]);
   // 3840x2160 @100% => 3840x2160: everything roomy => Library PASS
   const lib = at("3840x2160", "100%", "Library", true);
   a.push([lib && lib.ok !== "FAIL", "Library @3840/100% should not FAIL"]);
