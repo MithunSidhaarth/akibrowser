@@ -160,7 +160,7 @@
          ~30px by 236px, reaching the hit target at wider widths. A floor would
          make the cells overflow the row again at 176px (accepted deviation from
          the 32px bar at the minimum width — Manager, 2026-12-22). */
-      min-width: 0;
+      min-width: 0 !important; /* beats Zen's 10px floor in [icons-overflow] */
       /* Lift Zen's 30px cap: the pill is one equal cell wide, so capped cells
          would leave it wider than, and off-centre from, its icon. */
       max-width: none;

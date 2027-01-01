@@ -132,6 +132,13 @@
       height: 32px !important;
     }
 
+    /* Zen measures the 56px rail as a full row, sets [icons-overflow] and hides
+       the inactive icons. The rail stacks them, so they always fit: show them. */
+    & .zen-workspace-icon {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
     /* One highlight for the active space. It moves; the cells stay put.
        ::after, not ::before: the expanded switcher (aki-sidebar.css) owns
        ::before, and sharing one box would slide it diagonally on fold. */
