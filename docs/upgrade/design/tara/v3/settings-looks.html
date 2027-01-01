@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TARA panel with a Look row (mock, later version)</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TARA panel with a Look row (mock)</title>
 <style>
 @font-face{font-family:"Geist";src:url(fonts/Geist-400.ttf);font-weight:400}@font-face{font-family:"Geist";src:url(fonts/Geist-500.ttf);font-weight:500}@font-face{font-family:"Geist";src:url(fonts/Geist-600.ttf);font-weight:600}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px;background:linear-gradient(180deg,#2262d6 0%,#4c91e8 45%,#99c9f8 100%);color:#fff;font:400 14px/1.4 Geist,system-ui,sans-serif}
@@ -20,7 +20,6 @@
 </style></head><body>
 <div class="top"><span class="pill">TARA</span></div>
 <div class="pan">
-<p class="tag">Later version, not in RC2. The ringed row is the new one.</p>
 <div class="r"><span>Layout</span><div class="seg"><b class="on">Library</b><b>Shelves</b><b>Monolith</b><b>Ribbon</b></div></div>
 <div class="r new"><span>Look</span><div class="grid" id="g" role="radiogroup" aria-label="Look"></div><p class="now">Now using: <b id="cur"></b>. <span id="why"></span></p></div>
 <div class="r"><span>Icons</span><div class="seg"><b class="on">Glass</b><b>Frost tint</b><b>Mono</b></div></div>
@@ -28,7 +27,7 @@
 <div class="r"><span>Background</span><div class="seg"><b class="on">Sky</b><b>Wallpaper</b><b>Live desktop</b></div></div>
 <div class="r dim"><span>Show, Start with Windows, When Tara opens, Widgets, Hide titles, About &amp; privacy: unchanged from RC2</span></div>
 </div>
-<p class="note">Previews are drawings. The picker is one more row in the same panel; the other rows are as in RC2. Paper is a light look and is coming later.</p>
+<p class="note">Previews are drawings. The ringed row is the Look picker. This screen is superseded by ../v6-settings/panel.html.</p>
 <script src="looks-data.js"></script><script>
 const g=document.getElementById('g');
 g.innerHTML=LOOKS.map(L=>`<button class="c" role="radio" data-id="${L.id}" aria-checked="false" ${L.later?'aria-disabled="true"':''} aria-label="${L.name}${L.later?', coming later':''}"><span class="th" style="background:${L.wp}"><span class="pn" style="background:linear-gradient(160deg,${L.g[0]},${L.g[1]} 55%,${L.g[2]});box-shadow:inset 0 0 0 1px ${L.rim}"></span></span><span class="nm">${L.name}</span></button>`).join('');
