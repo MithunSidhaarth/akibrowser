@@ -148,6 +148,28 @@ if 3.02 dips under 3. Still a proposal — §8 captures remain outstanding.
 
 ---
 
+## v0.1.1-fit GATE — `dev2/tara-v011-fit @ f7f94ab` — **PASS (source)** 2027-01-01
+
+Widget up/down reorder in Settings (v0.1.1 track; v0.1.0 already shipped). Diff =
+config.rs + main.rs + app.slint + README only; **no QA hooks, no network**
+(TcpStream/UdpSocket/std::net/reqwest = 0).
+- **`Config::move_widget(kind, delta)`** — pure helper reordering the **existing**
+  persisted `widgets_list` (NO new config field); no-op at the ends / unknown kind;
+  unit test covers reorder + both clamps + unknown (4/4). `on_move_widget` →
+  `widget_kind_name` → move → save-if-moved → rebuild. Clean.
+- **Disclosure = net honesty GAIN, accurate vs config.rs:** About now reads "…your
+  groups, hidden apps and favourites, **the order you arrange your widgets in**, and
+  what you type into widgets…"; README adds "**which widgets are on, their sizes, and
+  the order you arrange them in**". `widgets_list` persists kind+size+order → wording
+  exact. (Branch carries the restructured about-v011 About — already PASSed.)
+- Merge of main (958187c as 7a76c6c) clean; diff confined to the 4 files, **no
+  layout-matrix drift** (62/30/36 untouched).
+- **UX nuance (non-blocking):** the ↑/↓ reorder the on-screen stack but the Settings
+  list stays kind-ordered → no in-panel feedback; acceptable for the smallest version
+  (Manager's note), revisit with free-drag later. NEEDS-BUILD visual.
+
+---
+
 ## CI BUILD GATE — v0.1.0 tag (ce391b48) — **GO (pre-release)** 2027-01-01
 
 CI build job SUCCESS; release job FAILED before publishing (empty `SHA256SUMS.txt`
