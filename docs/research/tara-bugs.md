@@ -34,6 +34,41 @@ Now cleared:
 
 ---
 
+## About v0.1.1 restructure GATE — `dev2/tara-about-v011 @ 69c059b` — **PASS** 2027-01-01
+
+For a FUTURE 0.1.1 (descends from ce391b48; not in the published v0.1.0 binary).
+Diff is **ui/app.slint-only** (64 lines); **no QA hooks** (`TARA_WINDOW`/`TARA_OPEN`
+absent from src/ + ui/). Restructured About = **What Tara reads / saves / When Tara
+reaches out / Licences**, body in a `ScrollView` with **Done pinned outside it**
+(V-1 fix preserved — Done a sibling after the scroll container).
+
+**Accurate to THIS build's config.rs + honest:**
+- Reads (5 bullets) match code: Start-menu apps, wallpaper-once, usage (Windows
+  records + Tara counts), Now-playing song/artist ("Tara still reads them" — honest),
+  System battery/drives/space. ✓
+- Saves: "settings file: layout and look choices, counts and last-opened times,
+  groups/hidden/favourites, and what you type into widgets (countdown name/date)" =
+  the P-3/R-1 set ✓; "start-up entry… if you turn on Start with Windows" ✓;
+  **"Song/battery/drive/wallpaper stay in memory, not saved or sent"** — "memory
+  only" correctly scoped to the READS (the P-3 fix). ✓
+- Reaches out: "no networking code… DuckDuckGo search… your browser does the
+  networking" — **H-1 held** (no Firefox own-engine claim), no banned words, no PII. ✓
+- Licences: MIT + Slint royalty-free + `AboutSlint` badge + OFL fonts (kit B). ✓
+
+**D-1 clarification (IMPORTANT — Manager's framing doesn't apply here):** this build
+has **no csage and no look picker** (`src/csage.rs`, `src/look.rs` ABSENT; no
+`csage_labels`/`look` config fields). The About correctly **does NOT name csage
+labels**, and **must not** — naming them would disclose saves this build never
+makes. The phrase "your layout and **look choices**" means the visual Look-panel
+settings (icons/motion/background/focus/clock) that config.rs **does** persist, NOT
+a theme picker. **D-1 (name typed csage labels + theme) stays a MERGE-TIME gate for
+when dev1's csage+look land on a ship branch — not for this ship-path About.**
+
+**Caveat:** NEEDS-BUILD — render + that the restructured strings compile into the
+0.1.1 exe (grep the exe when staged), same as any About change. PASS on source.
+
+---
+
 ## CI BUILD GATE — v0.1.0 tag (ce391b48) — **GO (pre-release)** 2027-01-01
 
 CI build job SUCCESS; release job FAILED before publishing (empty `SHA256SUMS.txt`
