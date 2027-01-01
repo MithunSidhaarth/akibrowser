@@ -34,7 +34,24 @@ Now cleared:
 
 ---
 
-## About v0.1.1 restructure GATE — `dev2/tara-about-v011 @ 69c059b` — **PASS** 2027-01-01
+## About v0.1.1 restructure GATE — `dev2/tara-about-v011 @ 4c402a6` (supersedes 69c059b) — **PASS** 2027-01-01
+
+**`4c402a6` supersedes `69c059b`** — adds the Designer's 3 accepted fixes on top,
+delta `69c059b..4c402a6` is **ui/app.slint-only (+25/-12)**, **no QA hooks**
+(`TARA_WINDOW`/`TARA_OPEN` = 0; Dev 2 confirms they were throwaway capture edits,
+reverted before push): (1) new `Bullet` component = hanging-indent bullets (dot in
+a 14px gutter, text its own column) — the 8 reads/saves bullets moved from
+`Text "•  …"` to `Bullet { text: "…" }`, **every privacy string byte-identical to
+69c059b** (just the manual "•  " prefix folded into the component) → NO wording
+change; (2) 14px scrollbar gutter (`visible-width - 14px`) so the bar never covers
+text; (3) scroll-fade recoloured to the card colour (`#30435a`) and inset 14px.
+All presentational; Done pill + ScrollView nesting untouched (**V-1 preserved**);
+no new claims / banned words / PII. The gate below (content accuracy, P-3/R-1,
+H-1, kit-B, D-1 clarification) carries over unchanged — same strings.
+
+---
+
+## About v0.1.1 restructure GATE — `69c059b` (superseded by 4c402a6) — PASS 2027-01-01
 
 For a FUTURE 0.1.1 (descends from ce391b48; not in the published v0.1.0 binary).
 Diff is **ui/app.slint-only** (64 lines); **no QA hooks** (`TARA_WINDOW`/`TARA_OPEN`
