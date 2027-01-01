@@ -57,19 +57,21 @@ svg{position:absolute;overflow:visible}
 <script src="../v3/looks-data.js"></script>
 <script>
 const Q=new URLSearchParams(location.search),LOOK=Q.get('look')||'ember',VIEW=Q.get('view')||'sizes';
-const BASE={ember:'#1a1012',dawn:'#2b2434',terminal:'#0d1c12',midnight:'#151f38',forest:'#132a1d',harbor:'#0f2c40',sunset:'#331d13',graphite:'#26282c',contrast:'#000000'};
+const BASE={ember:'#1a1012',dawn:'#2b2434',terminal:'#0d1c12',midnight:'#151f38',forest:'#243320',harbor:'#12486b',sunset:'#341526',graphite:'#26282c',contrast:'#000000'};
 const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),hx=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
 const mix=(a,b,f)=>a.map((v,i)=>v*f+b[i]*(1-f)),sc=(c,k)=>c.map(v=>v*k);
 const L=LOOKS.find(x=>x.id===LOOK);
+const X={harbor:{acc:'#ffc857',tint:'#2f9ad8',base:'#12486b',k2:.6,k3:.3},forest:{acc:'#a9c97a',tint:'#7a9a4a',base:'#243320',k2:.5,k3:.2,t:'#eef5e4'},sunset:{acc:'#ff6f91',tint:'#c23a6b',base:'#341526',k2:.5,k3:.2,t:'#fff0ee'},contrast:{tint:'#000000',base:'#000000'}},XX=X[LOOK]||{};
+if(XX.acc)L.acc=XX.acc;if(XX.t)L.t=XX.t;
 if(L.id==='ember'){L.t='#f3e9e0';L.r=20}
 if(L.id==='paper')L.acc='#a8370a';
 const light=!!L.light,acc=h(L.acc);
-const A=light?{b1:h('#fdfaf2'),b2:h('#f8f1e2'),b3:h('#efe5d0'),card:h('#fffdf8')}:(b=>({b1:b,b2:sc(b,.4),b3:sc(b,.12),card:sc(b,.27)}))(h(BASE[L.id]));
+const A=light?{b1:h('#fdfaf2'),b2:h('#f8f1e2'),b3:h('#efe5d0'),card:h('#fffdf8')}:(b=>({b1:b,b2:sc(b,XX.k2||.4),b3:sc(b,XX.k3||.12),card:sc(b,.27)}))(h(BASE[L.id]));
 const ga=light?.93:(L.id==='contrast'?1:.86),hexA=(c,a)=>hx(c)+Math.round(a*255).toString(16).padStart(2,'0');
 const R=document.documentElement.style,set=(k,v)=>R.setProperty(k,v);
 set('--wp',L.wp);set('--acc',L.acc);set('--accb',hx(sc(acc,1.38)));set('--accd',hx(sc(acc,.62)));
-set('--b1',hexA(mix(acc,A.b1,.13),ga));set('--b2',hexA(mix(acc,A.b2,.055),ga));set('--b3',hexA(mix(acc,A.b3,.03),Math.min(1,ga+.04)));
-set('--cardc',hexA(mix(acc,A.card,.045),ga));set('--ink',L.t);
+const tn=XX.tint?h(XX.tint):acc;set('--b1',hexA(mix(tn,A.b1,.13),ga));set('--b2',hexA(mix(tn,A.b2,.055),ga));set('--b3',hexA(mix(tn,A.b3,.03),Math.min(1,ga+.04)));
+set('--cardc',hexA(mix(tn,A.card,.045),ga));set('--ink',L.t);
 const inkA=a=>hexA(h(L.t),a);
 set('--muted',inkA(L.id==='ember'?.77:.77));set('--dim',inkA(L.id==='ember'?.66:L.id==='terminal'?.78:.7));
 set('--on',(acc[0]*.299+acc[1]*.587+acc[2]*.114>70)?'#0a0405':(light?'#fff8f0':'#fff'));
