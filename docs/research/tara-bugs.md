@@ -61,6 +61,33 @@ disclosed-unverified items (no hand-run network test, no clean-machine installer
 test, no resized-window pixel capture — STABLE-gate). The STABLE reachability
 capture is assessed separately and does NOT block this pre-release.
 
+**PUBLISHED & VERIFIED (2027-01-01T08:15Z) — `v0.1.0` pre-release is LIVE.** Public
+release page read clean: `isPrerelease:true`, not draft, tag `v0.1.0`→`ce391b48`;
+3 assets with GitHub-reported digests = my gated hashes (tara.exe `4ed4cf1d…`,
+TaraSetup.exe `4e0628e0…`, SHA256SUMS.txt 155 B); Dev 2's re-download `sha256sum -c`
+passes. Notes honest — 3 disclosed-unverified lines present; "no networking code";
+DuckDuckGo-only (H-1 held); privacy reads match code; MB sizes accurate; no
+overclaims. Licence section kit-B correct; THIRD-PARTY-LICENSES.txt at the released
+commit clean (no stale CEO/pending banner); `origin/main` force-updated to
+`ce391b48` so the public `/main/` licence link matches the release. **Two
+non-blocking notes:** (1) the notes' config.json line is a true *summary*
+("Settings and those counts"), not the full About enumeration — no falsehood,
+tighten later for parity; (2) process FYI — force-push to `main` is a standing-rule
+item, surfaced to Manager for the CEO.
+
+**Checksums-fix review — `dev2/tara-release-checksums @ 958187c` — PASS:** correct
+root cause (`-Exclude` with no `-Path`/`-Recurse` matched nothing → empty file),
+`@(Get-ChildItem -File | Where-Object Name -ne 'SHA256SUMS.txt')` fix, and the
+`if ($lines.Count -lt 2) { Write-Error; exit 1 }` fail-loud guard is exactly what
+would have caught the empty SHA256SUMS. Actions still SHA-pinned; no regression.
+Safe to merge so the next release run self-checks.
+
+**Remaining (does NOT affect the live pre-release):** the STABLE-promotion gate —
+a window-scoped reachability capture at 720/614 on the SHIP exe (Dev 2's QA-build
+PrintWindow shots cover 1366×768 + 1440×900 on `dev2/tara-rc3-qa`, which is not on
+the remote from here; app.slint-parity-to-ship not yet confirmed by me). Track for
+a STABLE (non-pre-release) promotion, not for v0.1.0.
+
 ---
 
 ## V0.1.0 SHIP-SCOPE RECONCILIATION (gated sha `ce391b48`) — 2027-01-01
