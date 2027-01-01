@@ -148,6 +148,24 @@ if 3.02 dips under 3. Still a proposal — §8 captures remain outstanding.
 
 ---
 
+## v0.1.1-fit GATE — `dev2/tara-v011-fit @ 8820fcc` (auto-fit Library cols) — **PASS (source)** 2027-01-01
+
+app.slint-only (+16/-6); no new reads/network/claims/QA-hooks. **Formula matches
+polish-spec §4.2 line-by-line:** `lib-m=clamp(W*0.04,24,100)`, `avail=min(1080,
+W-2m-rail)`, `cols=clamp(floor((avail+gap)/(tile_min+gap)),2,4)`, `tile_w=(avail-
+gap*(cols-1))/cols`, `lib_x=m+(W-2m-rail-avail)/2`, grid loop steps by `lib-cols`
+(was hardcoded 4). Spot-checked 1920×150% → 4 cols / 166 px (= spec table). Replaces
+the old fixed-4 that collapsed tiles to ~17 px at 1366×768/175%.
+**Deferrals (Dev 2-disclosed, correct for a staged pass):** §5.1 whole-px rounding
+of m/tile-w/lib-x (Slint renders sub-pixel — noted, not fought); rail drop-to-S/hide
+and scroll/Shelves fallback are later commits. **Caveat:** until the rail-drop commit
+lands, at narrow widths beside a full rail (e.g. 1366×175%, avail 279 < 344) `cols`
+clamps to 2 and tiles dip to ~127 px — below the 160 floor, but far better than 17 px.
+Expected-incomplete; the spec's 252-px result there needs the deferred rail-drop.
+NEEDS-BUILD visual. v0.1.1 track.
+
+---
+
 ## v0.1.1-fit GATE — `dev2/tara-v011-fit @ f7f94ab` — **PASS (source)** 2027-01-01
 
 Widget up/down reorder in Settings (v0.1.1 track; v0.1.0 already shipped). Diff =
