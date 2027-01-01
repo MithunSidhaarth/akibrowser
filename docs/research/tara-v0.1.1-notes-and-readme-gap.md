@@ -7,8 +7,8 @@ Written for: a reader on the Releases page and the GitHub repo README. Draft, no
 ```
 ## What v0.1.0 does not do yet
 This is an early version. The shortcut is fixed to Alt + Space and can't be changed;
-if another program already uses it, Tara cannot open from the keyboard and does not say
-so. Tara uses the main
+if another program already uses it, Tara cannot open from the keyboard and tells you
+nothing on screen. Tara uses the main
 screen only. It reads your wallpaper once, when it starts, so restart Tara after you
 change it. It is not code-signed, so Windows may warn you, and it has been built and
 run on Windows 11 only: Windows 10 is untested, and the installer has not been tried on
@@ -17,7 +17,7 @@ comes from the source. There is no update check: to get a newer version, downloa
 from the Releases page.
 ```
 Check before pasting (confirm on the source, not memory):
-- "cannot open from the keyboard and does not say so": from `platform/windows.rs` (`RegisterHotKey` failure only prints to a hidden console). Re-confirm on the tagged source; drop the sentence once the shortcut notice ships.
+- "tells you nothing on screen" (Dev 2 confirmed a hidden stderr line exists, so not "nothing at all"): from `platform/windows.rs` (`RegisterHotKey` failure only prints to a hidden console). Re-confirm on the tagged source; drop the sentence once the shortcut notice ships.
 - "no update check": true only while there is no networking code; re-check at each release.
 - Drop any sentence Dev 2 fixes in 0.1.1 (shortcut notice) when it ships.
 
