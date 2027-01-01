@@ -92,6 +92,46 @@ when dev1's csage+look land on a ship branch — not for this ship-path About.**
 
 ---
 
+## POLISH-SPEC GATE — `docs/upgrade/design/tara/v3/polish-spec.md` (docs/upgrade-notes) — **PASS (proposal) w/ 4 changes** 2027-01-01
+
+Design proposal for v0.1.1/v0.2 (Dev 2 layout/type §2-5, Dev 1 looks §6). Honest:
+"a proposal, nothing built or run, no screenshot of anyone's desktop." Privacy/claims
+clean — **no new OS reads** beyond the wallpaper file's mtime (within the already-
+disclosed wallpaper read), **explicit "no WM_DISPLAYCHANGE/WM_DPICHANGED, no timer,
+no polling, no watcher"** (§5.2, §9), no network, no new persisted config beyond the
+existing keys. Source facts spot-checked: **F9 (Dawn dynamic = #ffffff / #ffffffcc /
+#ff3d12 / #59d0ff) matches my own independent `apply_look` read exactly**, and I
+**recomputed every §2.4 contrast value independently — all match** (confirms the
+method). 4 changes to attach:
+
+1. **a11y — HARD CONDITION before anything derived ships.** Proposed **accent-small
+   `#ff8a6a` = 4.38 on the estimated card-top `#30435a`, BELOW the 4.5 small-text AA
+   floor** (passes 5.51 only at the darker bottom stop). If accent-small is used for
+   small text/links, it must clear 4.5 at the **lightest** stop on **real pixels** —
+   darken the card top or lighten accent-small. Proposed graphic accent `#ff4a2e`
+   clears 3:1 by only **3.02** on the estimated top (razor-thin on an estimate) —
+   verify on real pixels; lighten if it dips under 3. (Spec's own "open decision 1";
+   I'm setting the bar: do not ship accent-small for small text until ≥4.5 on the real top.)
+2. **Layout math — reconcile §4.6 1366×175% row:** the §4.2 formula
+   `cols=clamp(floor((avail+gap)/(tile_min+gap)),2,4)` yields **3** for avail=539
+   (floor(563/184)=3), but the text claims **2** ("3 would need 552"; 3 cols actually
+   need 3·160+2·24=528). Reconcile formula vs worked example before building. Minor —
+   spec flags all §4.6 as unverified hand-math targets.
+3. **Disclosure accuracy (privacy):** §5.2/§5.3 re-measure + frost rebuild **on reveal**
+   change the wallpaper read from "once, at start-up" to "re-checked when Tara comes to
+   front." Still in-memory/local/not sent (no leak), but if built, the About/README
+   "wallpaper read once at start-up" wording must update to stay accurate (P-3/R-1
+   discipline). Reading the wallpaper mtime is within the already-disclosed wallpaper read.
+4. **Dev 1/Dev 2 collision boundary:** `widgets.slint` is edited by **both** — Dev 2
+   for type sizes (§2.3) and Dev 1 for accent tokens (§6.4, lines 865/1488/1689/1692/
+   1764/1804); `app.slint` similarly (Dev 2 layout vs Dev 1 look hints). Sequence the two
+   passes (one-commit-per-widget as §6.3c says) or they conflict. Otherwise the split is clean.
+
+VERDICT: PASS as a proposal; build work must meet change 1 (a11y) and honour change 3
+(disclosure) before shipping. §8 honestly lists what needs a real capture. No PII.
+
+---
+
 ## CI BUILD GATE — v0.1.0 tag (ce391b48) — **GO (pre-release)** 2027-01-01
 
 CI build job SUCCESS; release job FAILED before publishing (empty `SHA256SUMS.txt`
