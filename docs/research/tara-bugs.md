@@ -34,6 +34,45 @@ Now cleared:
 
 ---
 
+## V0.1.0 SHIP-SCOPE RECONCILIATION (gated sha `ce391b48`) — 2027-01-01
+
+Sorted every open entry by whether it touches the shipped binary. Verified against
+`ce391b48:` source directly.
+
+**Gates v0.1.0 — all cleared:** V-1/V-2/H-1 FIXED; P-3/R-1 closed; hashes/source/
+no-networking/health all PASS. Remaining hard gate = condition (c) (tag on
+ce391b48 + published SHA256SUMS), verifiable once CI publishes. Dev 3 reachability
+re-confirmed.
+
+**In the ship sha, NEEDS-BUILD (apply to the shipped Dawn default; non-blocking for
+a pre-release, verify on the built exe):**
+- A-1/A-2/A-3 — fixes **present in `ce391b48` source** (Most-used icons 36px+`clip:true`;
+  `TimeRoll` single `{mm}:{ss}` in Geist Mono, widgets.slint:227/239; day-arc end-pin
+  `i==0`/`i==4`, :726-727). Visual confirm rides Dev 3's shots.
+- Light mode, 125%/150% scale render, Indic (Kannada/Devanagari/…) fallback (tofu),
+  Bricolage family-name match — all NEEDS-BUILD on the Dawn default.
+
+**OPEN but OUT OF SCOPE for v0.1.0 — confirmed ABSENT from `ce391b48`** (`src/look.rs`,
+`src/csage.rs`, and all Ember/Terminal/`set-look`/Theme-picker markers in `app.slint`
+grep empty):
+- Looks picker / Ember / Terminal / 10-looks (S17 "not yet shot" looks), and the whole
+  dev1 look-system queue below — **dev1/tara-foundation only, not shipping in v0.1.0.**
+- csage widget + **W-1** (email local-part) + **D-1** (new-field disclosure) — csage is
+  not in the ship sha.
+- **A-4 / A-5** (Low cosmetic: S-widget left-pack, folder-icon centring) — the dev1 fix
+  (`d187209`) is **not** an ancestor of `ce391b48`, so they persist as **known-Low** in
+  v0.1.0. A-4 only shows if the user turns widgets on (host off by default, `config.rs`).
+  Non-blocking for a pre-release; lands when dev1 merges.
+
+**Site track (separate from the app pre-release; the app ships regardless):** SV-1…SV-10
+(wide-viewport layout, **FAIL**, Dev 3/Designer), S-1 licence-copy, S-3 (no-JS loader),
+S-5 (mobile LCP, watch). **L-1:** kit B decided; the **app** About (in `ce391b48`) carries
+AboutSlint + MIT + Slint royalty-free (verified) — the residual is the **site/settings**
+"to be announced" copy, which is a site-track item (and the site is FAIL pending the SV-*
+fixes anyway). L-1 does **not** gate the app binary.
+
+---
+
 ## DEV1 LOOK-SYSTEM QUEUE (off the RC2/RC3 ship path) — all source PASS
 
 Checked `dev1/tara-foundation` (read-only, fetched). All renderer-unverified
