@@ -112,11 +112,13 @@ Watch out: the Day arc M anchor band is 12 high; 11/14 needs 14. The Clock L pla
 | accent #ff3d12 on real card bottom, estimate #213449 | 3.59 |
 | #ff4a2e on Ember g2 #2a0c09 | 5.43 |
 | #7dff9a on Terminal g2 #08130c | 15.01 |
-| #ff8a6a on #30435a | 4.38; on #213449 5.51 |
+| #ff8a6a on #30435a | 4.38 (fails 4.5 AA for small text); on #213449 5.51 |
+| **#ff9e7a on #30435a (chosen accent-small)** | **5.01**, passes 4.5 at the lightest stop; on #213449 6.3 |
+| #ff4a2e on #30435a (graphic accent) | 3.02, clears 3:1 by 0.02 only: verify on real pixels |
 | #ff9e7a on #30435a | 5.02 |
 | placeholder #ffffff9e on #1b2a40 (estimate) | 6.47 |
 
-Decision: on Dawn, **accent stays vermilion for graphics but moves to #ff4a2e** (lighter than #ff3d12, clears 3:1 on the estimated top colour: verify with real pixels), and **accent-small (small text, links) is #ff8a6a** (4.38 or better on the card). Focus ring stays #59d0ff (5.73 or better).
+Decision: on Dawn, **accent stays vermilion for graphics but moves to #ff4a2e** (lighter than #ff3d12, clears 3:1 on the estimated top colour: verify with real pixels), and **accent-small (small text, links) is #ff9e7a** (5.01 on the estimated lightest card stop #30435a; #ff8a6a was 4.38 and fails 4.5). The graphic accent #ff4a2e is only 3.02 on that stop, a 0.02 margin on an estimated colour: it must be re-checked on real pixels, and if it fails, lighten to #ff5236 (computed 3.13) before shipping. Focus ring stays #59d0ff (5.73 or better).
 
 ---
 
@@ -195,17 +197,17 @@ Rows: the screen and scale. "Now" is today's tile width with the M/L rail; "Rule
 
 | Screen | Scale | Logical W x H | Now (tile px) | Rule (cols, card px) | Scroll |
 |---|---|---|---|---|---|
-| 1366x768 | 100% | 1366 x 720 | 163 | 4, 163 | no |
-| 1366x768 | 125% | 1093 x 566 | **95** | 3, 184 | yes |
-| 1366x768 | 150% | 911 x 464 | **49** | rail drops to S (180); 2, 252 cap | yes |
-| 1366x768 | 175% | 781 x 391 | **17** | rail drops to S (180); 2 columns, ~190 | yes |
+| 1366x768 | 100% | 1366 x 720 | 163 | 4, 186 | no |
+| 1366x768 | 125% | 1093 x 566 | **95** | 3, 172 | yes |
+| 1366x768 | 150% | 911 x 464 | **49** | 2, 188 (full rail kept) | yes |
+| 1366x768 | 175% | 781 x 391 | **17** | rail drops to S (180); 3, 164 | yes |
 | 1920x1080 | 100% | 1920 x 1032 | 252 | 4, 252 | no |
 | 1920x1080 | 125% | 1536 x 816 | 252 | 4, 252 | no |
 | 1920x1080 | 150% | 1280 x 672 | 142 | 4, 166 | no |
-| 1920x1080 | 175% | 1097 x 569 | **96** | 3, 184 | yes |
+| 1920x1080 | 175% | 1097 x 569 | **96** | 3, 174 | yes |
 | 2560x1440 | 100% to 175% | 2560 to 1463 wide | 252 (175%: 252) | 4, 252 | no |
 
-Note: all Rule values are hand-computed from 4.2 (m = 0.04 W, gap 24, tile_min 160) and were NOT run in Slint; treat as targets to verify. Example, 1920x1080 at 150% (W 1280, rail 440): avail = 1280 - 102 - 440 = 738, cols 4, card (738 - 72)/4 = 166. Example, 1366x768 at 175% (W 781): avail with the 392 rail is below 344, so the rail drops to S (180): avail = 781 - 62 - 180 = 539, cols 2 (3 would need 552), card (539 - 24)/2 = 257 cap 252, so ~252 centred.
+Note: all Rule values are hand-computed from 4.2 (m = 0.04 W, gap 24, tile_min 160) and were NOT run in Slint; treat as targets to verify. Example, 1920x1080 at 150% (W 1280, rail 440): avail = 1280 - 102 - 440 = 738, cols 4, card (738 - 72)/4 = 166. Example, 1366x768 at 175% (W 781, m 31): avail with the 440 rail = 781 - 62 - 440 = 279, below 344, so the rail drops to S (180): avail = 781 - 62 - 180 = 539, cols = floor((539 + 24)/184) = 3, card = (539 - 48)/3 = 164 (above 160). Example, 1366x768 at 150% (W 911, m 36): avail = 911 - 72 - 440 = 399, at or above 344 so the full rail stays, cols = floor(423/184) = 2, card = (399 - 24)/2 = 188. (Corrected after review: earlier drafts said 2 columns at 175% and a dropped rail at 150%; the formula in 4.2 gives the values above.)
 
 ---
 
@@ -221,6 +223,11 @@ Note: all Rule values are hand-computed from 4.2 (m = 0.04 W, gap 24, tile_min 1
 ### 5.2 Windows events
 - Re-measure `work_area()` and `scale_factor` at start and **on reveal** (Alt+Space or TARA back to front), then re-run `widgets_rebuild`, the Library rule and `refresh_frost`. **No WM_DISPLAYCHANGE / WM_DPICHANGED handler, no timer** (Researcher's steer). If the scale changed since the last reveal, rebuild once.
 - Main screen only (as coded). Say so in the README, as "fits the main screen".
+
+### 5.2b Wording changes this makes (About, README, site)
+v0.1.0 bakes the wallpaper frost once at start-up, and the About text and README may say the wallpaper is read "once at start-up". Re-measuring and the frost rebuild in 5.2/5.3 change that. Before they ship, change every such line to:
+"Tara reads your wallpaper image file when it starts and again each time you open it, only to draw the blurred background. It does not watch the file while Tara is hidden, and it does not send it anywhere."
+Places to check: the About string "What Tara reads" (`about-v011-strings.md`), the README privacy section, and the site privacy block. Also say the screen size and display scale are read on the same two occasions. If the rebuild is cut from the build, keep the old wording. The wording must match the build that ships.
 
 ### 5.3 Frost resolution and freshness
 - Frost image is `max(area_w/10, 32)` wide (as coded), where area_w is physical. Keep 1/10. The physical size does not change with scale, so the image stays the same; only the logical-to-image ratio changes. Recompute `frost-ratio = frost_w / logical_w` after the reveal re-measure.
@@ -245,7 +252,7 @@ Currently: fixed, g1, g2, g3, rim, edge, text, text-2, accent, focus, panel-radi
 | edge | rgba(255,230,220,.30) | rgba(255,170,150,.35) | rgba(190,255,205,.25) |
 | bloom | rgba(255,158,122,.10) | rgba(255,61,18,.10) | rgba(125,255,154,.08) |
 | text / text-2 / dim / inactive | #ffffff / #ffffffcc / #cdb7b6 / #9d8a92 | #ffece6 / #e4aea3 / #c48a80 / #a56b60 | #c8f5cf / #8fcf9d / #7bb88a / #4f8a5f |
-| accent / accent-small / on-accent | **#ff4a2e / #ff8a6a / #1f1218** (changed, section 2.4) | #ff4a2e / #ff6a4d / #1a0706 | #7dff9a / #7dff9a / #050b07 |
+| accent / accent-small / on-accent | **#ff4a2e / #ff9e7a / #1f1218** (changed, section 2.4) | #ff4a2e / #ff6a4d / #1a0706 | #7dff9a / #7dff9a / #050b07 |
 | focus ring | #59d0ff | accent | accent |
 | track / chip | rgba(0,0,0,.38) / rgba(0,0,0,.28) | same | same |
 | panel-radius / cell-radius | 26 / 12 | 26 / 12 | 10 / 3 |
@@ -255,7 +262,7 @@ Light text on an accent fill is not allowed (on-accent is dark): Ember 3.10:1 re
 
 ### 6.3b Update from Dev 1 (dev1/tara-foundation @ 34279fd, supersedes 6.2/6.3 where they differ)
 - Four picker entries: Dawn (dynamic), **Dawn Fixed** (flat glass #3b3040/#2b2434/#1f1a26, text #fff4ee, text-2 #e9d6d2, accent #ff9e7a), Ember, Terminal. Config key `look`: "dawn" | "dawn-fixed" | "ember" | "terminal". UI is a "Theme" Seg row in the TARA panel. The full token set (rim, edge, bloom, text-2, dim, inactive, accent-small, on-accent, track, chip, glow, fonts) is already in `src/look.rs`, with an AA unit test. So 6.2 is done in Rust; what remains is wiring (below). Picker: four labels, so the swatch-dot Seg row still fits.
-- Dawn dynamic accent stays #ff3d12 in their build; my proposed #ff4a2e / #ff8a6a (2.4) is still open decision 1.
+- Dawn dynamic accent stays #ff3d12 in their build; my proposed #ff4a2e / #ff9e7a (2.4) is still open decision 1. Note #ff9e7a is already Dawn Fixed's accent, so accent-small can reuse it.
 - All looks are dark. A light look needs its own contrast check (Paper, later).
 
 ### 6.3c Ruling: which literals become Look tokens (answers Dev 1's ~150 hex literals)
@@ -285,7 +292,7 @@ Method: list the literals by file and line, tag each T (token) or K (keep), one 
 ---
 
 ## 7. Decisions still open (need a person)
-1. Dawn accent: #ff4a2e for graphics with #ff8a6a text (proposed) or stay #ff3d12. Needs a pixel check on the real card (section 8).
+1. Dawn accent: #ff4a2e for graphics with #ff9e7a text (proposed) or stay #ff3d12. Needs a pixel check on the real card (section 8).
 2. Welcome wordmark: Display family or Geist 400.
 3. Whether two S widgets per row ship in v0.1.1 (I say v0.2).
 4. Below 936 logical, Shelves falling back to the Library rule for the session (proposed), or forcing Library.
@@ -304,6 +311,14 @@ Method: list the literals by file and line, tag each T (token) or K (keep), one 
 Each needs one clean-profile capture at the named size; none need a capture of anyone's desktop.
 
 ---
+
+## 10. Build order (Dev 2 and Dev 1 both touch app.slint and widgets.slint)
+One commit per widget or per screen area, so any step reverts alone. To avoid merge conflicts:
+1. **Dev 2 first, `app.slint` only:** Library columns, Shelves fallback, scroll, min window, radius and icon scales, panel type sizes, reveal re-measure (Rust). No `widgets.slint` edits in this step.
+2. **Dev 1 next, `widgets.slint` colour tokens (6.3c, 6.4):** one commit per widget in this order: MostUsed, Clock, Countdown, Focus, Month, Day arc, System, Now playing. Dev 1 also adds the font files (GeistMono-700, and GeistMono-400 for Terminal) and the `Look` global wiring in `app.slint` Theme only. Base: Dev 2's step 1 merged.
+3. **Dev 2 last, `widgets.slint` type and spacing (2.3 edits, 3.4 alignment):** the same widget order, each rebased on Dev 1's commit for that widget.
+4. Reviewer 1 reviews after each step; Dev 3 gates the build (layout table 4.6, contrast) at the end.
+Why this order: layout work lives in `app.slint`, colour and type both live in `widgets.slint`; colour tokens are mechanical and shrink the file diff, and the type pass then lands on a clean base.
 
 ## 9. Checks for Dev 2 and Dev 1 when building
 - Layout: at each row of the section 4.6 table, no element overlaps, no text crosses a pane edge, rows scroll instead of clipping.
