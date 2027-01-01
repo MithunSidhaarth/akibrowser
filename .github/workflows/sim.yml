@@ -10,10 +10,6 @@
 #                 so a layer-2 finding never fails the run or reds the commit —
 #                 the config matches the name. Do not make it a required check
 #                 until it reliably finishes under 5 minutes with zero flakes.
-#                 Known layer-2 finding, tracked not hidden: render:launchpad:cls
-#                 (~0.199 vs 0.1) on the launchpad entry motion at a 390px-wide
-#                 viewport — a pre-existing narrow-window polish item, not a
-#                 regression (it fails identically on pre-v2 commits).
 #
 # Aki-only: no Zen upstream gate (this harness never runs on zen-browser infra anyway).
 name: Simulation
