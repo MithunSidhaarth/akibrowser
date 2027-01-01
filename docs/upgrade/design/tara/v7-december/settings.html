@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Tara Settings, December style (mock)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Mock in plain HTML/CSS, not Slint. ?look=<id> &view=top|full &tune=1 (fine tune open) &state=custom -->
+<style>
+@font-face{font-family:'Anton';src:url(fonts/Anton-400.ttf)}
+@font-face{font-family:'JetBrains Mono';src:url(fonts/JetBrainsMono-400.ttf);font-weight:400}
+@font-face{font-family:'JetBrains Mono';src:url(fonts/JetBrainsMono-500.ttf);font-weight:500}
+*{box-sizing:border-box;margin:0}
+html{background:var(--wp,#000)}
+body{font:400 13px/1.4 'JetBrains Mono',monospace;color:var(--ink);padding:30px;min-height:100vh}
+.win{position:relative;width:900px;height:var(--wh,660px);border-radius:var(--rad);background:var(--panel);box-shadow:0 8px 28px #000c;overflow:hidden;display:flex}
+.win::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--acc) 6%,transparent)}
+.side{width:200px;border-right:1px solid var(--line);padding:18px 10px;display:flex;flex-direction:column}
+.brand{font:500 13px 'JetBrains Mono';padding:0 10px 14px;color:var(--acc)}
+.tab{height:36px;display:flex;align-items:center;padding:0 12px;border-radius:10px;color:var(--muted);font:400 13px 'JetBrains Mono'}
+.tab.on{background:var(--sel);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent)}
+.sp{flex:1}.hr1{height:1px;background:var(--line);margin:8px 8px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{padding:18px 28px 0}
+.top h1{font:500 15px 'JetBrains Mono'}
+.top h1 i{font-style:normal;color:var(--acc)}
+.jump{display:flex;gap:6px;margin:12px 0 0;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.jump span{height:28px;padding:0 11px;border-radius:14px;display:flex;align-items:center;font:400 12px 'JetBrains Mono';color:var(--muted);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.jump span.on{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.scroll{flex:1;overflow:hidden;padding:4px 28px 28px;position:relative}
+.col{width:min(520px,100%);display:flex;flex-direction:column;gap:0}
+.sec{font:500 13px 'JetBrains Mono';color:var(--acc);margin:26px 0 4px}
+.sec:first-child{margin-top:18px}
+.help{color:var(--muted);font:400 12px/1.5 'JetBrains Mono';margin-bottom:12px}
+.lbl{font:500 13px 'JetBrains Mono';color:var(--ink);margin:14px 0 7px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 8px}
+.lk{display:flex;flex-direction:column;align-items:center;gap:6px;font:400 11px/1.2 'JetBrains Mono';color:var(--muted);text-align:center}
+.sw{position:relative;width:88px;height:58px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden}
+.sw i{position:absolute;right:7px;bottom:7px;width:10px;height:10px;border-radius:5px;box-shadow:0 0 0 1.5px #0006}
+.sw b{position:absolute;left:8px;top:8px;width:34px;height:20px;border-radius:6px;opacity:.9}
+.lk.on .sw{box-shadow:0 0 0 2px var(--panelc),0 0 0 4px var(--ink)}
+.lk.on{color:var(--ink);font-weight:500}
+.ck{position:absolute;right:6px;top:6px;width:16px;height:16px;border-radius:8px;background:var(--ink);color:var(--panelc);font:500 11px/16px 'JetBrains Mono';text-align:center}
+.now{margin-top:12px;font:400 12px 'JetBrains Mono';color:var(--muted)}.now b{color:var(--ink);font-weight:500}
+.tune{margin-top:14px;display:flex;align-items:center;gap:8px;font:500 12px 'JetBrains Mono';color:var(--ink)}
+.tune .chev{color:var(--muted)}
+.tunebox{margin-top:6px;padding:4px 0 2px 14px;border-left:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:14px;border-bottom:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+.row:last-child{border-bottom:0}
+.row .n{font:400 13px 'JetBrains Mono';color:var(--ink)}
+.row .n small{display:block;font:400 11.5px 'JetBrains Mono';color:var(--muted);margin-top:1px}
+.tg{position:relative;width:40px;height:22px;border-radius:11px;background:color-mix(in srgb,var(--ink) 16%,transparent);border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);flex:none}
+.tg::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:8px;background:var(--dim)}
+.tg.on{background:linear-gradient(180deg,var(--accb),var(--acc) 50%,var(--accd));border-color:transparent}
+.tg.on::after{left:20px;background:var(--on)}
+.seg{display:flex;border-radius:10px;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);overflow:hidden;flex:none}
+.seg span{height:32px;min-width:58px;padding:0 13px;display:flex;align-items:center;justify-content:center;font:400 12px 'JetBrains Mono';color:var(--muted)}
+.seg span+span{border-left:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.seg span.on{background:linear-gradient(180deg,var(--accb),var(--acc) 50%,var(--accd));color:var(--on);font-weight:500}
+.sl{position:relative;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);width:220px;flex:none}
+.sl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--acc)}
+.sl b{position:absolute;top:-6px;width:18px;height:18px;border-radius:9px;background:var(--ink);box-shadow:0 1px 4px #0008;margin-left:-9px}
+.sw2{display:flex;gap:8px;flex-wrap:wrap}
+.sw2 u{width:26px;height:26px;border-radius:13px;display:block;border:2px solid transparent;box-shadow:inset 0 0 0 3px var(--panelc)}
+.sw2 u.on{border-color:var(--ink)}
+.btn{height:34px;padding:0 16px;border-radius:10px;display:inline-flex;align-items:center;font:500 12px 'JetBrains Mono';border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);color:var(--ink);background:var(--cardc)}
+.btn.p{background:linear-gradient(180deg,var(--accb),var(--acc) 50%,var(--accd));color:var(--on);border-color:transparent}
+.fld{height:34px;width:160px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);background:var(--cardc);display:flex;align-items:center;padding:0 12px;font:400 13px 'JetBrains Mono'}
+.pv{font:500 13px 'JetBrains Mono';margin:8px 0 0;color:var(--acc)}.pv span{color:var(--muted);font-weight:400}
+.foot{margin-top:26px;font:400 11.5px/1.5 'JetBrains Mono';color:var(--dim)}
+.tag{display:inline-block;margin-left:8px;height:18px;padding:0 7px;border-radius:9px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink);font:500 10.5px/18px 'JetBrains Mono'}
+.fade{position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--panelc));pointer-events:none}
+</style></head><body>
+<div id="app"></div>
+<script src="../v3/looks-data.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),LOOK=Q.get('look')||'ember',VIEW=Q.get('view')||'sizes';
+const BASE={ember:'#1a1012',dawn:'#2b2434',terminal:'#0d1c12',midnight:'#151f38',forest:'#132a1d',harbor:'#0f2c40',sunset:'#331d13',graphite:'#26282c',contrast:'#000000'};
+const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),hx=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,f)=>a.map((v,i)=>v*f+b[i]*(1-f)),sc=(c,k)=>c.map(v=>v*k);
+const L=LOOKS.find(x=>x.id===LOOK);
+if(L.id==='ember'){L.t='#f3e9e0';L.r=20}
+if(L.id==='paper')L.acc='#a8370a';
+const light=!!L.light,acc=h(L.acc);
+const A=light?{b1:h('#fdfaf2'),b2:h('#f8f1e2'),b3:h('#efe5d0'),card:h('#fffdf8')}:(b=>({b1:b,b2:sc(b,.4),b3:sc(b,.12),card:sc(b,.27)}))(h(BASE[L.id]));
+const ga=light?.93:(L.id==='contrast'?1:.86),hexA=(c,a)=>hx(c)+Math.round(a*255).toString(16).padStart(2,'0');
+const R=document.documentElement.style,set=(k,v)=>R.setProperty(k,v);
+set('--wp',L.wp);set('--acc',L.acc);set('--accb',hx(sc(acc,1.38)));set('--accd',hx(sc(acc,.62)));
+set('--b1',hexA(mix(acc,A.b1,.13),ga));set('--b2',hexA(mix(acc,A.b2,.055),ga));set('--b3',hexA(mix(acc,A.b3,.03),Math.min(1,ga+.04)));
+set('--cardc',hexA(mix(acc,A.card,.045),ga));set('--ink',L.t);
+const inkA=a=>hexA(h(L.t),a);
+set('--muted',inkA(L.id==='ember'?.77:.77));set('--dim',inkA(L.id==='ember'?.66:L.id==='terminal'?.78:.7));
+set('--on',(acc[0]*.299+acc[1]*.587+acc[2]*.114>70)?'#0a0405':(light?'#fff8f0':'#fff'));
+set('--rad',L.r+'px');
+document.body.className=L.glow?'':'nglow';
+
+set('--panel',hexA(mix(acc,sc(A.b1,light?1:.2),.03),.95));set('--panelc',hexA(mix(acc,sc(A.b1,light?1:.2),.03),1));
+set('--line',L.acc+'33');set('--sel',hexA(mix(acc,light?h('#efe2c8'):sc(h(BASE[L.id]),.42),.22),.88));
+const FULL=VIEW==='full',TUNE=Q.get('tune')==='1',CUSTOM=Q.get('state')==='custom';
+set('--wh',FULL?'1730px':'660px');
+const tg=(n,on,sm)=>`<div class="row"><div class="n">${n}${sm?`<small>${sm}</small>`:''}</div><div class="tg ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${n}"></div></div>`;
+const seg=(o,i)=>`<div class="seg" role="radiogroup">${o.map((x,k)=>`<span class="${k===i?'on':''}" role="radio" aria-checked="${k===i}">${x}</span>`).join('')}</div>`;
+const srow=(n,o,i,sm)=>`<div class="row"><div class="n">${n}${sm?`<small>${sm}</small>`:''}</div>${seg(o,i)}</div>`;
+const lk=LOOKS.map(x=>{const g=x.g;const on=x.id===LOOK;const ac=x.id==='paper'?'#a8370a':x.acc;return `<div class="lk ${on?'on':''}" role="radio" aria-checked="${on}"><div class="sw" style="background:${x.wp.startsWith('#')?x.wp:x.wp}"><b style="background:linear-gradient(168deg,${g[0]},${g[2]})"></b><i style="background:${ac}"></i>${on?'<span class="ck">✓</span>':''}</div>${x.name}</div>`}).join('');
+const hues=['#ff3524','#ff7a1a','#ffc21a','#29e07a','#22d3ee','#4d8dff','#a06bff','#ff4fa3','#f3e9e0'];
+const tune=TUNE?`<div class="tunebox"><div class="lbl" style="margin-top:8px">Accent</div><div class="sw2">${hues.map(c=>`<u style="background:${c}" class="${c===L.acc?'on':''}"></u>`).join('')}</div><div class="row" style="margin-top:8px"><div class="n">Any color</div><div class="sl"><i style="width:3%"></i><b style="left:3%"></b></div></div><div class="row"><div class="n">Glass</div><div class="sl"><i style="width:${ga*100}%"></i><b style="left:${ga*100}%"></b></div></div><div class="row"><div class="n">Corners</div><div class="sl"><i style="width:${L.r/36*100}%"></i><b style="left:${L.r/36*100}%"></b></div></div>${tg('Glow',!!L.glow)}${srow('Icons',['Glass','Neon','Bare'],0)}</div>`:'';
+const topH=`<div class="sec">// look</div><div class="help">Pick how Tara looks. Colors, glass and corners change together.</div><div class="grid" role="radiogroup" aria-label="Look">${lk}</div><div class="now">Now using <b>${L.name}</b>${CUSTOM?'<span class="tag">custom</span>':''}. ${L.blurb}${CUSTOM?' <u style="text-underline-offset:3px">Back to '+L.name+'</u>':''}</div><div class="tune"><span class="chev">${TUNE?'▾':'▸'}</span> Fine tune colors</div>${tune}`;
+const rest=`<div class="sec">// widgets</div><div class="help">Drag a widget to move it. Drag its bottom-right corner to resize it.</div>${tg('Clock',1)}${tg('Calendar',1)}${tg('Screen time',0,'Off until you turn it on. Stays on this PC.')}${tg('Favorites',1)}${tg('Most used',1)}${tg('Now playing',0)}${tg('Day arc',0,'Needs your city.')}${tg('Claude usage',0,'Read only.')}${tg('Sticky note',0)}${tg('Lock positions and sizes',0)}<div style="margin-top:12px"><span class="btn">Put widgets back how they started</span></div>
+<div class="sec">// clock</div>${srow('Style',['Neon','Terminal','Clean'],0)}${srow('Hours',['24 hour','12 hour'],0)}${tg('Show seconds',0)}
+<div class="sec">// apps</div>${srow('Favorites per row',['3','4','5'],1)}${srow('Apps in most used',['3','5','8'],1)}${srow('Icon size in the drawer',['Small','Medium','Large'],1)}
+<div class="sec">// you</div><div class="row"><div class="n">Name in the prompt<small>Shows in the search bar.</small></div><div class="fld">tara</div></div><div class="pv">tara@os ~ % <span>open anything</span></div>
+<div class="sec">// system</div>${srow('Motion',['Fluid','Calm','Off'],0)}<div class="row"><div class="n">Intro</div><span class="btn">Replay intro</span></div><div class="row"><div class="n">Tara</div><span class="btn p">Quit Tara</span></div>
+<div class="foot">Tara 0.1.0 · Windows · pre-release, unsigned.<br>Tara has no networking code of its own.</div>`;
+const tabs=['All apps','Development','Study','Creative','Social','Games'].map(t=>`<div class="tab">${t}</div>`).join('');
+document.getElementById('app').innerHTML=`<div class="win"><div class="side"><div class="brand">~/tara</div>${tabs}<div class="sp"></div><div class="hr1"></div><div class="tab">Customize</div><div class="tab on">Settings</div></div><div class="main"><div class="top"><h1>~/settings</h1><div class="jump"><span class="on">look</span><span>widgets</span><span>clock</span><span>apps</span><span>you</span><span>system</span></div></div><div class="scroll"><div class="col">${topH}${rest}</div>${FULL?'':'<div class="fade"></div>'}</div></div></div>`;
+document.fonts.ready.then(()=>document.body.setAttribute('data-ready','1'));
+</script></body></html>
