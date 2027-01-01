@@ -2,7 +2,7 @@
 
 Reviewer 1 owns this. Ranked, live. App = Slint build `dev1/tara-foundation`
 (read-only, fetched). Site = assembled Almanac in `work\tara-site` (my own copy).
-Status: OPEN / FIXED / WONTFIX / NEEDS-BUILD. Last updated 2026-12-31 (v4 hero re-gate).
+Status: OPEN / FIXED / WONTFIX / NEEDS-BUILD. Last updated 2027-01-01 (RC2 gate + V-1/V-2/H-1).
 
 Severity: **Blocker** (ship-stopper) · **High** (must fix before done) ·
 **Medium** (should fix) · **Low/nit**.
@@ -10,6 +10,24 @@ Severity: **Blocker** (ship-stopper) · **High** (must fix before done) ·
 > Harness/method: static code read for the app; headless Chromium (the installed
 > playwright) + axe for the site, served from my own copy. GUI render of the app
 > and Slint theming are **NEEDS-BUILD** — not seen here.
+
+---
+
+## CURRENT RC2 STATUS (2027-01-01) — app pre-release
+
+**Gated sha: `544845a9` (`mgr/tara-rc2-final`).** Code/source/privacy/hashes/no-networking/startup **PASS**; P-3 + R-1 (privacy-disclosure) **CLOSED**; corrected About text confirmed compiled into the exe. **NOT a clean GO** — held on:
+
+| ID | Sev | What | Surface | State |
+|----|-----|------|---------|-------|
+| **V-2** | Med–High | Look/TARA panel overflows its fixed 712px card; rows incl. **Quit** can sit outside the frosted card (no ScrollView). Quit reachability UNCONFIRMED. | app.slint (exe) | **BLOCKER** until Dev 3 confirms Quit reachable; fix = ScrollView → rebuild |
+| **V-1** | Med | About dialog overflows its fixed 640px card; Licences/Done past the bottom. Dismissible via backdrop tap (not a trap). | app.slint (exe) | Fix with V-2 (same ScrollView rebuild); not a hard blocker alone |
+| **H-1** | Med | README still claims "Firefox-family browser runs search through its own engine" — unreachable in RC2 (no browser picker; always DuckDuckGo). | README (doc only) | **README-only fix**, no exe impact; fold into rc3-layout README |
+
+**In flight:** Dev 2 building `dev2/tara-rc3-layout` (ScrollView fix for V-1/V-2 + H-1 README) off cc31512c; Dev 3 confirming Quit reachability. **On rebuild I re-gate:** layout-only diff, hashes, About-text grep, 60s E2E.
+
+**CEO/manual ship-time conditions (not code bugs):** (a) used+blocked network run on the final exe (CEO hand-run; keep "no networking code"); (b) Win11 installer QA on TaraSetup.exe (source-only so far; needs VM/CEO OK); (c) Releases page lists the exact SHA256SUMS and the **tagged commit = the gated sha**.
+
+**Off the RC2 path:** **W-1** (Med) — widgets-installer/dev2 `csage.rs` shows the email local-part as an account label; one-line fix (label by alias/slot, drop the email read). dev1/tara-foundation csage is clean (verified). Details + full gate log below.
 
 ---
 
