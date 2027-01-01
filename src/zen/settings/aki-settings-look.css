@@ -49,7 +49,9 @@
 
   /* Customize block (Dev 1): Aki look values for the preset/thumb/segment
      glass. The base Customize CSS reads these with the Zen originals as the
-     var() fallback, so reverting this sheet fully restores the Zen look. */
+     var() fallback, so reverting this sheet restores those fills, borders and
+     shadows only. Padding, radii, thumb height, heading case, label colours
+     and swatches stay restyled in zen-settings-window.css. */
   --sv-preset-bg: light-dark(rgba(255, 255, 255, .55), rgba(255, 255, 255, .05));
   --sv-preset-bg-hover: light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .09));
   --sv-glass-border: 0;

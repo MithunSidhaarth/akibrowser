@@ -1326,6 +1326,10 @@
   color: var(--zen-settings-muted-color);
   font-size: var(--zen-settings-font-size-small);
 }
+/* Muted drops below 4.5:1 on the hover fill in dark. */
+.aki-customize-preset:hover span {
+  color: var(--sv-text, var(--zen-settings-text-color));
+}
 /* Token-drawn thumbnails: a rail bar + a content block, varied per preset so
    they never go stale against the theme. */
 .aki-customize-thumb {
@@ -1413,7 +1417,8 @@
   min-width: var(--zen-size-64);
   padding: 0 var(--zen-space-14);
   border-radius: var(--sv-r-ctl, var(--zen-border-radius-10));
-  color: var(--zen-settings-muted-color);
+  /* Not muted: muted drops below 4.5:1 on the track in dark. */
+  color: var(--sv-text, var(--zen-settings-text-color));
   font-size: var(--zen-settings-font-size-small);
   font-weight: 500;
   white-space: nowrap;
