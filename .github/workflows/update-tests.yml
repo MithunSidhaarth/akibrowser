@@ -16,8 +16,13 @@ permissions:
 
 jobs:
   updater:
-    runs-on: windows-2025
-    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # ARM only to see what an ARM PC running the x64 build asks the host for.
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     env:
       SETUP_VERSION: "2.0.1"
       SETUP_SHA256: "160d7b01e12985ff59a2601c2cdf413e5b79422f2c21a49bd037bf3ce350b4bf"
@@ -46,11 +51,18 @@ jobs:
         shell: bash
         run: node tools/aki/updates/test-updater.mjs aki/core/updater.exe "$SETUP_VERSION"
 
+      - name: The real browser against a local update host
+        shell: bash
+        run: |
+          node tools/aki/updates/test-updater.mjs aki/core/updater.exe "$SETUP_VERSION" swapped
+          node tools/aki/updates/test-browser.mjs aki/core swapped "$SETUP_VERSION"
+
       - name: How many admin prompts does one update cost?
         # Runs the updater as a normal (non-admin) user against a real install in
         # Program Files and counts the times it asks Windows for admin rights.
         # Everything here changes the machine (a user, a service, a trusted test
         # certificate), so it lives in this workflow and nowhere else.
+        if: ${{ !cancelled() && matrix.os == 'windows-2025' }}
         shell: pwsh
         run: |
           if ($env:GITHUB_ACTIONS -ne 'true') { throw 'GitHub runner only' }
@@ -116,4 +128,7 @@ jobs:
           }
           $results += Try-Update 'Service, signed and listed' 'pending-service'
           Write-Host '==== RESULT'
+          $got = $results.AdminPrompts -join ','
+          if ($got -ne '1,1,1,0') { Write-Host "::error::expected prompts 1,1,1,0 but got $got" ; $bad = 1 }
           $results | Format-Table -AutoSize -Wrap | Out-String -Width 160 | Write-Host
+          if ($bad) { exit 1 }

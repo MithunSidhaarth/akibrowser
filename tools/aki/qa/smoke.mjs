@@ -99,7 +99,7 @@ function connect(port) {
   return { sock, handshake, send };
 }
 
-async function client(port) {
+export async function client(port) {
   const c = connect(port);
   await c.handshake;
   await c.send("WebDriver:NewSession", { capabilities: {} });
@@ -428,4 +428,7 @@ function main() {
   });
 }
 
-main();
+// Run as a script, but let other tests import the client.
+if (process.argv[1]?.endsWith("smoke.mjs")) {
+  main();
+}
