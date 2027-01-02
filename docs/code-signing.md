@@ -64,11 +64,19 @@ certificate is what lets that reputation build and carry over to new versions.
   dual-licensing of the browser.
 - Releases are built by CI from this repository only, and every signing
   request is approved by a person.
-- Product name and version are set in the signed files
-  (`tools/aki-setup/aki-setup.rc`; the browser's own come from branding).
-- The website's home and download pages carry a "Code signing policy"
-  section (team roles, SignPath credit, privacy statement), and so does the
-  README.
+- Product name and version are set, and match, in the signed files. SignPath
+  checks this. Setup reads its version from `surfer.json`
+  (`tools/aki-setup/build.rs`). Up to 2.0.1 most of Aki's own programs said
+  "Mozilla Foundation, 161.0.1"; `src/config/create_rc-py.patch` makes them say
+  Aki and Aki's version. **Unbuilt**: check the next build's files. Not changed:
+  files from Microsoft, ANGLE's `libEGL`/`libGLESv2`, and the company name on
+  `maintenanceservice_installer.exe` (Mozilla's own service installer).
+- A "Code signing policy" section (team roles, privacy statement) is on the
+  website's download page, linked from the home page, and in the README. The
+  SignPath credit line goes in only after SignPath approves Aki.
+- The setup window says what the daily update check sends and to whom, links
+  the privacy page and has a switch to turn the check off.
+- Uninstall steps are in the README.
 
 ## Clearing a file Defender already flagged
 

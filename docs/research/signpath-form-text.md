@@ -1,60 +1,73 @@
 # SignPath Foundation: paste-ready application text for Aki
 
-For the CEO to submit **personally** at https://signpath.org/apply. I cannot see the form's real fields (the page did not render for my fetch), so this is answers per likely question; map each to the real field. Anything in `<...>` is yours to fill. Do not submit claims you cannot back with a link.
+For the CEO to submit **personally** at https://signpath.org/apply. Nobody here has seen the form's real fields, so match each answer to the closest one. Anything marked `[CEO: ...]` only the CEO can answer. Facts below were checked on 2 January 2027 against the source, the published 2.0.1 release or an installed 2.0.0; where something was only read in code, it says so.
 
-Companion: `docs/research/signpath-application.md` (eligibility, steps, timeline). Source of the conditions: https://signpath.org/terms (draft page).
+Companion: `docs/research/signpath-application.md`. Conditions: https://signpath.org/terms (marked draft).
 
 ## Before you press submit
-- GitHub 2FA and SignPath 2FA on (required by the terms).
-- Repo public; README has a download link and a "Code signing policy" section (text in the companion doc, **without** the SignPath attribution until approved).
-- At least one published Release of the installer you want signed ("already released in the form that should be signed"). Today CI builds exist; check a public Release does too.
+- [ ] Two-step login is on for everyone with write access to the repo. `[CEO: confirm]`
+- [ ] The branch with the README, setup and file-details changes is on `main`.
+- [ ] You have decided whether to send SignPath the short question first (fork, short track record).
 
 ## Answers
 
 **Project name:** Aki Browser
 
-**Repository URL:** https://github.com/MithunSidhaarth/akibrowser
+**Repository:** https://github.com/MithunSidhaarth/akibrowser
 
-**Website / download page:** `<site URL>` / `<download page URL>`
+**Website:** https://akibrowser.tech
 
-**Licence:** Mozilla Public License 2.0 (OSI-approved). No commercial dual-licensing. LICENSE and all MPL file headers are kept.
+**Download page:** https://akibrowser.tech/download
 
-**Short description (one paragraph):**
-> Aki is an open-source desktop web browser for Windows, a fork of Zen Browser, which is itself a fork of Mozilla Firefox (Gecko engine). It focuses on privacy by default (strict tracking protection, bundled uBlock Origin), low resource use (tabs rest when memory is low) and an optional, off-by-default AI assistant. It is built from source by GitHub Actions using the Surfer tool.
+**Privacy policy:** https://akibrowser.tech/privacy
 
-**Is it a fork? Whose code is in the binary? (say this plainly)**
-> Yes. Aki is a fork of Zen Browser (MPL 2.0) which is a fork of Firefox (MPL 2.0). Most of the binary is Mozilla's Gecko and Zen's code, compiled by us. Our own work is in the repository: patches, preferences, branding and the `src/aki` and `src/zen` overlays, the installer (`tools/aki-setup`) and CI. We do not use Mozilla's or Firefox's name or logo as our product identity; the About page and README credit "Based on Zen Browser". We maintain our patch set and build scripts ourselves and rebuild from the upstream source tree. We understand the terms ask for "own binaries only"; we are asking SignPath to review whether a maintained fork built from source qualifies.
+**Code signing policy:** https://github.com/MithunSidhaarth/akibrowser#code-signing-policy (also a section on the download page)
 
-**Third-party components shipped:** Gecko/Firefox and Zen (MPL 2.0); uBlock Origin (GPLv3), installed from the add-on store via browser policy; Rust crates and other open-source libraries listed in `<NOTICE/third-party file>`. No proprietary components. `<confirm: no bundled codecs or closed-source blobs in the installer; Widevine is not bundled>`
+**Licence:** Mozilla Public License 2.0. No dual licensing. LICENSE and the MPL file headers are kept.
 
-**Maintained?** Yes, active commits: `<link to commit graph>`.
+**Description**
+> Aki is an open-source web browser for Windows. It is a fork of Zen Browser, which is a fork of Mozilla Firefox (Gecko engine). It has strict tracking protection on by default, installs uBlock Origin, rests idle tabs when memory is low, and has an optional AI helper that is off by default.
 
-**Released in the form to be signed?** The Windows installer `AkiBrowser-Setup.exe` (wrapper) and the full installer inside it, built by `.github/workflows/windows-installer.yml`. `<link to latest public release>`.
-**Honest status today:** the installer is **not code-signed yet**. Windows SmartScreen currently warns users on first run; our README tells users to choose More info, then Run anyway. We have not claimed any signature.
+**Is it a fork? Whose code is in it?**
+> Yes. Most of the program is Mozilla's Gecko and Zen's code (both MPL 2.0), which we compile from source. Our repository was started from Zen's code but is not marked as a fork on GitHub. Our own work is the patches, settings, branding, `src/aki`, the setup program in `tools/aki-setup` and the build workflows. The README credits Zen Browser and Mozilla Firefox, and we don't use Mozilla's name or logo as ours. Your terms ask for signing your own binaries only, so please tell us whether a fork built from source qualifies.
 
-**How is it built?** GitHub Actions from the public repository only. CI uploads the installer, submits it with `signpath/github-action-submit-signing-request@v3`, waits for approval, and checks the signature afterwards. Builds without SignPath settings ship unsigned with a warning. See `docs/code-signing.md` in the repo.
+**Parts we did not compile from our own source**
+> - Microsoft runtime files, included as Microsoft ships them: the Visual C++ runtime and Windows App SDK files. Most carry Microsoft's signature. These are not open source.
+> - `onnxruntime.dll` and `dxcompiler.dll`: Microsoft open-source projects. They carry no signature.
+> - uBlock Origin (GPLv3): not in the installer. Aki installs it from Mozilla's add-on site through a browser policy.
 
-**Team and roles:**
-- Authors and reviewers: `<GitHub handles>`
-- Approver (every release is approved manually): Mithun Sidhaarth A M, `<GitHub handle>`
-- All members use MFA on GitHub and SignPath.
+**Widevine (closed source, Google)**
+> Not in the installer: it is not among the files of an installed Aki. As in Firefox, DRM support is on by default, and the browser downloads Widevine from Google into the user's profile after install, without asking first. Turning DRM off in Settings stops that. OpenH264 comes from Cisco the same way. (How they are downloaded was read in the source, not watched on the network.)
 
-**Uninstallation / system changes:** the installer registers a standard Windows uninstaller `<verify before submitting>`. It installs per-user `<verify>`; it sets default-browser only when the user chooses. No services are installed except `<verify: maintenance service if present>`.
+**Released in the form to be signed?**
+> Yes, as a preview: https://github.com/MithunSidhaarth/akibrowser/releases/tag/v2.0.1 (published 29 December 2026). One file, `Aki-Setup-2.0.1-win64.exe`, which contains the full installer. It is not signed, and the README says so.
 
-**Privacy:** `<privacy page URL>`. Aki ships with strict tracking protection and no telemetry of ours `<verify against current build; Gecko telemetry defaults should be stated honestly>`. The browser connects to the network as any browser does and to update filter lists for uBlock Origin; the auto-update URL is deliberately dead until we have update infrastructure. Do NOT use SignPath's "will not transfer any information" sentence.
+**How is it built?**
+> By GitHub Actions in the public repository (`.github/workflows/windows-installer.yml`). The signing steps are written but have never run with real SignPath settings.
 
-**Reputation / who are you:** `<your portfolio and GitHub links; BMSCE tech head; Aki repo stars/issues/downloads if any>`. Be factual: it is a young project. Do not inflate user counts.
+**What would be signed**
+> The setup program and the full installer inside it. We also plan to sign the update programs inside the browser; that step is not written yet.
 
-**Why we need free signing:** we are a student-led open-source project with no budget for a certificate; unsigned installers are blocked or warned by SmartScreen and Defender.
+**Installation and system changes**
+> Installs for all users into `C:\Program Files\AkiBrowser` and asks for administrator permission. It also installs the Mozilla Maintenance Service, the same update helper Firefox uses and shared with Firefox if that is installed. Aki's own automatic updates are off today. Firefox's scheduled default-browser check is left out of the build.
 
-**Code signing policy URL:** `<site>/code-signing-policy` (page must exist and be linked from home and download pages).
+**Uninstalling**
+> Through Windows Settings > Apps > Installed apps > AkiBrowser. It leaves the user's profile. The maintenance service is removed when no other browser uses it (read in the uninstaller's source, not tried). Steps are in the README.
 
-## Things to say if SignPath asks
-- "Is the browser a hacking tool?" No: no feature identifies or exploits vulnerabilities or circumvents security measures. Ad/tracker blocking is by uBlock Origin and Gecko's own protection.
-- "Can you drop upstream parts?" We cannot: Gecko is the engine. We can document exactly which source files are ours.
-- "Dual licensing?" None.
+**What it sends**
+> Like any browser it contacts the sites the user visits, plus Google's safe-browsing servers, Mozilla's servers (add-on updates and the settings lists Firefox uses) and filter-list servers. Once a day it asks GitHub whether a newer version exists; GitHub sees the IP address and browser version. That check has a switch in Settings, and the next setup has one before installing. Mozilla telemetry is switched off and locked in Aki's default settings. Aki has no telemetry of its own.
+
+**Team**
+> - Author and approver: Mithun Sidhaarth (`MithunSidhaarth`)
+> - Others with write access and their role: `[CEO: name them, or remove access first]`
+> - Everyone uses two-step login on GitHub and SignPath: `[CEO: confirm]`
+
+**Reputation**
+> Aki is new. The repository dates from 3 December 2026 and has 1 star; the 2.0.1 setup had been downloaded 17 times by 2 January 2027. `[CEO: anything about you or the college you want to add]`
+
+**Why free signing?** `[CEO: your own words]`
 
 ## Do not
-- Write "signed" or show the SignPath line anywhere before approval.
-- Paste the SignPath API token into the form, an issue or chat.
-- Apply for Cue in the same submission; apply separately after Cue has a CI release workflow.
+- Use SignPath's sentence "This program will not transfer any information to other networked systems..." It is not true for a browser.
+- Say "signed", or show the SignPath credit, before approval.
+- Paste the SignPath token into the form, an issue or a chat.
