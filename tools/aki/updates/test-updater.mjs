@@ -165,7 +165,7 @@ try {
     check("cut short", swapped, good.subarray(0, good.length - 40), 19);
   }
 } finally {
-  rmSync(work, { recursive: true, force: true });
+  rmSync(work, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 }
 if (!outDir) console.log(failures ? `\n${failures} case(s) FAILED` : "\nAll cases passed");
 process.exit(failures ? 1 : 0);

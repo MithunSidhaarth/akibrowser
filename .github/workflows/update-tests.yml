@@ -70,6 +70,7 @@ jobs:
           $inst = 'C:\Program Files\AkiBrowser'
           Start-Process .\installer.exe -ArgumentList '/S' -Wait
           if (!(Test-Path "$inst\updater.exe")) { throw 'Aki did not install' }
+          Remove-Item "$inst\precomplete" # or our one-file test update removes the rest of Aki
           node tools/aki/updates/test-updater.mjs aki/core/updater.exe $env:SETUP_VERSION swapped
           if ($LASTEXITCODE) { throw 'could not make the test update' }
 

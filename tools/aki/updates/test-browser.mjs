@@ -14,7 +14,7 @@
  */
 
 import { spawn, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -163,6 +163,9 @@ try {
 
   console.log("\nA whole update, downloaded through a redirect:");
   copyFileSync(join(swapped, "updater.exe"), join(aki, "updater.exe"));
+  // A complete update first removes every file this list names, which is right for
+  // a full update but would leave nothing after our one-file one.
+  rmSync(join(aki, "precomplete"));
   hits = [];
   answer = {
     status: 200,
