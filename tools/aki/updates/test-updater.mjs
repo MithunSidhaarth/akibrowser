@@ -60,17 +60,17 @@ function throwaway(name, length) {
   const config = join(work, "openssl.cnf");
   writeFileSync(config, "[req]\ndistinguished_name = dn\n[dn]\n");
   run("openssl", ["genrsa", "-out", key, "4096"]);
-  const make = subject => {
+  const make = (subject, serial = "0x11223344") => {
     run("openssl", ["req", "-config", config, "-new", "-x509", "-key", key, "-outform", "DER", "-out", der,
-      "-subj", subject, "-days", "30", "-sha384", "-set_serial", "0x11223344"]);
+      "-subj", subject, "-days", "30", "-sha384", "-set_serial", serial]);
     return readFileSync(der);
   };
   // The name is stored twice (subject and issuer), so padding adds 2 bytes at a
-  // time. A longer serial number would fix an odd gap; 4096-bit keys don't need it.
+  // time; a serial number one byte longer covers an odd gap.
   let made = make(`/CN=${name}`);
   if (length) {
     const gap = length - made.length;
-    if (gap > 0 && gap % 2 === 0) made = make(`/CN=${name}${"x".repeat(gap / 2)}`);
+    made = make(`/CN=${name}${"x".repeat(Math.max(0, gap >> 1))}`, gap % 2 ? "0x1122334455" : undefined);
     if (made.length !== length) throw new Error(`certificate is ${made.length} bytes, need ${length}`);
   }
   return { key: createPrivateKey(readFileSync(key)), der: made };
