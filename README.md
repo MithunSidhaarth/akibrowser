@@ -66,7 +66,14 @@ Windows installer and Android APKs are on the [Releases page](https://github.com
 - **Windows:** the branded **Aki setup** (a small Dawn-themed installer).
 - **Android:** the **arm64** APK for any modern phone.
 
-Builds are previews. The Windows installer is not code-signed yet, so Windows SmartScreen can warn; choose More info, then Run anyway. See [Code signing](#code-signing).
+Builds are previews. The Windows installer is not code-signed yet, so Windows SmartScreen can warn; choose More info, then Run anyway. See [Code signing policy](#code-signing-policy).
+
+### Uninstall (Windows)
+
+1. Open Windows **Settings > Apps > Installed apps**, find **AkiBrowser** and choose **Uninstall**.
+2. Your bookmarks, passwords and settings stay on the PC in case you reinstall. To remove them too, delete the `aki` folders in `%APPDATA%` and `%LOCALAPPDATA%`. This cannot be undone.
+
+Setup also installs the **Mozilla Maintenance Service**, the update helper Firefox uses. Uninstalling Aki removes it when no other browser on the PC uses it.
 
 ## Status
 
@@ -110,7 +117,7 @@ Aki is licensed under the [Mozilla Public License 2.0](./LICENSE). It is based o
 - [Project structure](#project-structure)
 - [Contributing](#contributing)
 - [FAQ](#faq)
-- [Code signing](#code-signing)
+- [Code signing policy](#code-signing-policy)
 - [Credits and license](#credits-and-license)
 
 ## Architecture
@@ -198,11 +205,13 @@ Building a browser engine is not realistic for a small project. Zen already solv
 **Is it affiliated with Zen or Mozilla?**
 No. See [NOTICE](./NOTICE) and the credits below.
 
-## Code signing
+## Code signing policy
 
 The Windows installer is not code-signed yet, so Windows SmartScreen warns on first run; choose More info, then Run anyway. Every release is built by GitHub Actions from this repository.
 
-Privacy: Aki connects to the sites you visit and to the services a browser needs to work safely, such as safe-browsing lists and extension updates. Once a day Aki also asks GitHub whether a newer version exists (it installs nothing; turn it off in Settings). Optional features that send anything elsewhere, such as Aki AI, only do so when you use them. See the [privacy policy](https://aki-website-murex.vercel.app/privacy.html).
+Free signing through the [SignPath Foundation](https://signpath.org) is being set up. Nothing is signed yet, and this section will say so when that changes. Once it is on, a person approves every signing request (approver: [Mithun Sidhaarth](https://github.com/MithunSidhaarth)).
+
+Privacy: Aki connects to the sites you visit and to the services a browser needs to work safely, such as safe-browsing lists and extension updates. Once a day Aki also asks GitHub whether a newer version exists (it installs nothing; turn it off in Settings). Optional features that send anything elsewhere, such as Aki AI, only do so when you use them. Like Firefox, Aki also downloads two video plugins by itself after install: Widevine from Google (closed source, for streaming sites that need DRM; the DRM switch in Settings turns it off) and OpenH264 from Cisco. See the [privacy policy](https://akibrowser.tech/privacy).
 
 ## Credits and license
 
