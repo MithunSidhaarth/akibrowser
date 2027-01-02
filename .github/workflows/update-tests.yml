@@ -1,0 +1,47 @@
+# Does the real updater.exe refuse updates we did not sign? Runs the updater from
+# a published Aki setup against small test updates with throwaway keys
+# (tools/aki/updates/test-updater.mjs). No real key, no secrets, nothing published.
+name: Update tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["dev3/auto-updates"]
+    paths:
+      - "tools/aki/updates/**"
+      - ".github/workflows/update-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  updater:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      SETUP_VERSION: "2.0.1"
+      SETUP_SHA256: "160d7b01e12985ff59a2601c2cdf413e5b79422f2c21a49bd037bf3ce350b4bf"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Get the updater out of the published setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o setup.exe \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/v$SETUP_VERSION/Aki-Setup-$SETUP_VERSION-win64.exe"
+          echo "$SETUP_SHA256  setup.exe" | sha256sum -c -
+          # The full installer sits before a 24-byte trailer: length, core size, "AKISETUP".
+          node -e '
+            const fs = require("fs"), b = fs.readFileSync("setup.exe");
+            const m = b.lastIndexOf("AKISETUP"), len = Number(b.readBigUInt64LE(m - 16));
+            fs.writeFileSync("installer.exe", b.subarray(m - 16 - len, m - 16));'
+          7z x -y -oaki installer.exe > /dev/null
+          grep -q "^Version=$SETUP_VERSION" <(tr -d '\r' < aki/core/application.ini)
+
+      - name: Updater accepts and refuses the right updates
+        shell: bash
+        run: node tools/aki/updates/test-updater.mjs aki/core/updater.exe "$SETUP_VERSION"
