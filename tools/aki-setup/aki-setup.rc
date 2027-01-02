@@ -1,10 +1,15 @@
+// AKI_VERSION (2.0.1) and AKI_VERSION_COMMAS (2,0,1,0) come from surfer.json,
+// through build.rs, so setup always carries the same version as Aki itself.
+#define STR_(x) #x
+#define STR(x) STR_(x)
+
 // Icon 1 is the app icon (also used for the window and taskbar).
 1 ICON "../../configs/branding/release/firefox.ico"
 1 24 "aki-setup.manifest"
 
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION AKI_VERSION_COMMAS
+PRODUCTVERSION AKI_VERSION_COMMAS
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -14,10 +19,10 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Aki"
       VALUE "FileDescription", "Aki Browser Setup"
-      VALUE "FileVersion", "1.0.0.0"
+      VALUE "FileVersion", STR(AKI_VERSION)
       VALUE "InternalName", "aki-setup"
-      VALUE "ProductName", "Aki Browser"
-      VALUE "ProductVersion", "1.0.0.0"
+      VALUE "ProductName", "Aki"
+      VALUE "ProductVersion", STR(AKI_VERSION)
       VALUE "OriginalFilename", "aki-setup.exe"
       VALUE "LegalCopyright", "MPL 2.0. Based on Zen Browser."
     END
