@@ -1,0 +1,15 @@
+diff --git a/browser/components/preferences/config/about-firefox.mjs b/browser/components/preferences/config/about-firefox.mjs
+index c28905c8da122b090b52b540194e4c0a5c56f0c1..39be0cba63ce305f076539d9b5d5a5ae57401450 100644
+--- a/browser/components/preferences/config/about-firefox.mjs
++++ b/browser/components/preferences/config/about-firefox.mjs
+@@ -165,6 +165,10 @@ Preferences.addSetting(
+     id: "updateState",
+     _panel: "",
+     _options: {},
++    // Aki: the updater is off by policy until there is a real update host, and
++    // this box would blame "your organization" for it.
++    visible: () =>
++      Services.prefs.getBoolPref("aki.update.gecko-updater.enabled", false),
+     setup(emitChange) {
+       if (!AppConstants.MOZ_UPDATER) {
+         return () => {};
