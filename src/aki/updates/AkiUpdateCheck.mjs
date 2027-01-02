@@ -28,6 +28,7 @@ import {
   isAllowedApiUrl,
   isNewer,
   pickUpdate,
+  takeSetupOptOut,
 } from "chrome://browser/content/aki/aki-update-logic.mjs";
 
 const PREF_ENABLED = "aki.update.check.enabled";
@@ -51,6 +52,8 @@ class AkiUpdateController {
   #observing = false;
 
   init() {
+    this.#applySetupChoice();
+
     // Stand down entirely when the real Gecko MAR updater is on, so the two
     // update flows are never both live (exactly-one-of). Fail safe: on any
     // error reading the pref, assume off and keep the notify-only path.
@@ -91,6 +94,34 @@ class AkiUpdateController {
 
     // Schedule the once-a-day check well after first paint.
     window.setTimeout(() => this.maybeCheck(), STARTUP_DELAY_MS);
+  }
+
+  /** Setup's switch, before any check can run. Windows only; fails quietly. */
+  #applySetupChoice() {
+    if (Services.appinfo.OS !== "WINNT") {
+      return;
+    }
+    const key = Cc["@mozilla.org/windows-registry-key;1"].createInstance(
+      Ci.nsIWindowsRegKey
+    );
+    try {
+      key.open(
+        Ci.nsIWindowsRegKey.ROOT_KEY_CURRENT_USER,
+        "Software\\AkiBrowser",
+        Ci.nsIWindowsRegKey.ACCESS_ALL
+      );
+    } catch (e) {
+      return; // no such key: setup left no choice
+    }
+    try {
+      if (takeSetupOptOut(key)) {
+        Services.prefs.setBoolPref(PREF_ENABLED, false);
+      }
+    } catch (e) {
+      console.error("Aki: couldn't read setup's update choice", e);
+    } finally {
+      key.close();
+    }
   }
 
   observe() {

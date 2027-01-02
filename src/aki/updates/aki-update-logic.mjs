@@ -27,6 +27,23 @@ export const UPDATE_PAGE_HOSTS = Object.freeze(["github.com", "www.github.com"])
 export const RELEASES_URL =
   "https://api.github.com/repos/MithunSidhaarth/akibrowser/releases?per_page=10";
 
+/**
+ * Setup's "Check for new versions" switch. Setup leaves UpdateCheck=0 under
+ * HKCU\Software\AkiBrowser when the user switched it off. Take it once and
+ * remove it, so the switch in Settings is in charge from then on.
+ *
+ * @param {object} key an open nsIWindowsRegKey
+ * @returns {boolean} true when the check must be switched off
+ */
+export function takeSetupOptOut(key) {
+  if (!key.hasValue("UpdateCheck")) {
+    return false;
+  }
+  const off = key.readIntValue("UpdateCheck") === 0;
+  key.removeValue("UpdateCheck");
+  return off;
+}
+
 /** Strip a leading v/V and surrounding whitespace: "v2.0.1" -> "2.0.1". */
 export function normalizeVersion(tag) {
   if (typeof tag !== "string") {

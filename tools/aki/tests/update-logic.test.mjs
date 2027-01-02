@@ -13,7 +13,21 @@ import {
   pickUpdate,
   UPDATE_PAGE_HOSTS,
   RELEASES_URL,
+  takeSetupOptOut,
 } from "../aki-update-logic.mjs";
+
+test("takeSetupOptOut reads setup's choice once, then leaves Settings in charge", () => {
+  const key = values => ({
+    hasValue: n => n in values,
+    readIntValue: n => values[n],
+    removeValue: n => delete values[n],
+  });
+  const off = key({ UpdateCheck: 0 });
+  assert.equal(takeSetupOptOut(off), true);
+  assert.equal(takeSetupOptOut(off), false);
+  assert.equal(takeSetupOptOut(key({ UpdateCheck: 1 })), false);
+  assert.equal(takeSetupOptOut(key({})), false);
+});
 
 test("normalizeVersion strips a leading v and whitespace", () => {
   assert.equal(normalizeVersion("v2.0.1"), "2.0.1");

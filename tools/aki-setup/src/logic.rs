@@ -16,6 +16,15 @@ pub const BRAND_DIR: &str = "AkiBrowser";
 /// Main program inside the install folder (surfer.json binaryName).
 pub const MAIN_EXE: &str = "aki.exe";
 
+/// Aki's privacy page, opened in the default browser from the setup window.
+pub const PRIVACY_URL: &str = "https://akibrowser.tech/privacy";
+
+/// Where setup leaves the "don't check for updates" choice for Aki, under the
+/// current user's part of the registry. Read once, then removed, by
+/// `src/aki/updates/AkiUpdateCheck.mjs`.
+pub const CHOICE_KEY: &str = r"Software\AkiBrowser";
+pub const CHOICE_VALUE: &str = "UpdateCheck";
+
 /// Trailer at the very end of aki-setup.exe, written by `wrap-installer.sh`:
 /// `[setup app][full installer][installer_len u64 LE][core_bytes u64 LE][MAGIC]`.
 pub const MAGIC: &[u8; 8] = b"AKISETUP";

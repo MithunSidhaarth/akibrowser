@@ -151,6 +151,12 @@ jobs:
           $exe = Join-Path $env:ProgramFiles "AkiBrowser\aki.exe"
           Write-Host "setup exit code: $code; aki.exe installed: $(Test-Path $exe)"
           if ($code -ne 0 -or -not (Test-Path $exe)) { exit 1 }
+          # The self-test switches the update check off; Aki reads this on first start.
+          $choice = (Get-ItemProperty HKCU:\Software\AkiBrowser -ErrorAction SilentlyContinue).UpdateCheck
+          $v = (Get-Item dl/AkiBrowser-Setup.exe).VersionInfo
+          Write-Host "update choice: $choice; setup details: $($v.CompanyName) / $($v.ProductName) / $($v.ProductVersion) / $($v.FileVersion)"
+          if ($choice -ne 0 -or $null -eq $choice) { throw "setup didn't save the update choice" }
+          if ($v.ProductName -ne "Aki" -or $v.ProductVersion -ne (Get-Item $exe).VersionInfo.ProductVersion) { throw "setup and aki.exe carry different names or versions" }
 
       - name: Upload screenshots
         if: always()

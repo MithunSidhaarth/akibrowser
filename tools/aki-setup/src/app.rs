@@ -20,6 +20,7 @@ use wry::{WebContext, WebView, WebViewBuilder};
 
 use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, ERROR_CANCELLED, HANDLE, WAIT_OBJECT_0};
 use windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute;
+use windows_sys::Win32::System::Registry::{RegDeleteKeyValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_DWORD};
 use windows_sys::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject, INFINITE};
 use windows_sys::Win32::UI::Shell::{
     ShellExecuteExW, SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW,
@@ -88,6 +89,8 @@ struct App {
     installer: Option<Result<PathBuf, String>>,
     /// Install was clicked before unpacking finished.
     install_waiting: bool,
+    /// The "check for new versions" switch.
+    check_updates: bool,
     shown: bool,
     demo: bool,
     temp: PathBuf,
@@ -188,6 +191,7 @@ pub fn run() {
         target: default_target(),
         installer: None,
         install_waiting: false,
+        check_updates: true,
         shown: false,
         demo,
         temp: temp.clone(),
@@ -250,6 +254,9 @@ impl App {
             }
             Ev::Finished(Ok(())) => {
                 log(&format!("installed into {}", self.target.display()));
+                if !self.demo {
+                    save_update_choice(self.check_updates);
+                }
                 self.phase = Phase::Done;
                 self.js("aki.show('done',{sub:'Aki is installed.'})");
                 self.selftest_exit(0);
@@ -284,6 +291,8 @@ impl App {
                 ));
                 self.show_window();
                 if selftest() {
+                    // Switch the update check off, so CI can see the choice is saved.
+                    let _ = self.proxy.send_event(Ev::Ipc("updates-off".into()));
                     let _ = self.proxy.send_event(Ev::Ipc("install".into()));
                 }
             }
@@ -322,6 +331,14 @@ impl App {
                         let sub = format!("Aki is installed, but it didn't open ({e}).\nOpen it from the Start menu.");
                         self.js(&format!("aki.show('done',{{sub:{}}})", js_str(&sub)));
                     }
+                }
+            }
+            "updates-on" => self.check_updates = true,
+            "updates-off" => self.check_updates = false,
+            // Explorer hands a web address to the default browser.
+            "privacy" => {
+                if let Err(e) = std::process::Command::new("explorer.exe").arg(PRIVACY_URL).spawn() {
+                    log(&format!("couldn't open the privacy page: {e}"));
                 }
             }
             "close" => return self.phase != Phase::Installing,
@@ -422,6 +439,26 @@ fn shell_execute(verb: &str, exe: &Path, params: &str, hwnd: isize) -> Result<HA
         return Err(0);
     }
     Ok(info.hProcess)
+}
+
+/// Leaves a "no update check" choice for Aki to pick up on its first start.
+/// On means "nothing to change": an upgrade must not switch the check back on
+/// for someone who turned it off in Aki's Settings.
+fn save_update_choice(check: bool) {
+    let key = wide(OsStr::new(CHOICE_KEY));
+    let value = wide(OsStr::new(CHOICE_VALUE));
+    let off = 0u32;
+    let r = unsafe {
+        if check {
+            // Removes a choice left by an earlier run; "not found" is fine.
+            RegDeleteKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), value.as_ptr());
+            0
+        } else {
+            let data = &off as *const u32 as *const _;
+            RegSetKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), value.as_ptr(), REG_DWORD, data, 4)
+        }
+    };
+    log(&format!("update check {} (code {r})", if check { "on" } else { "off" }));
 }
 
 /// Runs the full installer silently into `target` and reports real progress.

@@ -28,11 +28,18 @@ header{position:relative;display:flex;justify-content:space-between;align-items:
 .winbtns{display:flex;gap:2px}
 .winbtns button{width:32px;height:32px;border-radius:50%;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--soft);transition:background .15s}
 .winbtns button:hover{background:rgba(20,19,24,.06);color:var(--ink)}
-.winbtns button:focus-visible,.change:focus-visible,.go:focus-visible{outline:2px solid #AA7DE6;outline-offset:2px}
+.winbtns button:focus-visible,.change:focus-visible,.go:focus-visible,.opts input:focus-visible{outline:2px solid #AA7DE6;outline-offset:2px}
 main{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0}
 h1{margin:0;font:600 64px/1.02 "Space Grotesk",sans-serif;letter-spacing:-.04em;white-space:pre-line;min-height:131px}
 .sub{font-size:14px;color:var(--muted);min-height:20px;white-space:pre-line}
 .foot{position:relative;display:flex;flex-direction:column;gap:22px}
+.opts{display:flex;align-items:flex-start;gap:12px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.opts label{color:var(--ink);font-weight:500}
+.opts .change{padding:0;font-size:12.5px}
+.opts input{appearance:none;flex:none;position:relative;width:36px;height:20px;margin:0;border-radius:999px;background:#7B7684;transition:background .15s}
+.opts input::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.opts input:checked{background:var(--ink)}
+.opts input:checked::after{transform:translateX(16px)}
 .line{position:relative;height:2px;background:var(--track);border-radius:2px;overflow:hidden}
 .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--dawn);background-size:656px 2px;transition:width .35s cubic-bezier(.2,.7,.2,1)}
 .sweep{position:absolute;top:0;bottom:0;width:25%;opacity:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0))}
@@ -54,7 +61,7 @@ h1{margin:0;font:600 64px/1.02 "Space Grotesk",sans-serif;letter-spacing:-.04em;
 .go[disabled]{pointer-events:none;opacity:.6}
 [hidden]{display:none!important}
 .err .fill{background:#C2415B}
-@media (prefers-reduced-motion:reduce){.busy .sweep{animation:none;opacity:0}.app,.fill,.go .bg,.go .label{transition:none}}
+@media (prefers-reduced-motion:reduce){.busy .sweep{animation:none;opacity:0}.app,.fill,.go .bg,.go .label,.opts input,.opts input::after{transition:none}}
 </style>
 </head>
 <body>
@@ -72,6 +79,12 @@ h1{margin:0;font:600 64px/1.02 "Space Grotesk",sans-serif;letter-spacing:-.04em;
     <div id="sub" class="sub mono" data-drag></div>
   </main>
   <div class="foot">
+    <div class="opts" id="opts">
+      <input type="checkbox" role="switch" id="updates" aria-describedby="updatesNote" checked>
+      <div><label for="updates">Check for new versions once a day</label><br>
+      <span id="updatesNote">Aki asks GitHub, which sees your IP address and browser version. Nothing installs by itself.</span>
+      <button class="change" id="privacy">Privacy policy</button></div>
+    </div>
     <div class="line" id="line" role="progressbar" aria-label="Install progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div><div class="sweep"></div></div>
     <div class="row" data-drag>
       <div class="where mono" data-drag><span class="path" id="path" data-drag></span><button class="change mono" id="change">Change</button></div>
@@ -135,6 +148,7 @@ h1{margin:0;font:600 64px/1.02 "Space Grotesk",sans-serif;letter-spacing:-.04em;
     $("app").classList.toggle("busy", v.busy);
     $("app").classList.toggle("err", name === "error");
     $("change").hidden = !v.change;
+    $("opts").hidden = !v.change;
     $("close").hidden = !v.close;
     $("pct").hidden = name !== "installing";
     $("go").hidden = !v.btn;
@@ -167,10 +181,12 @@ h1{margin:0;font:600 64px/1.02 "Space Grotesk",sans-serif;letter-spacing:-.04em;
     else if (state === "done") { $("go").disabled = true; send("launch"); }
   });
   $("change").addEventListener("click", () => send("pick"));
+  $("updates").addEventListener("change", (e) => send(e.target.checked ? "updates-on" : "updates-off"));
+  $("privacy").addEventListener("click", () => send("privacy"));
   $("close").addEventListener("click", () => send("close"));
   $("min").addEventListener("click", () => send("minimize"));
   document.addEventListener("mousedown", (e) => {
-    if (e.button === 0 && e.target.closest("[data-drag]") && !e.target.closest("button")) send("drag");
+    if (e.button === 0 && e.target.closest("[data-drag]") && !e.target.closest("button,input,label")) send("drag");
   });
   document.addEventListener("contextmenu", (e) => e.preventDefault());
   document.addEventListener("keydown", (e) => {
