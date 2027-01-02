@@ -1,10 +1,15 @@
 # Code signing (Windows)
 
 Why: an unsigned installer from a new publisher is what Windows SmartScreen,
-Microsoft Defender and browser download checks warn about. Aki signs its
-Windows installer and setup through **SignPath Foundation**, which gives free
-code signing to open-source projects. The certificate is issued to the SignPath
-Foundation; the private key never leaves SignPath's HSM.
+Microsoft Defender and browser download checks warn about. Aki is not signed
+yet: the Windows installer and setup ship unsigned, so users see that warning
+on first run.
+
+The signing step below is wired for **SignPath Foundation**, which gives free
+code signing to open-source projects. It only takes projects that already show
+public adoption, and Aki is too new for that today. When a signing identity
+exists, the certificate is issued to the SignPath Foundation and the private
+key never leaves SignPath's HSM.
 
 Signing does not remove every warning on day one: SmartScreen still builds
 reputation per file and publisher. Signing every release with the same
