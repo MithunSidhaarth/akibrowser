@@ -39,6 +39,11 @@ export const AKI_POLICY_BASELINE = {
     Category: "strict",
   },
   NoDefaultBookmarks: true,
+  // Shipped while the update host is dead (.invalid): without it Gecko checks
+  // that host in the background and, after 10 failures, shows "Aki couldn't
+  // update automatically". Goes away with the host switch;
+  // tools/aki/tests/update-policy.test.mjs keeps the two in step.
+  DisableAppUpdate: true,
   // Engine-internal, never shipped by us; reflects as [] when no site policies
   // are set. Required here or the subset check fails and the banner shows.
   SitePolicies: [],

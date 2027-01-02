@@ -10,6 +10,7 @@
       "Value": true,
       "Category": "strict"
     },
-    "NoDefaultBookmarks": true
+    "NoDefaultBookmarks": true,
+    "DisableAppUpdate": true
   }
 }
