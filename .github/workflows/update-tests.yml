@@ -89,7 +89,7 @@ jobs:
               File = Get-Content "$inst\app.txt" -Raw
             }
             Write-Host "---- $name"; $log | Write-Host
-            if (Test-Path $svcLog) { Write-Host '-- service log'; Get-Content $svcLog | Write-Host }
+            if (Test-Path $svcLog) { Write-Host '-- service log'; Get-Content $svcLog | Where-Object { $_ -notmatch 'privilege|Loaded param' } | Write-Host }
             $r
           }
 
@@ -103,8 +103,10 @@ jobs:
           # What signing would give us: a test signer this runner trusts, listed the
           # way the installer would list ours. The service's own check is untouched.
           $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Aki Test Signer' -CertStoreLocation Cert:\LocalMachine\My
-          Export-Certificate $cert -FilePath signer.cer | Out-Null
-          Import-Certificate signer.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $root = [Security.Cryptography.X509Certificates.X509Store]::new('Root', 'LocalMachine')
+          $root.Open('ReadWrite')
+          $root.Add([Security.Cryptography.X509Certificates.X509Certificate2]::new($cert.RawData))
+          $root.Close()
           Set-AuthenticodeSignature swapped\updater.exe $cert -HashAlgorithm SHA256 | Format-List Status, StatusMessage | Out-Host
           Copy-Item swapped\updater.exe "$inst\updater.exe" -Force
           $results += Try-Update 'Service, signed by an unlisted signer' 'pending-service'
