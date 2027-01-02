@@ -6,12 +6,15 @@
  * Runs a real updater.exe on small test updates and checks which it accepts
  * (docs/research/mar-updates.md, section 8). Made for GitHub's Windows runner.
  *
- *   node tools/aki/updates/test-updater.mjs <updater.exe> <its version>
+ *   node tools/aki/updates/test-updater.mjs <updater.exe> <its version> [out dir]
  *
  * First the updater as shipped, then a COPY whose two embedded certificates are
  * replaced with throwaway ones, so the accept cases need no real key. The swap
  * works because a certificate sits in the exe as plain bytes: the new one only
  * has to be the same length. All keys are made here and deleted at the end.
+ *
+ * With an out dir, only writes that copy (updater.exe) and a matching good
+ * update (update.mar) there, for the admin-prompt test in update-tests.yml.
  */
 
 import { spawnSync } from "node:child_process";
@@ -21,7 +24,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createMar, signMar, verifyMar } from "./mar.mjs";
 
-const [updaterArg, version] = process.argv.slice(2);
+const [updaterArg, version, outDir] = process.argv.slice(2);
 if (process.env.GITHUB_ACTIONS !== "true" || process.platform !== "win32" || !version) {
   console.error("Usage (GitHub's Windows runner only): test-updater.mjs <updater.exe> <version>");
   process.exit(2);
@@ -133,29 +136,36 @@ try {
   const good = signMar(build(), primary.key);
   if (!verifyMar(good, primary.der) || verifyMar(good, spare.der)) throw new Error("mar.mjs signature self-check failed");
 
-  console.log("\nAs shipped:");
-  check("signed by a stranger", shipped, signMar(build(), stranger.key), 19);
-  check("not signed", shipped, build(), 19);
-
   const swapped = join(work, "updater-swapped.exe");
   const copy = Buffer.from(exe);
   primary.der.copy(copy, certs[0].at);
   spare.der.copy(copy, certs[1].at);
   writeFileSync(swapped, copy);
 
-  console.log("\nWith two throwaway certificates inside:");
-  check("signed by the primary key", swapped, good, "succeeded");
-  check("signed by the spare key alone", swapped, signMar(build(), spare.key), "succeeded");
-  check("signed by a stranger", swapped, signMar(build(), stranger.key), 19);
-  check("not signed", swapped, build(), 19);
-  check("replay of an older version", swapped, signMar(build("1.9.9"), primary.key), 23);
-  check("wrong channel", swapped, signMar(build(version, "twilight"), primary.key), 22);
-  const damaged = Buffer.from(good);
-  damaged[damaged.length - 60] ^= 1;
-  check("one damaged byte", swapped, damaged, 19);
-  check("cut short", swapped, good.subarray(0, good.length - 40), 6);
+  if (outDir) {
+    mkdirSync(outDir, { recursive: true });
+    copyFileSync(swapped, join(outDir, "updater.exe"));
+    writeFileSync(join(outDir, "update.mar"), good);
+    console.log(`Wrote a test updater and update to ${outDir}`);
+  } else {
+    console.log("\nAs shipped:");
+    check("signed by a stranger", shipped, signMar(build(), stranger.key), 19);
+    check("not signed", shipped, build(), 19);
+
+    console.log("\nWith two throwaway certificates inside:");
+    check("signed by the primary key", swapped, good, "succeeded");
+    check("signed by the spare key alone", swapped, signMar(build(), spare.key), "succeeded");
+    check("signed by a stranger", swapped, signMar(build(), stranger.key), 19);
+    check("not signed", swapped, build(), 19);
+    check("replay of an older version", swapped, signMar(build("1.9.9"), primary.key), 23);
+    check("wrong channel", swapped, signMar(build(version, "twilight"), primary.key), 22);
+    const damaged = Buffer.from(good);
+    damaged[damaged.length - 60] ^= 1;
+    check("one damaged byte", swapped, damaged, 19);
+    check("cut short", swapped, good.subarray(0, good.length - 40), 19);
+  }
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
-console.log(failures ? `\n${failures} case(s) FAILED` : "\nAll cases passed");
+if (!outDir) console.log(failures ? `\n${failures} case(s) FAILED` : "\nAll cases passed");
 process.exit(failures ? 1 : 0);

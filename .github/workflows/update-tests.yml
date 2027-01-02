@@ -45,3 +45,73 @@ jobs:
       - name: Updater accepts and refuses the right updates
         shell: bash
         run: node tools/aki/updates/test-updater.mjs aki/core/updater.exe "$SETUP_VERSION"
+
+      - name: How many admin prompts does one update cost?
+        # Runs the updater as a normal (non-admin) user against a real install in
+        # Program Files and counts the times it asks Windows for admin rights.
+        # Everything here changes the machine (a user, a service, a trusted test
+        # certificate), so it lives in this workflow and nowhere else.
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_ACTIONS -ne 'true') { throw 'GitHub runner only' }
+          $ErrorActionPreference = 'Stop'
+          $inst = 'C:\Program Files\AkiBrowser'
+          Start-Process .\installer.exe -ArgumentList '/S' -Wait
+          if (!(Test-Path "$inst\updater.exe")) { throw 'Aki did not install' }
+          node tools/aki/updates/test-updater.mjs aki/core/updater.exe $env:SETUP_VERSION swapped
+          if ($LASTEXITCODE) { throw 'could not make the test update' }
+
+          # A normal user, and Windows set to say no to their admin requests at
+          # once, so a prompt shows up in the log instead of hanging the run.
+          $sys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+          Set-ItemProperty $sys ConsentPromptBehaviorUser 0 -Type DWord
+          $pw = ConvertTo-SecureString ('Aa1!' + [guid]::NewGuid()) -AsPlainText -Force
+          New-LocalUser akitest -Password $pw | Out-Null
+          Add-LocalGroupMember -Group (Get-LocalGroup -SID S-1-5-32-545) -Member akitest
+          $cred = [pscredential]::new("$env:COMPUTERNAME\akitest", $pw)
+
+          $svcLog = "${env:ProgramFiles(x86)}\Mozilla Maintenance Service\logs\maintenanceservice.log"
+          function Try-Update($name, $status) {
+            $patch = "C:\akitest\$([guid]::NewGuid().ToString('N'))\updates\0"
+            New-Item -ItemType Directory $patch -Force | Out-Null
+            icacls C:\akitest /grant 'akitest:(OI)(CI)F' /T /Q | Out-Null
+            Copy-Item "$inst\updater.exe", swapped\update.mar $patch
+            Set-Content "$patch\update.status" $status -NoNewline
+            Set-Content "$inst\app.txt" old -NoNewline
+            $a = "3 `"$patch`" `"$inst`" `"$inst`" first 0 `"$inst`" `"$inst\pingsender.exe`""
+            $p = Start-Process "$patch\updater.exe" -ArgumentList $a -Credential $cred -WorkingDirectory C:\akitest -PassThru
+            if (!$p.WaitForExit(120000)) { $p.Kill(); Write-Host 'TIMED OUT' }
+            $log = Get-Content "$patch\update.log" -ErrorAction SilentlyContinue
+            $r = [pscustomobject]@{
+              Case = $name
+              AdminPrompts = @($log -match 'Elevating via a UAC prompt').Count
+              Status = Get-Content "$patch\update.status" -Raw
+              File = Get-Content "$inst\app.txt" -Raw
+            }
+            Write-Host "---- $name"; $log | Write-Host
+            if (Test-Path $svcLog) { Write-Host '-- service log'; Get-Content $svcLog | Write-Host }
+            $r
+          }
+
+          Get-Service MozillaMaintenance | Format-List Name, Status, StartType | Out-Host
+          Write-Host 'Signers the service accepts for this install:'
+          Get-ChildItem 'HKLM:\SOFTWARE\Mozilla\MaintenanceService' -Recurse | ForEach-Object { "$($_.Name) $($_.GetValue('name')) / $($_.GetValue('issuer'))" } | Out-Host
+          $results = @()
+          $results += Try-Update 'No service' 'pending'
+          $results += Try-Update 'Service, unsigned Aki (today)' 'pending-service'
+
+          # What signing would give us: a test signer this runner trusts, listed the
+          # way the installer would list ours. The service's own check is untouched.
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Aki Test Signer' -CertStoreLocation Cert:\LocalMachine\My
+          Export-Certificate $cert -FilePath signer.cer | Out-Null
+          Import-Certificate signer.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          Set-AuthenticodeSignature swapped\updater.exe $cert -HashAlgorithm SHA256 | Format-List Status, StatusMessage | Out-Host
+          Copy-Item swapped\updater.exe "$inst\updater.exe" -Force
+          $results += Try-Update 'Service, signed by an unlisted signer' 'pending-service'
+          Get-ChildItem 'HKLM:\SOFTWARE\Mozilla\MaintenanceService' | ForEach-Object {
+            $k = "$($_.PSPath)\0"
+            Set-ItemProperty $k name 'Aki Test Signer'; Set-ItemProperty $k issuer 'Aki Test Signer'
+          }
+          $results += Try-Update 'Service, signed and listed' 'pending-service'
+          Write-Host '==== RESULT'
+          $results | Format-Table -AutoSize -Wrap | Out-String -Width 160 | Write-Host
