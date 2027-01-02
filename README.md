@@ -66,7 +66,7 @@ Windows installer and Android APKs are on the [Releases page](https://github.com
 - **Windows:** the branded **Aki setup** (a small Dawn-themed installer).
 - **Android:** the **arm64** APK for any modern phone.
 
-Builds are previews and may not be code-signed yet, so Windows SmartScreen can warn. See [Code signing policy](#code-signing-policy).
+Builds are previews. The Windows installer is not code-signed yet, so Windows SmartScreen can warn; choose More info, then Run anyway. See [Code signing](#code-signing).
 
 ## Status
 
@@ -110,7 +110,7 @@ Aki is licensed under the [Mozilla Public License 2.0](./LICENSE). It is based o
 - [Project structure](#project-structure)
 - [Contributing](#contributing)
 - [FAQ](#faq)
-- [Code signing policy](#code-signing-policy)
+- [Code signing](#code-signing)
 - [Credits and license](#credits-and-license)
 
 ## Architecture
@@ -198,14 +198,9 @@ Building a browser engine is not realistic for a small project. Zen already solv
 **Is it affiliated with Zen or Mozilla?**
 No. See [NOTICE](./NOTICE) and the credits below.
 
-## Code signing policy
+## Code signing
 
-Free code signing for the Windows installer is provided by [SignPath.io](https://about.signpath.io), with a certificate by the [SignPath Foundation](https://signpath.org). Setup: [docs/code-signing.md](docs/code-signing.md).
-
-- Committers and reviewers: Mithun Sidhaarth
-- Approvers: Mithun Sidhaarth
-
-Every release is built by GitHub Actions from this repository, and each signing request is approved by hand.
+The Windows installer is not code-signed yet, so Windows SmartScreen warns on first run; choose More info, then Run anyway. Every release is built by GitHub Actions from this repository.
 
 Privacy: Aki connects to the sites you visit and to the services a browser needs to work safely, such as safe-browsing lists and extension updates. Once a day Aki also asks GitHub whether a newer version exists (it installs nothing; turn it off in Settings). Optional features that send anything elsewhere, such as Aki AI, only do so when you use them. See the [privacy policy](https://aki-website-murex.vercel.app/privacy.html).
 
