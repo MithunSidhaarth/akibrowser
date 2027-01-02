@@ -1,0 +1,23 @@
+diff --git a/config/create_rc.py b/config/create_rc.py
+index a3cabd5064f01b802b4425a54d495e8a90c0e9b9..3ea2776fda98f6664fd80fd7e123e1e623909c61 100644
+--- a/config/create_rc.py
++++ b/config/create_rc.py
+@@ -295,15 +295,15 @@ def generate_module_rc():
+         lafidentity=lafidentity,
+         fileversion=overrides.get("WIN32_MODULE_FILEVERSION", milestone_winversion),
+         productversion=overrides.get(
+-            "WIN32_MODULE_PRODUCTVERSION", milestone_winversion
++            "WIN32_MODULE_PRODUCTVERSION", app_winversion
+         ),
+         fileflags=" | ".join(flags),
+         comment=overrides.get("WIN32_MODULE_COMMENT", ""),
+         copyright=overrides.get("WIN32_MODULE_COPYRIGHT", "License: MPL 2"),
+-        company=overrides.get("WIN32_MODULE_COMPANYNAME", "Mozilla Foundation"),
++        company="Aki",
+         description=overrides.get("WIN32_MODULE_DESCRIPTION", ""),
+         mfversion=overrides.get("WIN32_MODULE_FILEVERSION_STRING", milestone_string),
+-        mpversion=overrides.get("WIN32_MODULE_PRODUCTVERSION_STRING", milestone_string),
++        mpversion=overrides.get("WIN32_MODULE_PRODUCTVERSION_STRING", app_version),
+         module=overrides.get("WIN32_MODULE_NAME", ""),
+         trademarks=overrides.get("WIN32_MODULE_TRADEMARKS", "Mozilla"),
+         binary=overrides.get("WIN32_MODULE_ORIGINAL_FILENAME", binary),
