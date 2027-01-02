@@ -7,6 +7,8 @@ Companion: `docs/research/signpath-application.md`. Conditions: https://signpath
 ## Before you press submit
 - [ ] Two-step login is on for everyone with write access to the repo. `[CEO: confirm]`
 - [ ] The branch with the README, setup and file-details changes is on `main`.
+- [ ] Aki 2.0.2 is published, or the answer about automatic updates is changed to match 2.0.1.
+- [ ] The website agrees with this form: who has write access, whether the application has been sent, and a privacy page that mentions Widevine, OpenH264 and safe browsing.
 - [ ] You have decided whether to send SignPath the short question first (fork, short track record).
 
 ## Answers
@@ -26,7 +28,7 @@ Companion: `docs/research/signpath-application.md`. Conditions: https://signpath
 **Licence:** Mozilla Public License 2.0. No dual licensing. LICENSE and the MPL file headers are kept.
 
 **Description**
-> Aki is an open-source web browser for Windows. It is a fork of Zen Browser, which is a fork of Mozilla Firefox (Gecko engine). It has strict tracking protection on by default, installs uBlock Origin, rests idle tabs when memory is low, and has an optional AI helper that is off by default.
+> Aki is an open-source web browser for Windows. It is a fork of Zen Browser, which is a fork of Mozilla Firefox (Gecko engine). It has strict tracking protection on by default, includes uBlock Origin, rests idle tabs when memory is low, and has an optional AI helper that is off by default.
 
 **Is it a fork? Whose code is in it?**
 > Yes. Most of the program is Mozilla's Gecko and Zen's code (both MPL 2.0), which we compile from source. Our repository was started from Zen's code but is not marked as a fork on GitHub. Our own work is the patches, settings, branding, `src/aki`, the setup program in `tools/aki-setup` and the build workflows. The README credits Zen Browser and Mozilla Firefox, and we don't use Mozilla's name or logo as ours. Your terms ask for signing your own binaries only, so please tell us whether a fork built from source qualifies.
@@ -34,7 +36,7 @@ Companion: `docs/research/signpath-application.md`. Conditions: https://signpath
 **Parts we did not compile from our own source**
 > - Microsoft runtime files, included as Microsoft ships them: the Visual C++ runtime and Windows App SDK files. Most carry Microsoft's signature. These are not open source.
 > - `onnxruntime.dll` and `dxcompiler.dll`: Microsoft open-source projects. They carry no signature.
-> - uBlock Origin (GPLv3): not in the installer. Aki installs it from Mozilla's add-on site through a browser policy.
+> - uBlock Origin (GPLv3): included unmodified, as the add-on file signed by Mozilla. The build downloads a fixed version and checks its SHA-256. It updates itself from Mozilla's add-on site.
 
 **Widevine (closed source, Google)**
 > Not in the installer: it is not among the files of an installed Aki. As in Firefox, DRM support is on by default, and the browser downloads Widevine from Google into the user's profile after install, without asking first. Turning DRM off in Settings stops that. OpenH264 comes from Cisco the same way. (How they are downloaded was read in the source, not watched on the network.)
@@ -49,10 +51,10 @@ Companion: `docs/research/signpath-application.md`. Conditions: https://signpath
 > The setup program and the full installer inside it. We also plan to sign the update programs inside the browser; that step is not written yet.
 
 **Installation and system changes**
-> Installs for all users into `C:\Program Files\AkiBrowser` and asks for administrator permission. It also installs the Mozilla Maintenance Service, the same update helper Firefox uses and shared with Firefox if that is installed. Aki's own automatic updates are off today. Firefox's scheduled default-browser check is left out of the build.
+> Installs for all users into `C:\Program Files\AkiBrowser` and asks for administrator permission. It also installs the Mozilla Maintenance Service, the same update helper Firefox uses and shared with Firefox if that is installed. Automatic updates are off. The published 2.0.1 still tries an update address that does not exist; 2.0.2 stops that. Firefox's scheduled default-browser check is left out of the build.
 
 **Uninstalling**
-> Through Windows Settings > Apps > Installed apps > AkiBrowser. It leaves the user's profile. The maintenance service is removed when no other browser uses it (read in the uninstaller's source, not tried). Steps are in the README.
+> Through Windows Settings > Apps > Installed apps > AkiBrowser. It leaves the user's profile. The maintenance service is removed when no other browser uses it (read in the uninstaller's source; uninstalling was not tried). Steps are in the README.
 
 **What it sends**
 > Like any browser it contacts the sites the user visits, plus Google's safe-browsing servers, Mozilla's servers (add-on updates and the settings lists Firefox uses) and filter-list servers. Once a day it asks GitHub whether a newer version exists; GitHub sees the IP address and browser version. That check has a switch in Settings, and the next setup has one before installing. Mozilla telemetry is switched off and locked in Aki's default settings. Aki has no telemetry of its own.
