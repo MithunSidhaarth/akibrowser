@@ -52,23 +52,28 @@ function findCerts(exe) {
   return found;
 }
 
-/** A throwaway key and a certificate of exactly `length` bytes (padded name). */
+/** A throwaway key and, if `length` is given, a certificate of exactly that size. */
 function throwaway(name, length) {
   const key = join(work, `${name}.pem`);
   const der = join(work, `${name}.der`);
-  const make = cn =>
-    run("openssl", ["req", "-new", "-x509", "-key", key, "-outform", "DER", "-out", der,
-      "-subj", `/CN=${cn}`, "-days", "30", "-sha384", "-set_serial", "0x11223344"]);
+  // Our own config, so OpenSSL adds no extensions and the size is up to us.
+  const config = join(work, "openssl.cnf");
+  writeFileSync(config, "[req]\ndistinguished_name = dn\n[dn]\n");
   run("openssl", ["genrsa", "-out", key, "4096"]);
-  // The name appears twice (subject and issuer); O= takes up an odd byte or more.
-  for (let pad = 0; pad < 60; pad++) {
-    for (const extra of ["", "/O=x", "/O=xx"]) {
-      make(`${name}${"x".repeat(pad)}${extra}`);
-      const made = readFileSync(der);
-      if (!length || made.length === length) return { key: createPrivateKey(readFileSync(key)), der: made };
-    }
+  const make = subject => {
+    run("openssl", ["req", "-config", config, "-new", "-x509", "-key", key, "-outform", "DER", "-out", der,
+      "-subj", subject, "-days", "30", "-sha384", "-set_serial", "0x11223344"]);
+    return readFileSync(der);
+  };
+  // The name is stored twice (subject and issuer), so padding adds 2 bytes at a
+  // time. A longer serial number would fix an odd gap; 4096-bit keys don't need it.
+  let made = make(`/CN=${name}`);
+  if (length) {
+    const gap = length - made.length;
+    if (gap > 0 && gap % 2 === 0) made = make(`/CN=${name}${"x".repeat(gap / 2)}`);
+    if (made.length !== length) throw new Error(`certificate is ${made.length} bytes, need ${length}`);
   }
-  throw new Error(`could not make a ${length}-byte certificate`);
+  return { key: createPrivateKey(readFileSync(key)), der: made };
 }
 
 let n = 0;
